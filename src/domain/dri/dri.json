@@ -73,7 +73,7 @@
         "nasem-tables"
       ],
       "limitations": [
-        "Tabulated g/day values use reference body weights; with a weight in your profile the per-kilogram RDA is used instead.",
+        "Without a weight, the tabulated RDA (based on reference body weights) is used. With a weight, Prosper multiplies the per-kilogram RDA by your actual weight, as the USDA DRI Calculator does. The RDA was set for healthy body weights; during growth, or at a much higher or lower body weight, a health professional may use a different weight.",
         "Many athletes are advised to eat more protein than the RDA; sport-specific guidance is not part of the DRIs."
       ]
     },

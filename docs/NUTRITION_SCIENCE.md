@@ -33,9 +33,24 @@ FDA Daily Values are **not** used as personal references and are never substitut
 
 For 1G/1H, adolescent and athletic guidance must come from AAP, ACSM, the Academy of Nutrition and Dietetics (and Dietitians of Canada / ACSM joint position on nutrition and athletic performance) and peer-reviewed consensus statements (e.g. IOC consensus on REDs), with publication date, population and superseded status recorded the same way.
 
+## Scientific acceptance gate (permanent, from 1F.1)
+
+No nutritional value, reference or interpretation ships in 1G, 1H or later until it meets all eight conditions:
+
+1. **Authoritative published evidence.** It comes from a primary authoritative publication.
+2. **Traceable provenance.** The source, table or section, URL and version are recorded in the registry.
+3. **Deterministic calculation.**
+4. **Independently verified expected values.** The test fixtures come from the source or an official calculator, never from the implementation or from memory.
+5. **Stated population applicability.**
+6. **Explicit uncertainty.** A value that is not verified has the status "pending" and is not shown.
+7. **User-accessible attribution.** Users can see the source in Settings → Science & Data Sources and on the detail page.
+8. **No unsupported medical claims.**
+
+The process is described in [SCIENTIFIC_VALIDATION.md](SCIENTIFIC_VALIDATION.md).
+
 ## Source registry and transparency (permanent requirement)
 
-- **One registry:** `src/domain/sources/registry.json` (+ `registry.ts`) lists every source Prosper uses — reference standards, food composition, recognition technology, and (empty until used) athletic and wellness guidance. Each entry: organisation, publication, kind, role, official link, version, date last verified (stated honestly — official pages that could not be opened are marked "not verified online"), limitations. Datasets refer to sources by id (`dri.json` keeps only ids), so metadata is never duplicated.
+- **One registry:** `src/domain/sources/registry.json` (+ `registry.ts`) lists every source Prosper uses — reference standards, food composition, recognition technology, and (empty until used) athletic and wellness guidance. Each entry: organisation, publication, kind, role, official link, version, date last verified (stated honestly), limitations. Since 1F.1 the registry also records a verification status (Independently source-verified / Partially verified / Verification pending / Superseded), the actual inspection date (`verifiedOn`, null if the source could not be inspected), the table or section inspected, and the calculations it supports. Datasets refer to sources by id (`dri.json` keeps only ids), so metadata is never duplicated.
 - **Descriptors are factual:** "authoritative consensus report" (NASEM), "government-published" (ODS, USDA), "government regulation" (FDA), "crowd-sourced open database" (Open Food Facts), "open-source machine-learning model" / "open-source software". Nothing is called peer-reviewed or professionally endorsed unless that is true.
 - **Users can inspect it:** Settings → Science & Data Sources shows the registry; each nutrient detail has **About this reference** (origin of the value, why it applies to the profile, how recorded intake was calculated, label-reported vs estimated vs missing, and whether foods were identified with AI-assisted recognition). Reference values, food composition and AI identification are always described separately.
 - **Rule for 1G/1H and later:** a source is added to the registry in the same change that first uses it, never before; guidance categories stay empty until then.
@@ -99,11 +114,13 @@ Energy, total fat, saturated fat, trans fat, total sugars, added sugars and chol
 - Computed from journal entries on demand; nothing is persisted, so edits, deletions, re-logs, undo and restore are always reflected. Meals have no totals (1D-B), so items count once.
 - Per nutrient and period: sum of known values, split into **label/product-reported** (`verified`) and **estimated** (generic/typical); entries with the value missing; entries with a value in another form; foods missing it.
 - Coverage = entries with data ÷ entries expected to have it. Plain water and other zero-energy drinks that report nothing are not counted as missing micronutrient data; foods are not expected to report fluids; drinks without a fluid amount are missing fluid data.
-- Fluids = sum of each entry's own `hydration.fluidMl` (logged water, beverages): each entry once, no double counting.
+- Fluids = sum of `hydration.fluidMl` over **drink entries only** (1F.1). Water in foods such as soup is not counted, because the reference is a beverage AI. Each entry is counted once, with no double counting.
 - Day: recorded total ("≥" when some entries lack it). Week (Sunday–Saturday) and month: average across **logged days with data**; unlogged days are excluded, never zero; min/max, days with incomplete data, logged vs unlogged days.
-- Energy split: protein 4, carbohydrate 4, fat 9 kcal/g, from entries with all three known, shown against the AMDR.
+- Energy split: protein 4, carbohydrate 4, fat 9 kcal/g, with alcohol excluded. It is shown against the AMDR **only when every entry has all three macronutrients** (1F.1); otherwise it is suppressed with an explanation.
 
 ## Independent validation fixtures
+
+**1F.1:** the independent evidence is now `calculator-fixtures.json`: output from the USDA DRI Calculator for 36 profiles, compared automatically in `verification.test.ts`. Statuses are in `verification.json`. See [SCIENTIFIC_VALIDATION.md](SCIENTIFIC_VALIDATION.md). The 1F fixtures below share their author with the dataset, so they count as consistency checks only.
 
 `src/domain/dri/fixtures.ts` holds expected values organised **by profile** (12 profiles: female and male at ages 11, 16, 25, 40, 60, 80), plus all 11 band boundaries (9, 13, 14, 18, 19, 30, 31, 50, 51, 70, 71), food-comparable ULs at 5 ages, the five non-comparable ULs, RDA/AI classification and sodium CDRR. They were transcribed by hand from the published summary tables, separately from `dri.json` (organised by nutrient), and are **not** produced by the implementation. Every supported nutrient is checked for every fixture profile (`references.test.ts`).
 
@@ -113,6 +130,8 @@ Energy, total fat, saturated fat, trans fat, total sugars, added sugars and chol
 - Aggregation, completeness, form exclusion, portion scaling, period averaging, unlogged-day exclusion, meal/hydration double counting, edit/delete/undo/re-log recalculation and CSV totals: `nutritionAnalysis.test.ts`, `data/nutrition.test.ts`.
 
 ### Discrepancies and open verification
+
+> Superseded in part by 1F.1. The calculator has now been checked (1,842 of 1,872 comparisons agree). Carbohydrate, fiber, beverage fluids and the 9–13 sodium CDRR are pending and hidden. See SCIENTIFIC_VALIDATION.md for the current state; the notes below are kept for history.
 
 - **The USDA DRI calculator and the NASEM/ODS web pages could not be opened from the build environment (network restricted).** Dataset and fixtures were transcribed from the published tables as known to the implementer; the two were written separately and agree, but they share one transcriber. **Before relying on these values, a reviewer should spot-check the 12 fixture profiles in the USDA calculator and the ODS tables** (owner acceptance step 7). Any difference must be resolved to the current primary NASEM table and recorded here.
 - Protein: the DRI tables list g/day at reference weights; the calculator uses weight × g/kg. Prosper uses the per-kg method when weight is known, otherwise the table — both are NASEM methods.
@@ -129,6 +148,6 @@ Energy, total fat, saturated fat, trans fat, total sugars, added sugars and chol
 
 ## Separation of verification layers
 
-1. **Scientific source verification** — values match the primary NASEM tables (partially open: see discrepancies).
+1. **Scientific source verification** is now partially complete (1F.1). 405 of 465 values are verified against the USDA DRI Calculator; the primary NASEM tables have not been inspected. The status of each value is shown in the app.
 2. **Software testing** — the engine returns the dataset faithfully and aggregation is correct (done; automated).
 3. **Professional clinical review** — not done. Prosper must not be described as clinically validated, medically approved or professionally vetted until a qualified professional (e.g. a registered dietitian) has reviewed it.

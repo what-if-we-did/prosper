@@ -1,10 +1,10 @@
 import { Link, Navigate, useParams } from 'react-router'
 import type { JournalEntry } from '../../domain/journal'
-import type { ReferenceResult } from '../../domain/dri/references'
+import type { ReferenceResult, Verification } from '../../domain/dri/references'
 import { entryValue } from '../../domain/nutritionAnalysis'
 import { useSettings } from '../../data/useSettings'
 import { NUTRIENT_ROLES } from '../../domain/dri/nutrientInfo'
-import { DRI_DATASET, INTAKE_TYPE_LABELS, populationLabel, referenceFor, REFERENCE_KEYS } from '../../domain/dri/references'
+import { DRI_DATASET, INTAKE_TYPE_LABELS, populationLabel, referenceFor, REFERENCE_KEYS, VERIFICATION_LABELS } from '../../domain/dri/references'
 import { NUTRIENT_FORMS } from '../../domain/nutrients'
 import { isPartial, TRACKED, topContributors, type TrackedKey } from '../../domain/nutritionAnalysis'
 import { nutrientLabel } from '../../domain/nutritionReport'
@@ -108,7 +108,9 @@ export function NutrientDetail() {
         {r.status === 'available' ? (
           <dl className="facts">
             <dt>{INTAKE_TYPE_LABELS[r.reference.type]} ({r.reference.type})</dt>
-            <dd>{fmt(k, r.reference.value, system)} per day</dd>
+            <dd>
+              {fmt(k, r.reference.value, system)} per day <VerifiedTag v={r.reference.verification} />
+            </dd>
             <dt>Population</dt>
             <dd>{populationLabel(profile)}</dd>
             {r.reference.equation && (
@@ -128,7 +130,7 @@ export function NutrientDetail() {
                 <dt>{INTAKE_TYPE_LABELS.UL} (UL)</dt>
                 <dd>
                   {fmt(k, r.reference.ul.value, system)} per day. {UL_SCOPE[r.reference.ul.appliesTo]}
-                  {r.reference.ul.note ? ` ${r.reference.ul.note}` : ''}
+                  {r.reference.ul.note ? ` ${r.reference.ul.note}` : ''} <VerifiedTag v={r.reference.ul.verification} />
                 </dd>
               </>
             )}
@@ -136,7 +138,7 @@ export function NutrientDetail() {
               <>
                 <dt>{INTAKE_TYPE_LABELS.CDRR}</dt>
                 <dd>
-                  {fmt(k, r.reference.cdrr.value, system)} per day. {r.reference.cdrr.note}
+                  {fmt(k, r.reference.cdrr.value, system)} per day. {r.reference.cdrr.note} <VerifiedTag v={r.reference.cdrr.verification} />
                 </dd>
               </>
             )}
@@ -175,7 +177,13 @@ export function NutrientDetail() {
               </li>
             )}
           </ul>
-          <p className="note">Prosper reference dataset {DRI_DATASET.version}. Values were transcribed from the published tables; Prosper is not clinically validated or professionally reviewed.</p>
+          <p className="note">
+            Prosper reference dataset {DRI_DATASET.version}. Source verification: {VERIFICATION_LABELS[r.reference.verification.status].toLowerCase()} on {r.reference.verification.date} — {r.reference.verification.evidence}
+          </p>
+          <p className="note">
+            Source verification means the value was compared with a published source; it is separate from Prosper's software tests (which check the calculations are applied consistently) and from professional review, which has not taken
+            place. Prosper is not clinically validated or professionally reviewed.
+          </p>
         </section>
       )}
     </div>
@@ -240,9 +248,22 @@ function AboutReference({ k, r, profileLabel, entries, weight, view }: { k: Trac
           : `${reported} from labels or product data (label-reported), ${estimated} estimated from typical foods. Sources: ${[...bySource].join(', ')}.`}
         {recognised > 0 && ` ${recognised} of these foods were identified with AI-assisted photo recognition and confirmed by you; recognition only names the food — its nutrition comes from the food database.`}
       </p>
+      {ref && (
+        <>
+          <h3 className="nrow__h">How it was verified</h3>
+          <p className="note">
+            {VERIFICATION_LABELS[ref.verification.status]} ({ref.verification.date}). {ref.verification.evidence} Methods and remaining gaps are listed in Prosper's SCIENTIFIC_VALIDATION document.
+          </p>
+        </>
+      )}
       <p className="note">
         <Link to="/settings/sources">All science &amp; data sources →</Link>
       </p>
     </details>
   )
+}
+
+/** Compact source-verification label shown next to a reference value. */
+function VerifiedTag({ v }: { v: Verification }) {
+  return <span className={`vtag vtag--${v.status}`}>{VERIFICATION_LABELS[v.status]}</span>
 }

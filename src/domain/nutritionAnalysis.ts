@@ -57,9 +57,11 @@ function sourceOf(e: JournalEntry, v: QuantifiedValue): string | undefined {
 /** The value one entry contributes to a nutrient, classified. */
 export function entryValue(e: JournalEntry, key: TrackedKey): EntryValue {
   if (key === 'fluids') {
-    if (e.hydration) return toEntryValue(e.hydration.fluidMl)
-    // Drinks without a fluid amount are missing data; foods simply aren't fluids.
-    return e.kind === 'drink' ? { status: 'unknown' } : { status: 'not-applicable' }
+    // The reference is the AI for beverages (drinking water included), so only
+    // drinks count; water in foods belongs to "total water", which Prosper does
+    // not estimate. Drinks without a fluid amount are missing data.
+    if (e.kind !== 'drink') return { status: 'not-applicable' }
+    return e.hydration ? toEntryValue(e.hydration.fluidMl) : { status: 'unknown' }
   }
   const v = e.nutrients[key]
   if (!isKnown(v)) return isZeroEnergyDrink(e) && key !== 'energy' ? { status: 'not-applicable' } : { status: 'unknown' }
@@ -156,8 +158,8 @@ export function analyzeDay(date: string, entries: readonly JournalEntry[]): DayN
 }
 
 /**
- * Energy share of protein, carbohydrate and fat, from entries where all three
- * and energy are known (4/4/9 kcal per g). Null when no entry qualifies.
+ * Energy share of protein, carbohydrate and fat (4/4/9 kcal per g). Null
+ * unless every logged entry has protein, carbohydrate and fat recorded.
  */
 export function macroShare(entries: readonly JournalEntry[]): { protein: number; carbohydrate: number; fat: number; entries: number; of: number } | null {
   let p = 0
@@ -177,7 +179,9 @@ export function macroShare(entries: readonly JournalEntry[]): { protein: number;
     n++
   }
   const sum = p + c + f
-  if (n === 0 || sum <= 0) return null
+  // 1F.1: suppressed unless every entry with (possible) energy has all three
+  // macronutrients — a partial split would misrepresent the day's distribution.
+  if (n === 0 || n < of || sum <= 0) return null
   return { protein: (p / sum) * 100, carbohydrate: (c / sum) * 100, fat: (f / sum) * 100, entries: n, of }
 }
 

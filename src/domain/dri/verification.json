@@ -1,0 +1,279 @@
+{
+  "datasetVersion": "1F.1",
+  "verifiedOn": "2026-12-17",
+  "statuses": {
+    "verified": "Independently source-verified: the source was inspected and every implemented value compared with it.",
+    "partial": "Partially verified: some values or aspects verified; the rest stated in the evidence.",
+    "pending": "Verification pending: not yet compared with an inspected authoritative source. Not shown to users as a comparison.",
+    "superseded": "Superseded: replaced by a later authoritative revision; kept only for history."
+  },
+  "nutrients": {
+    "vitaminA": {
+      "intake": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json. Applicability from the calculator footnote modal-nutrient/vitamin_a: 'As preformed Vitamin A only.'"
+      }
+    },
+    "vitaminC": {
+      "intake": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json. Applies to total intake (no footnote restricting the form)."
+      }
+    },
+    "vitaminD": {
+      "intake": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json. Applies to total intake (no footnote restricting the form)."
+      }
+    },
+    "vitaminE": {
+      "intake": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json. Applicability from the calculator footnote modal-nutrient/vitamin_e: 'applies to any form of supplemental a-tocopherol'; 'ULs for vitamin E, niacin, and folate apply to synthetic forms obtained from supplements, fortified foods, or a combination of the two.'"
+      }
+    },
+    "vitaminK": {
+      "intake": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json."
+      }
+    },
+    "thiamin": {
+      "intake": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json."
+      }
+    },
+    "riboflavin": {
+      "intake": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json."
+      }
+    },
+    "niacin": {
+      "intake": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json."
+      },
+      "ul": {
+        "status": "partial",
+        "evidence": "Male calculator output matches (20/30/35 mg). Female output is internally inconsistent (35, 35, 20, 30 mg for 9–13, 14–18, 19–30, 31–50) although niacin ULs are not sex-specific; treated as a calculator error. Applicability (synthetic forms only) verified from the calculator footnote. Not compared with food intake in Prosper."
+      }
+    },
+    "pantothenicAcid": {
+      "intake": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json."
+      }
+    },
+    "vitaminB6": {
+      "intake": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json. Applies to total intake (no footnote restricting the form)."
+      }
+    },
+    "biotin": {
+      "intake": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json."
+      }
+    },
+    "folate": {
+      "intake": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json. Applicability from the calculator footnote modal-nutrient/folate: 'ULs for vitamin E, niacin, and folate apply to synthetic forms obtained from supplements, fortified foods, or a combination of the two.'"
+      }
+    },
+    "vitaminB12": {
+      "intake": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json."
+      }
+    },
+    "choline": {
+      "intake": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json. Applies to total intake (no footnote restricting the form)."
+      }
+    },
+    "calcium": {
+      "intake": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json. Applies to total intake (no footnote restricting the form)."
+      }
+    },
+    "copper": {
+      "intake": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json. Applies to total intake (no footnote restricting the form)."
+      }
+    },
+    "iodine": {
+      "intake": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json. Applies to total intake (no footnote restricting the form)."
+      }
+    },
+    "iron": {
+      "intake": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json. Applies to total intake (no footnote restricting the form)."
+      }
+    },
+    "magnesium": {
+      "intake": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json. Applicability from the calculator footnote modal-nutrient/magnesium: 'The ULs for magnesium represent intake from a pharmacological agent only and do not include intake from food and water.'"
+      }
+    },
+    "manganese": {
+      "intake": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json. Applies to total intake (no footnote restricting the form)."
+      }
+    },
+    "phosphorus": {
+      "intake": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json. Applies to total intake (no footnote restricting the form)."
+      }
+    },
+    "potassium": {
+      "intake": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json."
+      }
+    },
+    "selenium": {
+      "intake": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json. Applies to total intake (no footnote restricting the form)."
+      }
+    },
+    "sodium": {
+      "intake": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json."
+      },
+      "cdrr": {
+        "status": "partial",
+        "pendingBands": [
+          "9-13"
+        ],
+        "evidence": "For ages 14+ the calculator lists 2,300 mg in its UL column, numerically equal to the 2019 CDRR. For ages 9–13 it lists 2,200 mg (apparently the superseded 2005 UL) where Prosper's dataset has the 2019 CDRR of 1,800 mg. The 2019 report could not be opened to resolve this, so the 9–13 CDRR is not shown."
+      }
+    },
+    "zinc": {
+      "intake": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "USDA DRI Calculator output for 36 synthetic profiles (all six bands, both sexes, every boundary age), compared value by value — see calculator-fixtures.json. Applies to total intake (no footnote restricting the form)."
+      }
+    },
+    "protein": {
+      "intake": {
+        "status": "partial",
+        "evidence": "Tabulated g/day values (reference body weights) are consistent with the calculator at those weights (0.95×36=34, 0.85×61=52, 0.8×70=56, 0.8×57=46) but the NASEM reference-weight table itself was not inspected."
+      },
+      "perKg": {
+        "status": "verified",
+        "evidence": "Calculator output equals g/kg × entered weight in every profile, including 0.95 g/kg (9–13: 30 kg→29 g, 45 kg→43 g), 0.85 g/kg (14–18: 80 kg→68 g) and 0.8 g/kg (adults: 120 kg→96 g). Calculator footnote: protein value is the RDA."
+      }
+    },
+    "carbohydrate": {
+      "intake": {
+        "status": "pending",
+        "evidence": "The calculator shows only the AMDR range in grams for carbohydrate, not the 130 g RDA; NASEM tables and ODS could not be opened."
+      }
+    },
+    "fiber": {
+      "intake": {
+        "status": "pending",
+        "evidence": "The calculator derives fiber from 14 g per 1,000 kcal of its estimated energy requirement (e.g. 34 g for a 16-year-old female), not the tabulated AI Prosper uses; the tabulated AI could not be checked against NASEM."
+      }
+    },
+    "fluids": {
+      "intake": {
+        "status": "pending",
+        "evidence": "The calculator shows the AI for total water (food + beverages), not the beverage AI Prosper compares with; the beverage values could not be checked against NASEM."
+      }
+    }
+  },
+  "amdr": {
+    "status": "verified",
+    "evidence": "Calculator footnotes: protein 10–30% (4–18 y) and 10–35% (adults); carbohydrate 45–65% (1–18 y and adults); fat 25–35% (4–18 y) and 20–35% (adults). Gram ranges in the 36 results equal these percentages of the calculator's energy estimate."
+  },
+  "unitsAndForms": {
+    "status": "partial",
+    "evidence": "FoodData Central nutrient.csv (SR Legacy 2018-04) inspected: 1106 Vitamin A, RAE (UG); 1190 Folate, DFE (UG); 1109 Vitamin E (alpha-tocopherol) (MG); 1114 Vitamin D (D2 + D3) (UG); 1185 Vitamin K (phylloquinone) (UG); 1167 Niacin (MG); 1170 Pantothenic acid (MG); 1176 Biotin (UG); 1101 Manganese (MG). FDA label units (21 CFR 101.9) not inspected: eCFR not reachable."
+  },
+  "notInspected": [
+    "nasem-reports (nationalacademies.org: HTTP 403 Access Denied to automated requests)",
+    "nasem-tables (NCBI Bookshelf: reCAPTCHA challenge)",
+    "ods (ods.od.nih.gov: HTTP 403 to automated requests)",
+    "21 CFR 101.9 (eCFR not reachable)"
+  ]
+}

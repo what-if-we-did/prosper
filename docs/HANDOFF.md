@@ -1,5 +1,12 @@
 # Handoff — after Assignment 1F (Personalized Nutrition Awareness)
 
+> **1F.1 (scientific verification) is in progress; its acceptance gate is not yet satisfied.** See [SCIENTIFIC_VALIDATION.md](SCIENTIFIC_VALIDATION.md) for results, corrections C1–C7 and the blockers. What changed for users:
+>
+> - Carbohydrate, fiber and fluid reference values, and the sodium CDRR for ages 9–13, are hidden until they are verified.
+> - Fluids now count drinks only.
+> - The macro energy split needs complete data.
+> - Verification status is shown on each reference and source.
+
 Scientific sources, methods, fixtures and limitations: **[NUTRITION_SCIENCE.md](NUTRITION_SCIENCE.md)** (permanent standard for 1G/1H too).
 
 ## 1F summary

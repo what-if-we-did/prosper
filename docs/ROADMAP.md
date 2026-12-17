@@ -58,6 +58,23 @@ Future themes (definitions only, not implemented): Higher Ground, Vivid, Coastal
 
 Delivered (see HANDOFF, NUTRITION_SCIENCE): versioned DRI reference engine (ages 9+, by sex; RDA/AI/UL/CDRR/AMDR distinct; suppressed when the profile lacks what's needed), 3 more nutrients (B5, biotin, manganese), form-aware aggregation with completeness, Nutrition tab with Day/Week/Month, nutrient detail with sources, print/PDF and CSV report. No energy targets.
 
+## 1F.1 — Independent Scientific Verification (in progress, gate not yet satisfied)
+
+Done: 405 of 465 reference values verified against the USDA DRI Calculator, which was run for 36 profiles; UL applicability verified from its footnotes; a verification manifest tied to the dataset version; verification status shown in the app; seven interpretation and provenance corrections. Blocked: the primary NASEM tables and the ODS pages could not be inspected; the carbohydrate RDA, fiber AI, beverage AI and the 9–13 sodium CDRR are pending and hidden. See [SCIENTIFIC_VALIDATION.md](SCIENTIFIC_VALIDATION.md).
+
+**Acceptance gate (permanent, applies to 1G and 1H):** every nutritional value or interpretation needs:
+
+- authoritative published evidence;
+- traceable provenance;
+- a deterministic calculation;
+- independently verified expected values;
+- stated population applicability;
+- explicit uncertainty, with unverified values not shown;
+- attribution users can see;
+- no unsupported medical claims.
+
+1G does not start until 1F.1's blockers are resolved or the owner explicitly accepts them.
+
 ## Scientific standards (permanent, 1G onward)
 
 Every future nutritional value follows [NUTRITION_SCIENCE.md](NUTRITION_SCIENCE.md): primary published sources (NASEM DRIs; for sport and adolescents AAP, ACSM, Academy of Nutrition and Dietetics, peer-reviewed consensus), a versioned dataset with full provenance, independently transcribed test fixtures, deterministic calculations, no runtime AI, no diagnosis from logs, no weight-cutting or restriction, and no claim of clinical validation without real professional review.

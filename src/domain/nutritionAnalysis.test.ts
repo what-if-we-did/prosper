@@ -62,6 +62,9 @@ describe('day aggregation', () => {
     // A drink with no fluid amount is missing fluid data; food is not.
     const tea = entry('Tea', d, {}, { kind: 'drink' })
     expect(tally([...es, tea], 'fluids')).toMatchObject({ amount: 720, relevant: 3, missing: 1 })
+    // Water in a food is not beverage intake (compared with the beverage AI).
+    const soup = entry('Soup', d, {}, { hydration: { fluidMl: estimated(200) } })
+    expect(tally([...es, soup], 'fluids')).toMatchObject({ amount: 720, relevant: 2 })
   })
 
   it('never counts a grouped meal twice', () => {
@@ -91,14 +94,16 @@ describe('day aggregation', () => {
     ])
   })
 
-  it('computes the energy share of macronutrients only from complete entries', () => {
+  it('computes the energy split only when every entry has macronutrient data', () => {
     const d = '2026-12-07'
     const es = [entry('A', d, { energy: estimated(400), protein: estimated(25), carbohydrate: estimated(50), fat: estimated(10) }), entry('B', d, { energy: estimated(100), protein: estimated(5) })]
-    const s = macroShare(es)!
+    // One entry lacks carbohydrate and fat → the split is suppressed (1F.1).
+    expect(macroShare(es)).toBeNull()
+    const s = macroShare([es[0]])!
     // 100 + 200 + 90 kcal = 390
     expect(s.protein).toBeCloseTo((100 / 390) * 100)
     expect(s.fat).toBeCloseTo((90 / 390) * 100)
-    expect(s).toMatchObject({ entries: 1, of: 2 })
+    expect(s).toMatchObject({ entries: 1, of: 1 })
     expect(macroShare([entry('C', d, { energy: estimated(5) })])).toBeNull()
   })
 })
