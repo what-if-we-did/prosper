@@ -44,6 +44,10 @@ Delivered (see HANDOFF): logging preference, meal building with tray and review,
 - Correctable portion estimates.
 - (Carried to backlog) Tune fusion weights, thresholds, cadence and plate regions from owner testing.
 
+## 1D-C — Everyday Food Library ✅
+
+Delivered (see HANDOFF): 2,488 USDA generic foods (from 251) across dairy, meat, seafood, eggs, produce, grains, pantry, condiments, beverages, snacks and prepared foods; all earlier records preserved; tbsp/fl-oz servings for liquids; aliases and better ranking in offline search; 10 more recognition labels with nutrients. Same lazy-loaded, offline architecture.
+
 ## 1E — Everyday Journal (next)
 
 - Favorites and saved meals.

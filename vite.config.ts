@@ -48,6 +48,9 @@ export default defineConfig({
         // the runtime wasm is cached on first use here.
         // OCR assets (public/ocr) are likewise loaded only when a label is scanned.
         globIgnores: ['**/models/**', '**/ocr/**'],
+        // The USDA food library chunk (~1.8 MB) must stay precached for offline search;
+        // Workbox silently skips files above this limit (default 2 MiB).
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: 'index.html',
         navigateFallbackDenylist: [/\/models\//, /\/ocr\//],
         cleanupOutdatedCaches: true,

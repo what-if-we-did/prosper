@@ -1,4 +1,43 @@
-# Handoff — after Assignment 1D-B (Complete Plate & Continuous Scanning)
+# Handoff — after Assignment 1D-C (Everyday Food Library Expansion)
+
+## 1D-C summary
+
+| Area | What's there |
+|---|---|
+| Library size | `src/data/genericFoods.json`: **2,488 foods** (was 251). 1,486 FNDDS 2021–2023 + 1,002 SR Legacy 2018-04, every one with its FDC id. 204 are per 100 mL. ~1.8 MB raw, **~307 KB gzipped** (was 37 KB); still a lazily imported chunk, loaded on first search and precached for offline use |
+| Coverage by category | Dishes 386 · Vegetables 352 · Drinks 201 · Dairy 195 · Grains 164 · Meat & poultry 154 · Fish & seafood 143 · Fruit 133 · Fats, oils & dressings 132 · Sweets & desserts 88 · Nuts & seeds 84 · Snacks 77 · Legumes 76 · Condiments & sauces 69 · Baked goods 62 · Spices & herbs 55 · Sweeteners & spreads 40 · Pantry 34 · Eggs 25 · Other 13 · Meals 5 |
+| How records are chosen | Rules, not a hand list (`tools/data/usda-selection.mjs`), run by the existing generator. FNDDS: all WWEIA categories except baby foods/formula; drops "NS as to…", school-lunch, Puerto-Rican-style and "made with butter/margarine/oil…" variants; collapses from-fresh/frozen/canned/restaurant variants; caps 4 per food pair, 3 per family, 13 per WWEIA category (shortest descriptions win). SR: per-category rules (raw / boiled / canned-drained vegetables, unsweetened fruit, unsalted nuts, ground beef by fat %, named steaks, pork and poultry cuts, fish raw/cooked, legumes, oils, dressings, spices, grains, flours, baking items), brands and niche variants (low-sodium, fortified, industrial) excluded, and only foods whose name Americans report eating in FNDDS. Records that duplicate a curated food (same FDC id or same name) are skipped |
+| Existing records | All 251 earlier ids kept with **identical** nutrient values, names and FDC ids (fixture `src/data/genericFoods.baseline.json` + test). 16 curated liquids gained `1 tbsp` portions; FNDDS "Guideline amount…" portions were dropped. Journal entries hold their own snapshot, so history is unaffected. New ids are `usda-<fdcId>` |
+| Values | Copied from USDA only. Nutrients USDA does not report stay absent (unknown), never 0. Per-mL foods are converted with the record's own cup/fl-oz density (or 1 g/mL, noted). Always shown as **estimated** generic values, micronutrients included |
+| Servings | Up to 5 USDA household portions per food. Every per-mL food also offers **1 tbsp** and **1 fl oz** (volume conversions of the same record). Half-and-half: 1 cup, 1 fl oz, ½ fl oz container, 1 tbsp (~20 kcal). Per-mL foods can now also be logged in tbsp/tsp (`measureUnits`) |
+| Search | Same offline matcher. Additions: aliases from rules (half & half / half-and-half, heavy (whipping) cream, scallions / green onions, garbanzo / chickpeas, hamburger meat → ground beef, protein bar, salad dressing, creamer…); exact name/alias bonus (+0.2); curated everyday foods +0.06; length bonus uses the name length; memoised normalisation (~15 ms/query over the whole library in tests); still 12 results |
+| Recognition | 10 of the 17 unmapped vocabulary labels now resolve: bread-pudding, chocolate-mousse, escargots, lobster-bisque, sashimi, spaghetti-bolognese, tuna-tartare, meatballs, sausage, brownie (catalogue rows, no model or vocabulary change). Still none: beet-salad, croque-madame, macarons, risotto, seaweed-salad, shrimp-and-grits, takoyaki — no FNDDS/SR record matches them closely enough |
+
+### Remaining coverage gaps
+
+- No branded foods (SR brands excluded; branded data is Open Food Facts' job via barcode).
+- The per-category cap trims rarer FNDDS dishes and regional variants; add specific ones to the catalogue by FDC id if users miss them.
+- SR Legacy is 2018 data and lacks vitamin D / added sugars for many foods (shown as unknown).
+- Some near-duplicates across datasets remain (e.g. "Onions, green, raw" and "Onions, spring or scallions, raw"; FNDDS and SR milks).
+- Non-US foods are thin (USDA scope).
+- Some SR names stay clunky ("Cheese, cheddar, sharp, sliced"); search finds them, but they read like database rows.
+
+### Validation
+
+- `npm run lint` clean; `npm test` **80 tests** (adds: size and range of the library; all 251 earlier ids and values preserved; unique FDC ids for bulk records and unique names; missing nutrients absent rather than zero; half-and-half tbsp/fl oz portions and energy per tbsp; per-mL foods always have a tbsp portion; category coverage; the 10 newly mapped labels; search relevance for the representative queries (Half-and-half, half & half, heavy cream, butter, cheddar, eggs, chicken thighs, ground beef, hamburger meat, coffee, olive oil, mayonnaise, rice, bread, broccoli, apples, protein bars, salad dressing, scallions, garbanzo beans, milk, chicken); exact-name ranking); `npm run build` passes, and the food chunk is in the service-worker precache (limit raised to 4 MB explicitly so it can never be dropped silently).
+- **Not verified:** search speed on a phone (first search parses ~1.8 MB once); browser UI with the larger library.
+
+### 1D-C owner acceptance test (phone)
+
+1. Open the app online once after updating (precaches the new library), then switch to airplane mode.
+2. Search "half and half", "half & half", "Half-and-half": **Cream, half and half** first. Pick it: servings include **1 tbsp** and **1 fl oz**; 1 tbsp ≈ 20 kcal.
+3. Search heavy cream, butter, cheddar, eggs, chicken thighs, ground beef (fat percentages listed), hamburger meat, coffee, olive oil, mayonnaise, rice, bread, broccoli, apples, protein bars, salad dressing, scallions: a sensible plain food is first.
+4. Log something you logged before: it still appears first.
+5. Point the camera at a brownie, meatballs or sashimi: the suggestion now has nutrients.
+
+---
+
+# Earlier: 1D-B (Complete Plate & Continuous Scanning)
 
 ## 1D-B summary
 
@@ -136,12 +175,12 @@ Everything from 1A–1C still works: camera scanner, barcode → Open Food Facts
 
 - Never write a nutrient as `0` unless it is knowably zero; recognition never supplies nutrients itself.
 - Canonical units only in storage (g, mL); convert in `domain/measurement.ts`.
-- New generic foods: add a row to `tools/data/generic-catalogue.mjs` with an FDC id, rebuild; never hand-edit `genericFoods.json`.
+- New generic foods: add a row to `tools/data/generic-catalogue.mjs` with an FDC id (or adjust the rules in `tools/data/usda-selection.mjs`), rebuild; never hand-edit `genericFoods.json`. Curated ids and values must stay stable (`genericFoods.baseline.json` test).
 - New recognition labels: edit `tools/recognition/vocabulary.mjs`, rebuild embeddings (needs the SigLIP 2 text tower, see the script header), commit both outputs.
 
 ## Known limitations
 
-- 17 vocabulary labels have no reliable USDA record (e.g. takoyaki, macarons, risotto, sashimi, brownie, meatballs, sausage): recognising them leaves nutrients unknown.
+- (1D-C: now 7) vocabulary labels have no reliable USDA record (beet-salad, croque-madame, macarons, risotto, seaweed-salad, shrimp-and-grits, takoyaki): recognising them leaves nutrients unknown.
 - Generic records are single representative foods (e.g. "Sandwich, NFS", "Burrito, NFS", milk 2 % as "Milk"); the user should pick the closest variant in search.
 - Recognition confidence is not calibrated; fusion weights and thresholds are untuned. Everyday-foods accuracy on mixed plates is lower than on single foods (single-label classifier; multi-food is 1D-B).
 - Both models together are ~164 MB on the device and two sessions in memory; older phones may only manage one (reported in Settings).

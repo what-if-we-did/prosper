@@ -55,6 +55,8 @@ export interface GenericFood {
   recipe: boolean
   /** Food-101 class this record serves for recognition. */
   f101?: string
+  /** Hand-curated everyday food: ranked a little ahead of the bulk USDA selection. */
+  common?: boolean
   /** `ml`: values are per 100 mL (drinks). Default per 100 g. */
   per?: 'g' | 'ml'
   per100g: Record<string, number>
@@ -187,7 +189,7 @@ export const localNutritionDb: NutritionDatabaseService = {
     const file = await loadGeneric()
     for (const [id, g] of Object.entries(file.foods)) {
       const score = matchScore(query, g.name, g.aliases)
-      if (score > 0) out.push({ food: genericRecord(id, g, file.source), score, origin: 'generic' })
+      if (score > 0) out.push({ food: genericRecord(id, g, file.source), score: score + (g.common ? 0.06 : 0), origin: 'generic' })
     }
     return out.sort((a, b) => b.score - a.score).slice(0, options.limit ?? 12)
   },

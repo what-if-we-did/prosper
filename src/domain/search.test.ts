@@ -15,6 +15,12 @@ describe('food name matching', () => {
     expect(matchScore('chicken brest', 'Chicken breast, roasted')).toBeGreaterThan(0)
     expect(matchScore('pizza', 'Banana')).toBe(0)
   })
+  it('treats half-and-half spellings alike and ranks exact names first', () => {
+    for (const q of ['half-and-half', 'half & half', 'Half and Half']) expect(normalise(q)).toEqual(['half', 'and', 'half'])
+    expect(matchScore('olive oil', 'Olive oil')).toBeGreaterThan(matchScore('olive oil', 'Olive oil spray, with garlic'))
+    expect(matchScore('salad dressing', 'Ranch dressing', ['salad dressing'])).toBeGreaterThan(matchScore('salad dressing', 'Salad dressing, coleslaw'))
+    expect(matchScore('hamburger meat', 'Ground beef, raw', ['hamburger meat'])).toBeGreaterThan(0)
+  })
   it('ranks the plain food above dishes that contain it', () => {
     expect(matchScore('apple', 'Apple')).toBeGreaterThan(matchScore('apple', 'Apple pie'))
     expect(matchScore('apple', 'Apple')).toBeGreaterThan(matchScore('apple', 'Pineapple'))

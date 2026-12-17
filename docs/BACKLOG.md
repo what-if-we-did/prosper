@@ -38,6 +38,20 @@ Prioritised.
 - [x] Meal review with editable portions, totals with completeness, atomic idempotent save, meal groups, edit/delete meal.
 - [x] Resumable meal draft (restart/update safe); grouped Today and Journal.
 
+## Done in 1D-C
+
+- [x] Generic food library 251 → 2,488 USDA foods (rule-based selection, traceable FDC ids, earlier records preserved).
+- [x] Tablespoon / fluid-ounce servings for liquids (half-and-half, creamers, milks); tbsp/tsp units for per-mL foods.
+- [x] Search aliases (half & half, heavy cream, scallions, garbanzo, hamburger meat…), exact-name and everyday-food ranking.
+- [x] USDA records for 10 of the 17 unmapped recognition labels.
+
+## Food library follow-ups
+
+- [ ] Remaining unmapped labels (beet-salad, croque-madame, macarons, risotto, seaweed-salad, shrimp-and-grits, takoyaki) if USDA adds records.
+- [ ] Merge near-duplicates across SR and FNDDS (green onions / scallions, milks); friendlier names for remaining SR rows.
+- [ ] Measure first-search parse time on a phone; split the library by category only if it is noticeable.
+- [ ] Add specific dishes users miss (per-category cap trims rare FNDDS dishes) by FDC id.
+
 ## Complete Plate follow-ups
 
 - [ ] Tune plate regions, the 20 % region threshold and the 45 % mixed-dish rule from owner photos.
@@ -73,7 +87,6 @@ Prioritised.
 - [ ] Optional themes: Botanical (current default), Golden Hour, Open Air, Higher Ground, Vivid, Coastal, Woodland, Midnight, Earth & Clay — accessible, consistent layout, understated.
 
 ## Other
-- [ ] USDA records for the 17 vocabulary labels without one (takoyaki, macarons, risotto, sashimi, brownie…), if reliable records exist.
 - [ ] Undo delete.
 - [ ] Tune label auto-capture (stillness ticks, 4-value threshold) and OCR preprocessing from real packaging.
 - [ ] Non-US label formats.

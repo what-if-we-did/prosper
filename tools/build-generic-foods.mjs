@@ -8,6 +8,10 @@
  *     were excluded). Carried over unchanged from the existing file so logged
  *     and future nutrition for these dishes stays identical; pass
  *     `--nutrilens <checkout>` to re-select them from NutriLens instead.
+ *  3. (1D-C) Everyday foods selected by rule from the same two datasets
+ *     (tools/data/usda-selection.mjs), ids `usda-<fdcId>`. Curated ids and
+ *     values never change; selected records that duplicate a curated food
+ *     are skipped.
  *  2. The curated catalogue in tools/data/generic-catalogue.mjs: each entry is
  *     one USDA FoodData Central record pinned by FDC id, read straight from the
  *     official CSV downloads (no AI-generated or edited values):
@@ -23,6 +27,7 @@ import { dirname, join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { CATALOGUE } from './data/generic-catalogue.mjs'
+import { aliasesFor, capFamilies, firstWord, sameFoodKey, selectFndds, selectSr } from './data/usda-selection.mjs'
 import { VOCABULARY } from './recognition/vocabulary.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -148,19 +153,29 @@ for (const [key, g] of Object.entries(carried)) {
   foods[v.id] = { ...g, f101, category: g.category ?? 'Dishes', dataset: 'FNDDS 2021–2023', origin: 'nutrilens' }
 }
 
-// ── Part 2: curated USDA records ────────────────────────────────────────────
+// ── Part 2: curated USDA records; Part 3: rule-based selection ─────────────
+const ML_PER_TBSP = 14.78676478125
+const foodRows = {}
+for (const ds of ['sr', 'fndds']) {
+  foodRows[ds] = []
+  await readCsv(join(datasetDir[ds], 'food.csv'), (r) => foodRows[ds].push(r))
+}
+const eaten = new Set(foodRows.fndds.flatMap((r) => [firstWord(r.description), ...r.description.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 3).map(firstWord)]))
+const selected = capFamilies(
+  [...selectFndds(foodRows.fndds, Number(arg('--per-category') ?? 13)), ...selectSr(foodRows.sr, eaten)],
+  Number(arg('--per-family') ?? 3),
+)
 const loaded = {}
-for (const ds of ['sr', 'fndds']) loaded[ds] = await loadDataset(ds, CATALOGUE.filter((c) => c[3] === ds).map((c) => c[4]))
+for (const ds of ['sr', 'fndds'])
+  loaded[ds] = await loadDataset(ds, [...CATALOGUE.filter((c) => c[3] === ds).map((c) => c[4]), ...selected.filter((c) => c.ds === ds).map((c) => c.fdcId)])
 
-for (const [id, name, category, ds, fdcId, aliases, opts = {}] of CATALOGUE) {
-  if (foods[id]) throw new Error(`duplicate food id ${id}`)
-  const rec = loaded[ds].get(String(fdcId))
-  const portions = rec.portions.sort((a, b) => a.seq - b.seq)
+function buildFood(rec, name, category, ds, fdcId, aliases, opts = {}) {
+  const portions = rec.portions.filter((p) => !/guideline amount/i.test(p.label)).sort((a, b) => a.seq - b.seq)
   let per100 = rec.nutrients
   let outPortions = portions.map((p) => ({ label: p.label, grams: round(p.grams) }))
   let note
+  const d = opts.per === 'ml' ? density(portions) : null
   if (opts.per === 'ml') {
-    const d = density(portions)
     if (d === null) note = 'density assumed 1 g/mL'
     const k = d ?? 1
     per100 = Object.fromEntries(Object.entries(per100).map(([key, v]) => [key, v * k]))
@@ -168,23 +183,54 @@ for (const [id, name, category, ds, fdcId, aliases, opts = {}] of CATALOGUE) {
   }
   const uniq = []
   for (const p of outPortions) if (!uniq.some((u) => u.label === p.label)) uniq.push(p)
-  foods[id] = {
+  const kept = uniq.slice(0, 5)
+  // Small measures for liquids (creamers, milk, syrups): a volume conversion, not a new value.
+  if (opts.per === 'ml') {
+    if (!kept.some((p) => /tbsp|tablespoon/i.test(p.label))) kept.push({ label: '1 tbsp', grams: round(ML_PER_TBSP) })
+    if (!kept.some((p) => /fl oz/i.test(p.label))) kept.push({ label: '1 fl oz', grams: round(ML_PER_FL_OZ) })
+  }
+  return {
     name,
-    aliases,
+    ...(aliases?.length ? { aliases } : {}),
     category,
     fdcId,
     dataset: datasetName[ds],
     description: rec.description,
     recipe: false,
+    ...(opts.common ? { common: true } : {}),
     ...(opts.f101 ? { f101: opts.f101 } : {}),
     ...(opts.form ? { form: opts.form } : {}),
     ...(opts.per === 'ml' ? { per: 'ml' } : {}),
     ...(note ? { note } : {}),
     per100g: Object.fromEntries(Object.entries(per100).map(([k, v]) => [k, round(v)])),
-    ...(rec.water !== null && opts.per === 'ml' ? { waterPer100: round(rec.water * (density(portions) ?? 1)) } : {}),
-    portions: uniq.slice(0, 5),
+    ...(rec.water !== null && opts.per === 'ml' ? { waterPer100: round(rec.water * (d ?? 1)) } : {}),
+    portions: kept,
   }
 }
+
+for (const [id, name, category, ds, fdcId, aliases, opts = {}] of CATALOGUE) {
+  if (foods[id]) throw new Error(`duplicate food id ${id}`)
+  foods[id] = buildFood(loaded[ds].get(String(fdcId)), name, category, ds, fdcId, aliases, { ...opts, common: true })
+}
+for (const f of Object.values(foods)) if (f.origin === 'nutrilens') f.common = true
+
+// Part 3: skip anything the curated list already covers (same record or same food).
+const usedIds = new Set(Object.values(foods).map((f) => f.fdcId).filter(Boolean))
+const usedKeys = new Set(Object.values(foods).flatMap((f) => [sameFoodKey(f.name), sameFoodKey(f.description ?? '')]))
+let added = 0
+for (const c of selected) {
+  const keyName = sameFoodKey(c.name)
+  const keyDesc = sameFoodKey(c.description)
+  if (usedIds.has(c.fdcId) || usedKeys.has(keyName) || usedKeys.has(keyDesc)) continue
+  const rec = loaded[c.ds].get(String(c.fdcId))
+  if (rec.nutrients.energy === undefined) continue
+  usedIds.add(c.fdcId)
+  usedKeys.add(keyName)
+  usedKeys.add(keyDesc)
+  foods[`usda-${c.fdcId}`] = buildFood(rec, c.name, c.category, c.ds, c.fdcId, aliasesFor(c.name), { per: c.per })
+  added++
+}
+console.log(`selected ${added} additional USDA foods`)
 
 const out = {
   source: 'USDA FoodData Central (SR Legacy 2018; FNDDS 2021–2023), public domain',
