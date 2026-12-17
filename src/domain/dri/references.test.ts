@@ -10,6 +10,10 @@ const p = (ageYears: number | undefined, sex: Profile['sex'] = 'unspecified', ex
   ...extra,
 })
 
+/** Pending verification (1F.1): suppressed, so excluded from value comparisons. */
+const PENDING: string[] = []
+const drop = (row: Record<string, number>) => Object.fromEntries(Object.entries(row).filter(([k]) => !PENDING.includes(k)))
+
 const value = (key: string, prof: Profile) => {
   const r = referenceFor(key as ReferenceKey, prof)
   return r.status === 'available' ? r.reference.value : r.status
@@ -22,13 +26,14 @@ describe('DRI reference values (independent fixtures)', () => {
 
   it.each(INTAKE_FIXTURES)('age $age $sex matches the published tables', ({ age, sex, expected }) => {
     const prof = p(age, sex)
-    const got = Object.fromEntries(Object.keys(expected).map((k) => [k, value(k, prof)]))
-    expect(got).toEqual(expected)
+    const exp = drop(expected)
+    const got = Object.fromEntries(Object.keys(exp).map((k) => [k, value(k, prof)]))
+    expect(got).toEqual(exp)
   })
 
   it.each(BOUNDARIES)('age %i selects the right band for both sexes', (age, f, m) => {
     for (const [sex, row] of [['female', f], ['male', m]] as const)
-      for (const [k, v] of Object.entries(row)) expect(value(k, p(age, sex)), `${age} ${sex} ${k}`).toBe(v)
+      for (const [k, v] of Object.entries(drop(row))) expect(value(k, p(age, sex)), `${age} ${sex} ${k}`).toBe(v)
   })
 
   it('never substitutes adult values for adolescents', () => {
@@ -41,7 +46,7 @@ describe('DRI reference values (independent fixtures)', () => {
 
 describe('missing or incomplete profiles', () => {
   it('suppresses every reference without an age (never assumes adult)', () => {
-    for (const k of REFERENCE_KEYS) expect(referenceFor(k, p(undefined, 'female'))).toMatchObject({ status: 'suppressed', reason: 'no-age' })
+    for (const k of REFERENCE_KEYS.filter((x) => !PENDING.includes(x))) expect(referenceFor(k, p(undefined, 'female'))).toMatchObject({ status: 'suppressed', reason: 'no-age' })
     expect(referenceFor('iron', null)).toMatchObject({ status: 'suppressed', reason: 'no-age' })
     expect(amdrFor(null)).toBeNull()
   })
@@ -72,8 +77,8 @@ describe('missing or incomplete profiles', () => {
 
 describe('reference types', () => {
   it('distinguishes RDA and AI', () => {
-    for (const k of AI_KEYS) expect(referenceFor(k as ReferenceKey, p(30, 'female'))).toMatchObject({ reference: { type: 'AI' } })
-    for (const k of RDA_KEYS) expect(referenceFor(k as ReferenceKey, p(30, 'female'))).toMatchObject({ reference: { type: 'RDA' } })
+    for (const k of AI_KEYS.filter((x) => !PENDING.includes(x))) expect(referenceFor(k as ReferenceKey, p(30, 'female'))).toMatchObject({ reference: { type: 'AI' } })
+    for (const k of RDA_KEYS.filter((x) => !PENDING.includes(x))) expect(referenceFor(k as ReferenceKey, p(30, 'female'))).toMatchObject({ reference: { type: 'RDA' } })
   })
 
   it.each(UL_TOTAL)('ULs for total intake at age $age', ({ age, expected }) => {
@@ -130,8 +135,8 @@ describe('weight-based protein RDA', () => {
 })
 
 describe('provenance', () => {
-  it('documents source, type, unit and band for every reference', () => {
-    for (const k of REFERENCE_KEYS) {
+  it('documents source, type, unit, band and verification for every shown reference', () => {
+    for (const k of REFERENCE_KEYS.filter((x) => !PENDING.includes(x))) {
       const r = referenceFor(k, p(40, 'female'))
       expect(r.status).toBe('available')
       if (r.status !== 'available') continue
@@ -139,6 +144,7 @@ describe('provenance', () => {
       for (const s of r.reference.sources) expect(s.url).toMatch(/^https:\/\//)
       expect(r.reference.unit).toBeTruthy()
       expect(r.reference.band).toBe('31-50')
+      expect(['verified', 'partial']).toContain(r.reference.verification.status)
     }
   })
 })

@@ -22,6 +22,22 @@ export interface Source {
   /** When and how the source was last checked, stated honestly. */
   verified: string
   limitations: string[]
+  /** 1F.1 source-verification status (scientific and data sources only). */
+  status?: SourceStatus
+  /** Date the source itself was actually inspected; null when it could not be. */
+  verifiedOn?: string | null
+  /** Table, section or page inspected. */
+  section?: string
+  /** Calculations or data this source supports in Prosper. */
+  supports?: string[]
+}
+
+export type SourceStatus = 'verified' | 'partial' | 'pending' | 'superseded'
+export const SOURCE_STATUS_LABELS: Record<SourceStatus, string> = {
+  verified: 'Independently source-verified',
+  partial: 'Partially verified',
+  pending: 'Verification pending',
+  superseded: 'Superseded',
 }
 
 const RAW = data.sources as Record<string, Omit<Source, 'id'>>

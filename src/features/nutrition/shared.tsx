@@ -27,7 +27,7 @@ export function TallyAmount({ t, system, average }: { t: Pick<Tally, 'amount' | 
 export function Meter({ amount, partial, reference, label }: { amount: number | null; partial: boolean; reference: NutrientReference; label: string }) {
   const ratio = amount === null ? 0 : amount / reference.value
   const pct = Math.round(ratio * 100)
-  const text = amount === null ? 'not recorded' : `${partial ? 'at least ' : ''}${pct}% of the ${reference.type}`
+  const text = amount === null ? 'not recorded' : `${partial ? 'at least ' : ''}${pct}% of the ${reference.approximate ?? reference.type}`
   return (
     <div className="meter" role="img" aria-label={`${label}: ${text}`}>
       <div className={partial ? 'meter__fill meter__fill--partial' : 'meter__fill'} style={{ width: `${Math.min(100, ratio * 100)}%` }} />
@@ -40,7 +40,7 @@ export function ReferenceText({ r, system, k }: { r: ReferenceResult; system: Me
   if (r.status === 'available')
     return (
       <span>
-        <abbr title={INTAKE_TYPE_LABELS[r.reference.type]}>{r.reference.type}</abbr> {fmt(k, r.reference.value, system)}
+        <abbr title={r.reference.approximate ? `Approximate: beverage portion of the ${INTAKE_TYPE_LABELS.AI} for total water` : INTAKE_TYPE_LABELS[r.reference.type]}>{r.reference.approximate ? '≈ AI' : r.reference.type}</abbr> {fmt(k, r.reference.value, system)}
       </span>
     )
   if (r.status === 'none') return <span>No reference value</span>
@@ -74,7 +74,9 @@ export function ReferenceContext({ profile }: { profile: Profile | null | undefi
         <summary>How to read these numbers</summary>
         <ul>
           <li>Amounts are what you recorded. "—" means not recorded; "≥" means some entries lack the value, so the real total is higher; "~" marks estimates from typical foods.</li>
-          <li>RDA and AI are planning references for healthy populations, not personal requirements. Being below one on a day — or even on average — doesn't mean a deficiency.</li>
+          <li>Recorded intake is what you logged, not a confirmed measure of everything you ate or drank.</li>
+          <li>RDA and AI are planning references for healthy populations, not personal requirements. Being below one on a day — or even on average — doesn't mean a deficiency, and being above an RDA doesn't mean too much.</li>
+          <li>A Tolerable Upper Intake Level is the highest usual intake unlikely to cause harm for most people; being under it doesn't guarantee safety for an individual, and day-to-day ups and downs are normal, not medical findings.</li>
           <li>Entry coverage shows how many logged items have data for a nutrient. It does not measure what you actually ate or absorbed.</li>
           <li>These references don't apply during pregnancy or breastfeeding, or with medical conditions that change nutritional needs. A doctor or registered dietitian can advise on individual needs.</li>
         </ul>
@@ -85,7 +87,7 @@ export function ReferenceContext({ profile }: { profile: Profile | null | undefi
 
 /** Energy share of protein, carbohydrate and fat with the AMDR ranges as text. */
 export function MacroShare({ share, profile }: { share: { protein: number; carbohydrate: number; fat: number; entries: number; of: number } | null; profile: Profile | null | undefined }) {
-  if (!share) return <p className="note">Energy split not available: no entry has energy, protein, carbohydrate and fat recorded.</p>
+  if (!share) return <p className="note">Not shown: an energy split is only meaningful when every entry has protein, carbohydrate and fat recorded.</p>
   const amdr = amdrFor(profile)
   const parts = [
     ['protein', 'Protein', share.protein],
@@ -113,7 +115,7 @@ export function MacroShare({ share, profile }: { share: { protein: number; carbo
         ))}
       </ul>
       <p className="note">
-        Share of energy from the {share.entries} of {share.of} entries with all three recorded.
+        Share of energy from protein, carbohydrate and fat across {share.entries} logged entries (alcohol not included).
       </p>
     </div>
   )

@@ -77,7 +77,19 @@ Because `unknown` has no amount, the type system prevents it being summed or dis
 - `nutritionReport.ts` — CSV for a period (summary, daily totals, entries).
 - UI: `features/nutrition/` (`NutritionPage`, `NutrientDetail`, `NutritionReport`, components in `shared.tsx`, hooks/helpers in `period.ts`), routes `/nutrition`, `/nutrition/n/:key`, `/nutrition/report`. Meters and SVG charts use `--color-chart-*` tokens and always carry text; print CSS in `global.css`.
 - `sources/registry.json` + `registry.ts` — central source registry (categories, role, link, version, last verified, limitations). `dri.json` names sources by id. UI: `features/settings/SourcesPage.tsx` (`/settings/sources`), and the About this reference panel in `NutrientDetail`.
-- Permanent rule for 1G/1H: any reference or guidance value goes in a versioned dataset with source, URL, date, population, type, unit and limitations, and is tested against independently transcribed fixtures.
+- 1F.1 verification files:
+  - `dri/verification.json` is the verification manifest. It must have the same `datasetVersion` as `dri.json`, or `references.ts` throws when it loads. It holds a status (verified / partial / pending / superseded) and evidence for each value.
+  - `references.ts` attaches a `verification` to each reference, UL and CDRR. It returns `suppressed: 'pending-verification'` for pending references and leaves out pending CDRR bands.
+  - `dri/nasem-fixtures.json` holds the NASEM DRI Summary Table cells, verbatim. `dri/nasem.test.ts` compares the engine with them.
+  - `dri/calculator-fixtures.json` holds raw USDA DRI Calculator output for 36 profiles. `dri/verification.test.ts` compares the engine with it.
+  - Registry entries carry `status`, `verifiedOn`, `section` and `supports`.
+- **Scientific acceptance gate (permanent, 1G/1H onward):** any reference or guidance value goes in a versioned dataset with its source, URL, table or section, date, population, type, unit and limitations, and needs:
+  - a manifest status;
+  - fixtures taken from the source or an official calculator;
+  - a deterministic calculation;
+  - attribution users can see.
+
+  A value without verification is not shown. See [SCIENTIFIC_VALIDATION.md](SCIENTIFIC_VALIDATION.md).
 
 ### Portions and recalculation — `foodReference.ts`, `entryDraft.ts`, `units.ts`
 

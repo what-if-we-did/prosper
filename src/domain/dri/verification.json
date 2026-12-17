@@ -1,0 +1,317 @@
+{
+  "datasetVersion": "1F.1",
+  "verifiedOn": "2026-12-17",
+  "statuses": {
+    "verified": "Independently source-verified: the source was inspected and every implemented value compared with it.",
+    "partial": "Partially verified: some values or aspects verified; the rest stated in the evidence.",
+    "pending": "Verification pending: not yet compared with an inspected authoritative source. Not shown to users as a comparison.",
+    "superseded": "Superseded: replaced by a later authoritative revision; kept only for history."
+  },
+  "nutrients": {
+    "vitaminA": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Vitamins\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Tolerable Upper Intake Levels, Vitamins\": every band matches. Footnote a: \"As preformed vitamin A only.\""
+      }
+    },
+    "vitaminC": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Vitamins\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Tolerable Upper Intake Levels, Vitamins\": every band matches. No footnote restricts the form, so it applies to total intake."
+      }
+    },
+    "vitaminD": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Vitamins\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Tolerable Upper Intake Levels, Vitamins\": every band matches. No footnote restricts the form, so it applies to total intake."
+      }
+    },
+    "vitaminE": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Vitamins\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Tolerable Upper Intake Levels, Vitamins\": every band matches. Footnote b: \"applies to any form of supplemental α-tocopherol\"; footnote c: synthetic forms from supplements, fortified foods or both."
+      }
+    },
+    "vitaminK": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Vitamins\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      }
+    },
+    "thiamin": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Vitamins\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      }
+    },
+    "riboflavin": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Vitamins\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      }
+    },
+    "niacin": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Vitamins\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Tolerable Upper Intake Levels, Vitamins\": every band matches. Footnote c: applies to synthetic forms from supplements, fortified foods or both. NIH ODS Niacin fact sheet (updated 2022-11-18), Table 3, gives the same values (20/30/35 mg, both sexes). The calculator's female values (D2) are a calculator error."
+      }
+    },
+    "pantothenicAcid": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Vitamins\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      }
+    },
+    "vitaminB6": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Vitamins\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Tolerable Upper Intake Levels, Vitamins\": every band matches. No footnote restricts the form, so it applies to total intake."
+      }
+    },
+    "biotin": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Vitamins\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      }
+    },
+    "folate": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Vitamins\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Tolerable Upper Intake Levels, Vitamins\": every band matches. Footnote c: applies to synthetic forms from supplements, fortified foods or both."
+      }
+    },
+    "vitaminB12": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Vitamins\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      }
+    },
+    "choline": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Vitamins\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Tolerable Upper Intake Levels, Vitamins\": every band matches. No footnote restricts the form, so it applies to total intake."
+      }
+    },
+    "calcium": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Elements\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Tolerable Upper Intake Levels, Elements\": every band matches. No footnote restricts the form, so it applies to total intake."
+      }
+    },
+    "copper": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Elements\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Tolerable Upper Intake Levels, Elements\": every band matches. No footnote restricts the form, so it applies to total intake."
+      }
+    },
+    "iodine": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Elements\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Tolerable Upper Intake Levels, Elements\": every band matches. No footnote restricts the form, so it applies to total intake."
+      }
+    },
+    "iron": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Elements\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Tolerable Upper Intake Levels, Elements\": every band matches. No footnote restricts the form, so it applies to total intake."
+      }
+    },
+    "magnesium": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Elements\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Tolerable Upper Intake Levels, Elements\": every band matches. Footnote b: \"represent intake from a pharmacological agent only and do not include intake from food and water.\""
+      }
+    },
+    "manganese": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Elements\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Tolerable Upper Intake Levels, Elements\": every band matches. No footnote restricts the form, so it applies to total intake."
+      }
+    },
+    "phosphorus": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Elements\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Tolerable Upper Intake Levels, Elements\": every band matches. No footnote restricts the form, so it applies to total intake."
+      }
+    },
+    "potassium": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Elements\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      }
+    },
+    "selenium": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Elements\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Tolerable Upper Intake Levels, Elements\": every band matches. No footnote restricts the form, so it applies to total intake."
+      }
+    },
+    "sodium": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Elements\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      },
+      "cdrr": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Chronic Disease Risk Reduction Intakes\": 9–13 y 1,800 mg; 14–18 y and ≥19 y 2,300 mg. Same in the 2019 report itself, Table S-2 (doi:10.17226/25353), which also lists the sodium UL as ND. The USDA calculator's 2,200 mg for 9–13 (D3) is a calculator error. The 2,200 mg the calculator shows is the superseded 2005 sodium UL for ages 9–13 (IOM 2005 Summary, Table S-4, p. 13)."
+      }
+    },
+    "zinc": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Elements\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      },
+      "ul": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Tolerable Upper Intake Levels, Elements\": every band matches. No footnote restricts the form, so it applies to total intake."
+      }
+    },
+    "protein": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Total Water and Macronutrients\": tabulated g/day at reference body weight (footnote b) matches every band and sex."
+      },
+      "perKg": {
+        "status": "verified",
+        "evidence": "Calculator output equals g/kg × entered weight in every profile, including 0.95 g/kg (9–13: 30 kg→29 g, 45 kg→43 g), 0.85 g/kg (14–18: 80 kg→68 g) and 0.8 g/kg (adults: 120 kg→96 g). Calculator footnote: protein value is the RDA."
+      }
+    },
+    "carbohydrate": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Total Water and Macronutrients\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      }
+    },
+    "fiber": {
+      "intake": {
+        "status": "verified",
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Recommended Dietary Allowances and Adequate Intakes, Total Water and Macronutrients\": every band and sex matches (nasem-fixtures.json, nasem.test.ts). Also matches the USDA DRI Calculator (36 profiles, calculator-fixtures.json)."
+      }
+    },
+    "fluids": {
+      "intake": {
+        "status": "verified",
+        "evidence": "IOM 2005 Water report (doi:10.17226/10925), Summary, Table S-2 (pp. 6–7), AI columns \"From Beverages\" (including drinking water): male 1.8/2.6/3.0 L and female 1.6/1.8/2.2 L for 9–13, 14–18 and 19+ y. All six match. Retrieved through ChatGPT-assisted verification by the project owner: Summary text pasted and an independent transcription supplied; Chapter 4 pp. 143–144 was cited as supporting text but not inspected by this build. The formal AI is for total water (2.4/3.3/3.7 and 2.1/2.3/2.7 L, which also match the NASEM Summary Tables). Prosper therefore labels its beverage comparison as approximate."
+      }
+    }
+  },
+  "amdr": {
+    "status": "verified",
+    "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Acceptable Macronutrient Distribution Ranges\": fat 25–35 / 20–35, carbohydrate 45–65, protein 10–30 / 10–35 (4–18 y / adults). Also matches the calculator footnotes."
+  },
+  "unitsAndForms": {
+    "status": "verified",
+    "evidence": "21 CFR 101.9(c)(8)(iv) (edition 2025-04-01): vitamin A mcg RAE, vitamin E mg α-tocopherol, vitamin D mcg, folate mcg DFE with folic acid declared separately in mcg, niacin mg NE (1 mg NE = 1 mg niacin), copper and manganese mg. NASEM table footnotes: vitamin A as RAE, vitamin E as α-tocopherol, folate as DFE. FoodData Central nutrient.csv: 1106 RAE, 1190 DFE, 1109 α-tocopherol, 1114 vitamin D µg, 1185 phylloquinone, 1167 preformed niacin, 1170, 1176, 1101."
+  },
+  "notInspected": [
+    "Individual NASEM reports other than the 2019 Sodium and Potassium report and the 2005 Water report Summary (nationalacademies.org refused automated access); their values are covered by the Summary Tables.",
+    "NIH ODS fact sheets other than niacin (ods.od.nih.gov: HTTP 403); not material."
+  ],
+  "sourcesInspected": [
+    {
+      "id": "nasem-tables",
+      "what": "NCBI Bookshelf NBK545442 page, saved copy supplied by the project owner on 2026-12-17",
+      "tables": [
+        "RDA/AI Vitamins",
+        "RDA/AI Elements",
+        "RDA/AI Total Water and Macronutrients",
+        "AMDR",
+        "Chronic Disease Risk Reduction Intakes",
+        "UL Vitamins",
+        "UL Elements"
+      ]
+    },
+    {
+      "id": "nasem-tables",
+      "what": "Prepublication PDF \"RDA and AI Values: Total Water and Macronutrients\" + AMDR, supplied by the project owner; identical values"
+    },
+    {
+      "id": "nasem-2019",
+      "what": "Full report PDF (doi:10.17226/25353), Table S-1, Table S-2, Appendix J"
+    },
+    {
+      "id": "ods",
+      "what": "Niacin Health Professional Fact Sheet PDF (updated 2022-11-18), Tables 1 and 3"
+    },
+    {
+      "id": "fda-labeling",
+      "what": "21 CFR 101.9, edition 2025-04-01 (saved copy), paragraph (c)(8)(iv) and footnotes 2–7"
+    },
+    {
+      "id": "usda-dri-calculator",
+      "what": "Live calculator output, 36 profiles, and nutrient footnotes"
+    },
+    {
+      "id": "usda-fdc",
+      "what": "nutrient.csv from the pinned downloads"
+    },
+    {
+      "id": "nasem-2005-water",
+      "what": "Summary chapter pp. 1–20 (Tables S-1 to S-4): text and an independent transcription supplied by the project owner through ChatGPT-assisted verification. Chapter 4 pp. 143–144 cited by the owner, not inspected by this build."
+    }
+  ]
+}

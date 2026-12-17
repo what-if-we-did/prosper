@@ -1,4 +1,9 @@
 /**
+ * 1F.1 note: these 1F fixtures were written from the same knowledge as the
+ * dataset, so they only check transcription consistency. Independent expected
+ * values are in `calculator-fixtures.json` (USDA DRI Calculator output),
+ * tested in `verification.test.ts`.
+ *
  * Expected-value fixtures for the reference engine, transcribed by hand,
  * profile by profile, from the published DRI summary tables (National
  * Academies; NIH ODS fact-sheet tables). They are written independently of

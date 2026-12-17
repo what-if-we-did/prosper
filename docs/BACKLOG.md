@@ -51,9 +51,15 @@ Prioritised.
 - [x] Pantothenic acid, biotin, manganese (catalogue, USDA, label, OFF); folic acid no longer read as folate.
 - [x] Form-aware, completeness-aware aggregation; Nutrition tab (Day/Week/Month), nutrient detail, report (print/PDF, CSV).
 
+## 1F.1 — Scientific verification
+
+- [x] USDA DRI Calculator comparison (36 profiles); UL applicability; manifest; status shown in the app; corrections C1–C7 (SCIENTIFIC_VALIDATION.md).
+- [x] NASEM DRI Summary Tables (copies supplied by the owner): every intake, UL, CDRR and AMDR value matches; carbohydrate, fiber and the 9–13 sodium CDRR shown again; D2 and D3 resolved as calculator errors; 21 CFR 101.9 units verified.
+- [x] Beverage AI verified (IOM 2005 Table S-2) and labelled as an approximate beverage reference.
+- [ ] Optional: the other ODS fact sheets (not material).
+
 ## Nutrition follow-ups
 
-- [ ] Owner/reviewer spot-check of fixture profiles against the USDA DRI calculator; record results in NUTRITION_SCIENCE.md.
 - [ ] Professional review by a registered dietitian before describing outputs to others as reviewed.
 - [ ] Pregnancy/lactation and ages 4–8 references (needs a profile field and separate DRI rows) — only if requested.
 - [ ] Optional vegetarian iron note driven by dietary preference (text only; no ×1.8 value without review).
@@ -95,13 +101,9 @@ Prioritised.
 - [ ] Week strip or month dots in the journal calendar (native date input today).
 - [ ] Future themes: Higher Ground, Vivid, Coastal, Woodland, Midnight, Earth & Clay, seasonal collections.
 
-## Next — 1F Personalized Nutrition Awareness (owner-approved)
-
-- [ ] Personalized reference values from age and relevant profile information.
-- [ ] Macro and micronutrient analysis; daily, weekly and monthly reporting; data completeness indicators.
-- [ ] Age-appropriate guidance without restrictive targets for adolescents.
-
 ## 1G — Athletic Fueling (owner-approved)
+
+- Every item must pass the scientific acceptance gate (SCIENTIFIC_VALIDATION.md); this also applies to 1H.
 
 - [ ] Optional practice, competition and recovery context.
 - [ ] Athletic nutritional guidance without duplicating WHOOP functionality.

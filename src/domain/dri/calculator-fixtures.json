@@ -1,0 +1,4266 @@
+{
+ "source": "usda-dri-calculator",
+ "url": "https://www.nal.usda.gov/human-nutrition-and-food-safety/dri-calculator",
+ "retrieved": "2026-12-17",
+ "method": "Each synthetic profile was submitted to the USDA DRI Calculator for Healthcare Professionals (metric units, activity 'Low Active', not pregnant or breastfeeding). The values below are the calculator's own output strings, copied verbatim by a parser; they were not produced by Prosper. The calculator states its values are 'used with permission from' IOM 2006 (Essential Guide), IOM 2011 (Calcium and Vitamin D), NASEM 2019 (Sodium and Potassium) and NASEM 2023 (Energy).",
+ "profiles": {
+  "f11-36": {
+   "inputs": {
+    "Sex": "Female",
+    "Age": "11 years",
+    "Height": "145 cm",
+    "Weight": "36 kg",
+    "Activity level": "Low Active"
+   },
+   "macro": {
+    "carbohydrate": "210 - 304 grams",
+    "fiber": "26 grams",
+    "protein": "34 grams",
+    "fat": "52 - 73 grams",
+    "totalWater": "2.1 liters (about 9 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "600 mcg",
+     "ul": "1,700 mcg"
+    },
+    "vitaminC": {
+     "rec": "45 mg",
+     "ul": "1,200 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1 mg",
+     "ul": "60 mg"
+    },
+    "vitaminE": {
+     "rec": "11 mg",
+     "ul": "600 mg"
+    },
+    "vitaminK": {
+     "rec": "60 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "0.9 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "1.8 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "0.9 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "300 mcg",
+     "ul": "600 mcg"
+    },
+    "niacin": {
+     "rec": "12 mg",
+     "ul": "35 mg"
+    },
+    "choline": {
+     "rec": "0.375 g",
+     "ul": "2 g"
+    },
+    "pantothenicAcid": {
+     "rec": "4 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "20 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,300 mg",
+     "ul": "3,000 mg"
+    },
+    "copper": {
+     "rec": "700 mcg",
+     "ul": "5,000 mcg"
+    },
+    "iodine": {
+     "rec": "120 mcg",
+     "ul": "600 mcg"
+    },
+    "iron": {
+     "rec": "8 mg",
+     "ul": "40 mg"
+    },
+    "magnesium": {
+     "rec": "240 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "1.6 mg",
+     "ul": "6 mg"
+    },
+    "phosphorus": {
+     "rec": "1.25 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "2,300 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "40 mcg",
+     "ul": "280 mcg"
+    },
+    "sodium": {
+     "rec": "1,200 mg",
+     "ul": "2,200 mg"
+    },
+    "zinc": {
+     "rec": "8 mg",
+     "ul": "23 mg"
+    }
+   }
+  },
+  "f13-45": {
+   "inputs": {
+    "Sex": "Female",
+    "Age": "13 years",
+    "Height": "157 cm",
+    "Weight": "45 kg",
+    "Activity level": "Low Active"
+   },
+   "macro": {
+    "carbohydrate": "237 - 343 grams",
+    "fiber": "30 grams",
+    "protein": "43 grams",
+    "fat": "59 - 82 grams",
+    "totalWater": "2.1 liters (about 9 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "600 mcg",
+     "ul": "1,700 mcg"
+    },
+    "vitaminC": {
+     "rec": "45 mg",
+     "ul": "1,200 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1 mg",
+     "ul": "60 mg"
+    },
+    "vitaminE": {
+     "rec": "11 mg",
+     "ul": "600 mg"
+    },
+    "vitaminK": {
+     "rec": "60 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "0.9 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "1.8 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "0.9 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "300 mcg",
+     "ul": "600 mcg"
+    },
+    "niacin": {
+     "rec": "12 mg",
+     "ul": "35 mg"
+    },
+    "choline": {
+     "rec": "0.375 g",
+     "ul": "2 g"
+    },
+    "pantothenicAcid": {
+     "rec": "4 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "20 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,300 mg",
+     "ul": "3,000 mg"
+    },
+    "copper": {
+     "rec": "700 mcg",
+     "ul": "5,000 mcg"
+    },
+    "iodine": {
+     "rec": "120 mcg",
+     "ul": "600 mcg"
+    },
+    "iron": {
+     "rec": "8 mg",
+     "ul": "40 mg"
+    },
+    "magnesium": {
+     "rec": "240 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "1.6 mg",
+     "ul": "6 mg"
+    },
+    "phosphorus": {
+     "rec": "1.25 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "2,300 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "40 mcg",
+     "ul": "280 mcg"
+    },
+    "sodium": {
+     "rec": "1,200 mg",
+     "ul": "2,200 mg"
+    },
+    "zinc": {
+     "rec": "8 mg",
+     "ul": "23 mg"
+    }
+   }
+  },
+  "f14-48": {
+   "inputs": {
+    "Sex": "Female",
+    "Age": "14 years",
+    "Height": "160 cm",
+    "Weight": "48 kg",
+    "Activity level": "Low Active",
+    "Pregnancy/Breastfeeding status": "Not Pregnant or Breastfeeding"
+   },
+   "macro": {
+    "carbohydrate": "243 - 351 grams",
+    "fiber": "30 grams",
+    "protein": "41 grams",
+    "fat": "60 - 84 grams",
+    "totalWater": "2.3 liters (about 10 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "700 mcg",
+     "ul": "2,800 mcg"
+    },
+    "vitaminC": {
+     "rec": "65 mg",
+     "ul": "1,800 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.2 mg",
+     "ul": "80 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "800 mg"
+    },
+    "vitaminK": {
+     "rec": "75 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "800 mcg"
+    },
+    "niacin": {
+     "rec": "14 mg",
+     "ul": "35 mg"
+    },
+    "choline": {
+     "rec": "0.4 g",
+     "ul": "3 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "25 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,300 mg",
+     "ul": "3,000 mg"
+    },
+    "copper": {
+     "rec": "890 mcg",
+     "ul": "8,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "900 mcg"
+    },
+    "iron": {
+     "rec": "15 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "360 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "1.6 mg",
+     "ul": "9 mg"
+    },
+    "phosphorus": {
+     "rec": "1.25 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "2,300 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "9 mg",
+     "ul": "34 mg"
+    }
+   }
+  },
+  "f16-55": {
+   "inputs": {
+    "Sex": "Female",
+    "Age": "16 years",
+    "Height": "165 cm",
+    "Weight": "55 kg",
+    "Activity level": "Low Active",
+    "Pregnancy/Breastfeeding status": "Not Pregnant or Breastfeeding"
+   },
+   "macro": {
+    "carbohydrate": "257 - 371 grams",
+    "fiber": "32 grams",
+    "protein": "47 grams",
+    "fat": "63 - 89 grams",
+    "totalWater": "2.3 liters (about 10 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "700 mcg",
+     "ul": "2,800 mcg"
+    },
+    "vitaminC": {
+     "rec": "65 mg",
+     "ul": "1,800 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.2 mg",
+     "ul": "80 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "800 mg"
+    },
+    "vitaminK": {
+     "rec": "75 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "800 mcg"
+    },
+    "niacin": {
+     "rec": "14 mg",
+     "ul": "35 mg"
+    },
+    "choline": {
+     "rec": "0.4 g",
+     "ul": "3 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "25 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,300 mg",
+     "ul": "3,000 mg"
+    },
+    "copper": {
+     "rec": "890 mcg",
+     "ul": "8,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "900 mcg"
+    },
+    "iron": {
+     "rec": "15 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "360 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "1.6 mg",
+     "ul": "9 mg"
+    },
+    "phosphorus": {
+     "rec": "1.25 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "2,300 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "9 mg",
+     "ul": "34 mg"
+    }
+   }
+  },
+  "f16-80": {
+   "inputs": {
+    "Sex": "Female",
+    "Age": "16 years",
+    "Height": "165 cm",
+    "Weight": "80 kg",
+    "Activity level": "Low Active",
+    "Pregnancy/Breastfeeding status": "Not Pregnant or Breastfeeding"
+   },
+   "macro": {
+    "carbohydrate": "298 - 431 grams",
+    "fiber": "37 grams",
+    "protein": "68 grams",
+    "fat": "74 - 103 grams",
+    "totalWater": "2.3 liters (about 10 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "700 mcg",
+     "ul": "2,800 mcg"
+    },
+    "vitaminC": {
+     "rec": "65 mg",
+     "ul": "1,800 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.2 mg",
+     "ul": "80 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "800 mg"
+    },
+    "vitaminK": {
+     "rec": "75 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "800 mcg"
+    },
+    "niacin": {
+     "rec": "14 mg",
+     "ul": "35 mg"
+    },
+    "choline": {
+     "rec": "0.4 g",
+     "ul": "3 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "25 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,300 mg",
+     "ul": "3,000 mg"
+    },
+    "copper": {
+     "rec": "890 mcg",
+     "ul": "8,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "900 mcg"
+    },
+    "iron": {
+     "rec": "15 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "360 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "1.6 mg",
+     "ul": "9 mg"
+    },
+    "phosphorus": {
+     "rec": "1.25 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "2,300 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "9 mg",
+     "ul": "34 mg"
+    }
+   }
+  },
+  "f18-57": {
+   "inputs": {
+    "Sex": "Female",
+    "Age": "18 years",
+    "Height": "164 cm",
+    "Weight": "57 kg",
+    "Activity level": "Low Active",
+    "Pregnancy/Breastfeeding status": "Not Pregnant or Breastfeeding"
+   },
+   "macro": {
+    "carbohydrate": "254 - 367 grams",
+    "fiber": "32 grams",
+    "protein": "48 grams",
+    "fat": "63 - 88 grams",
+    "totalWater": "2.3 liters (about 10 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "700 mcg",
+     "ul": "2,800 mcg"
+    },
+    "vitaminC": {
+     "rec": "65 mg",
+     "ul": "1,800 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.2 mg",
+     "ul": "80 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "800 mg"
+    },
+    "vitaminK": {
+     "rec": "75 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "800 mcg"
+    },
+    "niacin": {
+     "rec": "14 mg",
+     "ul": "35 mg"
+    },
+    "choline": {
+     "rec": "0.4 g",
+     "ul": "3 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "25 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,300 mg",
+     "ul": "3,000 mg"
+    },
+    "copper": {
+     "rec": "890 mcg",
+     "ul": "8,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "900 mcg"
+    },
+    "iron": {
+     "rec": "15 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "360 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "1.6 mg",
+     "ul": "9 mg"
+    },
+    "phosphorus": {
+     "rec": "1.25 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "2,300 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "9 mg",
+     "ul": "34 mg"
+    }
+   }
+  },
+  "f19-58": {
+   "inputs": {
+    "Sex": "Female",
+    "Age": "19 years",
+    "Height": "164 cm",
+    "Weight": "58 kg",
+    "Activity level": "Low Active",
+    "Pregnancy/Breastfeeding status": "Not Pregnant or Breastfeeding"
+   },
+   "macro": {
+    "carbohydrate": "251 - 362 grams",
+    "fiber": "31 grams",
+    "protein": "46 grams",
+    "fat": "50 - 87 grams",
+    "totalWater": "2.7 liters (about 11 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "700 mcg",
+     "ul": "3,000 mcg"
+    },
+    "vitaminC": {
+     "rec": "75 mg",
+     "ul": "2,000 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.3 mg",
+     "ul": "100 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "1,000 mg"
+    },
+    "vitaminK": {
+     "rec": "90 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1.1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1.1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "1,000 mcg"
+    },
+    "niacin": {
+     "rec": "14 mg",
+     "ul": "20 mg"
+    },
+    "choline": {
+     "rec": "0.425 g",
+     "ul": "3.5 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "30 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,000 mg",
+     "ul": "2,500 mg"
+    },
+    "copper": {
+     "rec": "900 mcg",
+     "ul": "10,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "1,100 mcg"
+    },
+    "iron": {
+     "rec": "18 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "310 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "1.8 mg",
+     "ul": "11 mg"
+    },
+    "phosphorus": {
+     "rec": "0.7 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "2,600 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "8 mg",
+     "ul": "40 mg"
+    }
+   }
+  },
+  "f25-57": {
+   "inputs": {
+    "Sex": "Female",
+    "Age": "25 years",
+    "Height": "163 cm",
+    "Weight": "57 kg",
+    "Activity level": "Low Active",
+    "Pregnancy/Breastfeeding status": "Not Pregnant or Breastfeeding"
+   },
+   "macro": {
+    "carbohydrate": "244 - 352 grams",
+    "fiber": "30 grams",
+    "protein": "46 grams",
+    "fat": "48 - 84 grams",
+    "totalWater": "2.7 liters (about 11 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "700 mcg",
+     "ul": "3,000 mcg"
+    },
+    "vitaminC": {
+     "rec": "75 mg",
+     "ul": "2,000 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.3 mg",
+     "ul": "100 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "1,000 mg"
+    },
+    "vitaminK": {
+     "rec": "90 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1.1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1.1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "1,000 mcg"
+    },
+    "niacin": {
+     "rec": "14 mg",
+     "ul": "20 mg"
+    },
+    "choline": {
+     "rec": "0.425 g",
+     "ul": "3.5 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "30 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,000 mg",
+     "ul": "2,500 mg"
+    },
+    "copper": {
+     "rec": "900 mcg",
+     "ul": "10,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "1,100 mcg"
+    },
+    "iron": {
+     "rec": "18 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "310 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "1.8 mg",
+     "ul": "11 mg"
+    },
+    "phosphorus": {
+     "rec": "0.7 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "2,600 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "8 mg",
+     "ul": "40 mg"
+    }
+   }
+  },
+  "f30-57": {
+   "inputs": {
+    "Sex": "Female",
+    "Age": "30 years",
+    "Height": "163 cm",
+    "Weight": "57 kg",
+    "Activity level": "Low Active",
+    "Pregnancy/Breastfeeding status": "Not Pregnant or Breastfeeding"
+   },
+   "macro": {
+    "carbohydrate": "240 - 347 grams",
+    "fiber": "30 grams",
+    "protein": "46 grams",
+    "fat": "47 - 83 grams",
+    "totalWater": "2.7 liters (about 11 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "700 mcg",
+     "ul": "3,000 mcg"
+    },
+    "vitaminC": {
+     "rec": "75 mg",
+     "ul": "2,000 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.3 mg",
+     "ul": "100 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "1,000 mg"
+    },
+    "vitaminK": {
+     "rec": "90 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1.1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1.1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "1,000 mcg"
+    },
+    "niacin": {
+     "rec": "14 mg",
+     "ul": "20 mg"
+    },
+    "choline": {
+     "rec": "0.425 g",
+     "ul": "3.5 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "30 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,000 mg",
+     "ul": "2,500 mg"
+    },
+    "copper": {
+     "rec": "900 mcg",
+     "ul": "10,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "1,100 mcg"
+    },
+    "iron": {
+     "rec": "18 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "310 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "1.8 mg",
+     "ul": "11 mg"
+    },
+    "phosphorus": {
+     "rec": "0.7 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "2,600 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "8 mg",
+     "ul": "40 mg"
+    }
+   }
+  },
+  "f31-57": {
+   "inputs": {
+    "Sex": "Female",
+    "Age": "31 years",
+    "Height": "163 cm",
+    "Weight": "57 kg",
+    "Activity level": "Low Active",
+    "Pregnancy/Breastfeeding status": "Not Pregnant or Breastfeeding"
+   },
+   "macro": {
+    "carbohydrate": "239 - 345 grams",
+    "fiber": "30 grams",
+    "protein": "46 grams",
+    "fat": "47 - 83 grams",
+    "totalWater": "2.7 liters (about 11 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "700 mcg",
+     "ul": "3,000 mcg"
+    },
+    "vitaminC": {
+     "rec": "75 mg",
+     "ul": "2,000 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.3 mg",
+     "ul": "100 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "1,000 mg"
+    },
+    "vitaminK": {
+     "rec": "90 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1.1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1.1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "1,000 mcg"
+    },
+    "niacin": {
+     "rec": "14 mg",
+     "ul": "30 mg"
+    },
+    "choline": {
+     "rec": "0.425 g",
+     "ul": "3.5 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "30 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,000 mg",
+     "ul": "2,500 mg"
+    },
+    "copper": {
+     "rec": "900 mcg",
+     "ul": "10,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "1,100 mcg"
+    },
+    "iron": {
+     "rec": "18 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "320 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "1.8 mg",
+     "ul": "11 mg"
+    },
+    "phosphorus": {
+     "rec": "0.7 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "2,600 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "8 mg",
+     "ul": "40 mg"
+    }
+   }
+  },
+  "f40-57": {
+   "inputs": {
+    "Sex": "Female",
+    "Age": "40 years",
+    "Height": "163 cm",
+    "Weight": "57 kg",
+    "Activity level": "Low Active",
+    "Pregnancy/Breastfeeding status": "Not Pregnant or Breastfeeding"
+   },
+   "macro": {
+    "carbohydrate": "232 - 335 grams",
+    "fiber": "29 grams",
+    "protein": "46 grams",
+    "fat": "46 - 80 grams",
+    "totalWater": "2.7 liters (about 11 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "700 mcg",
+     "ul": "3,000 mcg"
+    },
+    "vitaminC": {
+     "rec": "75 mg",
+     "ul": "2,000 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.3 mg",
+     "ul": "100 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "1,000 mg"
+    },
+    "vitaminK": {
+     "rec": "90 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1.1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1.1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "1,000 mcg"
+    },
+    "niacin": {
+     "rec": "14 mg",
+     "ul": "30 mg"
+    },
+    "choline": {
+     "rec": "0.425 g",
+     "ul": "3.5 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "30 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,000 mg",
+     "ul": "2,500 mg"
+    },
+    "copper": {
+     "rec": "900 mcg",
+     "ul": "10,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "1,100 mcg"
+    },
+    "iron": {
+     "rec": "18 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "320 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "1.8 mg",
+     "ul": "11 mg"
+    },
+    "phosphorus": {
+     "rec": "0.7 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "2,600 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "8 mg",
+     "ul": "40 mg"
+    }
+   }
+  },
+  "f50-57": {
+   "inputs": {
+    "Sex": "Female",
+    "Age": "50 years",
+    "Height": "163 cm",
+    "Weight": "57 kg",
+    "Activity level": "Low Active",
+    "Pregnancy/Breastfeeding status": "Not Pregnant or Breastfeeding"
+   },
+   "macro": {
+    "carbohydrate": "224 - 324 grams",
+    "fiber": "28 grams",
+    "protein": "46 grams",
+    "fat": "44 - 78 grams",
+    "totalWater": "2.7 liters (about 11 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "700 mcg",
+     "ul": "3,000 mcg"
+    },
+    "vitaminC": {
+     "rec": "75 mg",
+     "ul": "2,000 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.3 mg",
+     "ul": "100 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "1,000 mg"
+    },
+    "vitaminK": {
+     "rec": "90 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1.1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1.1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "1,000 mcg"
+    },
+    "niacin": {
+     "rec": "14 mg",
+     "ul": "30 mg"
+    },
+    "choline": {
+     "rec": "0.425 g",
+     "ul": "3.5 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "30 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,000 mg",
+     "ul": "2,500 mg"
+    },
+    "copper": {
+     "rec": "900 mcg",
+     "ul": "10,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "1,100 mcg"
+    },
+    "iron": {
+     "rec": "18 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "320 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "1.8 mg",
+     "ul": "11 mg"
+    },
+    "phosphorus": {
+     "rec": "0.7 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "2,600 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "8 mg",
+     "ul": "40 mg"
+    }
+   }
+  },
+  "f51-57": {
+   "inputs": {
+    "Sex": "Female",
+    "Age": "51 years",
+    "Height": "163 cm",
+    "Weight": "57 kg",
+    "Activity level": "Low Active"
+   },
+   "macro": {
+    "carbohydrate": "223 - 323 grams",
+    "fiber": "28 grams",
+    "protein": "46 grams",
+    "fat": "44 - 77 grams",
+    "totalWater": "2.7 liters (about 11 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "700 mcg",
+     "ul": "3,000 mcg"
+    },
+    "vitaminC": {
+     "rec": "75 mg",
+     "ul": "2,000 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.5 mg",
+     "ul": "100 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "1,000 mg"
+    },
+    "vitaminK": {
+     "rec": "90 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1.1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1.1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "1,000 mcg"
+    },
+    "niacin": {
+     "rec": "14 mg",
+     "ul": "35 mg"
+    },
+    "choline": {
+     "rec": "0.425 g",
+     "ul": "3.5 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "30 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,200 mg",
+     "ul": "2,000 mg"
+    },
+    "copper": {
+     "rec": "900 mcg",
+     "ul": "10,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "1,100 mcg"
+    },
+    "iron": {
+     "rec": "8 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "320 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "1.8 mg",
+     "ul": "11 mg"
+    },
+    "phosphorus": {
+     "rec": "0.7 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "2,600 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "8 mg",
+     "ul": "40 mg"
+    }
+   }
+  },
+  "f60-57": {
+   "inputs": {
+    "Sex": "Female",
+    "Age": "60 years",
+    "Height": "163 cm",
+    "Weight": "57 kg",
+    "Activity level": "Low Active"
+   },
+   "macro": {
+    "carbohydrate": "216 - 312 grams",
+    "fiber": "27 grams",
+    "protein": "46 grams",
+    "fat": "43 - 75 grams",
+    "totalWater": "2.7 liters (about 11 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "700 mcg",
+     "ul": "3,000 mcg"
+    },
+    "vitaminC": {
+     "rec": "75 mg",
+     "ul": "2,000 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.5 mg",
+     "ul": "100 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "1,000 mg"
+    },
+    "vitaminK": {
+     "rec": "90 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1.1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1.1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "1,000 mcg"
+    },
+    "niacin": {
+     "rec": "14 mg",
+     "ul": "35 mg"
+    },
+    "choline": {
+     "rec": "0.425 g",
+     "ul": "3.5 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "30 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,200 mg",
+     "ul": "2,000 mg"
+    },
+    "copper": {
+     "rec": "900 mcg",
+     "ul": "10,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "1,100 mcg"
+    },
+    "iron": {
+     "rec": "8 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "320 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "1.8 mg",
+     "ul": "11 mg"
+    },
+    "phosphorus": {
+     "rec": "0.7 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "2,600 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "8 mg",
+     "ul": "40 mg"
+    }
+   }
+  },
+  "f70-57": {
+   "inputs": {
+    "Sex": "Female",
+    "Age": "70 years",
+    "Height": "163 cm",
+    "Weight": "57 kg",
+    "Activity level": "Low Active"
+   },
+   "macro": {
+    "carbohydrate": "208 - 301 grams",
+    "fiber": "26 grams",
+    "protein": "46 grams",
+    "fat": "41 - 72 grams",
+    "totalWater": "2.7 liters (about 11 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "700 mcg",
+     "ul": "3,000 mcg"
+    },
+    "vitaminC": {
+     "rec": "75 mg",
+     "ul": "2,000 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.5 mg",
+     "ul": "100 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "1,000 mg"
+    },
+    "vitaminK": {
+     "rec": "90 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1.1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1.1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "1,000 mcg"
+    },
+    "niacin": {
+     "rec": "14 mg",
+     "ul": "35 mg"
+    },
+    "choline": {
+     "rec": "0.425 g",
+     "ul": "3.5 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "30 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,200 mg",
+     "ul": "2,000 mg"
+    },
+    "copper": {
+     "rec": "900 mcg",
+     "ul": "10,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "1,100 mcg"
+    },
+    "iron": {
+     "rec": "8 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "320 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "1.8 mg",
+     "ul": "11 mg"
+    },
+    "phosphorus": {
+     "rec": "0.7 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "2,600 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "8 mg",
+     "ul": "40 mg"
+    }
+   }
+  },
+  "f71-57": {
+   "inputs": {
+    "Sex": "Female",
+    "Age": "71 years",
+    "Height": "163 cm",
+    "Weight": "57 kg",
+    "Activity level": "Low Active"
+   },
+   "macro": {
+    "carbohydrate": "208 - 300 grams",
+    "fiber": "26 grams",
+    "protein": "46 grams",
+    "fat": "41 - 72 grams",
+    "totalWater": "2.7 liters (about 11 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "700 mcg",
+     "ul": "3,000 mcg"
+    },
+    "vitaminC": {
+     "rec": "75 mg",
+     "ul": "2,000 mg"
+    },
+    "vitaminD": {
+     "rec": "20 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.5 mg",
+     "ul": "100 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "1,000 mg"
+    },
+    "vitaminK": {
+     "rec": "90 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1.1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1.1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "1,000 mcg"
+    },
+    "niacin": {
+     "rec": "14 mg",
+     "ul": "35 mg"
+    },
+    "choline": {
+     "rec": "0.425 g",
+     "ul": "3.5 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "30 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,200 mg",
+     "ul": "2,000 mg"
+    },
+    "copper": {
+     "rec": "900 mcg",
+     "ul": "10,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "1,100 mcg"
+    },
+    "iron": {
+     "rec": "8 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "320 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "1.8 mg",
+     "ul": "11 mg"
+    },
+    "phosphorus": {
+     "rec": "0.7 g",
+     "ul": "3 g"
+    },
+    "potassium": {
+     "rec": "2,600 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "8 mg",
+     "ul": "40 mg"
+    }
+   }
+  },
+  "f80-57": {
+   "inputs": {
+    "Sex": "Female",
+    "Age": "80 years",
+    "Height": "163 cm",
+    "Weight": "57 kg",
+    "Activity level": "Low Active"
+   },
+   "macro": {
+    "carbohydrate": "201 - 290 grams",
+    "fiber": "25 grams",
+    "protein": "46 grams",
+    "fat": "40 - 69 grams",
+    "totalWater": "2.7 liters (about 11 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "700 mcg",
+     "ul": "3,000 mcg"
+    },
+    "vitaminC": {
+     "rec": "75 mg",
+     "ul": "2,000 mg"
+    },
+    "vitaminD": {
+     "rec": "20 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.5 mg",
+     "ul": "100 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "1,000 mg"
+    },
+    "vitaminK": {
+     "rec": "90 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1.1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1.1 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "1,000 mcg"
+    },
+    "niacin": {
+     "rec": "14 mg",
+     "ul": "35 mg"
+    },
+    "choline": {
+     "rec": "0.425 g",
+     "ul": "3.5 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "30 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,200 mg",
+     "ul": "2,000 mg"
+    },
+    "copper": {
+     "rec": "900 mcg",
+     "ul": "10,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "1,100 mcg"
+    },
+    "iron": {
+     "rec": "8 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "320 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "1.8 mg",
+     "ul": "11 mg"
+    },
+    "phosphorus": {
+     "rec": "0.7 g",
+     "ul": "3 g"
+    },
+    "potassium": {
+     "rec": "2,600 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "8 mg",
+     "ul": "40 mg"
+    }
+   }
+  },
+  "f9-30": {
+   "inputs": {
+    "Sex": "Female",
+    "Age": "9 years",
+    "Height": "135 cm",
+    "Weight": "30 kg",
+    "Activity level": "Low Active"
+   },
+   "macro": {
+    "carbohydrate": "191 - 276 grams",
+    "fiber": "24 grams",
+    "protein": "29 grams",
+    "fat": "47 - 66 grams",
+    "totalWater": "2.1 liters (about 9 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "600 mcg",
+     "ul": "1,700 mcg"
+    },
+    "vitaminC": {
+     "rec": "45 mg",
+     "ul": "1,200 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1 mg",
+     "ul": "60 mg"
+    },
+    "vitaminE": {
+     "rec": "11 mg",
+     "ul": "600 mg"
+    },
+    "vitaminK": {
+     "rec": "60 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "0.9 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "1.8 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "0.9 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "300 mcg",
+     "ul": "600 mcg"
+    },
+    "niacin": {
+     "rec": "12 mg",
+     "ul": "35 mg"
+    },
+    "choline": {
+     "rec": "0.375 g",
+     "ul": "2 g"
+    },
+    "pantothenicAcid": {
+     "rec": "4 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "20 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,300 mg",
+     "ul": "3,000 mg"
+    },
+    "copper": {
+     "rec": "700 mcg",
+     "ul": "5,000 mcg"
+    },
+    "iodine": {
+     "rec": "120 mcg",
+     "ul": "600 mcg"
+    },
+    "iron": {
+     "rec": "8 mg",
+     "ul": "40 mg"
+    },
+    "magnesium": {
+     "rec": "240 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "1.6 mg",
+     "ul": "6 mg"
+    },
+    "phosphorus": {
+     "rec": "1.25 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "2,300 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "40 mcg",
+     "ul": "280 mcg"
+    },
+    "sodium": {
+     "rec": "1,200 mg",
+     "ul": "2,200 mg"
+    },
+    "zinc": {
+     "rec": "8 mg",
+     "ul": "23 mg"
+    }
+   }
+  },
+  "m11-36": {
+   "inputs": {
+    "Sex": "Male",
+    "Age": "11 years",
+    "Height": "145 cm",
+    "Weight": "36 kg",
+    "Activity level": "Low Active"
+   },
+   "macro": {
+    "carbohydrate": "232 - 336 grams",
+    "fiber": "29 grams",
+    "protein": "34 grams",
+    "fat": "57 - 80 grams",
+    "totalWater": "2.4 liters (about 10 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "600 mcg",
+     "ul": "1,700 mcg"
+    },
+    "vitaminC": {
+     "rec": "45 mg",
+     "ul": "1,200 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1 mg",
+     "ul": "60 mg"
+    },
+    "vitaminE": {
+     "rec": "11 mg",
+     "ul": "600 mg"
+    },
+    "vitaminK": {
+     "rec": "60 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "0.9 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "1.8 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "0.9 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "300 mcg",
+     "ul": "600 mcg"
+    },
+    "niacin": {
+     "rec": "12 mg",
+     "ul": "20 mg"
+    },
+    "choline": {
+     "rec": "0.375 g",
+     "ul": "2 g"
+    },
+    "pantothenicAcid": {
+     "rec": "4 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "20 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,300 mg",
+     "ul": "3,000 mg"
+    },
+    "copper": {
+     "rec": "700 mcg",
+     "ul": "5,000 mcg"
+    },
+    "iodine": {
+     "rec": "120 mcg",
+     "ul": "600 mcg"
+    },
+    "iron": {
+     "rec": "8 mg",
+     "ul": "40 mg"
+    },
+    "magnesium": {
+     "rec": "240 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "1.9 mg",
+     "ul": "6 mg"
+    },
+    "phosphorus": {
+     "rec": "1.25 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "2,500 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "40 mcg",
+     "ul": "280 mcg"
+    },
+    "sodium": {
+     "rec": "1,200 mg",
+     "ul": "2,200 mg"
+    },
+    "zinc": {
+     "rec": "8 mg",
+     "ul": "23 mg"
+    }
+   }
+  },
+  "m13-45": {
+   "inputs": {
+    "Sex": "Male",
+    "Age": "13 years",
+    "Height": "156 cm",
+    "Weight": "45 kg",
+    "Activity level": "Low Active"
+   },
+   "macro": {
+    "carbohydrate": "264 - 382 grams",
+    "fiber": "33 grams",
+    "protein": "43 grams",
+    "fat": "65 - 91 grams",
+    "totalWater": "2.4 liters (about 10 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "600 mcg",
+     "ul": "1,700 mcg"
+    },
+    "vitaminC": {
+     "rec": "45 mg",
+     "ul": "1,200 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1 mg",
+     "ul": "60 mg"
+    },
+    "vitaminE": {
+     "rec": "11 mg",
+     "ul": "600 mg"
+    },
+    "vitaminK": {
+     "rec": "60 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "0.9 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "1.8 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "0.9 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "300 mcg",
+     "ul": "600 mcg"
+    },
+    "niacin": {
+     "rec": "12 mg",
+     "ul": "20 mg"
+    },
+    "choline": {
+     "rec": "0.375 g",
+     "ul": "2 g"
+    },
+    "pantothenicAcid": {
+     "rec": "4 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "20 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,300 mg",
+     "ul": "3,000 mg"
+    },
+    "copper": {
+     "rec": "700 mcg",
+     "ul": "5,000 mcg"
+    },
+    "iodine": {
+     "rec": "120 mcg",
+     "ul": "600 mcg"
+    },
+    "iron": {
+     "rec": "8 mg",
+     "ul": "40 mg"
+    },
+    "magnesium": {
+     "rec": "240 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "1.9 mg",
+     "ul": "6 mg"
+    },
+    "phosphorus": {
+     "rec": "1.25 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "2,500 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "40 mcg",
+     "ul": "280 mcg"
+    },
+    "sodium": {
+     "rec": "1,200 mg",
+     "ul": "2,200 mg"
+    },
+    "zinc": {
+     "rec": "8 mg",
+     "ul": "23 mg"
+    }
+   }
+  },
+  "m14-50": {
+   "inputs": {
+    "Sex": "Male",
+    "Age": "14 years",
+    "Height": "163 cm",
+    "Weight": "50 kg",
+    "Activity level": "Low Active"
+   },
+   "macro": {
+    "carbohydrate": "282 - 408 grams",
+    "fiber": "35 grams",
+    "protein": "43 grams",
+    "fat": "70 - 98 grams",
+    "totalWater": "3.3 liters (about 14 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "900 mcg",
+     "ul": "2,800 mcg"
+    },
+    "vitaminC": {
+     "rec": "75 mg",
+     "ul": "1,800 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.3 mg",
+     "ul": "80 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "800 mg"
+    },
+    "vitaminK": {
+     "rec": "75 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1.2 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1.3 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "800 mcg"
+    },
+    "niacin": {
+     "rec": "16 mg",
+     "ul": "30 mg"
+    },
+    "choline": {
+     "rec": "0.55 g",
+     "ul": "3 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "25 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,300 mg",
+     "ul": "3,000 mg"
+    },
+    "copper": {
+     "rec": "890 mcg",
+     "ul": "8,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "900 mcg"
+    },
+    "iron": {
+     "rec": "11 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "410 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "2.2 mg",
+     "ul": "9 mg"
+    },
+    "phosphorus": {
+     "rec": "1.25 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "3,000 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "11 mg",
+     "ul": "34 mg"
+    }
+   }
+  },
+  "m16-61": {
+   "inputs": {
+    "Sex": "Male",
+    "Age": "16 years",
+    "Height": "174 cm",
+    "Weight": "61 kg",
+    "Activity level": "Low Active"
+   },
+   "macro": {
+    "carbohydrate": "319 - 461 grams",
+    "fiber": "40 grams",
+    "protein": "52 grams",
+    "fat": "79 - 110 grams",
+    "totalWater": "3.3 liters (about 14 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "900 mcg",
+     "ul": "2,800 mcg"
+    },
+    "vitaminC": {
+     "rec": "75 mg",
+     "ul": "1,800 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.3 mg",
+     "ul": "80 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "800 mg"
+    },
+    "vitaminK": {
+     "rec": "75 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1.2 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1.3 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "800 mcg"
+    },
+    "niacin": {
+     "rec": "16 mg",
+     "ul": "30 mg"
+    },
+    "choline": {
+     "rec": "0.55 g",
+     "ul": "3 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "25 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,300 mg",
+     "ul": "3,000 mg"
+    },
+    "copper": {
+     "rec": "890 mcg",
+     "ul": "8,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "900 mcg"
+    },
+    "iron": {
+     "rec": "11 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "410 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "2.2 mg",
+     "ul": "9 mg"
+    },
+    "phosphorus": {
+     "rec": "1.25 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "3,000 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "11 mg",
+     "ul": "34 mg"
+    }
+   }
+  },
+  "m18-68": {
+   "inputs": {
+    "Sex": "Male",
+    "Age": "18 years",
+    "Height": "177 cm",
+    "Weight": "68 kg",
+    "Activity level": "Low Active"
+   },
+   "macro": {
+    "carbohydrate": "339 - 489 grams",
+    "fiber": "42 grams",
+    "protein": "58 grams",
+    "fat": "84 - 117 grams",
+    "totalWater": "3.3 liters (about 14 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "900 mcg",
+     "ul": "2,800 mcg"
+    },
+    "vitaminC": {
+     "rec": "75 mg",
+     "ul": "1,800 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.3 mg",
+     "ul": "80 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "800 mg"
+    },
+    "vitaminK": {
+     "rec": "75 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1.2 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1.3 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "800 mcg"
+    },
+    "niacin": {
+     "rec": "16 mg",
+     "ul": "30 mg"
+    },
+    "choline": {
+     "rec": "0.55 g",
+     "ul": "3 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "25 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,300 mg",
+     "ul": "3,000 mg"
+    },
+    "copper": {
+     "rec": "890 mcg",
+     "ul": "8,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "900 mcg"
+    },
+    "iron": {
+     "rec": "11 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "410 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "2.2 mg",
+     "ul": "9 mg"
+    },
+    "phosphorus": {
+     "rec": "1.25 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "3,000 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "11 mg",
+     "ul": "34 mg"
+    }
+   }
+  },
+  "m19-70": {
+   "inputs": {
+    "Sex": "Male",
+    "Age": "19 years",
+    "Height": "177 cm",
+    "Weight": "70 kg",
+    "Activity level": "Low Active"
+   },
+   "macro": {
+    "carbohydrate": "325 - 470 grams",
+    "fiber": "40 grams",
+    "protein": "56 grams",
+    "fat": "64 - 112 grams",
+    "totalWater": "3.7 liters (about 16 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "900 mcg",
+     "ul": "3,000 mcg"
+    },
+    "vitaminC": {
+     "rec": "90 mg",
+     "ul": "2,000 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.3 mg",
+     "ul": "100 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "1,000 mg"
+    },
+    "vitaminK": {
+     "rec": "120 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1.2 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1.3 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "1,000 mcg"
+    },
+    "niacin": {
+     "rec": "16 mg",
+     "ul": "35 mg"
+    },
+    "choline": {
+     "rec": "0.55 g",
+     "ul": "3.5 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "30 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,000 mg",
+     "ul": "2,500 mg"
+    },
+    "copper": {
+     "rec": "900 mcg",
+     "ul": "10,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "1,100 mcg"
+    },
+    "iron": {
+     "rec": "8 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "400 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "2.3 mg",
+     "ul": "11 mg"
+    },
+    "phosphorus": {
+     "rec": "0.7 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "3,400 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "11 mg",
+     "ul": "40 mg"
+    }
+   }
+  },
+  "m25-70": {
+   "inputs": {
+    "Sex": "Male",
+    "Age": "25 years",
+    "Height": "177 cm",
+    "Weight": "70 kg",
+    "Activity level": "Low Active"
+   },
+   "macro": {
+    "carbohydrate": "318 - 459 grams",
+    "fiber": "40 grams",
+    "protein": "56 grams",
+    "fat": "63 - 110 grams",
+    "totalWater": "3.7 liters (about 16 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "900 mcg",
+     "ul": "3,000 mcg"
+    },
+    "vitaminC": {
+     "rec": "90 mg",
+     "ul": "2,000 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.3 mg",
+     "ul": "100 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "1,000 mg"
+    },
+    "vitaminK": {
+     "rec": "120 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1.2 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1.3 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "1,000 mcg"
+    },
+    "niacin": {
+     "rec": "16 mg",
+     "ul": "35 mg"
+    },
+    "choline": {
+     "rec": "0.55 g",
+     "ul": "3.5 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "30 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,000 mg",
+     "ul": "2,500 mg"
+    },
+    "copper": {
+     "rec": "900 mcg",
+     "ul": "10,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "1,100 mcg"
+    },
+    "iron": {
+     "rec": "8 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "400 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "2.3 mg",
+     "ul": "11 mg"
+    },
+    "phosphorus": {
+     "rec": "0.7 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "3,400 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "11 mg",
+     "ul": "40 mg"
+    }
+   }
+  },
+  "m30-70": {
+   "inputs": {
+    "Sex": "Male",
+    "Age": "30 years",
+    "Height": "177 cm",
+    "Weight": "70 kg",
+    "Activity level": "Low Active"
+   },
+   "macro": {
+    "carbohydrate": "312 - 450 grams",
+    "fiber": "39 grams",
+    "protein": "56 grams",
+    "fat": "62 - 108 grams",
+    "totalWater": "3.7 liters (about 16 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "900 mcg",
+     "ul": "3,000 mcg"
+    },
+    "vitaminC": {
+     "rec": "90 mg",
+     "ul": "2,000 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.3 mg",
+     "ul": "100 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "1,000 mg"
+    },
+    "vitaminK": {
+     "rec": "120 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1.2 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1.3 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "1,000 mcg"
+    },
+    "niacin": {
+     "rec": "16 mg",
+     "ul": "35 mg"
+    },
+    "choline": {
+     "rec": "0.55 g",
+     "ul": "3.5 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "30 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,000 mg",
+     "ul": "2,500 mg"
+    },
+    "copper": {
+     "rec": "900 mcg",
+     "ul": "10,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "1,100 mcg"
+    },
+    "iron": {
+     "rec": "8 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "400 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "2.3 mg",
+     "ul": "11 mg"
+    },
+    "phosphorus": {
+     "rec": "0.7 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "3,400 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "11 mg",
+     "ul": "40 mg"
+    }
+   }
+  },
+  "m31-70": {
+   "inputs": {
+    "Sex": "Male",
+    "Age": "31 years",
+    "Height": "177 cm",
+    "Weight": "70 kg",
+    "Activity level": "Low Active"
+   },
+   "macro": {
+    "carbohydrate": "311 - 449 grams",
+    "fiber": "39 grams",
+    "protein": "56 grams",
+    "fat": "61 - 107 grams",
+    "totalWater": "3.7 liters (about 16 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "900 mcg",
+     "ul": "3,000 mcg"
+    },
+    "vitaminC": {
+     "rec": "90 mg",
+     "ul": "2,000 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.3 mg",
+     "ul": "100 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "1,000 mg"
+    },
+    "vitaminK": {
+     "rec": "120 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1.2 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1.3 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "1,000 mcg"
+    },
+    "niacin": {
+     "rec": "16 mg",
+     "ul": "35 mg"
+    },
+    "choline": {
+     "rec": "0.55 g",
+     "ul": "3.5 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "30 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,000 mg",
+     "ul": "2,500 mg"
+    },
+    "copper": {
+     "rec": "900 mcg",
+     "ul": "10,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "1,100 mcg"
+    },
+    "iron": {
+     "rec": "8 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "420 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "2.3 mg",
+     "ul": "11 mg"
+    },
+    "phosphorus": {
+     "rec": "0.7 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "3,400 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "11 mg",
+     "ul": "40 mg"
+    }
+   }
+  },
+  "m40-120": {
+   "inputs": {
+    "Sex": "Male",
+    "Age": "40 years",
+    "Height": "177 cm",
+    "Weight": "120 kg",
+    "Activity level": "Low Active"
+   },
+   "macro": {
+    "carbohydrate": "384 - 554 grams",
+    "fiber": "48 grams",
+    "protein": "96 grams",
+    "fat": "76 - 133 grams",
+    "totalWater": "3.7 liters (about 16 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "900 mcg",
+     "ul": "3,000 mcg"
+    },
+    "vitaminC": {
+     "rec": "90 mg",
+     "ul": "2,000 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.3 mg",
+     "ul": "100 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "1,000 mg"
+    },
+    "vitaminK": {
+     "rec": "120 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1.2 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1.3 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "1,000 mcg"
+    },
+    "niacin": {
+     "rec": "16 mg",
+     "ul": "35 mg"
+    },
+    "choline": {
+     "rec": "0.55 g",
+     "ul": "3.5 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "30 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,000 mg",
+     "ul": "2,500 mg"
+    },
+    "copper": {
+     "rec": "900 mcg",
+     "ul": "10,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "1,100 mcg"
+    },
+    "iron": {
+     "rec": "8 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "420 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "2.3 mg",
+     "ul": "11 mg"
+    },
+    "phosphorus": {
+     "rec": "0.7 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "3,400 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "11 mg",
+     "ul": "40 mg"
+    }
+   }
+  },
+  "m40-70": {
+   "inputs": {
+    "Sex": "Male",
+    "Age": "40 years",
+    "Height": "177 cm",
+    "Weight": "70 kg",
+    "Activity level": "Low Active"
+   },
+   "macro": {
+    "carbohydrate": "300 - 433 grams",
+    "fiber": "37 grams",
+    "protein": "56 grams",
+    "fat": "59 - 104 grams",
+    "totalWater": "3.7 liters (about 16 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "900 mcg",
+     "ul": "3,000 mcg"
+    },
+    "vitaminC": {
+     "rec": "90 mg",
+     "ul": "2,000 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.3 mg",
+     "ul": "100 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "1,000 mg"
+    },
+    "vitaminK": {
+     "rec": "120 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1.2 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1.3 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "1,000 mcg"
+    },
+    "niacin": {
+     "rec": "16 mg",
+     "ul": "35 mg"
+    },
+    "choline": {
+     "rec": "0.55 g",
+     "ul": "3.5 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "30 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,000 mg",
+     "ul": "2,500 mg"
+    },
+    "copper": {
+     "rec": "900 mcg",
+     "ul": "10,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "1,100 mcg"
+    },
+    "iron": {
+     "rec": "8 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "420 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "2.3 mg",
+     "ul": "11 mg"
+    },
+    "phosphorus": {
+     "rec": "0.7 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "3,400 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "11 mg",
+     "ul": "40 mg"
+    }
+   }
+  },
+  "m50-70": {
+   "inputs": {
+    "Sex": "Male",
+    "Age": "50 years",
+    "Height": "177 cm",
+    "Weight": "70 kg",
+    "Activity level": "Low Active"
+   },
+   "macro": {
+    "carbohydrate": "287 - 415 grams",
+    "fiber": "36 grams",
+    "protein": "56 grams",
+    "fat": "57 - 99 grams",
+    "totalWater": "3.7 liters (about 16 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "900 mcg",
+     "ul": "3,000 mcg"
+    },
+    "vitaminC": {
+     "rec": "90 mg",
+     "ul": "2,000 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.3 mg",
+     "ul": "100 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "1,000 mg"
+    },
+    "vitaminK": {
+     "rec": "120 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1.2 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1.3 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "1,000 mcg"
+    },
+    "niacin": {
+     "rec": "16 mg",
+     "ul": "35 mg"
+    },
+    "choline": {
+     "rec": "0.55 g",
+     "ul": "3.5 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "30 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,000 mg",
+     "ul": "2,500 mg"
+    },
+    "copper": {
+     "rec": "900 mcg",
+     "ul": "10,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "1,100 mcg"
+    },
+    "iron": {
+     "rec": "8 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "420 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "2.3 mg",
+     "ul": "11 mg"
+    },
+    "phosphorus": {
+     "rec": "0.7 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "3,400 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "11 mg",
+     "ul": "40 mg"
+    }
+   }
+  },
+  "m51-70": {
+   "inputs": {
+    "Sex": "Male",
+    "Age": "51 years",
+    "Height": "177 cm",
+    "Weight": "70 kg",
+    "Activity level": "Low Active"
+   },
+   "macro": {
+    "carbohydrate": "286 - 413 grams",
+    "fiber": "36 grams",
+    "protein": "56 grams",
+    "fat": "57 - 99 grams",
+    "totalWater": "3.7 liters (about 16 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "900 mcg",
+     "ul": "3,000 mcg"
+    },
+    "vitaminC": {
+     "rec": "90 mg",
+     "ul": "2,000 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.7 mg",
+     "ul": "100 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "1,000 mg"
+    },
+    "vitaminK": {
+     "rec": "120 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1.2 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1.3 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "1,000 mcg"
+    },
+    "niacin": {
+     "rec": "16 mg",
+     "ul": "35 mg"
+    },
+    "choline": {
+     "rec": "0.55 g",
+     "ul": "3.5 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "30 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,000 mg",
+     "ul": "2,000 mg"
+    },
+    "copper": {
+     "rec": "900 mcg",
+     "ul": "10,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "1,100 mcg"
+    },
+    "iron": {
+     "rec": "8 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "420 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "2.3 mg",
+     "ul": "11 mg"
+    },
+    "phosphorus": {
+     "rec": "0.7 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "3,400 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "11 mg",
+     "ul": "40 mg"
+    }
+   }
+  },
+  "m60-70": {
+   "inputs": {
+    "Sex": "Male",
+    "Age": "60 years",
+    "Height": "177 cm",
+    "Weight": "70 kg",
+    "Activity level": "Low Active"
+   },
+   "macro": {
+    "carbohydrate": "275 - 398 grams",
+    "fiber": "34 grams",
+    "protein": "56 grams",
+    "fat": "54 - 95 grams",
+    "totalWater": "3.7 liters (about 16 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "900 mcg",
+     "ul": "3,000 mcg"
+    },
+    "vitaminC": {
+     "rec": "90 mg",
+     "ul": "2,000 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.7 mg",
+     "ul": "100 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "1,000 mg"
+    },
+    "vitaminK": {
+     "rec": "120 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1.2 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1.3 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "1,000 mcg"
+    },
+    "niacin": {
+     "rec": "16 mg",
+     "ul": "35 mg"
+    },
+    "choline": {
+     "rec": "0.55 g",
+     "ul": "3.5 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "30 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,000 mg",
+     "ul": "2,000 mg"
+    },
+    "copper": {
+     "rec": "900 mcg",
+     "ul": "10,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "1,100 mcg"
+    },
+    "iron": {
+     "rec": "8 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "420 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "2.3 mg",
+     "ul": "11 mg"
+    },
+    "phosphorus": {
+     "rec": "0.7 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "3,400 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "11 mg",
+     "ul": "40 mg"
+    }
+   }
+  },
+  "m70-70": {
+   "inputs": {
+    "Sex": "Male",
+    "Age": "70 years",
+    "Height": "177 cm",
+    "Weight": "70 kg",
+    "Activity level": "Low Active"
+   },
+   "macro": {
+    "carbohydrate": "263 - 380 grams",
+    "fiber": "33 grams",
+    "protein": "56 grams",
+    "fat": "52 - 91 grams",
+    "totalWater": "3.7 liters (about 16 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "900 mcg",
+     "ul": "3,000 mcg"
+    },
+    "vitaminC": {
+     "rec": "90 mg",
+     "ul": "2,000 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.7 mg",
+     "ul": "100 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "1,000 mg"
+    },
+    "vitaminK": {
+     "rec": "120 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1.2 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1.3 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "1,000 mcg"
+    },
+    "niacin": {
+     "rec": "16 mg",
+     "ul": "35 mg"
+    },
+    "choline": {
+     "rec": "0.55 g",
+     "ul": "3.5 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "30 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,000 mg",
+     "ul": "2,000 mg"
+    },
+    "copper": {
+     "rec": "900 mcg",
+     "ul": "10,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "1,100 mcg"
+    },
+    "iron": {
+     "rec": "8 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "420 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "2.3 mg",
+     "ul": "11 mg"
+    },
+    "phosphorus": {
+     "rec": "0.7 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "3,400 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "11 mg",
+     "ul": "40 mg"
+    }
+   }
+  },
+  "m71-70": {
+   "inputs": {
+    "Sex": "Male",
+    "Age": "71 years",
+    "Height": "177 cm",
+    "Weight": "70 kg",
+    "Activity level": "Low Active"
+   },
+   "macro": {
+    "carbohydrate": "262 - 378 grams",
+    "fiber": "33 grams",
+    "protein": "56 grams",
+    "fat": "52 - 90 grams",
+    "totalWater": "3.7 liters (about 16 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "900 mcg",
+     "ul": "3,000 mcg"
+    },
+    "vitaminC": {
+     "rec": "90 mg",
+     "ul": "2,000 mg"
+    },
+    "vitaminD": {
+     "rec": "20 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.7 mg",
+     "ul": "100 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "1,000 mg"
+    },
+    "vitaminK": {
+     "rec": "120 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1.2 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1.3 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "1,000 mcg"
+    },
+    "niacin": {
+     "rec": "16 mg",
+     "ul": "35 mg"
+    },
+    "choline": {
+     "rec": "0.55 g",
+     "ul": "3.5 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "30 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,200 mg",
+     "ul": "2,000 mg"
+    },
+    "copper": {
+     "rec": "900 mcg",
+     "ul": "10,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "1,100 mcg"
+    },
+    "iron": {
+     "rec": "8 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "420 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "2.3 mg",
+     "ul": "11 mg"
+    },
+    "phosphorus": {
+     "rec": "0.7 g",
+     "ul": "3 g"
+    },
+    "potassium": {
+     "rec": "3,400 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "11 mg",
+     "ul": "40 mg"
+    }
+   }
+  },
+  "m80-70": {
+   "inputs": {
+    "Sex": "Male",
+    "Age": "80 years",
+    "Height": "177 cm",
+    "Weight": "70 kg",
+    "Activity level": "Low Active"
+   },
+   "macro": {
+    "carbohydrate": "251 - 362 grams",
+    "fiber": "31 grams",
+    "protein": "56 grams",
+    "fat": "50 - 87 grams",
+    "totalWater": "3.7 liters (about 16 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "900 mcg",
+     "ul": "3,000 mcg"
+    },
+    "vitaminC": {
+     "rec": "90 mg",
+     "ul": "2,000 mg"
+    },
+    "vitaminD": {
+     "rec": "20 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1.7 mg",
+     "ul": "100 mg"
+    },
+    "vitaminE": {
+     "rec": "15 mg",
+     "ul": "1,000 mg"
+    },
+    "vitaminK": {
+     "rec": "120 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "1.2 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "2.4 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "1.3 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "400 mcg",
+     "ul": "1,000 mcg"
+    },
+    "niacin": {
+     "rec": "16 mg",
+     "ul": "35 mg"
+    },
+    "choline": {
+     "rec": "0.55 g",
+     "ul": "3.5 g"
+    },
+    "pantothenicAcid": {
+     "rec": "5 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "30 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,200 mg",
+     "ul": "2,000 mg"
+    },
+    "copper": {
+     "rec": "900 mcg",
+     "ul": "10,000 mcg"
+    },
+    "iodine": {
+     "rec": "150 mcg",
+     "ul": "1,100 mcg"
+    },
+    "iron": {
+     "rec": "8 mg",
+     "ul": "45 mg"
+    },
+    "magnesium": {
+     "rec": "420 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "2.3 mg",
+     "ul": "11 mg"
+    },
+    "phosphorus": {
+     "rec": "0.7 g",
+     "ul": "3 g"
+    },
+    "potassium": {
+     "rec": "3,400 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "55 mcg",
+     "ul": "400 mcg"
+    },
+    "sodium": {
+     "rec": "1,500 mg",
+     "ul": "2,300 mg"
+    },
+    "zinc": {
+     "rec": "11 mg",
+     "ul": "40 mg"
+    }
+   }
+  },
+  "m9-30": {
+   "inputs": {
+    "Sex": "Male",
+    "Age": "9 years",
+    "Height": "135 cm",
+    "Weight": "30 kg",
+    "Activity level": "Low Active"
+   },
+   "macro": {
+    "carbohydrate": "208 - 300 grams",
+    "fiber": "26 grams",
+    "protein": "29 grams",
+    "fat": "51 - 72 grams",
+    "totalWater": "2.4 liters (about 10 cups)"
+   },
+   "micro": {
+    "vitaminA": {
+     "rec": "600 mcg",
+     "ul": "1,700 mcg"
+    },
+    "vitaminC": {
+     "rec": "45 mg",
+     "ul": "1,200 mg"
+    },
+    "vitaminD": {
+     "rec": "15 mcg",
+     "ul": "100 mcg"
+    },
+    "vitaminB6": {
+     "rec": "1 mg",
+     "ul": "60 mg"
+    },
+    "vitaminE": {
+     "rec": "11 mg",
+     "ul": "600 mg"
+    },
+    "vitaminK": {
+     "rec": "60 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "thiamin": {
+     "rec": "0.9 mg",
+     "ul": "ND Not Determinable"
+    },
+    "vitaminB12": {
+     "rec": "1.8 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "riboflavin": {
+     "rec": "0.9 mg",
+     "ul": "ND Not Determinable"
+    },
+    "folate": {
+     "rec": "300 mcg",
+     "ul": "600 mcg"
+    },
+    "niacin": {
+     "rec": "12 mg",
+     "ul": "20 mg"
+    },
+    "choline": {
+     "rec": "0.375 g",
+     "ul": "2 g"
+    },
+    "pantothenicAcid": {
+     "rec": "4 mg",
+     "ul": "ND Not Determinable"
+    },
+    "biotin": {
+     "rec": "20 mcg",
+     "ul": "ND Not Determinable"
+    },
+    "calcium": {
+     "rec": "1,300 mg",
+     "ul": "3,000 mg"
+    },
+    "copper": {
+     "rec": "700 mcg",
+     "ul": "5,000 mcg"
+    },
+    "iodine": {
+     "rec": "120 mcg",
+     "ul": "600 mcg"
+    },
+    "iron": {
+     "rec": "8 mg",
+     "ul": "40 mg"
+    },
+    "magnesium": {
+     "rec": "240 mg",
+     "ul": "350 mg"
+    },
+    "manganese": {
+     "rec": "1.9 mg",
+     "ul": "6 mg"
+    },
+    "phosphorus": {
+     "rec": "1.25 g",
+     "ul": "4 g"
+    },
+    "potassium": {
+     "rec": "2,500 mg",
+     "ul": "ND Not Determinable"
+    },
+    "selenium": {
+     "rec": "40 mcg",
+     "ul": "280 mcg"
+    },
+    "sodium": {
+     "rec": "1,200 mg",
+     "ul": "2,200 mg"
+    },
+    "zinc": {
+     "rec": "8 mg",
+     "ul": "23 mg"
+    }
+   }
+  }
+ }
+}

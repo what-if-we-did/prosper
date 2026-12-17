@@ -58,6 +58,34 @@ Future themes (definitions only, not implemented): Higher Ground, Vivid, Coastal
 
 Delivered (see HANDOFF, NUTRITION_SCIENCE): versioned DRI reference engine (ages 9+, by sex; RDA/AI/UL/CDRR/AMDR distinct; suppressed when the profile lacks what's needed), 3 more nutrients (B5, biotin, manganese), form-aware aggregation with completeness, Nutrition tab with Day/Week/Month, nutrient detail with sources, print/PDF and CSV report. No energy targets.
 
+## 1F.1 — Independent Scientific Verification ✅
+
+Done:
+
+- 555 of 567 reference values verified against the primary NASEM DRI Summary Tables (the project owner supplied copies) and against the USDA DRI Calculator.
+- UL applicability verified from the table footnotes.
+- Label units verified against 21 CFR 101.9.
+- Both calculator discrepancies resolved as calculator errors.
+- A verification manifest tied to the dataset version; verification status shown in the app.
+- Seven interpretation and provenance corrections.
+
+- The beverage AI verified against IOM 2005 Table S-2 (ChatGPT-assisted retrieval by the owner) and labelled approximate.
+
+Outstanding, outside the gate: professional clinical review. See [SCIENTIFIC_VALIDATION.md](SCIENTIFIC_VALIDATION.md).
+
+**Acceptance gate (permanent, applies to 1G and 1H):** every nutritional value or interpretation needs:
+
+- authoritative published evidence;
+- traceable provenance;
+- a deterministic calculation;
+- independently verified expected values;
+- stated population applicability;
+- explicit uncertainty, with unverified values not shown;
+- attribution users can see;
+- no unsupported medical claims.
+
+The gate is satisfied for 1F and 1F.1.
+
 ## Scientific standards (permanent, 1G onward)
 
 Every future nutritional value follows [NUTRITION_SCIENCE.md](NUTRITION_SCIENCE.md): primary published sources (NASEM DRIs; for sport and adolescents AAP, ACSM, Academy of Nutrition and Dietetics, peer-reviewed consensus), a versioned dataset with full provenance, independently transcribed test fixtures, deterministic calculations, no runtime AI, no diagnosis from logs, no weight-cutting or restriction, and no claim of clinical validation without real professional review.

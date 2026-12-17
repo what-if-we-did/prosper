@@ -17,9 +17,10 @@
  * - No energy targets of any kind.
  */
 import data from './dri.json'
+import manifest from './verification.json'
 import { NUTRIENTS, type NutrientKey } from '../nutrients'
 import type { Profile, Sex } from '../profile'
-import { getSource, type Source } from '../sources/registry'
+import { getSource, type Source, SOURCE_STATUS_LABELS, type SourceStatus } from '../sources/registry'
 
 export type ReferenceKey = NutrientKey | 'fluids'
 export type IntakeType = 'RDA' | 'AI'
@@ -42,7 +43,7 @@ interface Band {
 
 type SixValues = [number, number, number, number, number, number]
 interface RawNutrient {
-  intake: { type: IntakeType; male: SixValues; female: SixValues }
+  intake: { type: IntakeType; male: SixValues; female: SixValues; approximate?: string }
   perKg?: { type: IntakeType; values: SixValues; equation: string }
   ul?: { values: SixValues; appliesTo: 'total' | 'supplemental' | 'synthetic' | 'preformed'; comparable: boolean; note?: string }
   cdrr?: { values: SixValues; note: string }
@@ -56,6 +57,32 @@ const BANDS = data.bands as Band[]
 const RAW = data.nutrients as unknown as Record<string, RawNutrient>
 
 export const DRI_DATASET = { version: data.version, compiled: data.compiled, scope: data.scope }
+
+export type VerificationStatus = SourceStatus
+export const VERIFICATION_LABELS = SOURCE_STATUS_LABELS
+export interface Verification {
+  status: VerificationStatus
+  evidence: string
+  date: string
+}
+interface ManifestItem {
+  status: VerificationStatus
+  evidence: string
+  pendingBands?: string[]
+}
+const MANIFEST = manifest as unknown as {
+  datasetVersion: string
+  verifiedOn: string
+  nutrients: Record<string, { intake: ManifestItem; perKg?: ManifestItem; ul?: ManifestItem; cdrr?: ManifestItem }>
+  amdr: ManifestItem
+}
+if (MANIFEST.datasetVersion !== data.version) throw new Error('verification.json does not match the DRI dataset version')
+const verification = (m: ManifestItem | undefined): Verification =>
+  m ? { status: m.status, evidence: m.evidence, date: MANIFEST.verifiedOn } : { status: 'pending', evidence: 'No verification record.', date: '' }
+
+/** Verification record of a nutrient's intake reference (manifest tied to the dataset version). */
+export const intakeVerification = (key: ReferenceKey): Verification => verification(MANIFEST.nutrients[key]?.intake)
+export const amdrVerification = (): Verification => verification(MANIFEST.amdr)
 export const MIN_SUPPORTED_AGE = BANDS[0].min
 
 export const REFERENCE_KEYS = Object.keys(RAW) as ReferenceKey[]
@@ -97,8 +124,12 @@ export interface NutrientReference {
   basis: 'tabulated' | 'per-kg'
   equation?: string
   form?: string
-  ul?: UpperLimit
-  cdrr?: { value: number; note: string }
+  /** Set when the value is an approximate reference comparison (fluids: beverage portion of the total water AI). */
+  approximate?: string
+  ul?: UpperLimit & { verification: Verification }
+  cdrr?: { value: number; note: string; verification: Verification }
+  /** Source-verification of this value (1F.1 manifest). */
+  verification: Verification
   sources: Source[]
   factSheet?: string
   limitations: string[]
@@ -109,7 +140,7 @@ export interface NutrientReference {
 export type ReferenceResult =
   | { status: 'available'; reference: NutrientReference }
   | { status: 'none'; reason: string }
-  | { status: 'suppressed'; reason: 'no-age' | 'unsupported-age' | 'needs-sex'; message: string }
+  | { status: 'suppressed'; reason: 'no-age' | 'unsupported-age' | 'needs-sex' | 'pending-verification'; message: string }
 
 export const NO_REFERENCE = data.noReference as Partial<Record<ReferenceKey, string>>
 
@@ -118,6 +149,10 @@ const round = (v: number) => Math.round(v * 100) / 100
 export function referenceFor(key: ReferenceKey, p: Profile | null | undefined): ReferenceResult {
   const raw = RAW[key]
   if (!raw) return { status: 'none', reason: NO_REFERENCE[key] ?? 'No Dietary Reference Intake applies to this nutrient.' }
+  const mv = MANIFEST.nutrients[key]
+  // Values not yet checked against an inspected authoritative source are not shown as comparisons.
+  if (!mv || mv.intake.status === 'pending')
+    return { status: 'suppressed', reason: 'pending-verification', message: 'The reference value for this nutrient has not yet been verified against the published tables, so it is not shown.' }
   const prof = referenceProfile(p)
   if (prof.status === 'no-age') return { status: 'suppressed', reason: 'no-age', message: 'Add your age in your profile to see reference values.' }
   if (prof.status === 'unsupported-age')
@@ -147,14 +182,16 @@ export function referenceFor(key: ReferenceKey, p: Profile | null | undefined): 
     reference: {
       key,
       type: basis === 'per-kg' ? raw.perKg!.type : raw.intake.type,
+      ...(raw.intake.approximate ? { approximate: raw.intake.approximate } : {}),
       value,
       unit: unitOf(key),
       band: prof.band,
       basis,
       ...(equation ? { equation } : {}),
       ...(raw.form ? { form: raw.form } : {}),
-      ...(raw.ul ? { ul: { value: raw.ul.values[i], comparable: raw.ul.comparable, appliesTo: raw.ul.appliesTo, ...(raw.ul.note ? { note: raw.ul.note } : {}) } } : {}),
-      ...(raw.cdrr ? { cdrr: { value: raw.cdrr.values[i], note: raw.cdrr.note } } : {}),
+      ...(raw.ul ? { ul: { value: raw.ul.values[i], comparable: raw.ul.comparable, appliesTo: raw.ul.appliesTo, ...(raw.ul.note ? { note: raw.ul.note } : {}), verification: verification(mv.ul) } } : {}),
+      ...(raw.cdrr && !mv.cdrr?.pendingBands?.includes(prof.band) ? { cdrr: { value: raw.cdrr.values[i], note: raw.cdrr.note, verification: verification(mv.cdrr) } } : {}),
+      verification: verification(basis === 'per-kg' ? mv.perKg : mv.intake),
       sources: raw.sources.map(source),
       ...(raw.factSheet ? { factSheet: raw.factSheet } : {}),
       limitations,

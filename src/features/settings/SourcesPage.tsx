@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { CATEGORIES, REGISTRY_VERSION, sourcesIn } from '../../domain/sources/registry'
+import { CATEGORIES, REGISTRY_VERSION, SOURCE_STATUS_LABELS, sourcesIn } from '../../domain/sources/registry'
 
 /** Settings → Science & Data Sources: every source Prosper uses, from the central registry. */
 export function SourcesPage() {
@@ -16,6 +16,10 @@ export function SourcesPage() {
         <p className="note">
           Reference values (how much of a nutrient is recommended for a population) come only from published Dietary Reference Intakes. Food values are measurements or estimates for foods, and food recognition is an AI-assisted
           suggestion that never supplies nutrition. Prosper is not clinically validated, medically approved or professionally reviewed.
+        </p>
+        <p className="note">
+          <strong>How verification works.</strong> Source verification (1F.1) compares Prosper's values with the published source itself; its status is shown on each source. This is separate from software testing, which only checks that
+          Prosper applies its values consistently, and from professional review by a qualified nutrition professional, which has not taken place. Reference values whose verification is pending are not shown in the app.
         </p>
       </section>
       {CATEGORIES.map((c) => {
@@ -36,6 +40,7 @@ export function SourcesPage() {
                         <span className="nrow__name">{s.title}</span>
                         <span className="nrow__ref">
                           {s.organization} · {s.kind}
+                          {s.status && <span className={`vtag vtag--${s.status}`}>{SOURCE_STATUS_LABELS[s.status]}</span>}
                         </span>
                       </summary>
                       <div className="nrow__detail">
@@ -53,8 +58,29 @@ export function SourcesPage() {
                           )}
                           <dt>Version</dt>
                           <dd>{s.version}</dd>
-                          <dt>Last verified</dt>
+                          {s.status && (
+                            <>
+                              <dt>Verification status</dt>
+                              <dd>
+                                {SOURCE_STATUS_LABELS[s.status]}
+                                {s.verifiedOn ? ` (inspected ${s.verifiedOn})` : ' (not yet inspected)'}
+                              </dd>
+                            </>
+                          )}
+                          {s.section && (
+                            <>
+                              <dt>Table or section</dt>
+                              <dd>{s.section}</dd>
+                            </>
+                          )}
+                          <dt>Verification record</dt>
                           <dd>{s.verified}</dd>
+                          {s.supports && s.supports.length > 0 && (
+                            <>
+                              <dt>Supports</dt>
+                              <dd>{s.supports.join('; ')}</dd>
+                            </>
+                          )}
                           {s.limitations.length > 0 && (
                             <>
                               <dt>Limitations</dt>
@@ -71,7 +97,7 @@ export function SourcesPage() {
           </section>
         )
       })}
-      <p className="note">Source registry {REGISTRY_VERSION}. Details of methods and validation are in the project's NUTRITION_SCIENCE document.</p>
+      <p className="note">Source registry {REGISTRY_VERSION}. Methods, results and remaining gaps are in the project's NUTRITION_SCIENCE and SCIENTIFIC_VALIDATION documents.</p>
     </div>
   )
 }

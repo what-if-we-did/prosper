@@ -73,7 +73,7 @@
         "nasem-tables"
       ],
       "limitations": [
-        "Tabulated g/day values use reference body weights; with a weight in your profile the per-kilogram RDA is used instead.",
+        "Without a weight, the tabulated RDA (based on reference body weights) is used. With a weight, Prosper multiplies the per-kilogram RDA by your actual weight, as the USDA DRI Calculator does. The RDA was set for healthy body weights; during growth, or at a much higher or lower body weight, a health professional may use a different weight.",
         "Many athletes are advised to eat more protein than the RDA; sport-specific guidance is not part of the DRIs."
       ]
     },
@@ -151,16 +151,19 @@
           2200,
           2200,
           2200
-        ]
+        ],
+        "approximate": "approximate beverage reference"
       },
       "sources": [
         "nasem-2005-water",
         "nasem-tables"
       ],
-      "form": "drinking water and beverages",
+      "form": "beverages, including drinking water (the beverage portion of the total water AI)",
       "limitations": [
-        "This is the AI for beverages (including drinking water); total water AI also counts water in food. Needs rise with heat and exercise.",
-        "Recorded fluids are only what was logged; Prosper does not infer dehydration."
+        "The formal Adequate Intake is for total water, which includes moisture in food. The beverage amount shown is the approximate share of that total that typically comes from beverages, so this is an approximate reference comparison.",
+        "Logged beverage volume is not the same as its water content.",
+        "Individual water needs vary with physical activity, heat and other conditions.",
+        "Intake below this reference does not mean dehydration. Prosper does not assess hydration status."
       ]
     },
     "vitaminA": {

@@ -69,7 +69,7 @@ export function fmt(key: TrackedKey, amount: number, system: MeasurementSystem):
 
 export function percentText(amount: number | null, partial: boolean, ref: NutrientReference): string {
   if (amount === null) return ''
-  return `${partial ? '≥ ' : ''}${Math.round((amount / ref.value) * 100)}% of ${ref.type}`
+  return `${partial ? '≥ ' : ''}${Math.round((amount / ref.value) * 100)}% of ${ref.approximate ? '≈ AI (beverages)' : ref.type}`
 }
 
 /** Presentation-only ordering: nutrients of interest, then those linked to the chosen goals. Nothing is hidden. */
