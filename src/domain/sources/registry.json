@@ -114,13 +114,17 @@
       "kind": "authoritative consensus report",
       "role": "Adequate Intake for water and beverages.",
       "version": "2005 (sodium and potassium superseded in 2019)",
-      "verified": "2026-12-17: the total water AI was checked against the NASEM DRI Summary Tables. Not inspected: the report itself, including the beverage portion of the AI that Prosper compares with, so Prosper's fluid reference stays hidden.",
-      "limitations": [],
-      "status": "partial",
+      "verified": "2026-12-17: verified through ChatGPT-assisted verification arranged by the project owner, who retrieved the original publication, pasted the Summary chapter and supplied an independent transcription. The beverage portion of the AI matches Prosper for every band. The sodium and potassium values in Tables S-3 and S-4 are superseded by the 2019 report and not used.",
+      "limitations": [
+        "The formal AI is for total water. Prosper compares logged beverages with the beverage portion only, labelled as an approximate reference.",
+        "Sodium and potassium values in this report, including the 2.2 g sodium UL for ages 9–13, are superseded by the 2019 report."
+      ],
+      "status": "verified",
       "verifiedOn": "2026-12-17",
-      "section": "Values as reproduced in the NASEM DRI Summary Tables",
+      "section": "Summary, Tables S-1 and S-2 (pp. 5–7); Chapter 4 \"Water\", pp. 143–144 (cited)",
       "supports": [
-        "Primary source for the values listed under its role"
+        "Beverage AI (fluids)",
+        "Total water AI"
       ]
     },
     "nasem-2011": {

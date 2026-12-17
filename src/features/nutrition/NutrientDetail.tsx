@@ -107,7 +107,7 @@ export function NutrientDetail() {
         <h2 className="card__title" id="ref">Reference value</h2>
         {r.status === 'available' ? (
           <dl className="facts">
-            <dt>{INTAKE_TYPE_LABELS[r.reference.type]} ({r.reference.type})</dt>
+            <dt>{r.reference.approximate ? 'Approximate beverage reference (from the total water AI)' : `${INTAKE_TYPE_LABELS[r.reference.type]} (${r.reference.type})`}</dt>
             <dd>
               {fmt(k, r.reference.value, system)} per day <VerifiedTag v={r.reference.verification} />
             </dd>

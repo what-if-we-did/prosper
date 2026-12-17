@@ -93,7 +93,8 @@ describe('verification manifest', () => {
 
   it('marks verified only what was compared with an inspected source', () => {
     const verified = Object.entries(manifest.nutrients).filter(([, v]) => v.intake.status === 'verified').map(([k]) => k)
-    for (const k of verified) expect(Object.keys(nasem.intake)).toContain(k)
+    for (const k of verified) expect([...Object.keys(nasem.intake), 'fluids']).toContain(k)
+    expect(nasem.beverageAI.male.fromBeverages).toHaveLength(3)
     for (const id of ['usda-dri-calculator', 'nasem-tables', 'nasem-2019']) expect(getSource(id).status).toBe('verified')
     expect(getSource('ods').status).toBe('partial')
   })

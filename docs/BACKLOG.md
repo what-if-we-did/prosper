@@ -55,7 +55,7 @@ Prioritised.
 
 - [x] USDA DRI Calculator comparison (36 profiles); UL applicability; manifest; status shown in the app; corrections C1–C7 (SCIENTIFIC_VALIDATION.md).
 - [x] NASEM DRI Summary Tables (copies supplied by the owner): every intake, UL, CDRR and AMDR value matches; carbohydrate, fiber and the 9–13 sodium CDRR shown again; D2 and D3 resolved as calculator errors; 21 CFR 101.9 units verified.
-- [ ] **Blocker:** beverage AI. Verify it against the 2005 Water report, or have the owner decide to drop the fluid reference.
+- [x] Beverage AI verified (IOM 2005 Table S-2) and labelled as an approximate beverage reference.
 - [ ] Optional: the other ODS fact sheets (not material).
 
 ## Nutrition follow-ups

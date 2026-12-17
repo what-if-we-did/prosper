@@ -1,6 +1,6 @@
 # Scientific validation (Assignment 1F.1)
 
-Status: **nearly complete; one material reference is still pending.** Every value Prosper shows has now been verified against the primary NASEM DRI Summary Tables, and also against the USDA DRI Calculator. The one exception is the beverage fluid AI, which is hidden until it is verified. See [Blockers](#blockers).
+Status: **reference verification complete.** All 567 reference values Prosper shows have been verified against primary National Academies publications, and the scientific acceptance gate is satisfied for 1F and 1F.1. Professional clinical review is still outstanding; it is a separate layer (see below).
 
 Dataset: `src/domain/dri/dri.json` version **1F.1**. Machine-readable manifest: `src/domain/dri/verification.json`, which must have the same version as the dataset; the engine refuses to load if they differ. Verification date: **2026-12-17** (the date the sources below were actually retrieved).
 
@@ -31,8 +31,8 @@ It also audits how logged intake is compared with those references.
 | USDA NAL, *DRI Calculator for Healthcare Professionals*, nal.usda.gov/human-nutrition-and-food-safety/dri-calculator | **Inspected live.** Output for 36 profiles, plus the per-nutrient footnotes. It cites IOM 2006 (doi 10.17226/11537), IOM 2011 (10.17226/13050), NASEM 2019 (10.17226/25353) and NASEM 2023 (10.17226/26818). |
 | USDA ARS, FoodData Central downloads (SR Legacy 2018-04, FNDDS 2024-10-31) | **Inspected.** SHA-256 matched; nutrient ids and units were read from `nutrient.csv`. |
 | FDA, "Changes to the Nutrition Facts Label" | **Inspected.** Covers the 2016 rule and which amounts are mandatory. |
-| Individual NASEM reports other than 2019 (nationalacademies.org) | **Not inspected** (Access Denied). Their values are covered by the Summary Tables, which reproduce them. |
-| 2005 Water report: the beverage portion of the total water AI | **Not inspected.** This is the remaining blocker. |
+| Other individual NASEM reports (nationalacademies.org) | **Not inspected** (Access Denied). Their values are covered by the Summary Tables, which reproduce them. |
+| IOM, *DRIs for Water, Potassium, Sodium, Chloride, and Sulfate* (2005), doi:10.17226/10925, Summary, Tables S-1 to S-4 (pp. 1–20) | **Verified through ChatGPT-assisted verification arranged by the project owner on 2026-12-17.** The owner retrieved the original publication, pasted the Summary text and supplied an independent transcription. Values were copied verbatim from the pasted Table S-2 (pp. 6–7) and agree with the transcription. Chapter 4 "Water" (pp. 143–144) was cited as supporting text but not inspected by this build. Claude did not access the publication directly. |
 | Other NIH ODS fact sheets | **Not inspected** (HTTP 403). Not material: the primary NASEM tables were inspected instead. |
 
 Bot protection was not circumvented. Where automated access was refused, the copies came from the project owner, and the registry says so. Each source's status is shown in Settings → Science & Data Sources.
@@ -99,9 +99,10 @@ What the calculator verified:
 | C1 | Fluids added the `hydration.fluidMl` of every entry, including foods such as soup, and compared the total with the beverage AI. | Only drink entries count. | The calculator's total-water footnote states that total water includes water from food. A beverage-only comparison must therefore exclude food water. | Fluid totals may be lower and no longer mix food water into a beverage comparison. |
 | C2 | The macro energy split was calculated from only the entries that had all three macronutrients, and shown even when other entries lacked them. | The split is shown only when **every** entry has protein, carbohydrate and fat; otherwise an explanation is shown. | Interpretation audit: an AMDR comparison needs complete macro data. | Fewer days show a split, but those that do are no longer misleading. |
 | C3 | Protein with a weight used the actual weight without saying so. | The detail page states that actual weight is used (the same method as the USDA calculator), that the RDA assumes a healthy body weight, and that growth or a much higher or lower weight may need a different reference weight. Athlete mode still adds no multiplier. | Calculator protein footnote; the calculator multiplies by entered weight. | Clearer limits on how to read protein. |
-| C4 | Carbohydrate RDA (130 g), fiber AI and beverage AI were shown. | Hidden until verified. **After the NASEM tables were inspected, carbohydrate and fiber were verified and shown again.** The beverage AI is still hidden; intake is still shown. | No inspected source gives these as tabulated values. The calculator shows carbohydrate only as an AMDR, fiber as 14 g/1,000 kcal of its energy estimate, and total water rather than beverages. | Fluids has no reference comparison until it is verified. |
+| C4 | Carbohydrate RDA (130 g), fiber AI and beverage AI were shown. | Hidden until verified. **All three were later verified and are shown again:** carbohydrate and fiber against the NASEM tables, beverages against IOM 2005 Table S-2. | No inspected source gives these as tabulated values. The calculator shows carbohydrate only as an AMDR, fiber as 14 g/1,000 kcal of its energy estimate, and total water rather than beverages. | None once verified. |
 | C5 | Sodium CDRR of 1,800 mg was shown for ages 9–13. | It was hidden while D3 was open. **It is shown again: verified against the NASEM CDRR table and the 2019 report's Table S-2.** | D3. | No net change. |
 | C6 | "How to read" did not cover every misreading. | It now also says: recorded intake is not confirmed total consumption; being above an RDA doesn't mean too much; being under a UL doesn't guarantee safety; day-to-day ups and downs are not medical findings. The macro note now excludes alcohol. | Interpretation audit (1F.1 §6). | Wording only. |
+| C8 | The fluid reference was called "the AI for beverages". | It is now labelled an **approximate beverage reference** ("≈ AI"): the beverage portion of the total water AI. The detail page explains that the formal AI is for total water including food moisture, that beverage volume isn't the same as water content, that needs vary with activity and heat, and that intake below the reference does not mean dehydration. | IOM 2005 Table S-2 footnote b; Table S-1 (beverages are about 81% of adult total water intake). | More accurate wording; the values are unchanged. |
 | C7 | Registry and detail pages said values were "transcribed from the published tables". | That wording was withdrawn. Each source now shows its real verification status and date, and each reference shows its own verification status. | The primary tables were not accessible to the build at the time. | More honest provenance. |
 
 No inspected source found any value in `dri.json` to be wrong, so no number changed. Both calculator discrepancies turned out to be calculator errors.
@@ -110,12 +111,12 @@ No inspected source found any value in `dri.json` to be wrong, so no number chan
 
 | | Audited | Verified | Pending |
 |---|---|---|---|
-| Intake cells (29 nutrients × 2 sexes × 6 bands) | 348 | 336 (NASEM tables; the 25 micronutrients also matched the calculator) | 12 (beverage fluids) |
+| Intake cells (29 nutrients × 2 sexes × 6 bands) | 348 | 348 (NASEM tables, and IOM 2005 Table S-2 for beverages; the 25 micronutrients also matched the calculator) | 0 |
 | UL cells (17 nutrients × 2 sexes × 6 bands) | 204 | 204 | 0 |
 | Sodium CDRR (6 bands) | 6 | 6 | 0 |
 | AMDR (3 macronutrients × 2 life stages) | 6 | 6 | 0 |
 | Protein g/kg factors (0.95 / 0.85 / 0.80) | 3 | 3 (calculator: g/kg × weight in every profile; the NASEM footnote confirms 0.8 g/kg for adults) | 0 |
-| **Total** | **567** | **555** | **12** |
+| **Total** | **567** | **567** | **0** |
 
 The earlier interim count (465) counted UL cells once per band rather than per sex.
 
@@ -164,14 +165,16 @@ These rules are enforced in code and tests:
 - No wording implies deficiency below an RDA/AI, excess above an RDA, or safety below a UL.
 - A day above a comparable UL is shown as "not a medical finding".
 - AMDR comparison is suppressed when macro data is incomplete (C2).
-- The beverage AI is never compared with total water (C1). The beverage AI is still pending and hidden.
+- Logged beverages are never compared with total water (C1). They are compared with the beverage portion only, labelled as approximate (C8).
 - Completeness (coverage) is shown separately from the reference comparison.
 - Open Food Facts values for vitamin A, folate and vitamin E may be in another form; they are excluded rather than converted.
 
 ## Remaining unverified references
 
-- **Beverage AI (fluids):** pending and hidden. The summary tables give only total water (food plus beverages), which is verified, but Prosper logs beverages only and must not compare them with total water.
-- **Individual NASEM reports and the other ODS fact sheets** were not inspected. Not material: the summary tables are NASEM's own consolidation of those reports.
+None that are material.
+
+- Individual NASEM reports beyond the 2019 report and the 2005 Summary were not opened. Their values are verified through the NASEM Summary Tables, which consolidate them.
+- NIH ODS fact sheets other than niacin were not opened. They are a secondary source.
 
 ## Unsupported populations
 
@@ -201,8 +204,19 @@ There are three separate layers, and they must not be confused:
 4. Add the published cells, verbatim, to `nasem-fixtures.json` (or a new fixture file for a new source). Run `npm test`: the NASEM comparison, the calculator comparison and the manifest/version check must all pass, with any exception documented in this file.
 5. Record each correction here (previous behaviour, corrected behaviour, evidence, impact), and update the source registry's verification fields.
 
-## Blockers
+## Acceptance gate status
 
-1F.1 is **not yet complete** because one material reference is still unverified:
+The gate is **satisfied** for 1F and 1F.1:
 
-1. **Beverage AI.** Prosper's fluid reference is the beverage part of the total water AI, in the 2005 report *Dietary Reference Intakes for Water, Potassium, Sodium, Chloride, and Sulfate*. To verify it, the report's table or summary text that gives total beverages (including drinking water) by life stage is needed. The alternative is an owner decision to stop showing a fluid reference at all, which would leave fluids as recorded intake only, like energy. Until then fluids has no reference value, and the gate is satisfied for every reference that is shown.
+| Requirement | How it is met |
+|---|---|
+| Authoritative published evidence | NASEM DRI Summary Tables; 2019 and 2005 NASEM/IOM reports; 21 CFR 101.9 |
+| Traceable provenance | Source registry with table or section, URL and inspection date; `verification.json` per value |
+| Deterministic calculations | `references.ts`; no runtime AI |
+| Independently verified expected values | `nasem-fixtures.json` (published cells, verbatim) and `calculator-fixtures.json` (USDA output) |
+| Population applicability | Ages 9+, by sex; unsupported populations are suppressed or stated |
+| Explicit uncertainty | Status shown per value; pending values are hidden (none remain); the fluids comparison is labelled approximate |
+| User-accessible attribution | Settings → Science & Data Sources; nutrient detail, including About this reference |
+| No unsupported medical claims | Interpretation audit; no diagnosis wording |
+
+**Outstanding, outside the gate:** professional clinical review by a qualified professional, such as a registered dietitian. Until it happens, Prosper must not be described as clinically validated or professionally reviewed.

@@ -43,7 +43,7 @@ interface Band {
 
 type SixValues = [number, number, number, number, number, number]
 interface RawNutrient {
-  intake: { type: IntakeType; male: SixValues; female: SixValues }
+  intake: { type: IntakeType; male: SixValues; female: SixValues; approximate?: string }
   perKg?: { type: IntakeType; values: SixValues; equation: string }
   ul?: { values: SixValues; appliesTo: 'total' | 'supplemental' | 'synthetic' | 'preformed'; comparable: boolean; note?: string }
   cdrr?: { values: SixValues; note: string }
@@ -124,6 +124,8 @@ export interface NutrientReference {
   basis: 'tabulated' | 'per-kg'
   equation?: string
   form?: string
+  /** Set when the value is an approximate reference comparison (fluids: beverage portion of the total water AI). */
+  approximate?: string
   ul?: UpperLimit & { verification: Verification }
   cdrr?: { value: number; note: string; verification: Verification }
   /** Source-verification of this value (1F.1 manifest). */
@@ -180,6 +182,7 @@ export function referenceFor(key: ReferenceKey, p: Profile | null | undefined): 
     reference: {
       key,
       type: basis === 'per-kg' ? raw.perKg!.type : raw.intake.type,
+      ...(raw.intake.approximate ? { approximate: raw.intake.approximate } : {}),
       value,
       unit: unitOf(key),
       band: prof.band,

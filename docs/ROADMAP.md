@@ -58,7 +58,7 @@ Future themes (definitions only, not implemented): Higher Ground, Vivid, Coastal
 
 Delivered (see HANDOFF, NUTRITION_SCIENCE): versioned DRI reference engine (ages 9+, by sex; RDA/AI/UL/CDRR/AMDR distinct; suppressed when the profile lacks what's needed), 3 more nutrients (B5, biotin, manganese), form-aware aggregation with completeness, Nutrition tab with Day/Week/Month, nutrient detail with sources, print/PDF and CSV report. No energy targets.
 
-## 1F.1 — Independent Scientific Verification (one reference pending)
+## 1F.1 — Independent Scientific Verification ✅
 
 Done:
 
@@ -69,7 +69,9 @@ Done:
 - A verification manifest tied to the dataset version; verification status shown in the app.
 - Seven interpretation and provenance corrections.
 
-Open: the beverage AI (2005 Water report) is pending and hidden. See [SCIENTIFIC_VALIDATION.md](SCIENTIFIC_VALIDATION.md).
+- The beverage AI verified against IOM 2005 Table S-2 (ChatGPT-assisted retrieval by the owner) and labelled approximate.
+
+Outstanding, outside the gate: professional clinical review. See [SCIENTIFIC_VALIDATION.md](SCIENTIFIC_VALIDATION.md).
 
 **Acceptance gate (permanent, applies to 1G and 1H):** every nutritional value or interpretation needs:
 
@@ -82,7 +84,7 @@ Open: the beverage AI (2005 Water report) is pending and hidden. See [SCIENTIFIC
 - attribution users can see;
 - no unsupported medical claims.
 
-1G does not start until the beverage AI is verified, or the owner decides to drop the fluid reference.
+The gate is satisfied for 1F and 1F.1.
 
 ## Scientific standards (permanent, 1G onward)
 

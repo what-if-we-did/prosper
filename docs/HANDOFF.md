@@ -1,8 +1,8 @@
 # Handoff — after Assignment 1F (Personalized Nutrition Awareness)
 
-> **1F.1 (scientific verification):** every shown reference is verified against the NASEM DRI Summary Tables. Only the beverage fluid AI is pending, and it is hidden. See [SCIENTIFIC_VALIDATION.md](SCIENTIFIC_VALIDATION.md) for results, corrections C1–C7 and the remaining blocker. What changed for users:
+> **1F.1 (scientific verification): complete; acceptance gate satisfied.** All 567 reference values are verified against primary NASEM/IOM publications. Professional clinical review is still outstanding. See [SCIENTIFIC_VALIDATION.md](SCIENTIFIC_VALIDATION.md) for results and corrections C1–C8. What changed for users:
 >
-> - The fluid reference value is hidden until it is verified.
+> - Fluids show an approximate beverage reference ("≈ AI"), with its limits explained.
 > - Fluids now count drinks only.
 > - The macro energy split needs complete data.
 > - Verification status is shown on each reference and source.

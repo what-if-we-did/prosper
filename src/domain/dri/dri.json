@@ -151,16 +151,19 @@
           2200,
           2200,
           2200
-        ]
+        ],
+        "approximate": "approximate beverage reference"
       },
       "sources": [
         "nasem-2005-water",
         "nasem-tables"
       ],
-      "form": "drinking water and beverages",
+      "form": "beverages, including drinking water (the beverage portion of the total water AI)",
       "limitations": [
-        "This is the AI for beverages (including drinking water); total water AI also counts water in food. Needs rise with heat and exercise.",
-        "Recorded fluids are only what was logged; Prosper does not infer dehydration."
+        "The formal Adequate Intake is for total water, which includes moisture in food. The beverage amount shown is the approximate share of that total that typically comes from beverages, so this is an approximate reference comparison.",
+        "Logged beverage volume is not the same as its water content.",
+        "Individual water needs vary with physical activity, heat and other conditions.",
+        "Intake below this reference does not mean dehydration. Prosper does not assess hydration status."
       ]
     },
     "vitaminA": {

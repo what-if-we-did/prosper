@@ -71,7 +71,7 @@ The process is described in [SCIENTIFIC_VALIDATION.md](SCIENTIFIC_VALIDATION.md)
 | Protein (g) | RDA (tabulated g/day, or 0.95 / 0.85 / 0.80 g/kg × weight) | no UL |
 | Carbohydrate (g) | RDA 130 | no UL |
 | Fiber (g) | AI | no UL |
-| Fluids — beverages incl. drinking water (mL) | AI (beverage portion of total water) | no UL |
+| Fluids — beverages incl. drinking water (mL) | Approximate reference ("≈ AI"): beverage portion of the total water AI, IOM 2005 Table S-2 | no UL |
 | Vitamin A (µg RAE) | RDA | **No** — UL is for preformed retinol only |
 | Vitamin C (mg) | RDA | Yes |
 | Vitamin D (µg, D2 + D3) | RDA | Yes |
@@ -114,7 +114,7 @@ Energy, total fat, saturated fat, trans fat, total sugars, added sugars and chol
 - Computed from journal entries on demand; nothing is persisted, so edits, deletions, re-logs, undo and restore are always reflected. Meals have no totals (1D-B), so items count once.
 - Per nutrient and period: sum of known values, split into **label/product-reported** (`verified`) and **estimated** (generic/typical); entries with the value missing; entries with a value in another form; foods missing it.
 - Coverage = entries with data ÷ entries expected to have it. Plain water and other zero-energy drinks that report nothing are not counted as missing micronutrient data; foods are not expected to report fluids; drinks without a fluid amount are missing fluid data.
-- Fluids = sum of `hydration.fluidMl` over **drink entries only** (1F.1). Water in foods such as soup is not counted, because the reference is a beverage AI. Each entry is counted once, with no double counting.
+- Fluids = sum of `hydration.fluidMl` over **drink entries only** (1F.1). Water in foods such as soup is not counted, because the reference is the beverage portion of the total water AI. The comparison is labelled approximate: the formal AI is for total water, and beverage volume isn't the same as water content. Each entry is counted once, with no double counting.
 - Day: recorded total ("≥" when some entries lack it). Week (Sunday–Saturday) and month: average across **logged days with data**; unlogged days are excluded, never zero; min/max, days with incomplete data, logged vs unlogged days.
 - Energy split: protein 4, carbohydrate 4, fat 9 kcal/g, with alcohol excluded. It is shown against the AMDR **only when every entry has all three macronutrients** (1F.1); otherwise it is suppressed with an explanation.
 
@@ -136,7 +136,7 @@ Energy, total fat, saturated fat, trans fat, total sugars, added sugars and chol
 
 ### Discrepancies and open verification
 
-> Superseded by 1F.1. Every value now matches the NASEM Summary Tables. The two differences from the calculator are calculator errors. Only the beverage AI is pending, and it is hidden. See SCIENTIFIC_VALIDATION.md for the current state; the notes below are kept for history.
+> Superseded by 1F.1. Every value now matches the NASEM Summary Tables. The two differences from the calculator are calculator errors. The beverage values are verified against IOM 2005 Table S-2. See SCIENTIFIC_VALIDATION.md for the current state; the notes below are kept for history.
 
 - **The USDA DRI calculator and the NASEM/ODS web pages could not be opened from the build environment (network restricted).** Dataset and fixtures were transcribed from the published tables as known to the implementer; the two were written separately and agree, but they share one transcriber. **Before relying on these values, a reviewer should spot-check the 12 fixture profiles in the USDA calculator and the ODS tables** (owner acceptance step 7). Any difference must be resolved to the current primary NASEM table and recorded here.
 - Protein: the DRI tables list g/day at reference weights; the calculator uses weight × g/kg. Prosper uses the per-kg method when weight is known, otherwise the table — both are NASEM methods.
@@ -153,6 +153,6 @@ Energy, total fat, saturated fat, trans fat, total sugars, added sugars and chol
 
 ## Separation of verification layers
 
-1. **Scientific source verification (1F.1):** 555 of 567 values are verified against the primary NASEM DRI Summary Tables, and also against the USDA DRI Calculator. The beverage AI (12 cells) is pending and hidden. The status of each value is shown in the app.
+1. **Scientific source verification (1F.1):** complete. All 567 values are verified against primary NASEM/IOM publications (beverage values via ChatGPT-assisted verification arranged by the owner), and also against the USDA DRI Calculator. The status of each value is shown in the app.
 2. **Software testing** — the engine returns the dataset faithfully and aggregation is correct (done; automated).
 3. **Professional clinical review** — not done. Prosper must not be described as clinically validated, medically approved or professionally vetted until a qualified professional (e.g. a registered dietitian) has reviewed it.

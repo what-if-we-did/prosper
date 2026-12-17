@@ -65,6 +65,18 @@ describe('NASEM DRI Summary Tables (primary source)', () => {
     }
   })
 
+  it('beverage AI (fluids) matches IOM 2005 Table S-2 "From Beverages" (includes drinking water)', () => {
+    const b = nasem.beverageAI
+    for (const sex of ['female', 'male'] as const)
+      for (const age of AGES) {
+        const r = referenceFor('fluids', prof(age, sex))
+        const i = Math.min(bandIndex(age), 2)
+        expect(r.status === 'available' && r.reference.value, `${sex} ${age}`).toBe(Math.round(Number(b[sex].fromBeverages[i]) * 1000))
+        expect(r.status === 'available' && r.reference.type).toBe('AI')
+        expect(r.status === 'available' && r.reference.approximate).toBeTruthy()
+      }
+  })
+
   it('AMDRs match (4–18 y column for adolescents, adults for 19+)', () => {
     const row = (name: string) => nasem.amdr.rows.find((r) => r.startsWith(name + ' |'))!.split(' | ').slice(1).map((s) => s.split('–').map(Number))
     for (const [name, key] of [['Fat', 'fat'], ['Carbohydrate', 'carbohydrate'], ['Protein', 'protein']] as const) {

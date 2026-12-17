@@ -11,7 +11,7 @@ const p = (ageYears: number | undefined, sex: Profile['sex'] = 'unspecified', ex
 })
 
 /** Pending verification (1F.1): suppressed, so excluded from value comparisons. */
-const PENDING = ['fluids']
+const PENDING: string[] = []
 const drop = (row: Record<string, number>) => Object.fromEntries(Object.entries(row).filter(([k]) => !PENDING.includes(k)))
 
 const value = (key: string, prof: Profile) => {

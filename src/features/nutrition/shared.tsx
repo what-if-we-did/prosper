@@ -27,7 +27,7 @@ export function TallyAmount({ t, system, average }: { t: Pick<Tally, 'amount' | 
 export function Meter({ amount, partial, reference, label }: { amount: number | null; partial: boolean; reference: NutrientReference; label: string }) {
   const ratio = amount === null ? 0 : amount / reference.value
   const pct = Math.round(ratio * 100)
-  const text = amount === null ? 'not recorded' : `${partial ? 'at least ' : ''}${pct}% of the ${reference.type}`
+  const text = amount === null ? 'not recorded' : `${partial ? 'at least ' : ''}${pct}% of the ${reference.approximate ?? reference.type}`
   return (
     <div className="meter" role="img" aria-label={`${label}: ${text}`}>
       <div className={partial ? 'meter__fill meter__fill--partial' : 'meter__fill'} style={{ width: `${Math.min(100, ratio * 100)}%` }} />
@@ -40,7 +40,7 @@ export function ReferenceText({ r, system, k }: { r: ReferenceResult; system: Me
   if (r.status === 'available')
     return (
       <span>
-        <abbr title={INTAKE_TYPE_LABELS[r.reference.type]}>{r.reference.type}</abbr> {fmt(k, r.reference.value, system)}
+        <abbr title={r.reference.approximate ? `Approximate: beverage portion of the ${INTAKE_TYPE_LABELS.AI} for total water` : INTAKE_TYPE_LABELS[r.reference.type]}>{r.reference.approximate ? '≈ AI' : r.reference.type}</abbr> {fmt(k, r.reference.value, system)}
       </span>
     )
   if (r.status === 'none') return <span>No reference value</span>

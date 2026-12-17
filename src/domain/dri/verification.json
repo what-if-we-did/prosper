@@ -217,7 +217,7 @@
       },
       "cdrr": {
         "status": "verified",
-        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Chronic Disease Risk Reduction Intakes\": 9–13 y 1,800 mg; 14–18 y and ≥19 y 2,300 mg. Same in the 2019 report itself, Table S-2 (doi:10.17226/25353), which also lists the sodium UL as ND. The USDA calculator's 2,200 mg for 9–13 (D3) is a calculator error."
+        "evidence": "NASEM DRI Summary Tables (2019 report, Appendix J; NCBI NBK545442), table \"Chronic Disease Risk Reduction Intakes\": 9–13 y 1,800 mg; 14–18 y and ≥19 y 2,300 mg. Same in the 2019 report itself, Table S-2 (doi:10.17226/25353), which also lists the sodium UL as ND. The USDA calculator's 2,200 mg for 9–13 (D3) is a calculator error. The 2,200 mg the calculator shows is the superseded 2005 sodium UL for ages 9–13 (IOM 2005 Summary, Table S-4, p. 13)."
       }
     },
     "zinc": {
@@ -254,8 +254,8 @@
     },
     "fluids": {
       "intake": {
-        "status": "pending",
-        "evidence": "The NASEM summary table gives only the AI for total water (\"includes all water contained in food, beverages, and drinking water\", footnote a): male 2.4/3.3/3.7 L, female 2.1/2.3/2.7 L — verified but not comparable with Prosper's beverage-only log. The beverage portion is in the 2005 Water report, which has not been inspected."
+        "status": "verified",
+        "evidence": "IOM 2005 Water report (doi:10.17226/10925), Summary, Table S-2 (pp. 6–7), AI columns \"From Beverages\" (including drinking water): male 1.8/2.6/3.0 L and female 1.6/1.8/2.2 L for 9–13, 14–18 and 19+ y. All six match. Retrieved through ChatGPT-assisted verification by the project owner: Summary text pasted and an independent transcription supplied; Chapter 4 pp. 143–144 was cited as supporting text but not inspected by this build. The formal AI is for total water (2.4/3.3/3.7 and 2.1/2.3/2.7 L, which also match the NASEM Summary Tables). Prosper therefore labels its beverage comparison as approximate."
       }
     }
   },
@@ -268,9 +268,8 @@
     "evidence": "21 CFR 101.9(c)(8)(iv) (edition 2025-04-01): vitamin A mcg RAE, vitamin E mg α-tocopherol, vitamin D mcg, folate mcg DFE with folic acid declared separately in mcg, niacin mg NE (1 mg NE = 1 mg niacin), copper and manganese mg. NASEM table footnotes: vitamin A as RAE, vitamin E as α-tocopherol, folate as DFE. FoodData Central nutrient.csv: 1106 RAE, 1190 DFE, 1109 α-tocopherol, 1114 vitamin D µg, 1185 phylloquinone, 1167 preformed niacin, 1170, 1176, 1101."
   },
   "notInspected": [
-    "Individual NASEM reports other than the 2019 Sodium and Potassium report (nationalacademies.org refused automated access); their values are covered by the summary tables.",
-    "2005 Water report: beverage portion of the total water AI.",
-    "NIH ODS fact sheets other than niacin (ods.od.nih.gov: HTTP 403)."
+    "Individual NASEM reports other than the 2019 Sodium and Potassium report and the 2005 Water report Summary (nationalacademies.org refused automated access); their values are covered by the Summary Tables.",
+    "NIH ODS fact sheets other than niacin (ods.od.nih.gov: HTTP 403); not material."
   ],
   "sourcesInspected": [
     {
@@ -309,6 +308,10 @@
     {
       "id": "usda-fdc",
       "what": "nutrient.csv from the pinned downloads"
+    },
+    {
+      "id": "nasem-2005-water",
+      "what": "Summary chapter pp. 1–20 (Tables S-1 to S-4): text and an independent transcription supplied by the project owner through ChatGPT-assisted verification. Chapter 4 pp. 143–144 cited by the owner, not inspected by this build."
     }
   ]
 }

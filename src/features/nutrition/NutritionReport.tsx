@@ -139,7 +139,7 @@ export function NutritionReport() {
                         <td>
                           <TallyAmount t={{ key: k, amount: s.average, withData: s.withData, relevant: s.relevant, estimated: s.estimated }} system={system} average={s.average} />
                         </td>
-                        <td>{r.status === 'available' ? <abbr title={INTAKE_TYPE_LABELS[r.reference.type]}>{`${r.reference.type} ${fmt(k, r.reference.value, system)}`}</abbr> : '—'}</td>
+                        <td>{r.status === 'available' ? <abbr title={INTAKE_TYPE_LABELS[r.reference.type]}>{`${r.reference.approximate ? '≈ AI' : r.reference.type} ${fmt(k, r.reference.value, system)}`}</abbr> : '—'}</td>
                         <td>
                           {s.daysWithData}
                           {s.partialDays ? ` (${s.partialDays} incomplete)` : ''}

@@ -996,5 +996,64 @@
    "Adolescents, 14–18 y | Reduce intakes if above 2,300 mg/day^a",
    "Adults, ≥ 19 y | Reduce intakes if above 2,300 mg/day"
   ]
+ },
+ "beverageAI": {
+  "publication": "Institute of Medicine. 2005. Dietary Reference Intakes for Water, Potassium, Sodium, Chloride, and Sulfate. Summary, Table S-2 \"Criteria and Dietary Reference Intake Values for Total Water\", AI (L/d), \"From Beverages\" columns (pages 6–7). doi:10.17226/10925",
+  "url": "https://www.nationalacademies.org/read/10925/chapter/2",
+  "retrieved": "2026-12-17",
+  "retrievedHow": "ChatGPT-assisted verification arranged by the project owner on 2026-12-17: the owner retrieved the original publication from the National Academies reader (automated access from this build was refused), pasted the Summary chapter text (pages 1–20) and supplied an independent transcription. The values here were copied verbatim from the pasted Table S-2 and agree with that transcription. Supporting text cited by the owner: Chapter 4 \"Water\", pages 143–144 (https://www.nationalacademies.org/read/10925/chapter/6); this build did not inspect it.",
+  "note": "Table S-2 footnote b: total water represents drinking water, water in other beverages, and water (moisture) from food. Table S-1: percent from beverages includes drinking water. The adult row is \"> 19 y\".",
+  "unit": "L/d",
+  "bands": [
+   "9-13",
+   "14-18",
+   "19+"
+  ],
+  "male": {
+   "fromFoods": [
+    "0.6",
+    "0.7",
+    "0.7"
+   ],
+   "fromBeverages": [
+    "1.8",
+    "2.6",
+    "3.0"
+   ],
+   "totalWater": [
+    "2.4",
+    "3.3",
+    "3.7"
+   ]
+  },
+  "female": {
+   "fromFoods": [
+    "0.5",
+    "0.5",
+    "0.5"
+   ],
+   "fromBeverages": [
+    "1.6",
+    "1.8",
+    "2.2"
+   ],
+   "totalWater": [
+    "2.1",
+    "2.3",
+    "2.7"
+   ]
+  },
+  "interpretation": [
+   "The formal AI applies to total water, including moisture in foods.",
+   "Beverage amounts are the approximate beverage contribution to total water intake (Table S-1: about 81% for adults).",
+   "Beverage volume and actual water content are not necessarily identical.",
+   "Beverage-only comparisons are labelled as approximate reference comparisons.",
+   "Individual hydration requirements vary with physical activity and environmental conditions.",
+   "Intake below the reference does not establish dehydration."
+  ]
+ },
+ "sodium2005": {
+  "publication": "IOM 2005 Water report, Summary, Table S-4 (page 13): Sodium UL (g/d) 9–13 y 2.2; 14 y and over 2.3. Superseded by the 2019 Sodium and Potassium report (UL not determined; CDRR instead).",
+  "ul9to13": "2.2"
  }
 }
