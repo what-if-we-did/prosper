@@ -1,5 +1,6 @@
 import type { MeasurementSystem } from '../domain/measurement'
 import type { Profile } from '../domain/profile'
+import type { CoachHistory, CoachPrefs } from '../domain/coach/preferences'
 import type { ThemeId } from '../styles/themes'
 import { getDatabase } from './db'
 
@@ -25,6 +26,10 @@ export interface AppSettings {
   hydrationShortcuts: number[] | null
   /** Personal profile (1E); null when none was entered. */
   profile: Profile | null
+  /** Nutrition guidance preferences (1H); null = defaults that follow the profile. In backups. */
+  coach: CoachPrefs | null
+  /** Guidance history (1H): dismissals, pauses, what was shown. Device-only, never in backups. */
+  coachHistory: CoachHistory | null
 }
 
 export type LoggingMode = 'single' | 'multiple'
@@ -40,6 +45,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'botanical',
   hydrationShortcuts: null,
   profile: null,
+  coach: null,
+  coachHistory: null,
 }
 
 export async function loadSettings(): Promise<AppSettings> {

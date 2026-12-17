@@ -4,6 +4,7 @@ import { toLocalDate } from '../lib/dates'
 import { getDatabase, type SettingRecord, type StoredProduct } from './db'
 import { DEFAULT_SETTINGS, saveSetting } from './settingsRepository'
 import { parseProfile } from '../domain/profile'
+import { parseCoachPrefs } from '../domain/coach/preferences'
 import type { Correction, Favorite, MealTemplate, PortionMemory, SavedItem } from '../domain/saved'
 import { isThemeId } from '../styles/themes'
 import { isDate, isTime, SESSION_TYPE_LABELS, INTENSITY_LABELS, type ActivityPlan, type Competition, type OccurrenceOverride } from '../domain/athletic/schedule'
@@ -18,6 +19,8 @@ import { PLANNED_KIND_LABELS, type EntryLink, type PlannedItem } from '../domain
  *               the personal profile, theme and hydration shortcuts. v1/v2 files restore unchanged.
  *  - v4 (1G):   v3 + data.activityPlans, activityOverrides, competitions, plannedFueling, entryLinks
  *               (activity schedule; never stored inside journal entries). v1–v3 files restore unchanged.
+ *  - 1H:        no format change. Settings may hold `coach` (guidance preferences, validated);
+ *               guidance history (`coachHistory`) is device-only and never exported or restored.
  * Hydration lives in journal entries. Model files, caches and the unfinished meal are never included.
  * Backups are not encrypted and may contain the personal profile.
  */
@@ -45,7 +48,7 @@ const ATHLETIC = ['activityPlans', 'activityOverrides', 'competitions', 'planned
 export type ParsedBackup = { ok: true; data: BackupData; exportedAt?: string } | { ok: false; error: string }
 
 /** Settings that describe this device's backup state, not preferences: never restored. */
-const DEVICE_ONLY_SETTINGS = new Set(['lastBackupAt'])
+const DEVICE_ONLY_SETTINGS = new Set(['lastBackupAt', 'coachHistory'])
 
 export async function createBackup(): Promise<Blob> {
   const db = getDatabase()
@@ -152,6 +155,7 @@ const SETTING_CHECKS: Record<string, (v: unknown, path: string) => unknown> = {
   hydrationShortcuts: (v, path) =>
     v === null || (Array.isArray(v) && v.length <= 8 && v.every((n) => typeof n === 'number' && n > 0 && n <= 3000)) ? v : fail(path, 'invalid hydration shortcuts'),
   profile: (v, path) => (v === null ? null : (parseProfile(v) ?? fail(path, 'invalid profile'))),
+  coach: (v, path) => (v === null ? null : (parseCoachPrefs(v) ?? fail(path, 'invalid guidance preferences'))),
 }
 
 function checkItem(v: unknown, path: string): SavedItem {

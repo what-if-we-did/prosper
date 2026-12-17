@@ -79,6 +79,16 @@ const loadGenericIndex = () =>
   }))
 const loadGeneric = async () => (await loadGenericIndex()).file
 
+/** The bundled USDA catalogue (lazy; shared with search). Used by the 1H coach for food ideas. */
+export const loadGenericFoods = loadGeneric
+
+/** A catalogue food as a reference record, e.g. to open the entry form for a suggested food. */
+export async function genericFoodRecord(id: string): Promise<FoodRecord | null> {
+  const file = await loadGeneric()
+  const g = file.foods[id]
+  return g ? genericRecord(id, g, file.source) : null
+}
+
 /** Generic record by food id, Food-101 class or (1B/1C) Food-101 label. */
 export async function findGeneric(id: string): Promise<[string, GenericFood] | null> {
   const { file, byF101 } = await loadGenericIndex()

@@ -41,6 +41,10 @@ Sports-nutrition guidance is kept apart from the DRIs, in `domain/athletic/guida
 - **Who gets numbers:** quantitative ranges are applied only to adults (19+). Adolescents (13–18) get food-based guidance; children and people of unknown age get only all-ages guidance.
 - **Details:** rules, populations, verbatim evidence, validation and blockers are in [ATHLETIC_SCIENCE.md](ATHLETIC_SCIENCE.md).
 
+### Nutrition guidance (1H)
+
+The coach adds no reference values, thresholds or sources. Adult-only observations compare complete days with verified, non-approximate references from `referenceFor`; everything else is food ideas from composition data or the 1G rules. Its own windows and thresholds are product heuristics, labelled in the app. ODS food-source lists and DGA food-group guidance are suppressed (not inspected: HTTP 403 / host not reachable). Details: [COACHING_SCIENCE.md](COACHING_SCIENCE.md).
+
 ## Scientific acceptance gate (permanent, from 1F.1)
 
 No nutritional value, reference or interpretation ships in 1G, 1H or later until it meets all eight conditions:
