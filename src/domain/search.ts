@@ -4,8 +4,19 @@
  * synchronous so it can run on every keystroke over a few thousand names.
  */
 
-/** Lower-case, strip accents and punctuation, singularise simple plurals. */
+const normalised = new Map<string, string[]>()
+
+/** Lower-case, strip accents and punctuation, singularise simple plurals (memoised: names repeat on every keystroke). */
 export function normalise(text: string): string[] {
+  let words = normalised.get(text)
+  if (!words) {
+    if (normalised.size > 50_000) normalised.clear()
+    normalised.set(text, (words = normaliseText(text)))
+  }
+  return words
+}
+
+function normaliseText(text: string): string[] {
   return text
     .toLowerCase()
     .normalize('NFD')
@@ -61,13 +72,14 @@ function wordScore(q: string, w: string, isLast: boolean): number {
 /**
  * Score a candidate (its name and aliases) against a query: 0 when any query
  * word is unmatched, otherwise up to ~1.2, higher for name over alias matches
- * and for names that start with the query.
+ * for names that start with the query and for exact names.
  */
 export function matchScore(query: string, name: string, aliases: readonly string[] = []): number {
   const qWords = normalise(query)
   if (!qWords.length) return 0
   const joined = qWords.join('')
   let best = 0
+  const nameLength = normalise(name).length || 1
   const texts: Array<[string, number]> = [[name, 1], ...aliases.map((a): [string, number] => [a, 0.92])]
   for (const [text, weight] of texts) {
     const words = normalise(text)
@@ -86,7 +98,9 @@ export function matchScore(query: string, name: string, aliases: readonly string
     let score = (total / qWords.length) * weight
     // Prefer names that start with the query and short names (the plain food over dishes containing it).
     if (words[0].startsWith(qWords[0])) score += 0.1
-    score += 0.1 / words.length
+    score += 0.1 / nameLength
+    // Exact name or alias ("half and half", "olive oil") beats longer names that contain it.
+    if (words.join(' ') === qWords.join(' ')) score += 0.2
     best = Math.max(best, score)
   }
   return best

@@ -92,6 +92,43 @@ describe('food search', () => {
     expect(await localNutritionDb.search('zzzz')).toEqual([])
   })
 
+  it('ranks everyday foods first for common and alias queries', async () => {
+    const top = async (q: string, n = 1) => (await localNutritionDb.search(q, { limit: n })).map((r) => r.food.name)
+    const expected: Array<[string, RegExp]> = [
+      ['Half-and-half', /^Cream, half and half$/],
+      ['half & half', /^Cream, half and half$/],
+      ['half and half', /^Cream, half and half$/],
+      ['heavy cream', /^Cream, heavy/],
+      ['heavy whipping cream', /heavy/],
+      ['butter', /^Butter$/],
+      ['cheddar', /^Cheddar cheese$/],
+      ['eggs', /^Egg/],
+      ['chicken thighs', /^Chicken thigh/],
+      ['ground beef', /^Ground beef/],
+      ['hamburger meat', /^Ground beef/],
+      ['coffee', /^Coffee, black$/],
+      ['olive oil', /^Olive oil$/],
+      ['mayonnaise', /^Mayonnaise/],
+      ['rice', /rice, cooked$/],
+      ['bread', /bread$/],
+      ['broccoli', /^Broccoli, (raw|cooked)$/],
+      ['apples', /^Apple$/],
+      ['protein bars', /^Protein bar$/],
+      ['salad dressing', /dressing$/],
+      ['scallions', /scallions/],
+      ['green onions', /scallions|green/],
+      ['garbanzo beans', /^Chickpeas/],
+      ['milk', /^Milk/],
+      ['chicken', /^Chicken/],
+    ]
+    for (const [q, re] of expected) expect((await top(q))[0], q).toMatch(re)
+    // Broad queries list plain varieties before dishes that mention them.
+    expect(await top('milk', 4)).toEqual(expect.arrayContaining(['Milk, whole', 'Milk, skim']))
+    expect((await top('chicken', 4)).every((n) => /^Chicken (breast|thigh|drumstick|wing)/.test(n))).toBe(true)
+    // Results stay a short list over a ~2,500-food library.
+    expect(await localNutritionDb.search('a')).toHaveLength(12)
+  })
+
   it('includes saved products and previously logged foods', async () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify(OFF_BODY), { status: 200 }))
     await saveSetting('productLookup', 'allowed')

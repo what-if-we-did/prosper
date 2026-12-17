@@ -213,4 +213,15 @@ export const CATALOGUE = [
   ['prime-rib', 'Prime rib, roasted', 'Meat & poultry', 'sr', 169500, ['rib roast'], { f101: 'prime_rib' }],
   ['ravioli', 'Ravioli, no sauce', 'Dishes', 'fndds', 2708760, [], { f101: 'ravioli' }],
   ['waffles', 'Waffle, plain', 'Baked goods', 'fndds', 2708325, ['waffle'], { f101: 'waffles' }],
+  // ── 1D-C: recognition labels that had no record (FNDDS; generic where noted) ──
+  ['bread-pudding', 'Bread pudding', 'Dishes', 'fndds', 2705680, [], { f101: 'bread_pudding' }],
+  ['chocolate-mousse', 'Mousse', 'Dishes', 'fndds', 2705698, ['chocolate mousse'], { f101: 'chocolate_mousse' }],
+  ['escargots', 'Escargot', 'Dishes', 'fndds', 2706368, ['snails', 'escargots'], { f101: 'escargots' }],
+  ['lobster-bisque', 'Bisque (seafood soup)', 'Dishes', 'fndds', 2707140, ['lobster bisque'], { f101: 'lobster_bisque' }],
+  ['sashimi', 'Raw fish (sashimi)', 'Fish & seafood', 'fndds', 2706223, ['sashimi'], { f101: 'sashimi' }],
+  ['spaghetti-bolognese', 'Pasta with meat sauce, home recipe', 'Dishes', 'fndds', 2708838, ['spaghetti bolognese', 'spaghetti with meat sauce'], { f101: 'spaghetti_bolognese' }],
+  ['tuna-tartare', 'Tuna tartare (raw tuna)', 'Fish & seafood', 'fndds', 2706308, ['tuna tartare', 'ahi tuna'], { f101: 'tuna_tartare' }],
+  ['meatballs', 'Meatballs with sauce', 'Dishes', 'fndds', 2706467, ['meatball']],
+  ['sausage', 'Pork sausage', 'Meat & poultry', 'fndds', 2706191, ['sausages', 'breakfast sausage']],
+  ['brownie', 'Brownie', 'Sweets & desserts', 'fndds', 2707904, ['brownies']],
 ]

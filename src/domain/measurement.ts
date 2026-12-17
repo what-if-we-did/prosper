@@ -84,7 +84,7 @@ export function unitChoices(system: MeasurementSystem, kind: 'food' | 'drink'): 
 
 /** Weight or volume units offered alongside a reference food's portions. */
 export function measureUnits(system: MeasurementSystem, basis: 'per-100g' | 'per-100ml'): ServingUnit[] {
-  if (basis === 'per-100ml') return system === 'us' ? ['fl-oz', 'cup'] : ['ml', 'l']
+  if (basis === 'per-100ml') return system === 'us' ? ['fl-oz', 'cup', 'tbsp', 'tsp'] : ['ml', 'l', 'tbsp', 'tsp']
   return system === 'us' ? ['oz', 'lb'] : ['g', 'kg']
 }
 
