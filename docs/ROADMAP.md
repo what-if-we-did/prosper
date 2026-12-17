@@ -54,24 +54,25 @@ Delivered (see HANDOFF): favorites, recent foods, saved meal templates (from a j
 
 Future themes (definitions only, not implemented): Higher Ground, Vivid, Coastal, Woodland, Midnight, Earth & Clay, seasonal collections. Each is one entry in `src/styles/themes.ts` (light + dark palettes) that must pass the contrast test.
 
-## 1F — Personalized Nutrition Awareness (next)
+## 1F — Personalized Nutrition Awareness ✅
 
-- Personalized nutritional reference values based on age and relevant profile information.
-- Macro and micronutrient analysis.
-- Daily, weekly and monthly reporting.
-- Data completeness indicators.
-- Age-appropriate guidance without restrictive targets for adolescents.
+Delivered (see HANDOFF, NUTRITION_SCIENCE): versioned DRI reference engine (ages 9+, by sex; RDA/AI/UL/CDRR/AMDR distinct; suppressed when the profile lacks what's needed), 3 more nutrients (B5, biotin, manganese), form-aware aggregation with completeness, Nutrition tab with Day/Week/Month, nutrient detail with sources, print/PDF and CSV report. No energy targets.
 
-## 1G — Athletic Fueling
+## Scientific standards (permanent, 1G onward)
+
+Every future nutritional value follows [NUTRITION_SCIENCE.md](NUTRITION_SCIENCE.md): primary published sources (NASEM DRIs; for sport and adolescents AAP, ACSM, Academy of Nutrition and Dietetics, peer-reviewed consensus), a versioned dataset with full provenance, independently transcribed test fixtures, deterministic calculations, no runtime AI, no diagnosis from logs, no weight-cutting or restriction, and no claim of clinical validation without real professional review.
+
+## 1G — Athletic Fueling (next)
 
 - Optional practice, competition and recovery context.
-- Athletic nutritional guidance without duplicating WHOOP functionality.
+- Athletic nutritional guidance without duplicating WHOOP functionality, from ACSM/AND/DC and IOC consensus sources (carbohydrate g/kg by training load, protein timing, fluids and sodium around sessions), stated as ranges with sources — never energy deficits.
+- Must not infer low energy availability or REDs from logs.
 
 ## 1H — Silent Nutrition Coach
 
-- Passive, personalized nutritional opportunities.
-- Rule-based guidance without paid AI dependencies.
-- No conversational interface.
+- Passive, personalized nutritional opportunities, built on 1F aggregation and coverage (no observation from incomplete data).
+- Rule-based guidance without paid AI dependencies; every rule cites its source.
+- No conversational interface, no supplement dosing, no diagnosis.
 
 ## Future visual refinement
 
@@ -83,9 +84,8 @@ Optional themes: Botanical (current default), Golden Hour, Open Air, Higher Grou
 
 ## 3 — Nutritional awareness
 
-- Descriptive day/week views of energy, protein, carbohydrate, fluids and selected micronutrients, with completeness shown.
-- Age-appropriate reference values (adolescent DRIs, not adult %DV).
-- Training-context views (fuelling around sessions).
+- (Delivered in 1F) Descriptive day/week/month views with completeness; adolescent DRIs, not adult %DV.
+- Training-context views (fuelling around sessions) — 1G.
 
 ## 4 — Passive coaching
 

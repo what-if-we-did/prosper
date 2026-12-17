@@ -1,0 +1,134 @@
+# Nutrition science — sources, methods and validation
+
+This document is a permanent project standard. It governs 1F (Nutrition Awareness) and must also govern 1G (Athletic Fueling) and 1H (Silent Nutrition Coach).
+
+## Principles
+
+- Reference values come only from published, independently verifiable sources. No AI-generated requirements, no unsupported multipliers, no speculative medical conclusions.
+- Calculations are deterministic and local. The same journal and profile always give the same numbers.
+- Recorded intake, estimated food composition, unknown values, dietary reference values and individual clinical requirements are different things and are always presented as such.
+- Missing nutrient data is never zero. Intake below an RDA or AI is not evidence of inadequacy. Logs alone never establish a deficiency, dehydration, toxicity, disease, impaired recovery or low energy availability.
+- Prosper is **not** clinically validated, medically approved or professionally reviewed. No qualified professional has reviewed it yet; say so wherever it matters.
+
+## Source hierarchy
+
+1. **National Academies of Sciences, Engineering, and Medicine (formerly IOM) Dietary Reference Intakes** — primary standard.
+   | Id in dataset | Report | Published | URL |
+   |---|---|---|---|
+   | `nasem-1997` | Calcium, Phosphorus, Magnesium, Vitamin D, and Fluoride | 1997 (calcium & vitamin D superseded 2011) | https://nap.nationalacademies.org/catalog/5776 |
+   | `nasem-1998` | Thiamin, Riboflavin, Niacin, B6, Folate, B12, Pantothenic Acid, Biotin, Choline | 1998 | https://nap.nationalacademies.org/catalog/6015 |
+   | `nasem-2000` | Vitamin C, Vitamin E, Selenium, Carotenoids | 2000 | https://nap.nationalacademies.org/catalog/9810 |
+   | `nasem-2001` | Vitamin A, Vitamin K, Copper, Iodine, Iron, Manganese, Zinc (and others) | 2001 | https://nap.nationalacademies.org/catalog/10026 |
+   | `nasem-2005-macro` | Energy, Carbohydrate, Fiber, Fat, Fatty Acids, Cholesterol, Protein, Amino Acids | 2002/2005 | https://nap.nationalacademies.org/catalog/10490 |
+   | `nasem-2005-water` | Water, Potassium, Sodium, Chloride, Sulfate | 2005 (sodium & potassium superseded 2019) | https://nap.nationalacademies.org/catalog/10925 |
+   | `nasem-2011` | Calcium and Vitamin D | 2011 | https://nap.nationalacademies.org/catalog/13050 |
+   | `nasem-2019` | Sodium and Potassium | 2019 | https://nap.nationalacademies.org/catalog/25353 |
+   | `nasem-tables` | DRI Summary Tables (appendix of the 2019 report) | 2019 | https://www.ncbi.nlm.nih.gov/books/NBK545442/ |
+2. **USDA DRI Calculator for Healthcare Professionals** (`usda-dri-calculator`) — independent calculation benchmark: https://www.nal.usda.gov/human-nutrition-and-food-safety/dri-calculator
+3. **NIH Office of Dietary Supplements** (`ods`) nutrient recommendations and health-professional fact sheets: https://ods.od.nih.gov/HealthInformation/nutrientrecommendations/ — each nutrient links its own fact sheet (`factSheet` in the dataset).
+4. **USDA FoodData Central** — food composition (SR Legacy 2018-04, FNDDS 2021–2023; see HANDOFF 1D-C).
+5. **FDA Nutrition Facts label standards** — interpretation of label units (2016/2020 rule: vitamin A µg RAE, folate µg DFE, vitamin E mg alpha-tocopherol, vitamin D µg).
+
+FDA Daily Values are **not** used as personal references and are never substituted for DRIs. Dietary Guidelines for Americans limits (e.g. < 10 % of energy from added sugars or saturated fat) are not DRIs and are not shown as targets.
+
+For 1G/1H, adolescent and athletic guidance must come from AAP, ACSM, the Academy of Nutrition and Dietetics (and Dietitians of Canada / ACSM joint position on nutrition and athletic performance) and peer-reviewed consensus statements (e.g. IOC consensus on REDs), with publication date, population and superseded status recorded the same way.
+
+## Source registry and transparency (permanent requirement)
+
+- **One registry:** `src/domain/sources/registry.json` (+ `registry.ts`) lists every source Prosper uses — reference standards, food composition, recognition technology, and (empty until used) athletic and wellness guidance. Each entry: organisation, publication, kind, role, official link, version, date last verified (stated honestly — official pages that could not be opened are marked "not verified online"), limitations. Datasets refer to sources by id (`dri.json` keeps only ids), so metadata is never duplicated.
+- **Descriptors are factual:** "authoritative consensus report" (NASEM), "government-published" (ODS, USDA), "government regulation" (FDA), "crowd-sourced open database" (Open Food Facts), "open-source machine-learning model" / "open-source software". Nothing is called peer-reviewed or professionally endorsed unless that is true.
+- **Users can inspect it:** Settings → Science & Data Sources shows the registry; each nutrient detail has **About this reference** (origin of the value, why it applies to the profile, how recorded intake was calculated, label-reported vs estimated vs missing, and whether foods were identified with AI-assisted recognition). Reference values, food composition and AI identification are always described separately.
+- **Rule for 1G/1H and later:** a source is added to the registry in the same change that first uses it, never before; guidance categories stay empty until then.
+
+## Reference dataset
+
+`src/domain/dri/dri.json` (version-controlled, machine-readable, separate from UI), read only by `src/domain/dri/references.ts`.
+
+- **Scope:** healthy people aged 9 and older, female and male, life-stage bands 9–13, 14–18, 19–30, 31–50, 51–70, 71+. Pregnancy and lactation are **not** included.
+- **Per nutrient:** chemical form (where it matters), unit (Prosper catalogue unit), intake reference type (`RDA` or `AI`) with female and male values per band, optional per-kg RDA with its equation, optional UL with `appliesTo` (`total`, `supplemental`, `synthetic`, `preformed`) and `comparable`, optional sodium CDRR, source ids, fact sheet URL, limitations.
+- **Applicable age range / sex / life stage:** by band index and sex arrays. **Source organisation, URL and publication date:** in `sources`, referenced by id. EARs are deliberately not used (they are for assessing groups).
+- **Also:** AMDRs by life stage (`adolescent` = ages 4–18 table, `adult` = 19+), and `noReference` explanations for energy, fat, saturated fat, trans fat, total and added sugars and cholesterol.
+
+### Supported references
+
+| Nutrient (form) | Type | UL compared with food totals? |
+|---|---|---|
+| Protein (g) | RDA (tabulated g/day, or 0.95 / 0.85 / 0.80 g/kg × weight) | no UL |
+| Carbohydrate (g) | RDA 130 | no UL |
+| Fiber (g) | AI | no UL |
+| Fluids — beverages incl. drinking water (mL) | AI (beverage portion of total water) | no UL |
+| Vitamin A (µg RAE) | RDA | **No** — UL is for preformed retinol only |
+| Vitamin C (mg) | RDA | Yes |
+| Vitamin D (µg, D2 + D3) | RDA | Yes |
+| Vitamin E (mg alpha-tocopherol) | RDA | **No** — supplemental alpha-tocopherol only |
+| Vitamin K (µg phylloquinone) | AI | no UL |
+| Thiamin, riboflavin (mg) | RDA | no UL |
+| Niacin (reference mg NE; foods report preformed mg) | RDA | **No** — synthetic forms only |
+| Pantothenic acid (mg), biotin (µg) | AI | no UL |
+| Vitamin B6 (mg) | RDA | Yes |
+| Folate (µg DFE) | RDA | **No** — synthetic folic acid only |
+| Vitamin B12 (µg) | RDA | no UL |
+| Choline (mg) | AI | Yes |
+| Calcium, phosphorus, iron, zinc (mg); selenium, iodine (µg); copper (mg); manganese (mg) | RDA (manganese AI) | Yes |
+| Magnesium (mg) | RDA | **No** — supplements/medicines only |
+| Potassium (mg) | AI (2019) | no UL |
+| Sodium (mg) | AI (2019) plus CDRR (1,800 / 2,300 mg) | no UL (removed in 2019) |
+| AMDR protein / carbohydrate / fat (% energy) | AMDR | — |
+
+Energy, total fat, saturated fat, trans fat, total sugars, added sugars and cholesterol: recorded intake only, with the reason no DRI target is shown. **No Estimated Energy Requirement is calculated**: Prosper has no calorie targets, budgets or deficits.
+
+### Selection rules (`references.ts`)
+
+- Band from age alone; adolescents never receive adult values (age 18 → 14–18; 19 → 19–30). Note: `domain/profile.ts lifeStage()` (1E) calls < 18 "adolescent"; the DRI engine uses the DRI bands, where 18 is still in 14–18.
+- No age → every reference suppressed ("add your age"); ages 5–8 → unsupported life stage, suppressed. Intake is still shown.
+- Sex unspecified → a reference is shown only if the published female and male values are identical for that band; otherwise suppressed ("needs sex").
+- Protein: with a weight in the profile, RDA = per-kg RDA × weight, rounded to the gram (same method as the USDA calculator; sex not needed). Otherwise the tabulated value (reference body weights).
+- Height and activity never change a value. Athlete mode only adds a note that needs are higher and that sport guidance isn't part of Prosper yet.
+- ULs are flagged only when `comparable` (UL applies to total intake) and recorded intake for that day exceeds it, worded as "ULs describe usual intake over time; a single day is not a medical finding".
+
+## Food data and chemical forms
+
+- USDA ingestion (`tools/build-generic-foods.mjs`) now also maps FDC 1170 pantothenic acid, 1176 biotin and 1101 manganese. Rebuilt from the same pinned downloads (SHA-256 verified): **no existing value changed**, 897 foods gained pantothenic acid and 906 manganese (SR Legacy only; FNDDS reports neither). Biotin is in neither dataset.
+- Forms: USDA nutrient 1106 is vitamin A **RAE**, 1190 folate **DFE**, 1109 vitamin E **alpha-tocopherol**, 1114 vitamin D (D2 + D3) µg, 1185 vitamin K **phylloquinone**, 1167 **preformed niacin**. US labels (2016/2020 rule) use the same forms for A, folate and E. The label parser no longer maps a bare "folic acid" amount to folate (µg folic acid ≠ µg DFE); IU values are never parsed.
+- Open Food Facts vitamin A, folate and vitamin E values may be in other forms (retinol equivalents, IU conversions, folic acid). They are kept on the entry but counted as **"another form"** in analysis — out of totals, shown in coverage — never converted.
+- Niacin: references are niacin equivalents (NE, includes tryptophan conversion); foods list preformed niacin. Compared with a stated caveat; no conversion invented.
+- Copper: DRIs are published in µg; Prosper records copper in mg, so the dataset stores 0.7 / 0.89 / 0.9 mg (exact ÷ 1000).
+
+## Aggregation and completeness (`domain/nutritionAnalysis.ts`)
+
+- Computed from journal entries on demand; nothing is persisted, so edits, deletions, re-logs, undo and restore are always reflected. Meals have no totals (1D-B), so items count once.
+- Per nutrient and period: sum of known values, split into **label/product-reported** (`verified`) and **estimated** (generic/typical); entries with the value missing; entries with a value in another form; foods missing it.
+- Coverage = entries with data ÷ entries expected to have it. Plain water and other zero-energy drinks that report nothing are not counted as missing micronutrient data; foods are not expected to report fluids; drinks without a fluid amount are missing fluid data.
+- Fluids = sum of each entry's own `hydration.fluidMl` (logged water, beverages): each entry once, no double counting.
+- Day: recorded total ("≥" when some entries lack it). Week (Sunday–Saturday) and month: average across **logged days with data**; unlogged days are excluded, never zero; min/max, days with incomplete data, logged vs unlogged days.
+- Energy split: protein 4, carbohydrate 4, fat 9 kcal/g, from entries with all three known, shown against the AMDR.
+
+## Independent validation fixtures
+
+`src/domain/dri/fixtures.ts` holds expected values organised **by profile** (12 profiles: female and male at ages 11, 16, 25, 40, 60, 80), plus all 11 band boundaries (9, 13, 14, 18, 19, 30, 31, 50, 51, 70, 71), food-comparable ULs at 5 ages, the five non-comparable ULs, RDA/AI classification and sodium CDRR. They were transcribed by hand from the published summary tables, separately from `dri.json` (organised by nutrient), and are **not** produced by the implementation. Every supported nutrient is checked for every fixture profile (`references.test.ts`).
+
+### Validation results
+
+- All fixture checks pass (42 reference tests): 29 references × 12 profiles, every boundary, ULs, types, missing-profile handling, per-kg protein (0.8 × 70 = 56 g; 0.85 × 60 = 51 g; 0.95 × 40 = 38 g).
+- Aggregation, completeness, form exclusion, portion scaling, period averaging, unlogged-day exclusion, meal/hydration double counting, edit/delete/undo/re-log recalculation and CSV totals: `nutritionAnalysis.test.ts`, `data/nutrition.test.ts`.
+
+### Discrepancies and open verification
+
+- **The USDA DRI calculator and the NASEM/ODS web pages could not be opened from the build environment (network restricted).** Dataset and fixtures were transcribed from the published tables as known to the implementer; the two were written separately and agree, but they share one transcriber. **Before relying on these values, a reviewer should spot-check the 12 fixture profiles in the USDA calculator and the ODS tables** (owner acceptance step 7). Any difference must be resolved to the current primary NASEM table and recorded here.
+- Protein: the DRI tables list g/day at reference weights; the calculator uses weight × g/kg. Prosper uses the per-kg method when weight is known, otherwise the table — both are NASEM methods.
+- Fiber AI is derived from 14 g/1,000 kcal; Prosper uses the tabulated AI and does not rescale to logged energy (which would turn an energy log into a target).
+- Fluids: compared with the beverage AI, not total water AI (Prosper does not estimate water in food).
+- Sodium: the 2019 report replaced the UL with the CDRR; older sources still show a 2,300 mg UL. The current value is used.
+
+## Known scientific limitations
+
+- DRIs are population planning references for healthy people; individual needs vary. Short-term intake below an RDA/AI is not inadequacy; a single day above a UL is not toxicity.
+- Not supported: pregnancy, lactation, ages under 9, medical conditions, vegetarian iron adjustment (×1.8), smoker vitamin C (+35 mg), sport-specific needs, sweat losses, sun-derived vitamin D, supplements (not logged as such).
+- Food data gaps: biotin and iodine are rarely known; manganese and pantothenic acid only from SR Legacy records; vitamin D and added sugars missing for many SR records; table salt usually unrecorded. Coverage indicators show this.
+- Logged portions and generic records are estimates; recorded totals describe the record, not absorption.
+
+## Separation of verification layers
+
+1. **Scientific source verification** — values match the primary NASEM tables (partially open: see discrepancies).
+2. **Software testing** — the engine returns the dataset faithfully and aggregation is correct (done; automated).
+3. **Professional clinical review** — not done. Prosper must not be described as clinically validated, medically approved or professionally vetted until a qualified professional (e.g. a registered dietitian) has reviewed it.

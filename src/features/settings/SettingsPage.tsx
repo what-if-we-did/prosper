@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { Link } from 'react-router'
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import {
   createBackup,
@@ -215,7 +216,7 @@ export function SettingsPage() {
         </p>
         <AppVersion />
         <p className="note">
-          By What If We Did. <a href={`${REPO_URL}/blob/main/THIRD_PARTY_LICENSES.md`}>Open-source licences</a>
+          <Link to="/settings/sources">Science &amp; Data Sources</Link> · By What If We Did. <a href={`${REPO_URL}/blob/main/THIRD_PARTY_LICENSES.md`}>Open-source licences</a>
         </p>
       </section>
     </div>

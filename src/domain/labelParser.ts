@@ -45,7 +45,10 @@ const PATTERNS: [NutrientKey, string][] = [
   ['thiamin', String.raw`thiamine?`],
   ['riboflavin', String.raw`riboflavin`],
   ['niacin', String.raw`niacin`],
-  ['folate', String.raw`fol(?:ate|ic\s*acid)(?:\s*dfe)?`],
+  // Folate only: "folic acid" amounts are a different form (µg folic acid ≠ µg DFE).
+  ['folate', String.raw`folate(?:\s*dfe)?`],
+  ['pantothenicAcid', String.raw`pantothenic\s*acid`],
+  ['biotin', String.raw`biotin`],
   ['choline', String.raw`choline`],
   ['calcium', String.raw`calcium`],
   ['iron', String.raw`iron`],
@@ -56,6 +59,7 @@ const PATTERNS: [NutrientKey, string][] = [
   ['copper', String.raw`copper`],
   ['selenium', String.raw`selenium`],
   ['iodine', String.raw`iodine`],
+  ['manganese', String.raw`manganese`],
 ]
 
 /** Undo common OCR confusions inside amounts ("Og" → "0g", "l2mg" → "12mg", "meg" → "mcg"). */

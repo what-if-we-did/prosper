@@ -1,4 +1,55 @@
-# Handoff — after Assignment 1E (Everyday Journal, Personal Profiles & Themes)
+# Handoff — after Assignment 1F (Personalized Nutrition Awareness)
+
+Scientific sources, methods, fixtures and limitations: **[NUTRITION_SCIENCE.md](NUTRITION_SCIENCE.md)** (permanent standard for 1G/1H too).
+
+## 1F summary
+
+| Area | What's there |
+|---|---|
+| Reference engine | `src/domain/dri/dri.json` (versioned dataset) + `references.ts`. US DRIs (NASEM; NIH ODS fact sheets) for ages 9+, female/male, bands 9–13 … 71+. RDA vs AI vs UL vs CDRR vs AMDR kept distinct. No age → no references; ages 5–8 unsupported; sex unspecified → only references equal for both sexes. Protein uses 0.95/0.85/0.80 g/kg × weight when weight is known. Height/activity never change values. ULs compared only when they apply to total intake (not A, E, niacin, folate, magnesium). No energy requirement, calorie target or deficit anywhere |
+| Nutrients | Catalogue adds **pantothenic acid, biotin, manganese** (USDA ingestion: FDC 1170/1176/1101; 897/906 foods gained B5/Mn, no existing value changed; biotin absent in USDA). Label parser reads B5, biotin, manganese; "folic acid" no longer maps to folate (different form). OFF maps the three too. Forms documented (`NUTRIENT_FORMS`): A as RAE, folate DFE, E alpha-tocopherol, niacin preformed vs NE reference. OFF values for A/folate/E are counted as "another form", never mixed into totals |
+| Aggregation | `src/domain/nutritionAnalysis.ts` (pure, nothing stored): per nutrient known sum, label-reported vs estimated split, entries missing, other-form, foods missing it, coverage; top contributors; energy split vs AMDR; periods with averages over logged days with data (unlogged days excluded), min/max, partial days. Fluids = each entry's own hydration once. Meals count once (no stored totals) |
+| Nutrition tab | New bottom-nav destination (5 items). Day / Week / Month chips, ‹ › and calendar, URL `#/nutrition?view=&date=`. Cards: Your record (entries, days logged, data coverage), reference context (population, adolescent / athlete notes, "How to read these numbers"), Energy split, **Your focus** (nutrients of interest + goal-linked nutrients; moved, never hidden), Energy & macros, Hydration, Vitamins, Minerals & choline. Each row: recorded (— / ≥ / ~), reference type + value, % as text, neutral meter (hatched when partial); expands to coverage, contributors, missing foods, weekly/monthly SVG chart, link to detail |
+| Nutrient detail | `#/nutrition/n/<key>`: role, recorded or average, label vs estimated share, chart, top foods, reference (full type name, population, equation, form, UL with scope, CDRR), limitations, sources with links, "not clinically validated" |
+| Today | Summary adds Fiber and a link "Vitamins, minerals and reference values →" |
+| Sources | Central registry `src/domain/sources/registry.json` (DRI sources moved there; `dri.json` refers by id). **Settings → About → Science & Data Sources** (`#/settings/sources`): reference standards (NASEM DRI reports, ODS, USDA DRI calculator, FDA labeling), food composition (FoodData Central, FNDDS, SR Legacy, Open Food Facts, your labels), recognition (SigLIP 2, Swin Food-101, ONNX Runtime, Tesseract.js), and an empty "Athletic and wellness guidance" category for 1G/1H. Each: role, link, version, last verified, limitations. Web pages are marked "not verified online" (network restricted here); USDA downloads, model revisions and library versions are marked verified 2026-12-17 by checksum/pin |
+| About this reference | On every nutrient detail (rows link to it): where the value came from, why it applies to your profile (band, sex, weight equation), how recorded intake was calculated, label-reported vs estimated vs missing counts, data sources, and how many foods were AI-identified (recognition names the food only) |
+| Report | `#/nutrition/report?from=&to=` (max 1 year): period, days logged, coverage, population, optional profile (off by default), summary table, daily totals, entries, interpretation notes. **Print or save as PDF** (print CSS hides nav/controls) and **Download CSV** (summary, daily totals, entries; blanks for unknown; fluids in chosen units). All local |
+
+### Data model changes
+
+None to IndexedDB, entries, settings or backups (Dexie v4, journal schema 3, backup v3 unchanged). Three new optional nutrient keys; backups containing them validate (keys come from the catalogue). `genericFoods.json` regenerated (additive only).
+
+### Validation
+
+- `npm run lint` clean; `npm test` **159 tests** (+59): independent DRI fixtures for 12 profiles × 29 references, all 11 band boundaries, ULs (comparable and not), RDA/AI, CDRR, AMDR by stage, missing age / unsupported age / unspecified sex, per-kg protein, no effect of height/activity, provenance on every reference; tally/coverage/unknown vs no-log, water not counted as missing, fluids once, meals once, other-form exclusion, contributors, energy split, portion scaling, µg/mg, week/month boundaries (incl. leap year), unlogged-day exclusion, CSV totals/blanks/profile exclusion/units; Dexie: recalculation after edit, delete, undo, re-log, meal save retry and meal delete + undo. `npm run build` passes.
+- One browser check (headless Chromium, built app, 390 px): synthetic 16-year-old female athlete (55 kg, interests iron/calcium) — 14–18 references (iron 15 mg, calcium 1,300 mg, protein 47 g from 0.85 g/kg), athlete note, iron "≥ 11.1 mg" with the unknown cookie listed, contributors, OFF vitamin A excluded, Week/Month views and chart, iron detail (RDA 15 mg, UL 45 mg, sources), report CSV (days logged 2, iron avg 7.55, no profile fields, fl oz), print view hides navigation; adult male 40 — iron 8, protein 56, magnesium 420 mg, Golden Hour dark; no age — references suppressed, Open Air light. Settings → Science & Data Sources lists all 15 sources with the empty guidance category; About this reference panel. No page errors. 31/31 checks.
+- **Not verified:** physical phones; every screen in every theme (3 combinations viewed); screen readers; reference values against the live USDA calculator (network restricted — see NUTRITION_SCIENCE.md); actual PDF output of each browser's print dialog.
+
+### Known limitations
+
+- Ages under 9, pregnancy and lactation are not supported (a note says so). No vegetarian iron or smoker vitamin C adjustment.
+- Biotin and iodine are rarely known; manganese and B5 only for SR Legacy foods; added sugars and vitamin D are often unknown; salt added at the table is unrecorded.
+- Weeks run Sunday–Saturday. Charts show day-of-month labels only. The report's daily table lists energy, macros, fiber and fluids (all nutrients are in the CSV).
+- Nutrients of interest are still chosen from the 1E list of 14 in Settings.
+
+### 1F owner acceptance test (phone)
+
+1. Update. A fifth tab, **Nutrition**, appears. Today shows the same summary plus Fiber and a link to Nutrition.
+2. With no age in your profile: Nutrition lists everything you logged, no reference values, and asks for your age.
+3. Settings → Profile: age 15–17, sex, weight, athlete. Nutrition shows "ages 14-18", the athlete note, Your focus first. Try sex "prefer not to say": iron and protein references disappear, calcium remains.
+4. Log foods with and without full nutrition (a generic food, a scanned product, a custom item with only energy). Unknowns show "—" or "≥", the custom food appears under "Without this value", nothing reads as 0 unless known.
+5. Tap rows: coverage, top contributors; open a detail page: reference type in full, UL scope, sources (links open the NASEM/ODS pages).
+6. Week and Month: unlogged days appear as dots and don't lower averages; ‹ › and the calendar move by period.
+7. **Science spot-check (recommended before sharing with others):** for 2–3 profiles (e.g. female 16, male 40, female 75) compare Prosper's values with the USDA DRI calculator and record any difference in NUTRITION_SCIENCE.md.
+8. Edit a portion, delete an entry and Undo, re-log a meal: totals update immediately.
+9. Settings → About → **Science & Data Sources**: four categories, open a source (link, version, last verified, limitations); the guidance category says none are in use. On a nutrient detail open **About this reference**.
+10. Report and export: pick a range, print / save as PDF, download the CSV and open it in a spreadsheet; profile details appear only when ticked.
+11. Check Nutrition and Sources in each theme, light and dark.
+
+---
+
+# Earlier: 1E (Everyday Journal, Personal Profiles & Themes)
 
 ## 1E summary
 
