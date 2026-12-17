@@ -1,0 +1,52 @@
+/*
+ * Prosper design tokens — "fresh summer day, golden hour".
+ * Botanical greens, warm gold, soft ivory, natural accents.
+ */
+:root {
+  --ivory-50: #fffdf7;
+  --ivory-100: #fbf8ef;
+  --ivory-200: #f3eddc;
+  --gold-200: #f6e7bf;
+  --gold-400: #efc767;
+  --gold-500: #e9b64a;
+  --gold-700: #8a6414;
+  --leaf-50: #eef5ee;
+  --leaf-100: #dcebdf;
+  --leaf-500: #3f8a5f;
+  --leaf-700: #2f6b4f;
+  --leaf-900: #1d4532;
+  --sky-100: #e4f0f3;
+  --sky-600: #3b7387;
+  --clay-500: #c97b4a;
+  --ink-900: #1f2a24;
+  --ink-600: #4f5d55;
+  --ink-400: #7d8a82;
+
+  --color-bg: var(--ivory-100);
+  --color-surface: var(--ivory-50);
+  --color-surface-alt: var(--leaf-50);
+  --color-border: var(--ivory-200);
+  --color-text: var(--ink-900);
+  --color-text-muted: var(--ink-600);
+  --color-primary: var(--leaf-700);
+  --color-primary-contrast: #ffffff;
+  --color-accent: var(--gold-500);
+  --color-hydration: var(--sky-600);
+  --color-estimated: var(--gold-700);
+  --color-danger: #a3402c;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --shadow-card: 0 1px 2px rgb(31 42 36 / 6%), 0 4px 16px rgb(31 42 36 / 5%);
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --nav-height: 64px;
+  --content-max: 560px;
+}

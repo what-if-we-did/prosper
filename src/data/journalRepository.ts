@@ -1,0 +1,62 @@
+import { JOURNAL_SCHEMA_VERSION, type JournalEntry, type NewJournalEntry } from '../domain/journal'
+import { toLocalDate } from '../lib/dates'
+import { newId } from '../lib/id'
+import { getDatabase } from './db'
+
+export async function addEntry(input: NewJournalEntry): Promise<JournalEntry> {
+  const now = new Date().toISOString()
+  const entry: JournalEntry = {
+    ...input,
+    id: newId(),
+    schemaVersion: JOURNAL_SCHEMA_VERSION,
+    localDate: input.localDate ?? toLocalDate(input.consumedAt),
+    createdAt: now,
+    updatedAt: now,
+  }
+  await getDatabase().journalEntries.add(entry)
+  return entry
+}
+
+export async function updateEntry(
+  id: string,
+  changes: Partial<Omit<JournalEntry, 'id' | 'schemaVersion' | 'createdAt'>>,
+): Promise<JournalEntry | undefined> {
+  const db = getDatabase()
+  return db.transaction('rw', db.journalEntries, async () => {
+    const existing = await db.journalEntries.get(id)
+    if (!existing) return undefined
+    const next: JournalEntry = { ...existing, ...changes, updatedAt: new Date().toISOString() }
+    if (changes.consumedAt && !changes.localDate) next.localDate = toLocalDate(changes.consumedAt)
+    await db.journalEntries.put(next)
+    return next
+  })
+}
+
+export async function deleteEntry(id: string): Promise<void> {
+  await getDatabase().journalEntries.delete(id)
+}
+
+export async function getEntry(id: string): Promise<JournalEntry | undefined> {
+  return getDatabase().journalEntries.get(id)
+}
+
+/** Entries for one local day, oldest first. */
+export async function listEntriesForDate(localDate: string): Promise<JournalEntry[]> {
+  return getDatabase()
+    .journalEntries.where('[localDate+consumedAt]')
+    .between([localDate, ''], [localDate, '\uffff'])
+    .toArray()
+}
+
+/** Entries between two local dates inclusive, newest first. */
+export async function listEntriesBetween(fromDate: string, toDate: string): Promise<JournalEntry[]> {
+  const rows = await getDatabase()
+    .journalEntries.where('[localDate+consumedAt]')
+    .between([fromDate, ''], [toDate, '\uffff'])
+    .toArray()
+  return rows.reverse()
+}
+
+export async function countEntries(): Promise<number> {
+  return getDatabase().journalEntries.count()
+}

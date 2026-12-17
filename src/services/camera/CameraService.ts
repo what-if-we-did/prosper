@@ -1,0 +1,27 @@
+import type { CapabilityService, CapturedImage } from '../types'
+
+export interface CameraStartOptions {
+  facing: 'environment' | 'user'
+  /** Preferred capture width in pixels; the device may choose differently. */
+  idealWidth?: number
+}
+
+export interface CameraSession {
+  /** Live preview stream to attach to a <video> element. */
+  readonly stream: MediaStream
+  captureFrame(): Promise<CapturedImage>
+  /** Toggle the torch where the device supports it. */
+  setTorch?(on: boolean): Promise<void>
+  stop(): void
+}
+
+/**
+ * Camera access. Implementations: browser getUserMedia (PWA), with a
+ * Capacitor Camera plugin adapter planned for native builds. A file-input
+ * fallback must always exist (iOS standalone PWAs can deny live camera).
+ */
+export interface CameraService extends CapabilityService {
+  start(options: CameraStartOptions): Promise<CameraSession>
+  /** Pick or capture a single photo via the OS picker (<input capture>). */
+  pickPhoto?(): Promise<CapturedImage | null>
+}
