@@ -51,8 +51,11 @@ export type ModelInstallState =
   | { state: 'error'; message: string }
 
 export interface FoodRecognitionService extends CapabilityService {
-  /** Download/initialise model weights; reports progress 0–1. */
-  prepare?(onProgress?: (fraction: number) => void): Promise<void>
+  /**
+   * Download/initialise model weights; reports progress 0–1. After a failure
+   * it rejects immediately unless `retry` is set (the user's Retry).
+   */
+  prepare?(onProgress?: (fraction: number) => void, options?: { retry?: boolean }): Promise<void>
   /** Approximate one-time download size in bytes, disclosed before `prepare`. */
   readonly downloadBytes?: number
   /** Whether the model is already stored on this device (no download needed). */
@@ -64,4 +67,8 @@ export interface FoodRecognitionService extends CapabilityService {
   subscribeModels?(listener: (s: Record<ModelKey, ModelInstallState>) => void): () => void
   installModel?(key: ModelKey): Promise<void>
   removeModel?(key: ModelKey): Promise<void>
+  /** Delete a model's files and download them again (journal untouched). */
+  repairModel?(key: ModelKey): Promise<void>
+  /** Clear a model's load failure so the scanner tries it again. */
+  retryModel?(key: ModelKey): void
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fuse, zeroShotProbs, type VocabEntry } from './fusion'
+import { fuse, seesDish, zeroShotProbs, type VocabEntry } from './fusion'
 
 const vocab: VocabEntry[] = [
   { id: 'pizza', name: 'Pizza', f101: 'pizza' },
@@ -28,5 +28,11 @@ describe('recognition fusion', () => {
     const emb = new Float32Array([1, 0, 0, 1]) // two labels, dim 2
     const p = zeroShotProbs([2, 0], emb, 2, 10)
     expect(p[0]).toBeGreaterThan(0.99)
+  })
+  it('runs the dishes model only when the everyday head sees a dish', () => {
+    const labels = ['pizza', 'apple-pie', 'banana', 'nf-person']
+    expect(seesDish(vocab, { labels, probs: [0.3, 0.1, 0.55, 0.05] }, 2)).toBe(true)
+    expect(seesDish(vocab, { labels, probs: [0.02, 0.03, 0.9, 0.05] }, 1)).toBe(false)
+    expect(seesDish(vocab, { labels, probs: [0.2, 0.05, 0.05, 0.7] }, 3)).toBe(false)
   })
 })

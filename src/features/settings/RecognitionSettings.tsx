@@ -37,7 +37,10 @@ export function RecognitionSettings() {
               {s.state === 'downloading' && <progress max={100} value={Math.round(s.fraction * 100)} aria-label={`${m.title} download`} />}
               {s.state === 'error' && <p className="note model__error" role="alert">{s.message}</p>}
               {s.state === 'installed' && s.loadError && (
-                <p className="note model__error">This device couldn’t load it ({s.loadError}). The other model is used instead.</p>
+                <p className="note model__error" role="alert">
+                  {s.loadError}
+                  {otherInstalled(states, m.key) ? ' The other model is used meanwhile.' : ''}
+                </p>
               )}
               <div className="row">
                 {(s.state === 'absent' || s.state === 'error') && (
@@ -56,15 +59,13 @@ export function RecognitionSettings() {
                     >
                       Remove
                     </button>
-                    <button
-                      type="button"
-                      className="btn btn--ghost"
-                      onClick={async () => {
-                        await rec.removeModel?.(m.key)
-                        await rec.installModel?.(m.key).catch(() => {})
-                      }}
-                    >
-                      Re-download
+                    {s.loadError && (
+                      <button type="button" className="btn btn--secondary" onClick={() => rec.retryModel?.(m.key)}>
+                        Retry
+                      </button>
+                    )}
+                    <button type="button" className="btn btn--ghost" onClick={() => rec.repairModel?.(m.key).catch(() => {})}>
+                      Repair
                     </button>
                   </>
                 )}
@@ -73,15 +74,21 @@ export function RecognitionSettings() {
           )
         })}
       </ul>
-      <p className="note">Wi-Fi recommended. With both installed, their suggestions are combined.</p>
+      <p className="note">
+        Wi-Fi recommended. With both installed, Prepared dishes is consulted when Everyday foods sees a dish. Repair downloads a
+        model’s files again; your journal is not affected.
+      </p>
     </section>
   )
 }
 
+const otherInstalled = (states: Record<ModelKey, ModelInstallState>, key: ModelKey) =>
+  Object.entries(states).some(([k, s]) => k !== key && s.state === 'installed' && !s.loadError)
+
 function status(s: ModelInstallState, approx: number): string {
   switch (s.state) {
     case 'installed':
-      return `On this device · ${mb(s.bytes)}`
+      return `${s.loadError ? 'Couldn’t load' : 'On this device'} · ${mb(s.bytes)}`
     case 'downloading':
       return `Downloading ${Math.round(s.fraction * 100)}% of ${mb(approx)}`
     case 'error':

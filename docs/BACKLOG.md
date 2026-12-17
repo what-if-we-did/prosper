@@ -25,9 +25,48 @@ Prioritised.
 - [x] Offline food search (history, products, generic; aliases, typos) and manual barcode entry.
 - [x] Everyday-foods recognition (SigLIP 2) fused with Food-101; Settings → Recognition (download, status, remove, re-download).
 
-## Next
+## Done in 1D-A.1
 
-- [ ] 1D-B: multi-food detection, meal confirmation, portions.
+- [x] Service-worker update lifecycle: no takeover of a running version; auto-apply on untouched start; update banner; Settings → About build id and Check for updates.
+- [x] Recognition: per-model isolation (load, warm-up, run), WebGPU → WASM fallback, crash attribution, remembered failures (no automatic retries), Retry / Repair, manifest sync, conditional dishes inference.
+
+## Next — 1D-B Complete Plate (owner-approved)
+
+- [ ] Single-item or multiple-item logging preference.
+- [ ] Continuous scanning of separate foods and beverages.
+- [ ] Multiple-food recognition from a single plate.
+- [ ] Editable meal review.
+- [ ] Combined meal logging.
+- [ ] Correctable portion estimates.
+
+## 1E — Everyday Journal (owner-approved)
+
+- [ ] Favorites and saved meals.
+- [ ] Remembered corrections and usual portions.
+- [ ] Personal profile: age, sex used for nutritional reference values, activity level, optional height/weight, wellness goals, dietary preferences.
+- [ ] Optional competitive athlete mode; support adult users and adolescent athletes.
+- [ ] Theme architecture independent of Light / Dark / System appearance; persistent theme selection.
+
+## 1F — Personalized Nutrition Awareness (owner-approved)
+
+- [ ] Personalized reference values from age and relevant profile information.
+- [ ] Macro and micronutrient analysis; daily, weekly and monthly reporting; data completeness indicators.
+- [ ] Age-appropriate guidance without restrictive targets for adolescents.
+
+## 1G — Athletic Fueling (owner-approved)
+
+- [ ] Optional practice, competition and recovery context.
+- [ ] Athletic nutritional guidance without duplicating WHOOP functionality.
+
+## 1H — Silent Nutrition Coach (owner-approved)
+
+- [ ] Passive, personalized nutritional opportunities; rule-based, no paid AI dependencies; no conversational interface.
+
+## Future visual refinement
+
+- [ ] Optional themes: Botanical (current default), Golden Hour, Open Air, Higher Ground, Vivid, Coastal, Woodland, Midnight, Earth & Clay — accessible, consistent layout, understated.
+
+## Other
 - [ ] USDA records for the 17 vocabulary labels without one (takoyaki, macarons, risotto, sashimi, brownie…), if reliable records exist.
 - [ ] Undo delete.
 - [ ] Tune label auto-capture (stillness ticks, 4-value threshold) and OCR preprocessing from real packaging.
@@ -37,7 +76,8 @@ Prioritised.
 
 - [ ] Tune confidence bands (60 % / 30 % / 15 %) and sampling cadence from owner testing.
 - [ ] Tune fusion weight (50/50) and non-food threshold from owner testing.
-- [ ] Measure WebGPU vs WASM on Android Chrome; keep WebGPU only if faster and identical in output.
+- [ ] Measure WebGPU vs WASM on Android Chrome and iOS Safari; keep WebGPU only if faster and identical in output.
+- [ ] Lower worker memory if phones struggle with both models (e.g. `enableCpuMemArena: false`, release the dishes session when idle).
 - [ ] Optional cross-origin isolation (e.g. coi-serviceworker) for multi-threaded WASM on GitHub Pages.
 - [ ] Torch toggle in low light.
 - [ ] Linear probe on SigLIP embeddings if zero-shot confusions are systematic.
@@ -50,7 +90,6 @@ Prioritised.
 
 ## Later
 
-- [ ] Adolescent reference values for nutritional awareness views.
 - [ ] Activity sessions as first-class records (link entries via `activity.sessionId`).
 - [ ] Capacitor shell and native adapters.
 - [ ] Optional encrypted backups.

@@ -7,15 +7,20 @@ import { defineConfig } from 'vitest/config'
 // (e.g. BASE_PATH=./ for a Capacitor bundle, or / for a custom domain).
 const base = process.env.BASE_PATH ?? '/prosper/'
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
+// Identifies a deployment (shown in Settings → About; resets per-device recognition failure memory).
+const build = process.env.GITHUB_SHA?.slice(0, 7) ?? `local-${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '')}`
 
 export default defineConfig({
   base,
-  define: { __APP_VERSION__: JSON.stringify(version) },
+  define: { __APP_VERSION__: JSON.stringify(version), __APP_BUILD__: JSON.stringify(build) },
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
-      injectRegister: 'auto',
+      // Updates wait until it is safe to switch (src/app/appUpdate.ts): a new
+      // service worker never takes over, or deletes the files of, a page that
+      // is still running the previous version.
+      registerType: 'prompt',
+      injectRegister: false,
       includeAssets: ['icons/icon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
         id: base,

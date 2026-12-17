@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import { saveSetting } from '../../data/settingsRepository'
 import { useSettings } from '../../data/useSettings'
 import { draftFromReference, type EntryDraft } from '../../domain/entryDraft'
@@ -542,6 +543,24 @@ function ModelPanel({ scanner }: { scanner: Scanner }) {
     )
   }
   if (scanner.modelCached && rec.state === 'idle') return null
+  if (scanner.modelCached && rec.state === 'error') {
+    // Installed but unable to start: everything else on this page keeps working.
+    return (
+      <section className="card model" aria-label="Food recognition unavailable">
+        <p className="model__title">Food recognition is unavailable</p>
+        <p className="note model__error" role="alert">{rec.message}</p>
+        <p className="note">Barcodes, nutrition labels and typing a food still work.</p>
+        <div className="row">
+          <button type="button" className="btn btn--secondary" onClick={scanner.retryRecognition}>
+            Retry
+          </button>
+          <Link className="btn btn--ghost" to="/settings">
+            Settings
+          </Link>
+        </div>
+      </section>
+    )
+  }
   return (
     <section className="card model" aria-label="Food recognition">
       <p className="model__title">Recognise food on this device</p>

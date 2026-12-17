@@ -52,6 +52,8 @@ export interface Scanner {
   setLabelMode(on: boolean): void
   retryCamera(): void
   downloadModel(): void
+  /** Try recognition again after a failure (clears this device's failure memory). */
+  retryRecognition(): void
   captureNow(): void
   pickPhoto(): void
   setPaused(p: boolean): void
@@ -363,7 +365,10 @@ export function useScanner(): Scanner {
     },
     retryCamera: () => setAttempt((a) => a + 1),
     downloadModel: () => {
-      services.recognition.prepare?.().then(() => setModelCached(true)).catch(() => {})
+      services.recognition.prepare?.(undefined, { retry: true }).then(() => setModelCached(true)).catch(() => {})
+    },
+    retryRecognition: () => {
+      services.recognition.prepare?.(undefined, { retry: true }).catch(() => {})
     },
     captureNow: () => {
       session.current?.captureFrame().then(analyseStill).catch(() => {})

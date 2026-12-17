@@ -98,3 +98,16 @@ export function fuse(
     .slice(0, limit)
   return { top, nonFood }
 }
+
+/**
+ * Whether the dishes model is worth running on a frame: the zero-shot answer
+ * is food and one of its top labels is a Food-101 dish. For plain foods,
+ * drinks and non-food scenes the dishes model (which only knows 101 dishes)
+ * would add nothing but noise, so it is skipped and the frame costs one
+ * inference instead of two.
+ */
+export function seesDish(vocab: VocabEntry[], everyday: { labels: string[]; probs: ArrayLike<number> }, topN = 5): boolean {
+  const dishIds = new Set(vocab.filter((v) => v.f101).map((v) => v.id))
+  const { top, nonFood } = fuse(vocab, null, everyday, topN)
+  return nonFood < 0.5 && top.some((t) => dishIds.has(t.id))
+}
