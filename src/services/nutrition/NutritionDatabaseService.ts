@@ -22,9 +22,9 @@ export interface FoodRecord {
 export interface FoodSearchResult {
   food: FoodRecord
   score: number
-  /** `generic`: bundled USDA food; `product`: saved on this device; `history`: something logged before. */
-  origin: 'generic' | 'product' | 'history'
-  /** For `history`: the most recent entry, so it can be re-logged exactly. */
+  /** `generic`: bundled USDA food; `product`: saved on this device; `history`: something logged before; `favorite`: a saved favorite. */
+  origin: 'generic' | 'product' | 'history' | 'favorite'
+  /** For `history` and `favorite`: the entry to re-log exactly. */
   entry?: JournalEntry
 }
 

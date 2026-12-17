@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
 import { useSettings } from '../../data/useSettings'
 import { draftFromReference, draftNutrients, draftServing, type EntryDraft } from '../../domain/entryDraft'
 import type { MealOccasion } from '../../domain/journal'
@@ -46,6 +46,10 @@ export function MealReview({
   onSave,
   onDiscard,
   onScanMore,
+  title,
+  saveLabel,
+  showTime = true,
+  header,
 }: {
   meal: MealDraft
   onChange: (m: MealDraft) => void
@@ -53,6 +57,11 @@ export function MealReview({
   onDiscard: () => void
   /** Back to the scanner (Scan only). */
   onScanMore?: () => void
+  /** Saved-meal templates (1E) reuse the review with their own wording, a name field and no time. */
+  title?: string
+  saveLabel?: string
+  showTime?: boolean
+  header?: ReactNode
 }) {
   const settings = useSettings()
   const system = settings.measurement
@@ -91,7 +100,8 @@ export function MealReview({
 
   return (
     <section className="card form meal" aria-label="Meal review">
-      <h2 className="card__title" style={{ margin: 0 }}>{meal.editing ? 'Edit meal' : 'Review meal'}</h2>
+      <h2 className="card__title" style={{ margin: 0 }}>{title ?? (meal.editing ? 'Edit meal' : 'Review meal')}</h2>
+      {header}
       <div className="form__grid">
         <label className="field">
           Meal
@@ -102,14 +112,16 @@ export function MealReview({
             ))}
           </select>
         </label>
-        <label className="field">
-          When
-          <input
-            type="datetime-local"
-            value={toInputTime(meal.consumedAt)}
-            onChange={(e) => e.target.value && onChange({ ...meal, consumedAt: new Date(e.target.value).toISOString() })}
-          />
-        </label>
+        {showTime && (
+          <label className="field">
+            When
+            <input
+              type="datetime-local"
+              value={toInputTime(meal.consumedAt)}
+              onChange={(e) => e.target.value && onChange({ ...meal, consumedAt: new Date(e.target.value).toISOString() })}
+            />
+          </label>
+        )}
       </div>
 
       <ul className="entries meal__items">
@@ -179,7 +191,7 @@ export function MealReview({
 
       <div className="row">
         <button type="button" className="btn" onClick={save} disabled={saving || !meal.items.length || editing !== null}>
-          {saving ? 'Saving…' : meal.editing ? 'Save changes' : 'Save meal'}
+          {saving ? 'Saving…' : saveLabel ?? (meal.editing ? 'Save changes' : 'Save meal')}
         </button>
         <button type="button" className="btn btn--ghost" onClick={() => {
           if (!meal.items.length || window.confirm(meal.editing ? 'Discard your changes to this meal?' : 'Discard this meal? Nothing has been saved.')) onDiscard()

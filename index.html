@@ -6,10 +6,15 @@
     <meta name="description" content="Prosper — nourish your potential. A camera-first, private food journal." />
     <meta name="theme-color" content="#f6f3e9" />
     <script>
-      // Apply the saved appearance before first paint (mirrors the IndexedDB setting).
+      // Apply the saved appearance and theme colours before first paint (mirrors the IndexedDB settings).
       try {
+        var r = document.documentElement
         var a = localStorage.getItem('prosper.appearance')
-        if (a === 'light' || a === 'dark') document.documentElement.dataset.theme = a
+        if (a === 'light' || a === 'dark') r.dataset.theme = a
+        var t = JSON.parse(localStorage.getItem('prosper.themeVars') || 'null')
+        var dark = a === 'dark' || (a !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        var v = t && t[dark ? 'dark' : 'light']
+        if (v) for (var k in v) if (/^--color-[a-z0-9-]+$/.test(k)) r.style.setProperty(k, v[k])
       } catch (e) {}
     </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />

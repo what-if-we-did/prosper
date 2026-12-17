@@ -3,21 +3,31 @@ import { NUTRIENTS } from '../domain/nutrients'
 import { toLocalDate } from '../lib/dates'
 import { getDatabase, type SettingRecord, type StoredProduct } from './db'
 import { DEFAULT_SETTINGS, saveSetting } from './settingsRepository'
+import { parseProfile } from '../domain/profile'
+import type { Correction, Favorite, MealTemplate, PortionMemory, SavedItem } from '../domain/saved'
+import { isThemeId } from '../styles/themes'
 
 /**
  * Backups are files the user downloads and keeps. Prosper never transmits
  * them. Format history:
  *  - 1A export: { app: 'prosper', schemaVersion, exportedAt, journalEntries, settings }
  *  - v2:        { format: 'prosper-backup', version: 2, exportedAt, data: { journalEntries, settings, products } }
- * Hydration lives in journal entries. Model files and caches are never included.
+ *  - v3 (1E):   v2 + data.favorites, mealTemplates, portionMemory, corrections; settings may hold
+ *               the personal profile, theme and hydration shortcuts. v1/v2 files restore unchanged.
+ * Hydration lives in journal entries. Model files, caches and the unfinished meal are never included.
+ * Backups are not encrypted and may contain the personal profile.
  */
 export const BACKUP_FORMAT = 'prosper-backup'
-export const BACKUP_VERSION = 2
+export const BACKUP_VERSION = 3
 
 export interface BackupData {
   journalEntries: JournalEntry[]
   settings: SettingRecord[]
   products: StoredProduct[]
+  favorites: Favorite[]
+  mealTemplates: MealTemplate[]
+  portionMemory: PortionMemory[]
+  corrections: Correction[]
 }
 
 export type ParsedBackup = { ok: true; data: BackupData; exportedAt?: string } | { ok: false; error: string }
@@ -27,16 +37,20 @@ const DEVICE_ONLY_SETTINGS = new Set(['lastBackupAt'])
 
 export async function createBackup(): Promise<Blob> {
   const db = getDatabase()
-  const [journalEntries, settings, products] = await Promise.all([
+  const [journalEntries, settings, products, favorites, mealTemplates, portionMemory, corrections] = await Promise.all([
     db.journalEntries.toArray(),
     db.settings.toArray(),
     db.products.toArray(),
+    db.favorites.toArray(),
+    db.mealTemplates.toArray(),
+    db.portionMemory.toArray(),
+    db.corrections.toArray(),
   ])
   const payload = {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
     exportedAt: new Date().toISOString(),
-    data: { journalEntries, settings: settings.filter((s) => !DEVICE_ONLY_SETTINGS.has(s.key)), products },
+    data: { journalEntries, settings: settings.filter((s) => !DEVICE_ONLY_SETTINGS.has(s.key)), products, favorites, mealTemplates, portionMemory, corrections },
   }
   return new Blob([JSON.stringify(payload)], { type: 'application/json' })
 }
@@ -115,6 +129,49 @@ function checkProduct(p: unknown, path: string): StoredProduct {
   return { ...o, savedAt: isIso(o.savedAt) ? o.savedAt : new Date(0).toISOString() } as unknown as StoredProduct
 }
 
+/** Settings with structured values (1E). Returning undefined skips the setting (e.g. a theme this version doesn't have). */
+const SETTING_CHECKS: Record<string, (v: unknown, path: string) => unknown> = {
+  theme: (v) => (isThemeId(v) ? v : undefined),
+  hydrationShortcuts: (v, path) =>
+    v === null || (Array.isArray(v) && v.length <= 8 && v.every((n) => typeof n === 'number' && n > 0 && n <= 3000)) ? v : fail(path, 'invalid hydration shortcuts'),
+  profile: (v, path) => (v === null ? null : (parseProfile(v) ?? fail(path, 'invalid profile'))),
+}
+
+function checkItem(v: unknown, path: string): SavedItem {
+  if (!isObj(v)) return fail(path, 'expected a food')
+  const o = v as Record<string, unknown>
+  if (o.kind !== 'food' && o.kind !== 'drink') fail(`${path}.kind`, 'must be food or drink')
+  if (!isObj(o.food) || typeof (o.food as Record<string, unknown>).name !== 'string') fail(`${path}.food`, 'missing name')
+  if (!isObj(o.serving) || !isAmount((o.serving as Record<string, unknown>).quantity)) fail(`${path}.serving`, 'invalid')
+  checkNutrients(o.nutrients, `${path}.nutrients`)
+  if (o.reference !== undefined) checkReference(o.reference, `${path}.reference`)
+  if (!Array.isArray(o.provenance)) fail(`${path}.provenance`, 'expected a list')
+  return o as unknown as SavedItem
+}
+
+const list = <T,>(v: unknown, path: string, each: (x: unknown, p: string) => T): T[] =>
+  v === undefined ? [] : Array.isArray(v) ? v.map((x, i) => each(x, `${path}[${i}]`)) : fail(path, 'expected a list')
+
+function checkFavorite(v: unknown, path: string): Favorite {
+  if (!isObj(v) || typeof v.id !== 'string' || typeof v.key !== 'string') return fail(path, 'invalid favorite')
+  return { ...(v as object), item: checkItem(v.item, `${path}.item`) } as Favorite
+}
+
+function checkTemplate(v: unknown, path: string): MealTemplate {
+  if (!isObj(v) || typeof v.id !== 'string' || typeof v.name !== 'string') return fail(path, 'invalid saved meal')
+  return { ...(v as object), items: list(v.items, `${path}.items`, checkItem) } as MealTemplate
+}
+
+function checkPortion(v: unknown, path: string): PortionMemory {
+  if (!isObj(v) || typeof v.key !== 'string' || !isAmount(v.quantity) || !isObj(v.portion)) return fail(path, 'invalid portion')
+  return v as unknown as PortionMemory
+}
+
+function checkCorrection(v: unknown, path: string): Correction {
+  if (!isObj(v) || typeof v.key !== 'string' || typeof v.from !== 'string' || typeof v.to !== 'string' || !isAmount(v.count)) return fail(path, 'invalid correction')
+  return v as unknown as Correction
+}
+
 function checkSettings(list: unknown, path: string): SettingRecord[] {
   if (list === undefined) return []
   if (!Array.isArray(list)) return fail(path, 'expected a list')
@@ -125,6 +182,12 @@ function checkSettings(list: unknown, path: string): SettingRecord[] {
     const def = (DEFAULT_SETTINGS as unknown as Record<string, unknown>)[rec.key]
     // Unknown or device-only keys are ignored; known keys must keep their type.
     if (def === undefined || DEVICE_ONLY_SETTINGS.has(rec.key)) return
+    const check = SETTING_CHECKS[rec.key]
+    if (check) {
+      const value = check(rec.value, `${path}[${i}].value`)
+      if (value !== undefined) out.push({ key: rec.key, value })
+      return
+    }
     if (def !== null && typeof rec.value !== typeof def) fail(`${path}[${i}].value`, `wrong type for ${rec.key}`)
     out.push({ key: rec.key, value: rec.value })
   })
@@ -161,7 +224,15 @@ export function parseBackup(text: string): ParsedBackup {
     const products = body.products === undefined ? [] : Array.isArray(body.products) ? body.products.map((p, i) => checkProduct(p, `products[${i}]`)) : fail('products', 'expected a list')
     return {
       ok: true,
-      data: { journalEntries, settings: checkSettings(body.settings, 'settings'), products },
+      data: {
+        journalEntries,
+        settings: checkSettings(body.settings, 'settings'),
+        products,
+        favorites: list(body.favorites, 'favorites', checkFavorite),
+        mealTemplates: list(body.mealTemplates, 'mealTemplates', checkTemplate),
+        portionMemory: list(body.portionMemory, 'portionMemory', checkPortion),
+        corrections: list(body.corrections, 'corrections', checkCorrection),
+      },
       exportedAt: typeof o.exportedAt === 'string' ? o.exportedAt : undefined,
     }
   } catch (e) {
@@ -185,7 +256,8 @@ export interface RestoreResult {
  */
 export async function restoreBackup(data: BackupData, mode: 'merge' | 'replace'): Promise<RestoreResult> {
   const db = getDatabase()
-  return db.transaction('rw', db.journalEntries, db.settings, db.products, async () => {
+  const saved = [db.favorites, db.mealTemplates, db.portionMemory, db.corrections]
+  return db.transaction('rw', [db.journalEntries, db.settings, db.products, ...saved], async () => {
     let skipped = 0
     let entries = data.journalEntries
     if (mode === 'replace') {
@@ -195,6 +267,11 @@ export async function restoreBackup(data: BackupData, mode: 'merge' | 'replace')
       await db.settings.clear()
       await db.settings.bulkPut([...keep, ...data.settings])
       await db.products.bulkPut(data.products)
+      for (const t of saved) await t.clear()
+      await db.favorites.bulkPut(data.favorites)
+      await db.mealTemplates.bulkPut(data.mealTemplates)
+      await db.portionMemory.bulkPut(data.portionMemory)
+      await db.corrections.bulkPut(data.corrections)
     } else {
       const existing = await db.journalEntries.toArray()
       const ids = new Set(existing.map((e) => e.id))
@@ -211,6 +288,15 @@ export async function restoreBackup(data: BackupData, mode: 'merge' | 'replace')
         const cur = await db.products.get(p.gtin)
         if (!cur || cur.savedAt < p.savedAt) await db.products.put(p)
       }
+      // Shortcuts: add what this device doesn't have; never overwrite local ones.
+      const favKeys = new Set((await db.favorites.toArray()).map((f) => f.key))
+      await db.favorites.bulkPut(data.favorites.filter((f) => !favKeys.has(f.key) && favKeys.add(f.key)))
+      const templateIds = new Set(await db.mealTemplates.toCollection().primaryKeys())
+      await db.mealTemplates.bulkPut(data.mealTemplates.filter((t) => !templateIds.has(t.id)))
+      const portionKeys = new Set(await db.portionMemory.toCollection().primaryKeys())
+      await db.portionMemory.bulkPut(data.portionMemory.filter((p) => !portionKeys.has(p.key)))
+      const correctionKeys = new Set(await db.corrections.toCollection().primaryKeys())
+      await db.corrections.bulkPut(data.corrections.filter((c) => !correctionKeys.has(c.key)))
     }
     await db.journalEntries.bulkAdd(entries)
     return { added: entries.length, skipped }
@@ -220,7 +306,8 @@ export async function restoreBackup(data: BackupData, mode: 'merge' | 'replace')
 /** Permanently remove all locally stored Prosper data. */
 export async function deleteAllData(): Promise<void> {
   const db = getDatabase()
-  await db.transaction('rw', db.journalEntries, db.settings, db.products, db.mealDrafts, async () => {
+  await db.transaction('rw', [db.journalEntries, db.settings, db.products, db.mealDrafts, db.favorites, db.mealTemplates, db.portionMemory, db.corrections], async () => {
+    for (const t of [db.favorites, db.mealTemplates, db.portionMemory, db.corrections]) await t.clear()
     await db.mealDrafts.clear()
     await db.journalEntries.clear()
     await db.settings.clear()

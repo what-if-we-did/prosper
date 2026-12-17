@@ -4,6 +4,7 @@ import { scaleReference } from '../../domain/foodReference'
 import { portionWeight, type MeasurementSystem } from '../../domain/measurement'
 import { getServices, type FoodSearchResult } from '../../services'
 import { ValueText } from '../../ui/ValueText'
+import { withRememberedPortion } from '../../data/savedRepository'
 
 /**
  * Search-as-you-type under the name field: generic USDA foods, products saved
@@ -32,19 +33,22 @@ export function FoodSearch({ query, system, onPick }: { query: string; system: M
   if (!results) return null
   if (!results.length) return <p className="note search__empty">No match on this device — keep typing to log it as your own food.</p>
 
-  const pick = (r: FoodSearchResult) => {
-    if (r.origin === 'history' && r.entry) {
+  const pick = async (r: FoodSearchResult) => {
+    if ((r.origin === 'history' || r.origin === 'favorite') && r.entry) {
       const now = new Date().toISOString()
       onPick({ ...draftFromEntry(r.entry), consumedAt: now })
       return
     }
     const f = r.food
+    // A food picked before starts at the portion chosen last time.
     onPick(
-      draftFromReference(f.name, f.reference, {
-        brand: f.brand,
-        system,
-        identity: { method: 'search', source: f.source, id: f.id, ...(f.gtin ? { gtin: f.gtin } : {}) },
-      }),
+      await withRememberedPortion(
+        draftFromReference(f.name, f.reference, {
+          brand: f.brand,
+          system,
+          identity: { method: 'search', source: f.source, id: f.id, ...(f.gtin ? { gtin: f.gtin } : {}) },
+        }),
+      ),
     )
   }
 
@@ -52,7 +56,7 @@ export function FoodSearch({ query, system, onPick }: { query: string; system: M
     <ul className="search" aria-label="Matching foods">
       {results.map((r) => (
         <li key={`${r.origin}-${r.food.id}`}>
-          <button type="button" className="search__item" onClick={() => pick(r)}>
+          <button type="button" className="search__item" onClick={() => void pick(r)}>
             <span className="search__name">{r.food.name}</span>
             <span className="search__meta">
               {detail(r, system)}
@@ -66,6 +70,7 @@ export function FoodSearch({ query, system, onPick }: { query: string; system: M
 }
 
 function detail(r: FoodSearchResult, system: MeasurementSystem): string {
+  if (r.origin === 'favorite') return '★ Favorite'
   if (r.origin === 'history') return 'Logged before'
   if (r.origin === 'product') return r.food.brand ?? 'Saved product'
   const s = r.food.reference.servings[0]
@@ -75,7 +80,7 @@ function detail(r: FoodSearchResult, system: MeasurementSystem): string {
 
 /** Energy for the first serving (or per 100 g), when known. */
 function energy(r: FoodSearchResult) {
-  if (r.origin === 'history' && r.entry) {
+  if ((r.origin === 'history' || r.origin === 'favorite') && r.entry) {
     const v = r.entry.nutrients.energy
     return v ? <> · <ValueText value={v} unit="kcal" /></> : null
   }

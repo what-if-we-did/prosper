@@ -3,6 +3,10 @@
  * Light: warm ivory, muted olive, soft sage. Dark: deep charcoal-green with
  * muted botanical accents. Supporting accents: soft gold and slate blue.
  * Components use only the semantic --color-* tokens below.
+ *
+ * 1E: colour values are defined per theme in themes.ts and applied at
+ * runtime; the Botanical values here are the fallback for the first paint
+ * (kept identical by a test). Spacing, radii and type are shared by all themes.
  */
 :root {
   color-scheme: light;
@@ -24,6 +28,13 @@
   --color-badge: #ece7d8;
   --color-badge-text: #4d5446;
   --color-danger: #9a3f2c;
+  --color-success: #4d6b33;
+  --color-warning: #7f6420;
+  --color-error: #9a3f2c;
+  --color-nav-active: #56613a;
+  --color-chart-1: #56613a;
+  --color-chart-2: #c9a24c;
+  --color-chart-3: #4f6577;
   --color-focus: #c9a24c;
   --color-nav-bg: rgb(252 250 244 / 94%);
   --color-scrim: rgb(20 24 20 / 55%);
@@ -67,6 +78,13 @@
   --color-badge: #2a352e;
   --color-badge-text: #c3cbbd;
   --color-danger: #d77c66;
+  --color-success: #9cc27f;
+  --color-warning: #d8bd78;
+  --color-error: #d77c66;
+  --color-nav-active: #a3b582;
+  --color-chart-1: #a3b582;
+  --color-chart-2: #d3b46c;
+  --color-chart-3: #93abbf;
   --color-focus: #d3b46c;
   --color-nav-bg: rgb(28 36 31 / 94%);
   --shadow-card: none;
@@ -93,6 +111,13 @@
     --color-badge: #2a352e;
     --color-badge-text: #c3cbbd;
     --color-danger: #d77c66;
+    --color-success: #9cc27f;
+    --color-warning: #d8bd78;
+    --color-error: #d77c66;
+    --color-nav-active: #a3b582;
+    --color-chart-1: #a3b582;
+    --color-chart-2: #d3b46c;
+    --color-chart-3: #93abbf;
     --color-focus: #d3b46c;
     --color-nav-bg: rgb(28 36 31 / 94%);
     --shadow-card: none;

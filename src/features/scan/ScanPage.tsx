@@ -1,4 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { correctionsFor, recordCorrection, weakenCorrection, withRememberedPortion } from '../../data/savedRepository'
+import { applyCorrections } from '../../domain/saved'
 import type { PlateResult } from '../../services/recognition/plate'
 import { MealReview, MealTray, PlateReview } from './MealBuilder'
 import { analysePlate, loadPhoto, releasePhoto, type PlatePhoto } from './plateAnalysis'
@@ -608,7 +611,11 @@ function LabelResult({ scanner, gtin, onLog }: { scanner: Scanner; gtin: string 
 function FoodResult({ scanner, onLog }: { scanner: Scanner; onLog: (d: EntryDraft) => void }) {
   const settings = useSettings()
   const result = scanner.food!
-  const candidates = result.items[0]?.candidates ?? []
+  const raw = useMemo(() => result.items[0]?.candidates ?? [], [result])
+  const modelTop = raw[0]?.labelId ?? ''
+  // Earlier explicit corrections may move one of the model's own other answers first (never a new one).
+  const corrections = useLiveQuery(() => correctionsFor(modelTop), [modelTop])
+  const { candidates, corrected } = useMemo(() => applyCorrections(raw, corrections ?? []), [raw, corrections])
   const [chosen, setChosen] = useState(0)
   const [busy, setBusy] = useState(false)
   const pick = candidates[chosen]
@@ -628,7 +635,7 @@ function FoodResult({ scanner, onLog }: { scanner: Scanner; onLog: (d: EntryDraf
   }
 
   const band = confidenceBand(pick.confidence)
-  const lead = chosen > 0 ? 'Your choice' : band === 'likely' ? 'Looks like' : band === 'possible' ? 'Might be' : 'Not sure — maybe'
+  const lead = chosen > 0 ? 'Your choice' : corrected ? 'You chose this before' : band === 'likely' ? 'Looks like' : band === 'possible' ? 'Might be' : 'Not sure — maybe'
   const identity = (c: RecognitionCandidate): ConfirmedIdentity => ({
     method: 'recognition',
     labelId: c.labelId,
@@ -639,8 +646,11 @@ function FoodResult({ scanner, onLog }: { scanner: Scanner; onLog: (d: EntryDraf
   // Generic USDA values only where the dish maps reliably; otherwise nutrients stay unknown.
   const use = async (c: RecognitionCandidate) => {
     setBusy(true)
+    // Remember explicit corrections (the user chose another of the model's answers) for next time.
+    if (c.labelId !== modelTop) await recordCorrection(modelTop, c.labelId)
+    else if (corrected) await weakenCorrection(modelTop, candidates[0].labelId)
     const generic = await getServices().nutritionDb.genericForLabel?.(c.foodRef?.id ?? c.labelId).catch(() => null)
-    onLog(draftFromReference(generic?.name ?? c.displayName, generic?.reference, { identity: identity(c), system: settings.measurement }))
+    onLog(await withRememberedPortion(draftFromReference(generic?.name ?? c.displayName, generic?.reference, { identity: identity(c), system: settings.measurement })))
   }
   return (
     <section className="card result" aria-label="Food suggestion">

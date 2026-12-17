@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { addEntry, deleteEntry, updateEntry } from '../../data/journalRepository'
+import { addEntry, updateEntry } from '../../data/journalRepository'
+import { deleteEntryUndoable } from '../../data/undo'
 import {
   draftNutrients,
   draftToEntry,
@@ -304,7 +305,7 @@ export function EntryForm({
             className="btn btn--secondary"
             type="button"
             onClick={async () => {
-              await deleteEntry(prior.id)
+              await deleteEntryUndoable(prior.id)
               onSaved?.()
             }}
           >

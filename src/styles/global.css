@@ -106,7 +106,7 @@ textarea {
 }
 
 .nav__link[aria-current='page'] {
-  color: var(--color-primary);
+  color: var(--color-nav-active);
 }
 
 .nav__link--scan svg {
@@ -713,3 +713,61 @@ details.note summary { cursor: pointer; }
 .plate__box--draft { border-style: dashed; }
 .plate__item { flex-wrap: wrap; }
 .plate__item .chips { flex-basis: 100%; margin: 0; }
+
+/* 1E: undo, day navigation, quick log, theme previews */
+.undo {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + var(--space-3));
+  transform: translateX(-50%);
+  width: min(calc(100% - 2 * var(--space-4)), var(--content-max));
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--color-text);
+  z-index: 11;
+}
+.undo span { flex: 1; }
+.daynav { display: flex; align-items: center; gap: var(--space-2); }
+.daynav .btn--ghost { min-width: 44px; font-size: 1.3rem; }
+.daynav__date { flex: 1; }
+.daynav__date input { width: 100%; }
+.quick { display: grid; gap: var(--space-3); }
+.quick__list { list-style: none; margin: 0; padding: 0; display: grid; }
+.quick__row { display: flex; align-items: center; gap: var(--space-1); border-top: 1px solid var(--color-border); }
+.quick__row:first-child { border-top: 0; }
+.quick__pick {
+  flex: 1;
+  min-height: 44px;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--color-text);
+  cursor: pointer;
+}
+.themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--space-2); }
+.theme {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 2px solid var(--swatch-border);
+  background: var(--swatch-bg);
+  color: var(--swatch-text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.theme[aria-checked='true'] { border-color: var(--swatch-primary); }
+.theme__name { font-weight: 600; }
+.theme__desc { font-size: 0.8rem; color: var(--swatch-muted); }
+.theme__swatches { display: flex; gap: 6px; }
+.theme__swatches span { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--swatch-border); }
+.checks { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }

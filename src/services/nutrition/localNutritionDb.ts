@@ -1,3 +1,4 @@
+import { entryFromItem } from '../../domain/saved'
 import { getDatabase, type StoredProduct } from '../../data/db'
 import { loadSettings } from '../../data/settingsRepository'
 import type { FoodReference } from '../../domain/foodReference'
@@ -172,14 +173,28 @@ export const localNutritionDb: NutritionDatabaseService = {
   async search(query, options = {}) {
     if (!normalise(query).length) return []
     const out: FoodSearchResult[] = []
-    // Previously logged foods first among equals: they are what people eat again.
+    // Favorites, then previously logged foods (more often = a little higher), first among equals:
+    // they are what people eat again. The bonuses stay below the exact-name bonus, so an exact
+    // match is never buried under a favorite that merely contains the words.
     const seen = new Set<string>()
-    for (const e of await getDatabase().journalEntries.orderBy('consumedAt').reverse().limit(500).toArray()) {
-      const key = e.food.gtin ?? e.food.name.trim().toLowerCase()
+    const keyOf = (e: Pick<JournalEntry, 'food'>) => e.food.gtin ?? e.food.name.trim().toLowerCase()
+    for (const f of await getDatabase().favorites.toArray()) {
+      const e = entryFromItem(f.item)
+      if (seen.has(keyOf(e))) continue
+      seen.add(keyOf(e))
+      const score = matchScore(query, e.food.name, e.food.brand ? [e.food.brand] : [])
+      if (score > 0) out.push({ food: historyRecord(e), score: score + 0.18, origin: 'favorite', entry: e })
+    }
+    const recent = await getDatabase().journalEntries.orderBy('consumedAt').reverse().limit(500).toArray()
+    const counts = new Map<string, number>()
+    for (const e of recent) counts.set(keyOf(e), (counts.get(keyOf(e)) ?? 0) + 1)
+    for (const e of recent) {
+      const key = keyOf(e)
       if (seen.has(key) || (e.food.name === 'Water' && e.food.identification.method === 'manual')) continue
       seen.add(key)
       const score = matchScore(query, e.food.name, e.food.brand ? [e.food.brand] : [])
-      if (score > 0) out.push({ food: historyRecord(e), score: score + 0.15, origin: 'history', entry: e })
+      const often = Math.min((counts.get(key) ?? 1) - 1, 5) * 0.01
+      if (score > 0) out.push({ food: historyRecord(e), score: score + 0.15 + often, origin: 'history', entry: e })
     }
     for (const p of await getDatabase().products.toArray()) {
       if (seen.has(p.gtin)) continue

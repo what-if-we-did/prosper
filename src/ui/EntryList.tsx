@@ -21,6 +21,8 @@ export function GroupedEntryList({
   onSelect,
   onEditMeal,
   onDeleteMeal,
+  onRelogMeal,
+  onSaveMeal,
 }: {
   entries: JournalEntry[]
   system: MeasurementSystem
@@ -28,6 +30,10 @@ export function GroupedEntryList({
   onSelect?: (e: JournalEntry) => void
   onEditMeal?: (mealId: string) => void
   onDeleteMeal?: (mealId: string) => void
+  /** Log the whole meal again now (opens a review). */
+  onRelogMeal?: (entries: JournalEntry[]) => void
+  /** Keep the meal as a reusable saved meal. */
+  onSaveMeal?: (entries: JournalEntry[]) => void
 }) {
   const groups = groupEntries(entries)
   return (
@@ -48,11 +54,13 @@ export function GroupedEntryList({
               <ul className="entries meal-group__items">
                 <EntryRows entries={g.entries} system={system} onDelete={onDelete} onSelect={onSelect} />
               </ul>
-              {(onEditMeal || onDeleteMeal) && (
+              {(onEditMeal || onDeleteMeal || onRelogMeal || onSaveMeal) && (
                 <div className="row">
+                  {onRelogMeal && <button type="button" className="btn btn--ghost" onClick={() => onRelogMeal(g.entries)}>Log again</button>}
+                  {onSaveMeal && <button type="button" className="btn btn--ghost" onClick={() => onSaveMeal(g.entries)}>Save as meal</button>}
                   {onEditMeal && <button type="button" className="btn btn--ghost" onClick={() => onEditMeal(g.id)}>Edit meal</button>}
                   {onDeleteMeal && (
-                    <button type="button" className="btn btn--ghost" onClick={() => window.confirm(`Delete this meal (${g.entries.length} items)?`) && onDeleteMeal(g.id)}>
+                    <button type="button" className="btn btn--ghost" onClick={() => onDeleteMeal(g.id)}>
                       Delete meal
                     </button>
                   )}

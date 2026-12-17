@@ -1,0 +1,200 @@
+import { useState, type FormEvent } from 'react'
+import { clearProfile, saveProfile } from '../../data/savedRepository'
+import { useSettings } from '../../data/useSettings'
+import { NUTRIENTS } from '../../domain/nutrients'
+import {
+  ACTIVITY_LABELS,
+  CM_PER_IN,
+  DIETARY_PREFERENCES,
+  EMPTY_PROFILE,
+  GOAL_LABELS,
+  INTEREST_NUTRIENTS,
+  KG_PER_LB,
+  splitList,
+  validateProfile,
+  type ActivityLevel,
+  type Profile,
+  type ProfileErrors,
+  type Sex,
+  type WellnessGoal,
+} from '../../domain/profile'
+
+const num = (t: string) => {
+  const n = Number(t.replace(',', '.'))
+  return t.trim() && Number.isFinite(n) ? n : undefined
+}
+const round1 = (n: number) => Math.round(n * 10) / 10
+const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
+
+/**
+ * Settings → Personal Profile. Everything is optional and stays on this
+ * device. Prosper doesn't calculate targets or requirements from it yet.
+ */
+export function ProfileSettings() {
+  const settings = useSettings()
+  const stored = settings.profile
+  const us = settings.measurement === 'us'
+  const [open, setOpen] = useState(false)
+  return (
+    <section className="card form" aria-labelledby="profile-title">
+      <h2 className="card__title" id="profile-title">Personal Profile</h2>
+      <p className="note" style={{ marginTop: 0 }}>
+        Optional, and only on this device. {stored ? (stored.name ? `Saved for ${stored.name}.` : 'Saved.') : 'Nothing entered yet.'} Prosper does not set calorie or weight targets.
+      </p>
+      {open ? (
+        <ProfileForm key={stored?.updatedAt ?? 'new'} initial={stored ?? EMPTY_PROFILE} us={us} onDone={() => setOpen(false)} />
+      ) : (
+        <div className="row">
+          <button type="button" className="btn btn--secondary" onClick={() => setOpen(true)}>
+            {stored ? 'Edit profile' : 'Set up profile'}
+          </button>
+          {stored && (
+            <button type="button" className="btn btn--ghost" onClick={() => window.confirm('Clear your personal profile? Your journal, favorites and saved meals are kept.') && void clearProfile()}>
+              Clear profile
+            </button>
+          )}
+        </div>
+      )}
+    </section>
+  )
+}
+
+function ProfileForm({ initial, us, onDone }: { initial: Profile; us: boolean; onDone: () => void }) {
+  const [p, setP] = useState<Profile>(initial)
+  const set = (patch: Partial<Profile>) => setP((x) => ({ ...x, ...patch }))
+  const [age, setAge] = useState(initial.ageYears?.toString() ?? '')
+  const [feet, setFeet] = useState(initial.heightCm && us ? String(Math.floor(initial.heightCm / CM_PER_IN / 12)) : '')
+  const [inches, setInches] = useState(initial.heightCm && us ? String(round1((initial.heightCm / CM_PER_IN) % 12)) : '')
+  const [cm, setCm] = useState(initial.heightCm && !us ? String(round1(initial.heightCm)) : '')
+  const [weight, setWeight] = useState(initial.weightKg ? String(round1(us ? initial.weightKg / KG_PER_LB : initial.weightKg)) : '')
+  const [restrictions, setRestrictions] = useState(initial.restrictions.join(', '))
+  const [otherPrefs, setOtherPrefs] = useState(initial.dietaryPreferences.filter((d) => !(DIETARY_PREFERENCES as readonly string[]).includes(d)).join(', '))
+  const [errors, setErrors] = useState<ProfileErrors>({})
+
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    const ft = num(feet)
+    const inch = num(inches)
+    const heightCm = us ? (ft === undefined && inch === undefined ? undefined : round1(((ft ?? 0) * 12 + (inch ?? 0)) * CM_PER_IN)) : num(cm)
+    const w = num(weight)
+    const next: Profile = {
+      ...p,
+      name: p.name?.trim() || undefined,
+      ageYears: num(age),
+      heightCm,
+      weightKg: w === undefined ? undefined : round1(us ? w * KG_PER_LB : w),
+      restrictions: splitList(restrictions),
+      dietaryPreferences: [...p.dietaryPreferences.filter((d) => (DIETARY_PREFERENCES as readonly string[]).includes(d)), ...splitList(otherPrefs)],
+    }
+    const errs = validateProfile(next)
+    setErrors(errs)
+    if (Object.keys(errs).length) return
+    void saveProfile(next).then(onDone)
+  }
+
+  return (
+    <form className="form" onSubmit={submit} aria-label="Personal profile">
+      <label className="field">
+        First name or nickname
+        <input value={p.name ?? ''} onChange={(e) => set({ name: e.target.value })} maxLength={40} autoComplete="nickname" />
+      </label>
+      <div className="form__grid">
+        <label className="field">
+          Age (years)
+          <input inputMode="numeric" value={age} onChange={(e) => setAge(e.target.value)} aria-invalid={!!errors.ageYears} />
+        </label>
+        <label className="field">
+          Sex for nutrition reference values
+          <select value={p.sex} onChange={(e) => set({ sex: e.target.value as Sex })}>
+            <option value="unspecified">Prefer not to say</option>
+            <option value="female">Female</option>
+            <option value="male">Male</option>
+          </select>
+        </label>
+      </div>
+      {errors.ageYears && <p className="note model__error" role="alert">{errors.ageYears}</p>}
+      <div className="form__grid">
+        {us ? (
+          <div className="field">
+            Height (optional)
+            <span className="row" style={{ flexWrap: 'nowrap' }}>
+              <input inputMode="numeric" value={feet} onChange={(e) => setFeet(e.target.value)} aria-label="Height, feet" placeholder="ft" />
+              <input inputMode="decimal" value={inches} onChange={(e) => setInches(e.target.value)} aria-label="Height, inches" placeholder="in" />
+            </span>
+          </div>
+        ) : (
+          <label className="field">
+            Height, cm (optional)
+            <input inputMode="decimal" value={cm} onChange={(e) => setCm(e.target.value)} />
+          </label>
+        )}
+        <label className="field">
+          Weight, {us ? 'lb' : 'kg'} (optional)
+          <input inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} />
+        </label>
+      </div>
+      {(errors.heightCm || errors.weightKg) && <p className="note model__error" role="alert">{errors.heightCm ?? errors.weightKg}</p>}
+      <label className="field">
+        General activity
+        <select
+          value={p.activity ?? ''}
+          onChange={(e) => {
+            const activity = (e.target.value || undefined) as ActivityLevel | undefined
+            set({ activity, ...(activity === 'athlete' ? { athleteMode: true } : {}) })
+          }}
+        >
+          <option value="">Not specified</option>
+          {(Object.keys(ACTIVITY_LABELS) as ActivityLevel[]).map((a) => (
+            <option key={a} value={a}>{ACTIVITY_LABELS[a]}</option>
+          ))}
+        </select>
+      </label>
+      <label className="check">
+        <input type="checkbox" checked={p.athleteMode} onChange={(e) => set({ athleteMode: e.target.checked })} />
+        Competitive athlete mode — show optional training context when logging
+      </label>
+      <fieldset className="field">
+        <legend>Wellness goals</legend>
+        <div className="checks">
+          {(Object.keys(GOAL_LABELS) as WellnessGoal[]).map((g) => (
+            <label key={g} className="check">
+              <input type="checkbox" checked={p.goals.includes(g)} onChange={() => set({ goals: toggle(p.goals, g) })} />
+              {GOAL_LABELS[g]}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="field">
+        <legend>Dietary preferences</legend>
+        <div className="checks">
+          {DIETARY_PREFERENCES.map((d) => (
+            <label key={d} className="check">
+              <input type="checkbox" checked={p.dietaryPreferences.includes(d)} onChange={() => set({ dietaryPreferences: toggle(p.dietaryPreferences, d) })} />
+              {d}
+            </label>
+          ))}
+        </div>
+        <input value={otherPrefs} onChange={(e) => setOtherPrefs(e.target.value)} placeholder="Other, separated by commas" aria-label="Other dietary preferences" />
+      </fieldset>
+      <label className="field">
+        Restrictions and allergies
+        <input value={restrictions} onChange={(e) => setRestrictions(e.target.value)} placeholder="e.g. peanuts, shellfish" />
+      </label>
+      <fieldset className="field">
+        <legend>Nutrients of particular interest</legend>
+        <div className="checks">
+          {INTEREST_NUTRIENTS.map((k) => (
+            <label key={k} className="check">
+              <input type="checkbox" checked={p.nutrientsOfInterest.includes(k)} onChange={() => set({ nutrientsOfInterest: toggle(p.nutrientsOfInterest, k) })} />
+              {NUTRIENTS[k].label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div className="row">
+        <button type="submit" className="btn">Save profile</button>
+        <button type="button" className="btn btn--ghost" onClick={onDone}>Cancel</button>
+      </div>
+    </form>
+  )
+}
