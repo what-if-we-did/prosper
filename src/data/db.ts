@@ -1,9 +1,22 @@
 import { Dexie, type EntityTable } from 'dexie'
+import type { FoodReference } from '../domain/foodReference'
 import type { JournalEntry } from '../domain/journal'
 
 export interface SettingRecord {
   key: string
   value: unknown
+}
+
+/** A packaged product identified by barcode, cached locally after lookup or label scan. */
+export interface StoredProduct {
+  gtin: string
+  name: string
+  brand?: string
+  ingredients?: string
+  packageQuantity?: string
+  origin: 'open-food-facts' | 'label-scan' | 'user'
+  reference: FoodReference
+  savedAt: string
 }
 
 /**
@@ -14,6 +27,7 @@ export interface SettingRecord {
 export class ProsperDatabase extends Dexie {
   journalEntries!: EntityTable<JournalEntry, 'id'>
   settings!: EntityTable<SettingRecord, 'key'>
+  products!: EntityTable<StoredProduct, 'gtin'>
 
   constructor(name = 'prosper') {
     super(name)
@@ -22,6 +36,8 @@ export class ProsperDatabase extends Dexie {
       journalEntries: 'id, localDate, consumedAt, [localDate+consumedAt], kind, food.gtin',
       settings: 'key',
     })
+    // v2: local product records (barcode lookups and label scans).
+    this.version(2).stores({ products: 'gtin, savedAt, name' })
   }
 }
 

@@ -4,11 +4,11 @@
 
 Prosper makes food journaling nearly effortless, starting with a busy teenage competitive athlete and designed to serve people of any age, lifestyle and nutritional need. It is about nourishment, growth, strength, performance and recovery — never restriction.
 
-> Status: **Assignment 1B — First Sight.** Live camera scanner with continuous retail barcode reading and opt-in, on-device food recognition (single food, Food-101 vocabulary), on top of the 1A journal, persistence, PWA and deployment foundation.
+> Status: **Assignment 1C — Intelligent Capture.** Barcodes resolve to Open Food Facts product data (with consent, cached on the device), nutrition labels are read on the device, recognised dishes get generic USDA estimates, entries can be edited and re-logged, and data can be backed up and restored — on top of the 1B camera scanner and the 1A journal foundation.
 
 ## Principles
 
-- **Private by default.** Everything is stored on the device in IndexedDB. Camera frames are analysed on the device and never uploaded or saved. No account, no server, no analytics.
+- **Private by default.** Everything is stored on the device in IndexedDB. Camera frames and label images are analysed on the device and never uploaded or saved. The only network lookup (Open Food Facts) is off until you allow it and sends just the barcode number. No account, no server, no analytics.
 - **Local-first, free to run.** No paid AI, no subscriptions, no API keys.
 - **Honest data.** Every value is *verified*, *estimated* or *unknown*. Missing information is never shown or summed as zero.
 - **No guilt.** No calorie targets, weight-loss features, scores or streak pressure. No chatbot.
@@ -33,11 +33,11 @@ npm run dev
 
 | Script | Purpose |
 |---|---|
-| `npm run dev` | Vite dev server (http://localhost:5173/prosper/) |
+| `npm run dev` | Vite dev server (http://localhost:5173/prosper/); copies OCR assets into `public/ocr/` first |
 | `npm run build` | Type-check and production build to `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Oxlint |
-| `npm test` | Vitest (domain, IndexedDB persistence, barcode decoder) |
+| `npm test` | Vitest (domain, label parser, persistence, backup, product lookup, barcode decoder) |
 | `npm run fetch-model` | Download and verify the food recognition model into `public/models/` |
 
 `BASE_PATH` overrides the public base path (default `/prosper/`), e.g. `BASE_PATH=./ npm run build` for a Capacitor bundle.

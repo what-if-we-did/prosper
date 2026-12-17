@@ -1,16 +1,29 @@
 import { useEffect, useRef, useState } from 'react'
+import { saveSetting } from '../../data/settingsRepository'
 import { useSettings } from '../../data/useSettings'
+import { draftFromReference, type EntryDraft } from '../../domain/entryDraft'
+import { scaleReference, type FoodReference } from '../../domain/foodReference'
+import type { NewJournalEntry } from '../../domain/journal'
+import { labelToReference, labelValueCount } from '../../domain/labelParser'
 import type { ConfirmedIdentity } from '../../domain/manualEntry'
-import { confidenceBand, getServices, type FoodRecord, type RecognitionCandidate } from '../../services'
+import { NUTRIENTS, type NutrientKey } from '../../domain/nutrients'
+import { roundAmount } from '../../domain/units'
+import { confidenceBand, getServices, type BarcodeLookup, type RecognitionCandidate } from '../../services'
 import { GalleryIcon, PencilIcon } from '../../ui/icons-scan'
-import { QuickAddForm, type QuickAddInitial } from '../journal/QuickAddForm'
+import { ValueText } from '../../ui/ValueText'
+import { EntryForm } from '../journal/EntryForm'
 import { useScanner, type Hint } from './useScanner'
+
+type Scanner = ReturnType<typeof useScanner>
 
 const HINT_TEXT: Record<Hint, string> = {
   aim: 'Point at food or a barcode',
   steady: 'Hold steady',
   analysing: 'Looking…',
   dark: 'More light, please',
+  label: 'Point at the Nutrition Facts',
+  reading: 'Reading label…',
+  closer: 'Fill the frame with the label',
 }
 
 /**
@@ -21,10 +34,12 @@ const HINT_TEXT: Record<Hint, string> = {
 export function ScanPage() {
   const settings = useSettings()
   const scanner = useScanner()
-  const [draft, setDraft] = useState<{ key: number; initial: QuickAddInitial } | null>(null)
+  const [draft, setDraft] = useState<{ key: number; initial: EntryDraft } | null>(null)
   const [saved, setSaved] = useState(false)
+  /** Barcode with no product data: a label scan creates the product on this device. */
+  const [pendingGtin, setPendingGtin] = useState<string | null>(null)
 
-  const openDraft = (initial: QuickAddInitial) => {
+  const openDraft = (initial: EntryDraft) => {
     scanner.setPaused(true)
     setSaved(false)
     setDraft({ key: Date.now(), initial })
@@ -33,12 +48,50 @@ export function ScanPage() {
     setDraft(null)
     scanner.clearResults()
   }
+  const onSaved = (entry?: NewJournalEntry) => {
+    if (pendingGtin && entry?.reference && entry.food.name) {
+      getServices()
+        .nutritionDb.saveProduct?.(
+          { source: 'nutrition-label', id: pendingGtin, gtin: pendingGtin, name: entry.food.name, brand: entry.food.brand, reference: entry.reference },
+          'label-scan',
+        )
+        .catch(() => {})
+    }
+    setPendingGtin(null)
+    if (scanner.labelMode) scanner.setLabelMode(false)
+    closeDraft()
+    setSaved(true)
+  }
+  const scanLabel = (gtin: string | null) => {
+    setPendingGtin(gtin)
+    scanner.clearResults()
+    scanner.setLabelMode(true)
+  }
+  const manual = () => openDraft(draftFromReference('', undefined))
 
   return (
     <div className="page scan">
       <h1 className="page__title">Scan</h1>
 
       <Viewfinder scanner={scanner} />
+
+      <div className="chips scan__modes" role="radiogroup" aria-label="Scan mode">
+        {([false, true] as const).map((on) => (
+          <button
+            key={String(on)}
+            type="button"
+            role="radio"
+            aria-checked={scanner.labelMode === on}
+            className={scanner.labelMode === on ? 'chip chip--on' : 'chip'}
+            onClick={() => {
+              if (!on) setPendingGtin(null)
+              scanner.setLabelMode(on)
+            }}
+          >
+            {on ? 'Label' : 'Food & barcode'}
+          </button>
+        ))}
+      </div>
 
       <div className="scan__controls">
         <button type="button" className="icon-btn" onClick={scanner.pickPhoto} aria-label="Choose a photo">
@@ -49,9 +102,9 @@ export function ScanPage() {
           className="shutter"
           onClick={scanner.captureNow}
           disabled={scanner.cameraState !== 'live'}
-          aria-label="Analyse this view now"
+          aria-label={scanner.labelMode ? 'Read this label now' : 'Analyse this view now'}
         />
-        <button type="button" className="icon-btn" onClick={() => openDraft({})} aria-label="Log without scanning">
+        <button type="button" className="icon-btn" onClick={manual} aria-label="Log without scanning">
           <PencilIcon />
         </button>
       </div>
@@ -60,29 +113,37 @@ export function ScanPage() {
 
       {draft ? (
         <section className="card" aria-label="Confirm entry">
-          <QuickAddForm
+          <EntryForm
             key={draft.key}
             initial={draft.initial}
             showActivity={settings.showActivityContext}
-            onSaved={() => {
-              closeDraft()
-              setSaved(true)
-            }}
+            onSaved={onSaved}
             onCancel={closeDraft}
           />
         </section>
+      ) : scanner.label ? (
+        <LabelResult scanner={scanner} gtin={pendingGtin} onLog={openDraft} />
+      ) : scanner.labelMode ? (
+        <LabelStatus scanner={scanner} gtin={pendingGtin} />
       ) : scanner.barcode ? (
-        <BarcodeResult gtin={scanner.barcode.gtin!} format={scanner.barcode.format} onLog={openDraft} onDismiss={scanner.clearResults} />
+        <BarcodeResult
+          key={scanner.barcode.gtin}
+          gtin={scanner.barcode.gtin!}
+          format={scanner.barcode.format}
+          onLog={openDraft}
+          onScanLabel={scanLabel}
+          onDismiss={scanner.clearResults}
+        />
       ) : scanner.food ? (
         <FoodResult key={`${scanner.food.modelId}-${scanner.food.elapsedMs}-${scanner.food.items[0]?.candidates[0]?.labelId}`} scanner={scanner} onLog={openDraft} />
       ) : null}
 
-      <ModelPanel scanner={scanner} />
+      {!scanner.labelMode && <ModelPanel scanner={scanner} />}
     </div>
   )
 }
 
-function Viewfinder({ scanner }: { scanner: ReturnType<typeof useScanner> }) {
+function Viewfinder({ scanner }: { scanner: Scanner }) {
   const video = useRef<HTMLVideoElement>(null)
   useEffect(() => {
     const v = video.current
@@ -104,7 +165,7 @@ function Viewfinder({ scanner }: { scanner: ReturnType<typeof useScanner> }) {
   )
 }
 
-function CameraMessage({ scanner }: { scanner: ReturnType<typeof useScanner> }) {
+function CameraMessage({ scanner }: { scanner: Scanner }) {
   const text: Record<string, string> = {
     starting: 'Starting camera…',
     stopped: 'Camera paused',
@@ -126,55 +187,207 @@ function CameraMessage({ scanner }: { scanner: ReturnType<typeof useScanner> }) 
   )
 }
 
+const KEY_NUTRIENTS: NutrientKey[] = ['energy', 'protein', 'carbohydrate', 'fat', 'sugars', 'sodium']
+
+/** Key nutrients for one label serving when stated, else per 100 g/ml. */
+function NutrientSummary({ reference }: { reference: FoodReference }) {
+  const serving = reference.servings.find((s) => s.kind === 'label')
+  const unit = reference.basis === 'per-100ml' ? 'ml' : 'g'
+  const values = serving ? scaleReference(reference, serving.grams, 'verified') : reference.nutrients
+  const basis = serving
+    ? reference.basis === 'per-serving' || /\d\s*(g|ml)\b/i.test(serving.label)
+      ? `Per ${serving.label}`
+      : `Per ${serving.label} (${roundAmount(serving.grams)} ${unit})`
+    : `Per 100 ${unit}`
+  return (
+    <>
+      <p className="note" style={{ margin: '4px 0' }}>{basis}</p>
+      <dl className="nutrients">
+        {KEY_NUTRIENTS.map((k) => (
+          <div key={k}>
+            <dt>{NUTRIENTS[k].label}</dt>
+            <dd><ValueText value={values[k]} unit={NUTRIENTS[k].unit} /></dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  )
+}
+
 function BarcodeResult({
   gtin,
   format,
   onLog,
+  onScanLabel,
   onDismiss,
 }: {
   gtin: string
   format: string
-  onLog: (i: QuickAddInitial) => void
+  onLog: (d: EntryDraft) => void
+  onScanLabel: (gtin: string) => void
   onDismiss: () => void
 }) {
-  // Product lookup integration point (Assignment 1C): resolves to null until a product source exists.
-  const [product, setProduct] = useState<FoodRecord | null | undefined>(undefined)
+  const [lookup, setLookup] = useState<BarcodeLookup | null>(null)
+  const [consentOnce, setConsentOnce] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     let live = true
     getServices()
-      .nutritionDb.lookupBarcode(gtin)
-      .then((p) => live && setProduct(p))
-      .catch(() => live && setProduct(null))
+      .nutritionDb.lookupBarcode(gtin, { allowNetwork: true, consentOnce })
+      .then((r) => live && setLookup(r))
+      .catch((e: unknown) => live && setLookup({ status: 'error', message: String(e) }))
     return () => {
       live = false
     }
-  }, [gtin])
+  }, [gtin, consentOnce, attempt])
 
   const identity: ConfirmedIdentity = { method: 'barcode', gtin, format }
+  const retry = () => {
+    setLookup(null)
+    setAttempt((a) => a + 1)
+  }
+
+  if (lookup?.status === 'found') {
+    const r = lookup.record
+    return (
+      <section className="card result" aria-label="Product found">
+        <p className="result__eyebrow">{r.brand ?? 'Product'}</p>
+        <p className="result__title">{r.name}</p>
+        {r.packageQuantity && <p className="note" style={{ marginTop: 0 }}>{r.packageQuantity}</p>}
+        <NutrientSummary reference={r.reference} />
+        {r.ingredients && (
+          <details className="note">
+            <summary>Ingredients</summary>
+            {r.ingredients}
+          </details>
+        )}
+        <p className="note attribution">
+          {r.reference.provenance.attribution ?? (r.reference.provenance.method === 'label-ocr' ? 'From a label you scanned' : 'Saved on this device')}
+          {r.reference.provenance.method === 'barcode' && r.reference.provenance.note ? ` · ${r.reference.provenance.note}` : ''}
+        </p>
+        <div className="row">
+          <button type="button" className="btn" onClick={() => onLog(draftFromReference(r.name, r.reference, { brand: r.brand, identity }))}>
+            Log
+          </button>
+          <button type="button" className="btn btn--ghost" onClick={onDismiss}>
+            Scan again
+          </button>
+        </div>
+      </section>
+    )
+  }
+
+  if (lookup?.status === 'needs-consent') {
+    return (
+      <section className="card result" aria-label="Look up product">
+        <p className="result__eyebrow">Barcode <span className="mono">{gtin}</span></p>
+        <p className="result__title result__title--quiet">Look up online?</p>
+        <p className="note" style={{ marginTop: 0 }}>Only the barcode number is sent to Open Food Facts. Never images.</p>
+        <div className="row">
+          <button type="button" className="btn" onClick={() => setConsentOnce(true)}>Look up</button>
+          <button
+            type="button"
+            className="btn btn--secondary"
+            onClick={async () => {
+              await saveSetting('productLookup', 'allowed')
+              setLookup(null)
+              setConsentOnce(true)
+            }}
+          >
+            Always
+          </button>
+          <button type="button" className="btn btn--ghost" onClick={() => onScanLabel(gtin)}>Scan label</button>
+        </div>
+      </section>
+    )
+  }
+
+  const message: Record<string, string> = {
+    'not-found': 'No product data for this barcode.',
+    offline: 'You’re offline. Product lookup needs a connection.',
+    'rate-limited': 'Too many lookups just now. Try again in a minute.',
+    error: 'Product lookup is unavailable right now.',
+  }
   return (
     <section className="card result" aria-label="Barcode found">
-      <p className="result__eyebrow">Barcode</p>
-      <p className="result__title">{product?.name ?? <span className="mono">{gtin}</span>}</p>
-      <p className="note" style={{ marginTop: 0 }}>
-        {format.replace('_', '-').toUpperCase()}
-        {product === null && ' · Product details aren’t available yet'}
-      </p>
+      <p className="result__eyebrow">Barcode <span className="mono">{gtin}</span></p>
+      {lookup === null ? (
+        <p className="result__title result__title--quiet">Looking up…</p>
+      ) : (
+        <>
+          <p className="result__title result__title--quiet">{message[lookup.status]}</p>
+          <p className="note" style={{ marginTop: 0 }}>Scan the nutrition label to save it on this device.</p>
+        </>
+      )}
       <div className="row">
-        <button type="button" className="btn" onClick={() => onLog({ name: product?.name ?? '', identity })}>
-          Log this product
+        <button type="button" className="btn" onClick={() => onScanLabel(gtin)} disabled={lookup === null}>Scan label</button>
+        <button type="button" className="btn btn--secondary" onClick={() => onLog({ ...draftFromReference('', undefined), identity })}>
+          Log manually
         </button>
-        <button type="button" className="btn btn--ghost" onClick={onDismiss}>
-          Scan again
-        </button>
+        {(lookup?.status === 'offline' || lookup?.status === 'error' || lookup?.status === 'rate-limited') && (
+          <button type="button" className="btn btn--ghost" onClick={retry}>Retry</button>
+        )}
+        <button type="button" className="btn btn--ghost" onClick={onDismiss}>Scan again</button>
       </div>
     </section>
   )
 }
 
-function FoodResult({ scanner, onLog }: { scanner: ReturnType<typeof useScanner>; onLog: (i: QuickAddInitial) => void }) {
+/** Label mode before a label has been read: engine download, errors, context. */
+function LabelStatus({ scanner, gtin }: { scanner: Scanner; gtin: string | null }) {
+  if (scanner.ocrState === 'loading')
+    return <p className="note scan__saved" role="status">Preparing label reader (about 7 MB, first time only)…</p>
+  if (scanner.ocrState === 'error')
+    return (
+      <p className="note model__error" role="alert">
+        The label reader couldn’t start or read that image. Try again, or log manually.
+      </p>
+    )
+  return gtin ? <p className="note scan__saved">For barcode <span className="mono">{gtin}</span></p> : null
+}
+
+function LabelResult({ scanner, gtin, onLog }: { scanner: Scanner; gtin: string | null; onLog: (d: EntryDraft) => void }) {
+  const { parsed } = scanner.label!
+  // Computed once per reading (the component remounts for each new label).
+  const [ref] = useState(() => labelToReference(parsed, gtin ?? `label-${Date.now()}`))
+  const identity: ConfirmedIdentity | undefined = gtin ? { method: 'barcode', gtin } : undefined
+  if (!ref) {
+    return (
+      <section className="card result" aria-label="Label not read">
+        <p className="result__title result__title--quiet">Couldn’t read nutrition values</p>
+        <p className="note" style={{ marginTop: 0 }}>Hold the Nutrition Facts flat and well lit, filling the frame.</p>
+        <div className="row">
+          <button type="button" className="btn" onClick={scanner.clearResults}>Try again</button>
+          <button type="button" className="btn btn--secondary" onClick={() => onLog({ ...draftFromReference('', undefined), identity })}>
+            Log manually
+          </button>
+        </div>
+      </section>
+    )
+  }
+  return (
+    <section className="card result" aria-label="Label read">
+      <p className="result__eyebrow">Nutrition label · {labelValueCount(parsed)} values</p>
+      {parsed.servingsPerContainer !== undefined && (
+        <p className="note" style={{ margin: 0 }}>{parsed.servingsPerContainer} servings per container</p>
+      )}
+      <NutrientSummary reference={ref.reference} />
+      {ref.warning && <p className="note model__error">Some values look inconsistent — please check them.</p>}
+      <div className="row">
+        <button type="button" className="btn" onClick={() => onLog(draftFromReference('', ref.reference, { identity }))}>
+          Review &amp; log
+        </button>
+        <button type="button" className="btn btn--ghost" onClick={scanner.clearResults}>Rescan</button>
+      </div>
+    </section>
+  )
+}
+
+function FoodResult({ scanner, onLog }: { scanner: Scanner; onLog: (d: EntryDraft) => void }) {
   const result = scanner.food!
   const candidates = result.items[0]?.candidates ?? []
   const [chosen, setChosen] = useState(0)
+  const [busy, setBusy] = useState(false)
   const pick = candidates[chosen]
 
   if (!result.isFood || !pick) {
@@ -183,7 +396,9 @@ function FoodResult({ scanner, onLog }: { scanner: ReturnType<typeof useScanner>
         <p className="result__title result__title--quiet">No food recognised</p>
         <p className="note" style={{ marginTop: 0 }}>Try closer, with the food centred — or log it yourself.</p>
         <div className="row">
-          <button type="button" className="btn btn--secondary" onClick={() => onLog({})}>Log manually</button>
+          <button type="button" className="btn btn--secondary" onClick={() => onLog(draftFromReference('', undefined))}>
+            Log manually
+          </button>
         </div>
       </section>
     )
@@ -197,6 +412,12 @@ function FoodResult({ scanner, onLog }: { scanner: ReturnType<typeof useScanner>
     confidence: c.confidence,
     modelId: result.modelId,
   })
+  // Generic USDA values only where the dish maps reliably; otherwise nutrients stay unknown.
+  const use = async (c: RecognitionCandidate) => {
+    setBusy(true)
+    const generic = await getServices().nutritionDb.genericForLabel?.(c.labelId).catch(() => null)
+    onLog(draftFromReference(c.displayName, generic?.reference, { identity: identity(c) }))
+  }
   return (
     <section className="card result" aria-label="Food suggestion">
       <p className="result__eyebrow">{lead}</p>
@@ -216,10 +437,10 @@ function FoodResult({ scanner, onLog }: { scanner: ReturnType<typeof useScanner>
         </div>
       )}
       <div className="row">
-        <button type="button" className="btn" onClick={() => onLog({ name: pick.displayName, identity: identity(pick) })}>
+        <button type="button" className="btn" disabled={busy} onClick={() => use(pick)}>
           Use this
         </button>
-        <button type="button" className="btn btn--secondary" onClick={() => onLog({})}>
+        <button type="button" className="btn btn--secondary" onClick={() => onLog(draftFromReference('', undefined))}>
           Something else
         </button>
         <button type="button" className="btn btn--ghost" onClick={scanner.clearResults}>
@@ -230,7 +451,7 @@ function FoodResult({ scanner, onLog }: { scanner: ReturnType<typeof useScanner>
   )
 }
 
-function ModelPanel({ scanner }: { scanner: ReturnType<typeof useScanner> }) {
+function ModelPanel({ scanner }: { scanner: Scanner }) {
   const rec = scanner.recognition
   const mb = Math.round((getServices().recognition.downloadBytes ?? 0) / 1e6)
   if (rec.state === 'ready' || scanner.modelCached === null) return null

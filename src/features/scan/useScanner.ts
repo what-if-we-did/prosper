@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { labelValueCount, parseNutritionLabel, type ParsedLabel } from '../../domain/labelParser'
 import {
   CameraError,
   difference,
@@ -8,12 +9,14 @@ import {
   type BarcodeDetection,
   type CameraSession,
   type CapturedImage,
+  type ImageInput,
   type RecognitionResult,
   type RecognitionStatus,
 } from '../../services'
 
 export type CameraState = 'starting' | 'live' | 'denied' | 'unavailable' | 'in-use' | 'error' | 'stopped'
-export type Hint = 'aim' | 'steady' | 'analysing' | 'dark'
+export type Hint = 'aim' | 'steady' | 'analysing' | 'dark' | 'label' | 'reading' | 'closer'
+export type OcrState = 'idle' | 'loading' | 'reading' | 'error'
 
 /** Sampling cadence. Cheap checks run every tick; inference is gated. */
 const TICK_MS = 250
@@ -25,6 +28,11 @@ const BARCODE_SAMPLE = 960
 const FOOD_SAMPLE = 448
 /** Ignore the same code again for this long after it was dismissed. */
 const BARCODE_REPEAT_MS = 4000
+/** Label mode: frames for OCR, and how many values make a frame "a label". */
+const LABEL_SAMPLE = 1600
+const LABEL_STILL_TICKS = 3
+const LABEL_MIN_VALUES = 4
+const MIN_OCR_GAP_MS = 2000
 
 export interface Scanner {
   cameraState: CameraState
@@ -37,6 +45,11 @@ export interface Scanner {
   modelCached: boolean | null
   /** True while the user is reviewing a result; sampling is paused. */
   paused: boolean
+  /** Label mode: read Nutrition Facts with on-device OCR instead of recognising food. */
+  labelMode: boolean
+  label: { parsed: ParsedLabel; text: string } | null
+  ocrState: OcrState
+  setLabelMode(on: boolean): void
   retryCamera(): void
   downloadModel(): void
   captureNow(): void
@@ -57,6 +70,10 @@ export function useScanner(): Scanner {
   const [modelCached, setModelCached] = useState<boolean | null>(null)
   const [paused, setPausedState] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const [labelMode, setLabelModeState] = useState(false)
+  const [label, setLabel] = useState<Scanner['label']>(null)
+  const [ocrState, setOcrState] = useState<OcrState>('idle')
+  const labelModeRef = useRef(false)
 
   const session = useRef<CameraSession | null>(null)
   const recognitionRef = useRef(recognition)
@@ -74,6 +91,8 @@ export function useScanner(): Scanner {
     pendingCode: null as string | null,
     ignored: new Map<string, number>(),
     currentCode: null as string | null,
+    ocrThumb: null as Uint8Array | null,
+    lastOcrAt: 0,
   })
 
   const setPaused = useCallback((p: boolean) => {
@@ -139,6 +158,33 @@ export function useScanner(): Scanner {
       }
     },
     [services.recognition, setPaused],
+  )
+
+  /** OCR one image. Auto-captured frames must look like a label; manual ones are always shown. */
+  const runOcr = useCallback(
+    async (image: ImageInput, manual: boolean) => {
+      const L = loop.current
+      L.inflight = true
+      L.lastOcrAt = Date.now()
+      setOcrState('reading')
+      setHint('reading')
+      try {
+        const { text } = await services.ocr.recognize(image)
+        const parsed = parseNutritionLabel(text)
+        setOcrState('idle')
+        if (!labelModeRef.current) return
+        if (manual || labelValueCount(parsed) >= LABEL_MIN_VALUES) {
+          navigator.vibrate?.(30)
+          setLabel({ parsed, text })
+          setPaused(true)
+        } else setHint('closer')
+      } catch {
+        setOcrState('error')
+      } finally {
+        L.inflight = false
+      }
+    },
+    [services.ocr, setPaused],
   )
 
   // Camera lifecycle: start on mount / retry / visibility, always release on leave.
@@ -207,6 +253,26 @@ export function useScanner(): Scanner {
         L.stillTicks = motion < STILL_BELOW ? L.stillTicks + 1 : 0
         const brightness = thumb.reduce((a, b) => a + b, 0) / thumb.length
 
+        if (labelModeRef.current) {
+          const sceneChanged = !L.ocrThumb || difference(thumb, L.ocrThumb) > SCENE_CHANGED_ABOVE
+          if (brightness < 25) setHint('dark')
+          else if (!L.inflight && L.stillTicks < LABEL_STILL_TICKS && sceneChanged) setHint('label')
+          if (
+            !L.inflight &&
+            L.stillTicks >= LABEL_STILL_TICKS &&
+            sceneChanged &&
+            brightness >= 25 &&
+            Date.now() - L.lastOcrAt > MIN_OCR_GAP_MS
+          ) {
+            const big = s.sampleFrame(LABEL_SAMPLE)
+            if (big) {
+              L.ocrThumb = thumb
+              await runOcr(big, false)
+            }
+          }
+          return
+        }
+
         const frame = s.sampleFrame(BARCODE_SAMPLE)
         if (frame) {
           const native = await (services.barcode as { usesNativeDetector?: () => Promise<boolean> }).usesNativeDetector?.()
@@ -246,10 +312,14 @@ export function useScanner(): Scanner {
     }
     timer = window.setTimeout(tick, TICK_MS)
     return () => window.clearTimeout(timer)
-  }, [cameraState, services.barcode, services.recognition, acceptBarcode, runRecognition])
+  }, [cameraState, services.barcode, services.recognition, acceptBarcode, runRecognition, runOcr])
 
   const analyseStill = useCallback(
     async (image: CapturedImage) => {
+      if (labelModeRef.current) {
+        await runOcr(image, true)
+        return
+      }
       const frame = await toImageData(image, BARCODE_SAMPLE)
       const found = frame ? (await services.barcode.detect(frame).catch(() => [])).find((d) => d.gtin) : undefined
       if (found) {
@@ -263,7 +333,7 @@ export function useScanner(): Scanner {
         if (square) await runRecognition(square, true)
       }
     },
-    [services.barcode, acceptBarcode, runRecognition, setPaused],
+    [services.barcode, acceptBarcode, runRecognition, runOcr, setPaused],
   )
 
   return {
@@ -276,6 +346,21 @@ export function useScanner(): Scanner {
     recognition,
     modelCached,
     paused,
+    labelMode,
+    label,
+    ocrState,
+    setLabelMode: (on: boolean) => {
+      labelModeRef.current = on
+      setLabelModeState(on)
+      setLabel(null)
+      setHint(on ? 'label' : 'aim')
+      loop.current.ocrThumb = null
+      loop.current.stillTicks = 0
+      if (on) {
+        setOcrState('loading')
+        services.ocr.prepare().then(() => setOcrState('idle'), () => setOcrState('error'))
+      }
+    },
     retryCamera: () => setAttempt((a) => a + 1),
     downloadModel: () => {
       services.recognition.prepare?.().then(() => setModelCached(true)).catch(() => {})
@@ -293,8 +378,10 @@ export function useScanner(): Scanner {
       L.currentCode = null
       L.inferredThumb = null
       L.stillTicks = 0
+      L.ocrThumb = null
       setBarcode(null)
       setFood(null)
+      setLabel(null)
       setPaused(false)
     },
   }

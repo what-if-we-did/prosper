@@ -543,3 +543,32 @@ textarea {
   text-align: center;
   margin: 0;
 }
+
+/* Nutrient read-out in the entry form and product card */
+.nutrients {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 4px 16px;
+  margin: 0 0 4px;
+}
+.nutrients > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--color-border);
+  padding: 4px 0;
+  font-size: 0.875rem;
+}
+.nutrients dt { color: var(--color-text-muted); }
+.nutrients dd { margin: 0; }
+.entry--button {
+  cursor: pointer;
+}
+.scan__modes { justify-content: center; }
+.chip--on {
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  border-color: var(--color-primary);
+}
+.attribution { font-size: 0.75rem; margin: 4px 0 0; }
+details.note summary { cursor: pointer; }

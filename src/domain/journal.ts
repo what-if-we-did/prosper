@@ -1,8 +1,10 @@
+import type { FoodReference } from './foodReference'
 import type { NutrientProfile } from './nutrients'
 import type { Provenance } from './provenance'
 import type { QuantifiedValue } from './values'
 
-export const JOURNAL_SCHEMA_VERSION = 1
+/** v2 adds the optional `reference` (no migration needed: v1 entries remain valid). */
+export const JOURNAL_SCHEMA_VERSION = 2
 
 /** Units a serving may be recorded in. Conversion to grams is optional and may be estimated. */
 export type ServingUnit =
@@ -117,6 +119,11 @@ export interface JournalEntry {
   /** Totals for the consumed serving (not per 100 g). Absent keys are unknown. */
   nutrients: NutrientProfile
   hydration?: Hydration
+  /**
+   * Per-100 g reference the nutrients were calculated from (product, label or
+   * generic food). Lets edits recalculate nutrients when the portion changes.
+   */
+  reference?: FoodReference
   provenance: Provenance[]
   activity?: ActivityContext
   notes?: string

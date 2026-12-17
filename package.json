@@ -2,14 +2,16 @@
   "name": "prosper",
   "private": true,
   "version": "0.1.0",
-  "description": "Prosper \u2014 camera-first, local-first food journal. Nourish your potential.",
+  "description": "Prosper — camera-first, local-first food journal. Nourish your potential.",
   "type": "module",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
+    "predev": "node tools/copy-ocr-assets.mjs",
     "dev": "vite",
+    "prebuild": "node tools/copy-ocr-assets.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "lint": "oxlint",
@@ -18,12 +20,14 @@
     "fetch-model": "node tools/fetch-model.mjs"
   },
   "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "onnxruntime-web": "^1.31.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router": "^8.5.5"
+    "react-router": "^8.5.5",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

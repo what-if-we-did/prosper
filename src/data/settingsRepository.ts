@@ -4,6 +4,10 @@ export type Appearance = 'system' | 'light' | 'dark'
 
 export interface AppSettings {
   appearance: Appearance
+  /** Consent for sending scanned barcode numbers to Open Food Facts. */
+  productLookup: 'ask' | 'allowed' | 'off'
+  /** ISO time of the last successful backup export. */
+  lastBackupAt: string | null
   /** Quick-add hydration amount in millilitres. */
   quickWaterMl: number
   /** Whether to show the optional training-context field when logging. */
@@ -12,6 +16,8 @@ export interface AppSettings {
 
 export const DEFAULT_SETTINGS: AppSettings = {
   appearance: 'system',
+  productLookup: 'ask',
+  lastBackupAt: null,
   quickWaterMl: 250,
   showActivityContext: true,
 }

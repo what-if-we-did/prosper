@@ -13,12 +13,12 @@ React + TypeScript + Vite PWA, GitHub Pages deployment, bottom navigation (Today
 - Opt-in on-device food recognition: Swin-Food101 int8 via ONNX Runtime Web in a worker, cached, with progress; ranked suggestions, confirm or correct, never auto-logged.
 - Light / Dark / System appearance with the approved palette.
 
-## 1C — Product data and food database
+## 1C — Intelligent Capture ✅
 
-- `NutritionDatabaseService.lookupBarcode` (integration point already called by the scanner): decide bundled Open Food Facts subset vs. consented online lookup (see [NUTRILENS_REVIEW.md](reference/NUTRILENS_REVIEW.md)); port NutriLens OFF unit mapping and plausibility checks.
-- Offline USDA FoodData Central table: search, serving options, `FoodRecord → JournalEntry` scaling that preserves certainty.
-- Link recognised Food-101 labels to database foods so a confirmed suggestion can offer servings and nutrients (`verified` from the database, portion `estimated`).
-- Edit journal entries; recent foods.
+- Barcode → Open Food Facts product data (consented, rate-limited, attributed, cached on device); offline fallback.
+- On-device label OCR (Tesseract.js) with a deterministic US Nutrition Facts parser, auto-capture and correction.
+- Food-101 suggestions linked to generic USDA records (estimates, typical portions).
+- Entry editing with recalculation, recent foods, versioned backup/restore.
 
 ## 1D — Recognition validation and breadth
 
@@ -27,10 +27,10 @@ React + TypeScript + Vite PWA, GitHub Pages deployment, bottom navigation (Today
 - Broaden beyond Food-101 (fruit, vegetables, plain staples): needs a permissively licensed open-vocabulary or larger-vocabulary model; review licences first.
 - Then multi-food segmentation and portion estimation.
 
-## 2 — Nutrition label reading
+## 2 — Food search and broader capture
 
-- Evaluate on-device OCR options (licence, size, iOS performance).
-- `NutritionLabelParser` (pure TS) with verified values from the label and explicit warnings.
+- Name search over saved products and generic foods; manual barcode entry.
+- Label OCR for non-US formats (EU per-100 g tables, other languages).
 
 ## 3 — Nutritional awareness
 
@@ -45,4 +45,4 @@ React + TypeScript + Vite PWA, GitHub Pages deployment, bottom navigation (Today
 ## Platform track (parallel)
 
 - Capacitor shell (iOS/Android) with native camera and barcode adapters.
-- Optional encrypted backup/restore file.
+- Optional encryption for backup files.

@@ -1,7 +1,7 @@
 import type { BarcodeService } from './barcode/BarcodeService'
 import type { CameraService } from './camera/CameraService'
 import type { NutritionDatabaseService } from './nutrition/NutritionDatabaseService'
-import type { NutritionLabelParser, OcrService } from './ocr/OcrService'
+import type { OcrService } from './ocr/OcrService'
 import type { FoodRecognitionService } from './recognition/FoodRecognitionService'
 import { notImplemented, type ServiceDescriptor } from './types'
 
@@ -9,7 +9,6 @@ export interface Services {
   camera: CameraService
   barcode: BarcodeService
   ocr: OcrService
-  labelParser: NutritionLabelParser
   recognition: FoodRecognitionService
   nutritionDb: NutritionDatabaseService
 }
@@ -32,9 +31,9 @@ const defaults: Services = {
   ocr: {
     descriptor: placeholder('ocr'),
     availability: async () => notImplemented('Label reading is planned after barcode scanning'),
+    prepare: unavailable('OCR'),
     recognize: unavailable('OCR'),
   },
-  labelParser: { parse: () => null },
   recognition: {
     descriptor: placeholder('recognition'),
     availability: async () => notImplemented('Photo recognition is planned after barcode scanning'),
@@ -45,7 +44,7 @@ const defaults: Services = {
     availability: async () => notImplemented('Food database arrives in Assignment 1B'),
     search: async () => [],
     getFood: async () => null,
-    lookupBarcode: async () => null,
+    lookupBarcode: async () => ({ status: 'not-found' as const }),
   },
 }
 

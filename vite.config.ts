@@ -41,15 +41,22 @@ export default defineConfig({
         // The ONNX runtime and model are large and opt-in: never precached
         // with the app shell. The model is cached by the app (modelStore);
         // the runtime wasm is cached on first use here.
-        globIgnores: ['**/models/**'],
+        // OCR assets (public/ocr) are likewise loaded only when a label is scanned.
+        globIgnores: ['**/models/**', '**/ocr/**'],
         navigateFallback: 'index.html',
-        navigateFallbackDenylist: [/\/models\//],
+        navigateFallbackDenylist: [/\/models\//, /\/ocr\//],
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname.endsWith('.wasm'),
             handler: 'CacheFirst',
             options: { cacheName: 'prosper-runtime-wasm', expiration: { maxEntries: 4 } },
+          },
+          {
+            // Tesseract worker, core and English data: cached on first label scan, then offline.
+            urlPattern: ({ url }) => url.pathname.includes('/ocr/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'prosper-ocr-v1', expiration: { maxEntries: 8 } },
           },
         ],
       },
