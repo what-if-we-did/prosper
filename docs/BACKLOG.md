@@ -117,9 +117,20 @@ Prioritised.
 - [ ] Week view of the schedule; copy a competition; start "Log this" from a planned item.
 - [ ] Time-zone travel: sessions are local wall-clock times.
 
-## 1H — Silent Nutrition Coach (owner-approved)
+## Done in 1H
 
-- [ ] Passive, personalized nutritional opportunities; rule-based, no paid AI dependencies; no conversational interface.
+- [x] Silent nutrition coach: Today ideas, Insights, Settings → Nutrition Guidance; rule-based, no AI, no chat.
+- [x] Activity, competition-day, meal, nutrient and pattern suggestions reusing 1F.1/1G evidence.
+- [x] Food ideas from favorites, saved meals, recent foods, saved products and the USDA catalogue, with restriction screening.
+- [x] Preferences in backups; guidance history device-only.
+
+## 1H follow-ups
+
+- [ ] Inspect NIH ODS fact sheets and the Dietary Guidelines for Americans (owner-supplied copies) before any food-source or food-group guidance.
+- [ ] Professional review (RD, CSSD) of coach copy, restriction screening and the adolescent experience.
+- [ ] Ingredient and allergen data for generic foods (none in USDA records); until then screening stays name-based and conservative.
+- [ ] Owner feedback on the heuristics (windows, thresholds, how many ideas on Today).
+- [ ] "Log planned item" from a competition-day card (needs the 1G follow-up).
 
 ## Future visual refinement
 

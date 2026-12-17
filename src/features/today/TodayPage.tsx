@@ -16,6 +16,7 @@ import { EntryForm } from '../journal/EntryForm'
 import { UnfinishedMeal } from '../journal/MealEditor'
 import { QuickLog } from './QuickLog'
 import { FuelingTodayCard } from '../fueling/FuelingTodayCard'
+import { CoachTodayCard } from '../coach/CoachTodayCard'
 
 function greeting(name?: string): string {
   const h = new Date().getHours()
@@ -76,6 +77,8 @@ export function TodayPage() {
       ) : (
         <QuickLog onPick={open} />
       )}
+
+      <CoachTodayCard />
 
       <section aria-labelledby="today-entries">
         <h2 id="today-entries" className="card__title">Today's journal</h2>

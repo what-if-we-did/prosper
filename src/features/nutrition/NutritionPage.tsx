@@ -32,13 +32,16 @@ export function NutritionPage() {
         <h1 className="page__title">Nutrition</h1>
         <p className="page__subtitle">What you've recorded, next to reference values.</p>
       </header>
-      {athleticEnabled(profile) && (
-        <p className="row">
+      <p className="row">
+        <Link className="btn btn--secondary" to="/nutrition/insights">
+          Insights and ideas
+        </Link>
+        {athleticEnabled(profile) && (
           <Link className="btn btn--secondary" to="/nutrition/fueling">
             Fueling: activity, timeline and competition mode
           </Link>
-        </p>
-      )}
+        )}
+      </p>
       <PeriodNav p={pp} />
       {!period || !entries ? null : (
         <>

@@ -105,13 +105,17 @@ Delivered (see HANDOFF and [ATHLETIC_SCIENCE.md](ATHLETIC_SCIENCE.md)):
 
 The gate is satisfied for every shipped rule. Unsupported items are suppressed and listed. Professional review is outstanding.
 
-## 1H — Silent Nutrition Coach (next)
+## 1H — Silent Nutrition Coach ✅
 
-- Consume `evaluateGuidance`, `dailyGuidance`, `windowIntake` and `associationMap` from 1G; add rules to `guidance.json` with fixtures instead of new calculations.
+Delivered (see HANDOFF and [COACHING_SCIENCE.md](COACHING_SCIENCE.md)):
 
-- Passive, personalized nutritional opportunities, built on 1F aggregation and coverage (no observation from incomplete data).
-- Rule-based guidance without paid AI dependencies; every rule cites its source.
-- No conversational interface, no supplement dosing, no diagnosis.
+- a deterministic coaching domain layer reusing the 1F.1 DRI engine and the 1G rules (no new science);
+- quiet "Ideas for today", an Insights page and Settings → Nutrition Guidance;
+- activity-aware and competition-day ideas, current-meal ideas from saved meals and favorites, nutrient-of-interest food ideas, adult-only multi-day observations, descriptive journal patterns;
+- restriction and allergy screening that never claims safety;
+- dismissal, pause, hidden topics and rotation stored on the device.
+
+The gate is satisfied for every shipped suggestion. ODS and DGA guidance is suppressed until inspected. Professional review is outstanding.
 
 ## Future visual refinement
 

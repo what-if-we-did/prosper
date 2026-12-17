@@ -1,4 +1,63 @@
-# Handoff — after Assignment 1G (Athletic Fueling & Recovery)
+# Handoff — after Assignment 1H (Silent Nutrition Coach)
+
+> **1H: complete; the scientific gate is satisfied for every suggestion that ships, by reuse.** No new nutritional values or publications were added: suggestions reuse the verified 1F.1 DRI engine and the 28 verified 1G rules, plus documented product heuristics. Guidance that needed new sources (ODS food-source lists, DGA food groups) is suppressed because those sources could not be inspected (HTTP 403 / host not reachable). Professional review is still outstanding. Evidence and methods: [COACHING_SCIENCE.md](COACHING_SCIENCE.md).
+
+## 1H summary
+
+| Area | What's there |
+|---|---|
+| Domain | `src/domain/coach/`: `coaching.json` (rules, evidence references, heuristics, suppressed items; version `coach-2026-12-17`), `rules.ts`, `applicability.ts`, `observations.ts`, `foods.ts`, `restrictions.ts`, `context.ts`, `preferences.ts`, `coach.ts` (`buildCoaching`, `prioritize`). Pure and deterministic |
+| Today | "Ideas for today", below logging so it never interrupts scanning or logging: 1–3 collapsed suggestions (Settings), hidden when off, paused or empty |
+| Insights | `#/nutrition/insights` (button on Nutrition): all ideas, journal patterns, "not enough data yet" with reasons, set-aside items with Restore, How this works (method, heuristics with values, what's not included and why, version) |
+| Settings | Settings → Nutrition Guidance → `#/settings/guidance`: on/off, show on Today, how many (1/2/3), pause today or a week, areas of interest (follow profile goals or choose), athletic ideas toggle, restore hidden and dismissed, clear guidance history |
+| Suggestion | Observation, why, action, food ideas (portion, amounts with "≈"/"≥", origin and value basis, label-check note), applicable 1G guidance with About this guidance, About this suggestion (who it's for, calculation, evidence with status, link to the reference, limitations, review status), Review / Use meal / Save, Show similar ideas, Not now, Hide topic |
+| Activity | Before (next session within 4 h), after (ended within 2 h) and competition day (next event, breaks, planned items marked "a plan, not counted as eaten"). Adult ranges only at 19+; adolescents food-based. In-progress sessions: quiet |
+| Safety | No deficiency, dehydration, REDs or recovery judgements; no targets, budgets, scores or good/bad labels; numeric comparisons adults 19+ only; unknown age never adult; unsupported life stages and conditions get an education card instead of numbers; never "allergy-safe" |
+
+### Data model changes
+
+- **No Dexie version change; backup stays v4.**
+- New setting `coach` (preferences; validated, included in backups).
+- New device-only setting `coachHistory` (dismissals, pause, what was shown): never exported, ignored if present in a backup, kept on replace-restore, cleared on its own from Settings. Clearing it never touches the journal or preferences.
+- Older backups restore unchanged (no `coach` → defaults).
+- Source registry version `1H`: `supports` lines added to USDA FDC, NASEM tables, ACSM/AND/DC 2016 and Desbrow 2021. No new sources.
+
+### Validation
+
+- **Automated tests:** 419 passed, up from 366. New: `domain/coach/coach.test.ts` (47) and `data/coach.test.ts` (6). See COACHING_SCIENCE → Verification results.
+- **Lint, type-check and build:** clean (the existing large-chunk warning for the lazily loaded food catalogue is unchanged).
+- **Browser check:** one Playwright run on the built app, 390 px, synthetic data seeded into IndexedDB, fixed clock. 14 screens, no page errors, no horizontal overflow:
+  - adult everyday wellness with a peanut allergy, favorites and a saved meal (Today, Insights, Settings; light and dark): lunch ideas from the saved meal, calcium pattern, fibre pattern, variety;
+  - 16-year-old wrestler with weekday practice (Today, Insights): before-practice card without adult amounts, calcium and iron food ideas;
+  - multi-event competition day (light and dark): one competition card with next event, breaks and the planned snack;
+  - no age, almost empty journal: only "Add your age" and "How much is recorded";
+  - guidance turned off: nothing on Today; Insights says it's off.
+  The check found and fixed two issues: an unmapped stored goal crashed interest calculation (now ignored), and the label-check note repeated under every food (now said once).
+
+### 1H owner acceptance test (phone)
+
+1. Settings → Personal Profile: age 19+, a nutrient of interest (e.g. calcium) and an allergy (e.g. peanuts). Log a few days of meals.
+2. Today: "Ideas for today" appears below the log buttons, collapsed. Open one: check the observation, why, food ideas with portion and source, the label-check note, About this suggestion.
+3. Review a food idea: the normal entry form opens with an editable portion; nothing is logged until you save. Save a catalogue food as a favorite.
+4. Not now: the idea disappears. Settings → Nutrition Guidance → Restore hidden and dismissed brings it back.
+5. Nutrition → Insights and ideas: patterns, "Not enough data yet", How this works.
+6. Change the age to 16: no reference comparisons; food ideas only. Remove the age: only "Add your age".
+7. With exercise context on, add a session 2 h from now: the before-session card comes first. Create a competition with three events today; one competition card replaces the per-event cards; move an event and check the card follows.
+8. Pause for today: Today's card disappears; Insights still lists everything. Turn guidance off: nothing anywhere.
+9. Back up, restore on another device: guidance preferences come across, dismissals don't.
+10. Check in Golden Hour and Open Air themes, light and dark.
+
+### Known limitations
+
+- Generic USDA foods have no ingredient or allergen data; screening is by name and category and is conservative, never a safety statement.
+- Food-source and food-group guidance (ODS, DGA) is suppressed until those sources are inspected.
+- Observations describe records; under-recording looks like low intake, which is why the copy says so and why only complete days count.
+- Times of day use the device clock; meal ideas use the existing breakfast/lunch/dinner/snack windows.
+- No notifications (out of scope). Professional review has not happened.
+
+---
+
+# Earlier: Assignment 1G (Athletic Fueling & Recovery)
 
 > **1G: complete for implemented guidance; the scientific gate is satisfied for every rule that ships.** Unsupported guidance is suppressed and listed. Professional clinical review is still outstanding. Evidence for each rule: [ATHLETIC_SCIENCE.md](ATHLETIC_SCIENCE.md).
 

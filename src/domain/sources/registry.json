@@ -1,5 +1,5 @@
 {
-  "version": "1G",
+  "version": "1H",
   "note": "Central, version-controlled source registry. Every source Prosper uses is listed once here; datasets and screens refer to sources by id. Add a source only when a feature actually uses it.",
   "categories": [
     {
@@ -183,7 +183,8 @@
         "RDA vs AI classification",
         "UL applicability (footnotes)",
         "AMDRs",
-        "Sodium CDRR"
+        "Sodium CDRR",
+        "Nutrition guidance (1H): adult comparisons of recorded intake with reference values"
       ]
     },
     "ods": {
@@ -269,7 +270,8 @@
       "section": "nutrient.csv (nutrient names and units) and food_nutrient.csv",
       "supports": [
         "Food composition values",
-        "Units of every nutrient Prosper imports"
+        "Units of every nutrient Prosper imports",
+        "Nutrition guidance (1H): composition of suggested foods per typical portion"
       ]
     },
     "usda-fndds": {
@@ -412,7 +414,8 @@
       "section": "Abstract (scope); Table 1 Summary of Guidelines for Carbohydrate Intake by Athletes (pp. 14–15); Protein Needs and Protein Timing (p. 16); Fluid: Before, During and After Exercise (pp. 23–24); Supplements (p. 28)",
       "supports": [
         "Adult before/during/after carbohydrate, protein, fluid and sodium guidance",
-        "Young-athlete supplement statement"
+        "Young-athlete supplement statement",
+        "Nutrition guidance (1H): reused before/after/competition guidance (no new values)"
       ]
     },
     "nata-2017-fluid": {
@@ -453,7 +456,8 @@
       "section": "Abstract; Key Points; Protein; Carbohydrate; Fluid Needs of Developing Athletes; Conclusion",
       "supports": [
         "Adolescent qualitative guidance",
-        "Adolescent age band 13–18"
+        "Adolescent age band 13–18",
+        "Nutrition guidance (1H): reused adolescent food-based guidance"
       ]
     },
     "sda-2014-adolescent": {

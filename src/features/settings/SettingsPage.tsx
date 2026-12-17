@@ -148,6 +148,13 @@ export function SettingsPage() {
         )}
       </section>
 
+      <section className="card" aria-labelledby="guidance-title">
+        <h2 className="card__title" id="guidance-title">Nutrition Guidance</h2>
+        <p className="note">
+          {settings.coach?.enabled === false ? 'Off.' : 'Quiet, optional ideas from your own records.'} <Link to="/settings/guidance">Guidance settings</Link>
+        </p>
+      </section>
+
       <RecognitionSettings />
 
       <section className="card form" aria-labelledby="data-title">

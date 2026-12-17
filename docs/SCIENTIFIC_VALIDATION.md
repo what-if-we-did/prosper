@@ -241,3 +241,26 @@ The gate is **satisfied for every rule that ships**. Full evidence is in [ATHLET
 1. **Source verification:** the inspections listed above.
 2. **Software testing:** 44 new tests.
 3. **Professional review:** not done. Prosper must not be described as clinically validated.
+
+## 1H silent nutrition coach: gate status
+
+The gate is **satisfied for every suggestion that ships, by reuse**; nothing new was verified because nothing new was relied on. Full detail: [COACHING_SCIENCE.md](COACHING_SCIENCE.md).
+
+| Requirement | How it is met |
+|---|---|
+| Authoritative published evidence | Only the verified 1F.1 DRI values and the 28 1G rules. Sources attempted and not inspected (ODS fact sheets: HTTP 403; NCBI Bookshelf: reCAPTCHA; National Academies: bot check; DGA: host not reachable) are not used, and the guidance that would need them is suppressed |
+| Traceable provenance | Each suggestion lists its evidence (DRI engine, specific 1G rules, USDA FDC) with the registry status, and each food idea its source and value basis (label, estimated generic composition, user entry, mixed) |
+| Deterministic calculation | `domain/coach/`: daily recorded totals over complete days compared with the reference value; nothing else is calculated. Same inputs and clock → same suggestions and ids |
+| Independently verified expected values | No new values. Tests check that numeric rules are adult-only, that every athletic evidence id exists in the 1G dataset and that observations reproduce the reference engine's values |
+| Population applicability | Numeric comparisons adults 19+ without unsupported conditions; adolescents food-based; unknown age never adult; unsupported life stages and conditions get an education card |
+| Explicit uncertainty | "Recorded", "describes your records, not a deficiency", "≈"/"≥" amounts, complete-days-only counts, "Not enough data yet" with reasons, label-check notes |
+| User-accessible attribution | About this suggestion (who, calculation, evidence and status, reference link, limitations), About this guidance on 1G items, Insights → How this works (heuristics and suppressed items), Science & Data Sources |
+| No unsupported medical claims | No deficiency, dehydration, REDs or recovery judgements; no targets, budgets, scores, weight or supplement guidance. Swept by tests across six profiles and three times of day |
+
+**Ranking heuristics are not evidence.** Priority order, food ranking, windows and minimum-history counts are product heuristics, labelled as such in `coaching.json` and in the app.
+
+**Verification layers.**
+
+1. **Source verification:** none new.
+2. **Software testing:** 53 new tests (419 total).
+3. **Professional review:** not done. Prosper must not be described as clinically validated.

@@ -1,4 +1,4 @@
-import type { EntryDraft } from '../domain/entryDraft'
+import { draftToEntry, type EntryDraft } from '../domain/entryDraft'
 import type { JournalEntry, MealOccasion } from '../domain/journal'
 import { parseProfile, type Profile } from '../domain/profile'
 import {
@@ -40,6 +40,23 @@ export async function toggleFavorite(e: JournalEntry): Promise<boolean> {
 }
 
 export const removeFavorite = (id: string) => getDatabase().favorites.delete(id)
+
+/**
+ * Save a food the user is looking at (e.g. a suggested food, 1H) as a favorite,
+ * with the portion in the draft. Nothing is logged. Returns false when it was
+ * already a favorite.
+ */
+export async function addFavoriteFromDraft(d: EntryDraft): Promise<boolean> {
+  const db = getDatabase()
+  const now = new Date().toISOString()
+  const e = { ...draftToEntry(d), id: '', createdAt: now, updatedAt: now } as JournalEntry
+  const key = foodKey(e)
+  return db.transaction('rw', db.favorites, async () => {
+    if (await db.favorites.where('key').equals(key).first()) return false
+    await db.favorites.add({ id: newId(), key, item: itemFromEntry(e), createdAt: now, updatedAt: now })
+    return true
+  })
+}
 
 // ---------- saved meal templates ----------
 
