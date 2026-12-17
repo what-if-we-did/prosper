@@ -1,0 +1,132 @@
+import type { NutrientProfile } from './nutrients'
+import type { Provenance } from './provenance'
+import type { QuantifiedValue } from './values'
+
+export const JOURNAL_SCHEMA_VERSION = 1
+
+/** Units a serving may be recorded in. Conversion to grams is optional and may be estimated. */
+export type ServingUnit =
+  | 'g'
+  | 'kg'
+  | 'oz'
+  | 'lb'
+  | 'ml'
+  | 'l'
+  | 'fl-oz'
+  | 'cup'
+  | 'tbsp'
+  | 'tsp'
+  | 'piece'
+  | 'slice'
+  | 'serving'
+  | 'bottle'
+  | 'can'
+  | 'scoop'
+
+export const SERVING_UNITS: ServingUnit[] = [
+  'g', 'kg', 'oz', 'lb', 'ml', 'l', 'fl-oz', 'cup', 'tbsp', 'tsp',
+  'piece', 'slice', 'serving', 'bottle', 'can', 'scoop',
+]
+
+export interface Serving {
+  /** How much was consumed, in `unit`. */
+  quantity: number
+  unit: ServingUnit
+  /** Free-text description, e.g. "1 medium banana". */
+  description?: string
+  /** Mass equivalent, if known or estimated. */
+  grams?: QuantifiedValue
+  /** Volume equivalent, if known or estimated (drinks). */
+  millilitres?: QuantifiedValue
+}
+
+export type IdentificationMethod = 'manual' | 'search' | 'barcode' | 'label-ocr' | 'recognition'
+
+/** What was eaten, and how sure we are of that. */
+export interface FoodIdentity {
+  name: string
+  brand?: string
+  /** Normalised GTIN-13/14 when resolved from a barcode. */
+  gtin?: string
+  /** Identifiers in external databases, e.g. { source: 'usda-fdc', id: '1102653' }. */
+  externalIds?: Array<{ source: string; id: string }>
+  category?: string
+  identification: {
+    method: IdentificationMethod
+    /** `suggested` until the user confirms an automated identification. */
+    status: 'confirmed' | 'suggested'
+    /** 0–1, from recognition or matching. */
+    confidence?: number
+  }
+}
+
+/** Fluid contribution of an entry. Water, milk, soup and fruit all count. */
+export interface Hydration {
+  fluidMl: QuantifiedValue
+}
+
+/** Optional training context — never required, never inferred without consent. */
+export type ActivityTiming =
+  | 'pre-training'
+  | 'during-training'
+  | 'post-training'
+  | 'pre-competition'
+  | 'during-competition'
+  | 'post-competition'
+  | 'rest-day'
+  | 'recovery'
+
+export const ACTIVITY_TIMING_LABELS: Record<ActivityTiming, string> = {
+  'pre-training': 'Pre-training',
+  'during-training': 'During training',
+  'post-training': 'Post-training',
+  'pre-competition': 'Pre-competition',
+  'during-competition': 'During competition',
+  'post-competition': 'Post-competition',
+  'rest-day': 'Rest day',
+  recovery: 'Recovery',
+}
+
+export interface ActivityContext {
+  timing: ActivityTiming
+  /** e.g. "swim practice", "track meet". */
+  activity?: string
+  /** Groups entries around one session (future activity log). */
+  sessionId?: string
+  intensity?: 'light' | 'moderate' | 'hard'
+  durationMinutes?: number
+  note?: string
+}
+
+export type EntryKind = 'food' | 'drink'
+
+export type MealOccasion = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'other'
+
+export interface JournalEntry {
+  /** UUID, generated on device. */
+  id: string
+  schemaVersion: number
+  kind: EntryKind
+  food: FoodIdentity
+  /** ISO-8601 instant the food was consumed. */
+  consumedAt: string
+  /** Local calendar day of consumption (YYYY-MM-DD), for day views across time zones. */
+  localDate: string
+  occasion?: MealOccasion
+  serving: Serving
+  /** Totals for the consumed serving (not per 100 g). Absent keys are unknown. */
+  nutrients: NutrientProfile
+  hydration?: Hydration
+  provenance: Provenance[]
+  activity?: ActivityContext
+  notes?: string
+  /** Reference to a locally stored photo (future; never uploaded). */
+  photoId?: string
+  createdAt: string
+  updatedAt: string
+}
+
+/** Fields a caller provides; ids, schema version and timestamps are filled in by the repository. */
+export type NewJournalEntry = Omit<JournalEntry, 'id' | 'schemaVersion' | 'createdAt' | 'updatedAt' | 'localDate'> & {
+  localDate?: string
+}
