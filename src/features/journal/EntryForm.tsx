@@ -64,6 +64,9 @@ export function EntryForm({
   showActivity,
   onSaved,
   onCancel,
+  onSubmitDraft,
+  submitLabel,
+  inMeal = false,
 }: {
   initial: EntryDraft
   /** Entry being edited (mode 'edit') or re-logged (mode 'new'). */
@@ -72,6 +75,14 @@ export function EntryForm({
   showActivity: boolean
   onSaved?: (entry?: NewJournalEntry) => void
   onCancel?: () => void
+  /**
+   * Meal building: hand the confirmed draft back instead of saving it.
+   * `portionChanged` is true when the user set the amount or portion.
+   */
+  onSubmitDraft?: (draft: EntryDraft, portionChanged: boolean) => void
+  submitLabel?: string
+  /** Part of a meal: time and occasion are the meal's, so they are not shown. */
+  inMeal?: boolean
 }) {
   const { measurement: system } = useSettings()
   const [d, setD] = useState<EntryDraft>(initial)
@@ -80,6 +91,7 @@ export function EntryForm({
   const [fluidText, setFluidText] = useState(() => (initial.fluidMl ? mlToFluidInput(Number(initial.fluidMl), system) : ''))
   const [searching, setSearching] = useState(mode === 'new' && !prior && !initial.reference && !initial.name)
   const [saving, setSaving] = useState(false)
+  const [portionChanged, setPortionChanged] = useState(false)
   const set = (patch: Partial<EntryDraft>) => setD((x) => ({ ...x, ...patch }))
 
   const nutrients = useMemo(() => draftNutrients(d), [d])
@@ -105,10 +117,12 @@ export function EntryForm({
     setQtyText(String(next.quantity))
     setFluidText(next.fluidMl ? mlToFluidInput(Number(next.fluidMl), system) : '')
     setSearching(false)
+    setPortionChanged(false)
   }
 
   function setQuantity(text: string) {
     setQtyText(text)
+    setPortionChanged(true)
     const n = Number(text.replace(',', '.'))
     if (Number.isFinite(n) && n > 0) set({ quantity: n })
   }
@@ -126,6 +140,10 @@ export function EntryForm({
   async function submit(e: FormEvent) {
     e.preventDefault()
     if (!d.name.trim() || !(d.quantity > 0)) return
+    if (onSubmitDraft) {
+      onSubmitDraft({ ...d, name: d.name.trim() }, portionChanged)
+      return
+    }
     setSaving(true)
     try {
       const entry = draftToEntry(d, prior)
@@ -176,7 +194,10 @@ export function EntryForm({
         </label>
         <label className="field">
           {ref ? 'Portion' : 'Unit'}
-          <select value={encodePortion(d.portion)} onChange={(e) => set({ portion: decodePortion(e.target.value) })}>
+          <select value={encodePortion(d.portion)} onChange={(e) => {
+              setPortionChanged(true)
+              set({ portion: decodePortion(e.target.value) })
+            }}>
             {portionChoices.map((c) => (
               <option key={c.value} value={c.value}>{c.label}</option>
             ))}
@@ -192,7 +213,7 @@ export function EntryForm({
           ))}
         </div>
       )}
-      <div className="form__grid">
+      {!inMeal && <div className="form__grid">
         <label className="field">
           When
           <input
@@ -211,7 +232,7 @@ export function EntryForm({
             ))}
           </select>
         </label>
-      </div>
+      </div>}
 
       {d.manual ? (
         <fieldset className="form__grid" style={{ border: 0, padding: 0, margin: 0 }}>
@@ -271,7 +292,7 @@ export function EntryForm({
       )}
       <div className="row">
         <button className="btn" type="submit" disabled={saving || !d.name.trim()}>
-          {saving ? 'Saving…' : mode === 'edit' ? 'Save' : 'Add to journal'}
+          {saving ? 'Saving…' : submitLabel ?? (mode === 'edit' ? 'Save' : 'Add to journal')}
         </button>
         {onCancel && (
           <button className="btn btn--ghost" type="button" onClick={onCancel}>

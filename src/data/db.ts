@@ -1,6 +1,7 @@
 import { Dexie, type EntityTable } from 'dexie'
 import type { FoodReference } from '../domain/foodReference'
 import type { JournalEntry } from '../domain/journal'
+import type { MealDraft } from '../domain/meal'
 
 export interface SettingRecord {
   key: string
@@ -28,6 +29,8 @@ export class ProsperDatabase extends Dexie {
   journalEntries!: EntityTable<JournalEntry, 'id'>
   settings!: EntityTable<SettingRecord, 'key'>
   products!: EntityTable<StoredProduct, 'gtin'>
+  /** The meal being built (device-only, never in backups). Key 'current'. */
+  mealDrafts!: EntityTable<MealDraft & { slot: string }, 'slot'>
 
   constructor(name = 'prosper') {
     super(name)
@@ -38,6 +41,11 @@ export class ProsperDatabase extends Dexie {
     })
     // v2: local product records (barcode lookups and label scans).
     this.version(2).stores({ products: 'gtin, savedAt, name' })
+    // v3: meal groups (index only; existing entries need no change) and the unfinished meal draft.
+    this.version(3).stores({
+      journalEntries: 'id, localDate, consumedAt, [localDate+consumedAt], kind, food.gtin, meal.id',
+      mealDrafts: 'slot',
+    })
   }
 }
 

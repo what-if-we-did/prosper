@@ -119,6 +119,30 @@ export function SettingsPage() {
         </p>
       </section>
 
+      <section className="card form" aria-labelledby="logging-title">
+        <h2 className="card__title" id="logging-title">Food Logging</h2>
+        <div className="row" role="radiogroup" aria-label="Food logging">
+          {(['single', 'multiple'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              role="radio"
+              aria-checked={settings.loggingMode === m}
+              className={settings.loggingMode === m ? 'btn' : 'btn btn--secondary'}
+              onClick={() => saveSetting('loggingMode', m)}
+            >
+              {m === 'single' ? 'Single item' : 'Multiple items'}
+            </button>
+          ))}
+        </div>
+        <p className="note" style={{ marginTop: 0 }}>
+          {settings.loggingMode === 'single'
+            ? 'Each scanned food or drink is saved on its own.'
+            : 'Scan several foods and drinks — or a whole plate — then review and save them together as one meal.'}{' '}
+          You can also switch on the Scan page.
+        </p>
+      </section>
+
       <section className="card form" aria-labelledby="prefs-title">
         <h2 className="card__title" id="prefs-title">Logging</h2>
         <WaterSetting />

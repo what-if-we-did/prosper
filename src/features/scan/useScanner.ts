@@ -56,6 +56,9 @@ export interface Scanner {
   retryRecognition(): void
   captureNow(): void
   pickPhoto(): void
+  /** A still from the camera (or a chosen photo) without analysing it — for Complete Plate. */
+  captureStill(): Promise<CapturedImage | null>
+  pickStill(): Promise<CapturedImage | null>
   setPaused(p: boolean): void
   clearResults(): void
 }
@@ -376,6 +379,8 @@ export function useScanner(): Scanner {
     pickPhoto: () => {
       services.camera.pickPhoto?.().then((img) => img && analyseStill(img))
     },
+    captureStill: () => (session.current ? session.current.captureFrame().catch(() => null) : Promise.resolve(null)),
+    pickStill: () => services.camera.pickPhoto?.().catch(() => null) ?? Promise.resolve(null),
     setPaused,
     clearResults: () => {
       const L = loop.current

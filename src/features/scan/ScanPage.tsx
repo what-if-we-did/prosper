@@ -1,4 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import type { PlateResult } from '../../services/recognition/plate'
+import { MealReview, MealTray, PlateReview } from './MealBuilder'
+import { analysePlate, loadPhoto, releasePhoto, type PlatePhoto } from './plateAnalysis'
+import { useMealDraft } from './useMealDraft'
 import { Link } from 'react-router'
 import { saveSetting } from '../../data/settingsRepository'
 import { useSettings } from '../../data/useSettings'
@@ -37,16 +41,31 @@ export function ScanPage() {
   const settings = useSettings()
   const scanner = useScanner()
   const [draft, setDraft] = useState<{ key: number; initial: EntryDraft } | null>(null)
-  const [saved, setSaved] = useState(false)
+  const [saved, setSaved] = useState<string | null>(null)
   /** Barcode with no product data: a label scan creates the product on this device. */
   const [pendingGtin, setPendingGtin] = useState<string | null>(null)
   /** Barcode typed by hand (worn label, no camera). */
   const [typedGtin, setTypedGtin] = useState<string | null>(null)
   const [typing, setTyping] = useState(false)
+  // Multiple items: confirmed items collect in a meal draft (kept on the device until saved or discarded).
+  const mealMode = settings.loggingMode === 'multiple'
+  const meal = useMealDraft()
+  const [reviewing, setReviewing] = useState(false)
+  /** An item that looks like an accidental repeat of the last capture. */
+  const [duplicate, setDuplicate] = useState<EntryDraft | null>(null)
+  const [plate, setPlate] = useState<{ photo: PlatePhoto; result: PlateResult | null; progress: { done: number; total: number } | null; error: string | null } | null>(null)
+  const plateAbort = useRef<AbortController | null>(null)
+  const platePhoto = useRef<PlatePhoto | null>(null)
+  // The plate photo lives in memory only: released when closed or when leaving Scan.
+  useEffect(() => () => {
+    plateAbort.current?.abort()
+    releasePhoto(platePhoto.current)
+  }, [])
 
   const openDraft = (initial: EntryDraft) => {
     scanner.setPaused(true)
-    setSaved(false)
+    setSaved(null)
+    setDuplicate(null)
     setDraft({ key: Date.now(), initial })
   }
   const closeDraft = () => {
@@ -54,19 +73,36 @@ export function ScanPage() {
     setTypedGtin(null)
     scanner.clearResults()
   }
-  const onSaved = (entry?: NewJournalEntry) => {
-    if (pendingGtin && entry?.reference && entry.food.name) {
+  const rememberLabelProduct = (entry: { reference?: FoodReference; name: string; brand?: string }) => {
+    if (pendingGtin && entry.reference && entry.name) {
       getServices()
         .nutritionDb.saveProduct?.(
-          { source: 'nutrition-label', id: pendingGtin, gtin: pendingGtin, name: entry.food.name, brand: entry.food.brand, reference: entry.reference },
+          { source: 'nutrition-label', id: pendingGtin, gtin: pendingGtin, name: entry.name, brand: entry.brand, reference: entry.reference },
           'label-scan',
         )
         .catch(() => {})
     }
     setPendingGtin(null)
     if (scanner.labelMode) scanner.setLabelMode(false)
+  }
+  const onSaved = (entry?: NewJournalEntry) => {
+    if (entry) rememberLabelProduct({ reference: entry.reference, name: entry.food.name, brand: entry.food.brand })
+    else rememberLabelProduct({ name: '' })
     closeDraft()
-    setSaved(true)
+    setSaved('Added to your journal.')
+  }
+  /** Meal mode: the confirmed item joins the meal and scanning resumes. */
+  const addToMeal = (d: EntryDraft, intentional = false) => {
+    const res = meal.add(d, { intentional })
+    rememberLabelProduct({ reference: d.reference, name: d.name, brand: d.brand })
+    closeDraft()
+    if (res.added) {
+      setDuplicate(null)
+      setSaved(`${d.name} added to the meal.`)
+    } else {
+      setDuplicate(d)
+      setSaved(null)
+    }
   }
   const scanLabel = (gtin: string | null) => {
     setPendingGtin(gtin)
@@ -78,8 +114,47 @@ export function ScanPage() {
   const enterBarcode = (gtin: string) => {
     scanner.setPaused(true)
     setTyping(false)
-    setSaved(false)
+    setSaved(null)
     setTypedGtin(gtin)
+  }
+
+  const closePlate = () => {
+    plateAbort.current?.abort()
+    releasePhoto(platePhoto.current)
+    platePhoto.current = null
+    setPlate(null)
+    scanner.clearResults()
+  }
+  /** Complete Plate: one still, analysed region by region with the loaded models. */
+  const startPlate = async (fromGallery: boolean) => {
+    scanner.setPaused(true)
+    const still = fromGallery ? await scanner.pickStill() : await scanner.captureStill()
+    if (!still) {
+      scanner.setPaused(false)
+      return
+    }
+    closePlate()
+    scanner.setPaused(true)
+    const photo = await loadPhoto(still.blob)
+    platePhoto.current = photo
+    const abort = new AbortController()
+    plateAbort.current = abort
+    setSaved(null)
+    setPlate({ photo, result: null, progress: { done: 0, total: 1 }, error: null })
+    const rec = getServices().recognition
+    try {
+      if (scanner.recognition.state !== 'ready') await rec.prepare?.()
+      const result = await analysePlate(photo, (done, total) => !abort.signal.aborted && setPlate((p) => p && { ...p, progress: { done, total } }), abort.signal)
+      if (!abort.signal.aborted) setPlate((p) => p && { ...p, result, progress: null })
+    } catch {
+      if (!abort.signal.aborted)
+        setPlate((p) => p && { ...p, result: { items: [], mixed: false }, progress: null, error: 'Food recognition isn’t available, so foods can’t be found automatically. Add them by name, by barcode or from a label.' })
+    }
+  }
+  const addFromPlate = (drafts: EntryDraft[]) => {
+    for (const d of drafts) meal.add(d, { intentional: true, suggestedPortion: true })
+    closePlate()
+    setSaved(`${drafts.length} ${drafts.length === 1 ? 'item' : 'items'} added to the meal. Check the portions when you review.`)
   }
 
   return (
@@ -106,8 +181,23 @@ export function ScanPage() {
         ))}
       </div>
 
+      <div className="chips scan__modes" role="radiogroup" aria-label="Logging">
+        {(['single', 'multiple'] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            role="radio"
+            aria-checked={settings.loggingMode === m}
+            className={settings.loggingMode === m ? 'chip chip--on' : 'chip'}
+            onClick={() => saveSetting('loggingMode', m)}
+          >
+            {m === 'single' ? 'One item' : 'Meal'}
+          </button>
+        ))}
+      </div>
+
       <div className="scan__controls">
-        <button type="button" className="icon-btn" onClick={scanner.pickPhoto} aria-label="Choose a photo">
+        <button type="button" className="icon-btn" onClick={() => (mealMode && !scanner.labelMode ? void startPlate(true) : scanner.pickPhoto())} aria-label={mealMode ? 'Choose a plate photo' : 'Choose a photo'}>
           <GalleryIcon />
         </button>
         <button
@@ -122,7 +212,32 @@ export function ScanPage() {
         </button>
       </div>
 
-      {!draft && !typedGtin && !scanner.labelMode && (
+      {mealMode && !scanner.labelMode && !plate && !draft && !reviewing && (
+        <button type="button" className="btn btn--secondary scan__type" onClick={() => void startPlate(false)} disabled={scanner.cameraState !== 'live'}>
+          Find foods on the plate
+        </button>
+      )}
+
+      {meal.meal && meal.meal.items.length > 0 && !reviewing && (
+        <MealTray meal={meal.meal} onReview={() => {
+          scanner.setPaused(true)
+          setDraft(null)
+          setReviewing(true)
+        }} />
+      )}
+
+      {duplicate && !draft && (
+        <section className="card result" aria-label="Already in the meal">
+          <p className="result__title result__title--quiet">{duplicate.name} is already in this meal</p>
+          <p className="note" style={{ marginTop: 0 }}>It was just added. Add it again only if you had another one.</p>
+          <div className="row">
+            <button type="button" className="btn btn--secondary" onClick={() => addToMeal(duplicate, true)}>Add another</button>
+            <button type="button" className="btn btn--ghost" onClick={() => setDuplicate(null)}>Skip</button>
+          </div>
+        </section>
+      )}
+
+      {!draft && !typedGtin && !scanner.labelMode && !reviewing && !plate && (
         typing ? (
           <BarcodeEntry onSubmit={enterBarcode} onCancel={() => setTyping(false)} />
         ) : (
@@ -132,16 +247,48 @@ export function ScanPage() {
         )
       )}
 
-      {saved && !draft && <p className="note scan__saved" role="status">Added to your journal.</p>}
+      {saved && !draft && <p className="note scan__saved" role="status">{saved}</p>}
 
-      {draft ? (
+      {reviewing && meal.meal ? (
+        <MealReview
+          meal={meal.meal}
+          onChange={meal.set}
+          onSave={async () => {
+            if (await meal.save()) {
+              setReviewing(false)
+              scanner.clearResults()
+              setSaved('Meal saved to your journal.')
+            }
+          }}
+          onDiscard={() => {
+            void meal.discard()
+            setReviewing(false)
+            scanner.clearResults()
+          }}
+          onScanMore={() => {
+            setReviewing(false)
+            scanner.clearResults()
+          }}
+        />
+      ) : plate ? (
+        <PlateReview
+          photo={plate.photo}
+          result={plate.result}
+          progress={plate.progress}
+          error={plate.error}
+          onResult={(result) => setPlate((p) => p && { ...p, result })}
+          onAdd={addFromPlate}
+          onClose={closePlate}
+        />
+      ) : draft ? (
         <section className="card" aria-label="Confirm entry">
           <EntryForm
             key={draft.key}
             initial={draft.initial}
-            showActivity={settings.showActivityContext}
+            showActivity={settings.showActivityContext && !mealMode}
             onSaved={onSaved}
             onCancel={closeDraft}
+            {...(mealMode ? { onSubmitDraft: (d: EntryDraft) => addToMeal(d), submitLabel: 'Add to meal', inMeal: true } : {})}
           />
         </section>
       ) : scanner.label ? (

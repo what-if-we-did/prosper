@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { addEntry, deleteEntry, listEntriesForDate } from '../../data/journalRepository'
 import { useSettings } from '../../data/useSettings'
 import { buildWaterEntry } from '../../domain/manualEntry'
@@ -7,11 +7,13 @@ import { defaultWaterMl, formatVolume } from '../../domain/measurement'
 import { summarize } from '../../domain/summary'
 import { formatDay, toLocalDate } from '../../lib/dates'
 import { DaySummaryCard } from '../../ui/DaySummaryCard'
-import { EntryList } from '../../ui/EntryList'
+import { GroupedEntryList } from '../../ui/EntryList'
+import { deleteMeal } from '../../data/mealRepository'
 import { draftFromEntry, draftFromReference, occasionFor } from '../../domain/entryDraft'
 import type { JournalEntry } from '../../domain/journal'
 import { EntryForm } from '../journal/EntryForm'
 import { RecentFoods } from '../journal/RecentFoods'
+import { MealEditor, UnfinishedMeal } from '../journal/MealEditor'
 
 function greeting(): string {
   const h = new Date().getHours()
@@ -34,6 +36,8 @@ export function TodayPage() {
   const [form, setForm] = useState<{ key: number; mode: 'new' | 'edit'; entry?: JournalEntry } | null>(null)
   const open = (mode: 'new' | 'edit', entry?: JournalEntry) => setForm({ key: Date.now(), mode, entry })
   const close = () => setForm(null)
+  const [editingMeal, setEditingMeal] = useState<string | null>(null)
+  const closeMeal = useCallback(() => setEditingMeal(null), [])
   const waterMl = settings.quickWaterMl ?? defaultWaterMl(settings.measurement)
 
   return (
@@ -42,6 +46,8 @@ export function TodayPage() {
         <h1 className="page__title">{greeting()}</h1>
         <p className="page__subtitle">{formatDay(today)}</p>
       </header>
+
+      <UnfinishedMeal />
 
       <DaySummaryCard summary={summarize(entries ?? [])} system={settings.measurement} />
 
@@ -85,7 +91,20 @@ export function TodayPage() {
         {entries === undefined ? null : entries.length === 0 ? (
           <p className="empty">Nothing logged yet today. Every entry helps you understand what fuels you.</p>
         ) : (
-          <EntryList entries={entries} onDelete={deleteEntry} onSelect={(e) => open('edit', e)} system={settings.measurement} />
+          <>
+            {editingMeal && <MealEditor key={editingMeal} mealId={editingMeal} onDone={closeMeal} />}
+            <GroupedEntryList
+              entries={entries}
+              onDelete={deleteEntry}
+              onSelect={(e) => open('edit', e)}
+              onEditMeal={(id) => {
+                close()
+                setEditingMeal(id)
+              }}
+              onDeleteMeal={(id) => void deleteMeal(id)}
+              system={settings.measurement}
+            />
+          </>
         )}
       </section>
     </div>
