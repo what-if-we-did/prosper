@@ -91,6 +91,34 @@ Because `unknown` has no amount, the type system prevents it being summed or dis
 
   A value without verification is not shown. See [SCIENTIFIC_VALIDATION.md](SCIENTIFIC_VALIDATION.md).
 
+### Athletic fueling (1G): `domain/athletic/`, `features/fueling/`
+
+- `schedule.ts` — `ActivityPlan` (one-time or `WeeklyRule`), `OccurrenceOverride` (keyed `planId|originalDate`: status, move, duration, actual minutes), `Competition`.
+  - `expandOccurrences(plans, overrides, from, to)` generates only the requested range. It handles cross-midnight sessions and moves of up to 14 days.
+  - Also: `upcoming`, `validatePlan`.
+- `guidance.json` + `guidance.ts` — the versioned rule dataset (populations, timeline windows, rules with sources and fixture ids, items not implemented).
+  - `athleticPopulation`: adult 19+, adolescent 13–18, child, unknown.
+  - `athleticEnabled`, `evaluateGuidance`, `dailyGuidance` and `sessionContext` (hours to the next fuel-demanding session).
+  - Separate from `dri/`; it never changes reference values.
+- `source-fixtures.json` — verbatim excerpts from the inspected publications. `athletic.test.ts` parses the published numbers from them.
+- `timeline.ts`:
+  - `associate` / `associationMap`: by time, with an `EntryLink` override, `null` meaning no session;
+  - `windowIntake`: reuses `nutritionAnalysis.tally`, so missing data, forms and drinks-only fluids behave as in 1F;
+  - `PlannedItem` plus `plannedTime`: anchored items move with their session;
+  - `buildTimeline` and `uniqueEntries`.
+- Data:
+  - `data/athleticRepository.ts`: plans, overrides, `changeFrom` (splits a weekly rule and re-keys later overrides and links), competitions, planned items, links, and `deleteAthleticData`;
+  - Dexie v5 tables: `activityPlans`, `activityOverrides`, `competitions`, `plannedFueling`, `entryLinks`;
+  - backup v4.
+- UI (`features/fueling/`):
+  - routes `/nutrition/fueling`, `/nutrition/fueling/schedule` and `/nutrition/fueling/competition/:id`;
+  - `FuelingTodayCard` on Today;
+  - a Fueling button on Nutrition;
+  - `QuickFuel` reuses `EntryForm`, `QuickLog` and the water shortcuts.
+
+  No new navigation item.
+- Evidence: [ATHLETIC_SCIENCE.md](ATHLETIC_SCIENCE.md).
+
 ### Portions and recalculation — `foodReference.ts`, `entryDraft.ts`, `units.ts`
 
 `scaleReference(ref, grams, portionCertainty)` scales per-100 values. A value is `verified` only if the reference value is verified, the data is `specific` (product or label) and the portion is a label serving or weighed grams; generic records and typical portions give `estimated`. Unknown stays absent. `entryDraft.ts` is the single path for new, scanned, re-logged and edited entries: nutrients come from typed values (which become a new reference when the weight is known), else the reference, else the previous totals rescaled by quantity ratio. `units.ts` converts g/mg/µg exactly and household measures (oz, lb; ml, fl oz, cup, tbsp…).
@@ -114,8 +142,9 @@ Deterministic regex parser for US Nutrition Facts OCR text (OCR digit fixes such
 - `journalRepository.ts` — add / update / delete / get, list by day and by date range.
 - `settingsRepository.ts` — typed app settings with defaults.
 - `savedRepository.ts` (1E) — favorites, saved meal templates, remembered portions, recognition corrections, profile save/clear. `undo.ts` — in-memory undo of the last delete (10 s).
+- Dexie v5 (1G) adds `activityPlans` (`id, competitionId, date, updatedAt`), `activityOverrides` (`key, planId`), `competitions` (`id, startDate`), `plannedFueling` (`id, date, competitionId`) and `entryLinks` (`entryId, occurrenceKey`). These are new tables only.
 - Dexie v4 (1E) adds `favorites` (`id, &key, updatedAt`), `mealTemplates` (`id, name, updatedAt`), `portionMemory` (`key`) and `corrections` (`key, from`). Favorites and templates hold copies (`SavedItem`: kind, food, serving, nutrients, hydration, reference, provenance) — never links to journal entries — so templates and history are edited independently. Settings gain `profile` (`domain/profile.ts`, validated by `parseProfile`), `theme` and `hydrationShortcuts` (mL).
-- `backup.ts` — versioned backup (v3: `{format:'prosper-backup', version:3, data:{journalEntries, settings, products, favorites, mealTemplates, portionMemory, corrections}}`; v2 and 1A exports also accepted), dependency-free validation, merge (id and same-food-same-time de-duplication) or replace in one Dexie transaction, delete-all, `navigator.storage.persist()`.
+- `backup.ts` — versioned backup (v4 (1G) adds `activityPlans`, `activityOverrides`, `competitions`, `plannedFueling`, `entryLinks`; v3: `{format:'prosper-backup', version:3, data:{journalEntries, settings, products, favorites, mealTemplates, portionMemory, corrections}}`; v2 and 1A exports also accepted), dependency-free validation, merge (id and same-food-same-time de-duplication) or replace in one Dexie transaction, delete-all, `navigator.storage.persist()`.
 - `genericFoods.json` — 2,488 generic USDA foods (SR Legacy and FNDDS), lazy-loaded, generated by `tools/build-generic-foods.mjs` from the curated catalogue `tools/data/generic-catalogue.mjs` (FDC ids pinned), the 1C Food-101 records and a rule-based selection (`tools/data/usda-selection.mjs`, ids `usda-<fdcId>`). `genericFoods.baseline.json` pins the earlier 251 ids and values for tests. Each food: id (= recognition vocabulary id where linked), name, aliases, category, dataset + FDC id, optional `f101`, basis per 100 g or per 100 mL (drinks), nutrients (absent = unknown), water, household portions.
 
 UI reads through `useLiveQuery`, so screens update when data changes.

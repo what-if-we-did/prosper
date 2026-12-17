@@ -1,4 +1,70 @@
-# Handoff — after Assignment 1F (Personalized Nutrition Awareness)
+# Handoff — after Assignment 1G (Athletic Fueling & Recovery)
+
+> **1G: complete for implemented guidance; the scientific gate is satisfied for every rule that ships.** Unsupported guidance is suppressed and listed. Professional clinical review is still outstanding. Evidence for each rule: [ATHLETIC_SCIENCE.md](ATHLETIC_SCIENCE.md).
+
+## 1G summary
+
+| Area | What's there |
+|---|---|
+| Opt-in | Profile gains `exerciseContext` ("Exercise nutrition context"), `athleticLevel` (competitive, recreational or occasional), `activityKinds` and `sports`. Fueling shows when `exerciseContext` or the existing `athleteMode` is on (`athleticEnabled`). When both are off, the Today card and the Nutrition link are hidden and everything else is unchanged |
+| Schedule | `#/nutrition/fueling/schedule`. Sessions record sport, type (practice, conditioning, strength, competition, tournament event, recovery, rest), date, start, minutes, intensity, heat, notes and an estimated-time flag. Weekly rules (weekdays plus an optional end date) are stored once; occurrences are computed, never stored. Per-occurrence exceptions (done with actual minutes, cancelled, moved, changed) are overrides keyed `planId\|originalDate`. Edits apply to "only this", "this and later" (`changeFrom` splits the rule) or "every session". Cross-midnight sessions appear on both days. Nothing is marked done automatically |
+| Fueling page | `#/nutrition/fueling?date=`: Up next with its guidance, the day's schedule with quick Done, Cancel and Move, a chronological timeline (sessions, journal entries and planned items), one card per session with Before, During and After tabs (recorded carbohydrate, protein and drinks in that window plus the applicable guidance), Plan a meal, quick logging (form, water, favorites, saved meals, recent), everyday context, competition list, and About this guidance (age group, limits, items left out) |
+| Associations | Automatic by time: up to 4 h before, during, or up to 2 h after a session. An entry can sit in two contexts (after A and before B); window sums are views, and totals count each entry once. Manual correction ("Change" on a timeline entry) is stored in `entryLinks`, never in the entry. Keys don't change when a session moves, so links survive. Empty windows read "No food recorded during this period." |
+| Competition mode | `#/nutrition/fueling/competition/:id`: multi-day (day tabs), events with estimated times, gaps between events, −15 and +15 minute shifts, Move and Done, planned meals, snacks and drinks anchored before or after an event (they move with it), session cards, quick logging, edit and delete. No weigh-in, weight-class or cutting tools |
+| Guidance engine | `domain/athletic/guidance.ts` reads `guidance.json`: 28 rules, each with sources and fixture ids. Populations: adult 19+, adolescent 13–18, child under 13, unknown (never assumed adult). Per-kg ranges use weight for adults only. Each item has a kind (published range or general education), why it applies, the calculation, the source passage and its limitations. Suppressed rules come back with a reason |
+| Today | Compact Fueling card when enabled: next session, or recovery context in the 2 h after a session, with a link |
+| Sources | Six registry entries under "Athletic nutrition guidance": three full text (verified) and three abstract-only (partial) |
+
+### Data model changes
+
+- **Dexie v5:** new tables `activityPlans`, `activityOverrides`, `competitions`, `plannedFueling` and `entryLinks`. No existing table or entry changes.
+- **Backup v4:** adds those five lists. Files in v3, v2 and the 1A format still restore.
+- **Merge:** adds schedule records this device lacks.
+- **Replace:** replaces them.
+- **Settings → Data & Privacy → Delete activity schedule:** clears only the athletic tables.
+- **Deleting a session or competition:** removes its overrides and links. Journal entries are never deleted.
+
+### Validation
+
+- **Automated tests:** 366 passed, up from 322. New suites:
+  - `domain/athletic/athletic.test.ts` (38 tests): source fixtures, populations, suppression, duration and intensity, recurrence, exceptions, cross-midnight sessions, associations, planned versus recorded intake, hydration, and no double counting.
+  - `data/athletic.test.ts` (6 tests): backup v4, older formats, deletion, and "this and later" edits.
+- **Lint, type-check and build:** clean.
+- **Browser check:** one focused run with Playwright on a 390 px viewport, 19 checks passed, no page errors:
+  - an adolescent with weekly practice and a two-day, multi-event tournament;
+  - an adult recreational runner;
+  - Fueling turned off.
+
+### 1G owner acceptance test (phone)
+
+1. Settings → Personal Profile → Edit. Turn on Exercise nutrition context (or athlete mode). Add sports, then save.
+2. Today shows a Fueling card. Nutrition shows a Fueling button.
+3. Fueling → Add session. Add a weekly practice (for example Mon–Fri at 3:30 for 120 min, Hard). On today's practice, try Done (with actual minutes), Cancel, Restore and Move.
+4. Edit → "Only this date": change one practice's time and check that the other days are unchanged.
+5. Log a snack 1–2 h before practice. The timeline should show "Before … practice". Tap Change to unlink it or link it to another session.
+6. Competition mode → New competition, over two days. Add three events with estimated times. Use +15 and −15. Plan a snack "30 min after" an event, then move the event; the snack should move with it.
+7. For the wrestler (under 19): check that no gram or per-kg amounts appear, only food-based guidance. For an adult with a weight: check the gram ranges, then open About this guidance to see the calculation and source passage.
+8. Back up and restore (merge) on another device. The schedule should come across.
+9. Delete activity schedule: the journal stays.
+10. Turn exercise context off: the Fueling card and button disappear, and the rest of Prosper is unchanged.
+
+### Known limitations
+
+- No notifications or coaching; those belong to 1H.
+- Intensity is self-reported.
+- Heat is a yes/no flag.
+- Times are local wall-clock times. A rescheduled occurrence is found only within 14 days of its original date.
+- Competitions show up to 14 days.
+- Three guidance sources were inspected as abstracts only and support education only.
+- Professional review has not happened.
+
+### Reusable foundations for 1H
+
+- `evaluateGuidance(profile, sessionContext(o, all), phase)` and `dailyGuidance(profile)` are pure and return items, reasons and suppressions.
+- `expandOccurrences`, `associationMap`, `windowIntake` and `buildTimeline` give 1H the session context and recorded intake without new science.
+- 1H should add observations as new rules in `guidance.json`, with fixtures, rather than new calculations.
+
+# Earlier: Assignment 1F (Personalized Nutrition Awareness)
 
 > **1F.1 (scientific verification): complete; acceptance gate satisfied.** All 567 reference values are verified against primary NASEM/IOM publications. Professional clinical review is still outstanding. See [SCIENTIFIC_VALIDATION.md](SCIENTIFIC_VALIDATION.md) for results and corrections C1–C8. What changed for users:
 >

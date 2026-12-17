@@ -843,3 +843,32 @@ details.note summary { cursor: pointer; }
 }
 details.about { margin-top: var(--space-3); border-top: 1px solid var(--color-border); padding-top: var(--space-2); }
 details.about summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; min-height: 32px; }
+
+/* 1G Fueling: schedule, timeline and guidance. Semantic tokens only. */
+.sessions, .guides, .timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.session { border-top: 1px solid var(--color-border); padding-top: var(--space-2); }
+.session:first-child { border-top: 0; padding-top: 0; }
+.session__main { display: flex; align-items: baseline; gap: var(--space-2); flex-wrap: wrap; }
+.session__time { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 4.5em; }
+.session__name { flex: 1 1 12em; }
+.session--cancelled .session__name { text-decoration: line-through; color: var(--color-text-muted); }
+.session__actions { margin-top: var(--space-1); gap: var(--space-1); }
+.session__actions .btn { min-height: 36px; padding: 0 var(--space-3); }
+.gap { margin: 0; padding-left: 4.5em; font-style: italic; }
+.tl { display: flex; gap: var(--space-2); align-items: baseline; }
+.tl__time { font-variant-numeric: tabular-nums; color: var(--color-text-muted); min-width: 4.5em; font-size: 0.9rem; }
+.tl__body { flex: 1; }
+.tl--session .tl__body { padding-left: var(--space-2); border-left: 3px solid var(--color-primary); }
+.tl--cancelled .tl__body { border-left-style: dashed; color: var(--color-text-muted); }
+.tl--planned .tl__body { color: var(--color-text-muted); }
+.tl__ctx { display: block; font-size: 0.8rem; color: var(--color-text-muted); }
+.linkish { background: none; border: 0; padding: 0; color: var(--color-primary); text-decoration: underline; font: inherit; cursor: pointer; min-height: 24px; }
+.guide { border-top: 1px solid var(--color-border); padding-top: var(--space-2); }
+.guide:first-child { border-top: 0; padding-top: 0; }
+.guide__title { margin: 0; font-weight: 600; }
+.guide__amount { margin: 0.2em 0 0; font-size: 1.05rem; }
+.guide__src { display: block; margin-bottom: var(--space-2); }
+.guide__quote { display: block; margin-top: 0.2em; font-style: italic; color: var(--color-text-muted); }
+.vtag--edu { border-style: dotted; }
+.facts--inline { display: grid; grid-template-columns: auto 1fr; gap: 0 var(--space-3); }
+.fuel-today p { margin: 0.3em 0; }

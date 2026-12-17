@@ -18,6 +18,7 @@ import { formatDay, toLocalDate } from '../../lib/dates'
 import { RecognitionSettings } from './RecognitionSettings'
 import { AppearanceSettings, HydrationSettings } from './AppearanceSettings'
 import { ProfileSettings } from './ProfileSettings'
+import { deleteAthleticData } from '../../data/athleticRepository'
 import { clearCorrections } from '../../data/savedRepository'
 import { applyUpdate, checkForUpdate, subscribeUpdates, type UpdateState } from '../../app/appUpdate'
 
@@ -71,7 +72,7 @@ export function SettingsPage() {
   }
 
   async function wipe() {
-    if (window.confirm('Delete every journal entry, saved product, favorite, saved meal, your profile and all settings stored on this device? This cannot be undone.')) {
+    if (window.confirm('Delete every journal entry, saved product, favorite, saved meal, activity session, your profile and all settings stored on this device? This cannot be undone.')) {
       await deleteAllData()
     }
   }
@@ -177,6 +178,7 @@ export function SettingsPage() {
           <div className="card" role="dialog" aria-label="Restore backup">
             <p style={{ marginTop: 0 }}>
               {restore.data.journalEntries.length} entries, {restore.data.products.length} saved products
+              {restore.data.activityPlans.length ? `, ${restore.data.activityPlans.length} activity sessions` : ''}
               {restore.exportedAt ? ` · backed up ${formatDay(toLocalDate(restore.exportedAt))}` : ''}
             </p>
             <p className="note">Merge adds what’s new and skips duplicates. Replace erases this device’s journal first.</p>
@@ -204,6 +206,13 @@ export function SettingsPage() {
           )}
           <button type="button" className="btn btn--ghost" onClick={() => window.confirm('Forget the recognition corrections you made? Suggestions go back to the models’ own order.') && void clearCorrections()}>
             Forget recognition corrections
+          </button>
+          <button
+            type="button"
+            className="btn btn--ghost"
+            onClick={() => window.confirm('Delete your activity schedule, competitions, planned meals and session links? Your food journal is not affected.') && void deleteAthleticData()}
+          >
+            Delete activity schedule
           </button>
           <button type="button" className="btn btn--danger" onClick={wipe}>Delete all data</button>
         </div>

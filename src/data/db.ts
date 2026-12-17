@@ -3,6 +3,8 @@ import type { FoodReference } from '../domain/foodReference'
 import type { JournalEntry } from '../domain/journal'
 import type { MealDraft } from '../domain/meal'
 import type { Correction, Favorite, MealTemplate, PortionMemory } from '../domain/saved'
+import type { ActivityPlan, Competition, OccurrenceOverride } from '../domain/athletic/schedule'
+import type { EntryLink, PlannedItem } from '../domain/athletic/timeline'
 
 export interface SettingRecord {
   key: string
@@ -36,6 +38,12 @@ export class ProsperDatabase extends Dexie {
   mealTemplates!: EntityTable<MealTemplate, 'id'>
   portionMemory!: EntityTable<PortionMemory, 'key'>
   corrections!: EntityTable<Correction, 'key'>
+  /** 1G athletic schedule. Separate from the journal: deleting it never touches entries. */
+  activityPlans!: EntityTable<ActivityPlan, 'id'>
+  activityOverrides!: EntityTable<OccurrenceOverride, 'key'>
+  competitions!: EntityTable<Competition, 'id'>
+  plannedFueling!: EntityTable<PlannedItem, 'id'>
+  entryLinks!: EntityTable<EntryLink, 'entryId'>
 
   constructor(name = 'prosper') {
     super(name)
@@ -57,6 +65,15 @@ export class ProsperDatabase extends Dexie {
       mealTemplates: 'id, name, updatedAt',
       portionMemory: 'key',
       corrections: 'key, from',
+    })
+    // v5 (1G): activity schedule, competitions, planned fueling and manual
+    // journal associations. New tables only; journal entries are untouched.
+    this.version(5).stores({
+      activityPlans: 'id, competitionId, date, updatedAt',
+      activityOverrides: 'key, planId',
+      competitions: 'id, startDate',
+      plannedFueling: 'id, date, competitionId',
+      entryLinks: 'entryId, occurrenceKey',
     })
   }
 }

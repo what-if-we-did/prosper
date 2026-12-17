@@ -50,7 +50,7 @@ export function ReferenceText({ r, system, k }: { r: ReferenceResult; system: Me
 /** Who the references are for, and the notes that apply to this profile. */
 export function ReferenceContext({ profile }: { profile: Profile | null | undefined }) {
   const prof = referenceProfile(profile)
-  const athlete = profile?.athleteMode || profile?.activity === 'athlete' || profile?.activity === 'very'
+  const athlete = profile?.athleteMode || profile?.exerciseContext || profile?.activity === 'athlete' || profile?.activity === 'very'
   return (
     <section className="card refctx" aria-label="About the reference values">
       {prof.status === 'no-age' && (
@@ -67,7 +67,12 @@ export function ReferenceContext({ profile }: { profile: Profile | null | undefi
             {prof.sex === 'unspecified' ? ' (sex not specified — references that differ by sex are not shown)' : `, ${prof.sex}s`}.
           </p>
           {prof.lifeStage === 'adolescent' && <p className="note">During the teenage years the body builds bone and muscle quickly; these references are set for growing bodies.</p>}
-          {athlete && <p className="note">Training raises needs for energy, carbohydrate, protein, fluids and some minerals above these general-population references. Sport-specific fueling guidance isn't part of Prosper yet.</p>}
+          {athlete && (
+            <p className="note">
+              Training can raise needs for energy, carbohydrate, protein, fluids and some minerals above these general-population references. Published sports guidance around your sessions is in{' '}
+              <Link to="/nutrition/fueling">Fueling</Link>; it never changes the reference values here.
+            </p>
+          )}
         </>
       )}
       <details className="note">

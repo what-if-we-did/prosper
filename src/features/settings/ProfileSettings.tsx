@@ -3,7 +3,9 @@ import { clearProfile, saveProfile } from '../../data/savedRepository'
 import { useSettings } from '../../data/useSettings'
 import { NUTRIENTS } from '../../domain/nutrients'
 import {
+  ACTIVITY_KIND_LABELS,
   ACTIVITY_LABELS,
+  ATHLETIC_LEVEL_LABELS,
   CM_PER_IN,
   DIETARY_PREFERENCES,
   EMPTY_PROFILE,
@@ -12,7 +14,9 @@ import {
   KG_PER_LB,
   splitList,
   validateProfile,
+  type ActivityKind,
   type ActivityLevel,
+  type AthleticLevel,
   type Profile,
   type ProfileErrors,
   type Sex,
@@ -70,6 +74,7 @@ function ProfileForm({ initial, us, onDone }: { initial: Profile; us: boolean; o
   const [restrictions, setRestrictions] = useState(initial.restrictions.join(', '))
   const [otherPrefs, setOtherPrefs] = useState(initial.dietaryPreferences.filter((d) => !(DIETARY_PREFERENCES as readonly string[]).includes(d)).join(', '))
   const [errors, setErrors] = useState<ProfileErrors>({})
+  const [sports, setSports] = useState((initial.sports ?? []).join(', '))
 
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -85,6 +90,7 @@ function ProfileForm({ initial, us, onDone }: { initial: Profile; us: boolean; o
       weightKg: w === undefined ? undefined : round1(us ? w * KG_PER_LB : w),
       restrictions: splitList(restrictions),
       dietaryPreferences: [...p.dietaryPreferences.filter((d) => (DIETARY_PREFERENCES as readonly string[]).includes(d)), ...splitList(otherPrefs)],
+      sports: splitList(sports).slice(0, 12),
     }
     const errs = validateProfile(next)
     setErrors(errs)
@@ -153,6 +159,37 @@ function ProfileForm({ initial, us, onDone }: { initial: Profile; us: boolean; o
         <input type="checkbox" checked={p.athleteMode} onChange={(e) => set({ athleteMode: e.target.checked })} />
         Competitive athlete mode — show optional training context when logging
       </label>
+      <label className="check">
+        <input type="checkbox" checked={Boolean(p.exerciseContext || p.athleteMode)} disabled={p.athleteMode} onChange={(e) => set({ exerciseContext: e.target.checked || undefined })} />
+        Exercise nutrition context — show Fueling (schedule, timeline, guidance around activity){p.athleteMode ? ' (on with athlete mode)' : ''}
+      </label>
+      {(p.exerciseContext || p.athleteMode) && (
+        <fieldset className="field">
+          <legend>Your activity (optional)</legend>
+          <label className="field">
+            How you'd describe it
+            <select value={p.athleticLevel ?? ''} onChange={(e) => set({ athleticLevel: (e.target.value || undefined) as AthleticLevel | undefined })}>
+              <option value="">Not specified</option>
+              {(Object.keys(ATHLETIC_LEVEL_LABELS) as AthleticLevel[]).map((a) => (
+                <option key={a} value={a}>{ATHLETIC_LEVEL_LABELS[a]}</option>
+              ))}
+            </select>
+          </label>
+          <div className="checks">
+            {(Object.keys(ACTIVITY_KIND_LABELS) as ActivityKind[]).map((k) => (
+              <label key={k} className="check">
+                <input type="checkbox" checked={(p.activityKinds ?? []).includes(k)} onChange={() => set({ activityKinds: toggle(p.activityKinds ?? [], k) })} />
+                {ACTIVITY_KIND_LABELS[k]}
+              </label>
+            ))}
+          </div>
+          <label className="field">
+            Sports and activities
+            <input value={sports} onChange={(e) => setSports(e.target.value)} placeholder="e.g. Wrestling, Track, Lifting" />
+          </label>
+          <p className="note">Guidance in Fueling depends on your age group. Under 19 it stays food-based; weight is used only for adult ranges and never needs updating.</p>
+        </fieldset>
+      )}
       <fieldset className="field">
         <legend>Wellness goals</legend>
         <div className="checks">

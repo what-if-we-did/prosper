@@ -17,6 +17,24 @@ export const ACTIVITY_LABELS: Record<ActivityLevel, string> = {
   athlete: 'Competitive athlete',
 }
 
+export type AthleticLevel = 'competitive' | 'recreational' | 'occasional'
+export type ActivityKind = 'competitive-sport' | 'recreational-sport' | 'strength' | 'endurance' | 'fitness' | 'multi-sport'
+
+export const ATHLETIC_LEVEL_LABELS: Record<AthleticLevel, string> = {
+  competitive: 'Competitive athlete',
+  recreational: 'Recreational athlete',
+  occasional: 'I exercise now and then',
+}
+
+export const ACTIVITY_KIND_LABELS: Record<ActivityKind, string> = {
+  'competitive-sport': 'Competitive sports',
+  'recreational-sport': 'Recreational sports',
+  strength: 'Strength training',
+  endurance: 'Endurance training',
+  fitness: 'General fitness',
+  'multi-sport': 'Several sports',
+}
+
 export const GOAL_LABELS: Record<WellnessGoal, string> = {
   wellness: 'General health and wellness',
   balanced: 'Balanced nutrition',
@@ -44,6 +62,17 @@ export interface Profile {
   activity?: ActivityLevel
   /** Shows training-specific options (training context when logging). */
   athleteMode: boolean
+  /**
+   * 1G: show exercise nutrition context (Fueling) without identifying as a
+   * competitive athlete. Fueling is shown when this or athleteMode is on.
+   */
+  exerciseContext?: boolean
+  /** 1G: how the person describes their activity (optional). */
+  athleticLevel?: AthleticLevel
+  /** 1G: kinds of activity (optional, several allowed). */
+  activityKinds?: ActivityKind[]
+  /** 1G: sports and activities, e.g. "Wrestling", "Track". Offered when adding sessions. */
+  sports?: string[]
   goals: WellnessGoal[]
   dietaryPreferences: string[]
   /** Entered by the user, e.g. "peanuts", "lactose". */
@@ -97,6 +126,10 @@ export function parseProfile(v: unknown): Profile | null {
     ...(inRange(v.weightKg, LIMITS.weightKg) !== undefined ? { weightKg: v.weightKg as number } : {}),
     ...(typeof v.activity === 'string' && v.activity in ACTIVITY_LABELS ? { activity: v.activity as ActivityLevel } : {}),
     athleteMode: v.athleteMode === true,
+    ...(v.exerciseContext === true ? { exerciseContext: true } : {}),
+    ...(typeof v.athleticLevel === 'string' && v.athleticLevel in ATHLETIC_LEVEL_LABELS ? { athleticLevel: v.athleticLevel as AthleticLevel } : {}),
+    ...(Array.isArray(v.activityKinds) ? { activityKinds: strings(v.activityKinds).filter((k): k is ActivityKind => k in ACTIVITY_KIND_LABELS) } : {}),
+    ...(Array.isArray(v.sports) ? { sports: strings(v.sports, 12) } : {}),
     goals: strings(v.goals).filter((g): g is WellnessGoal => g in GOAL_LABELS),
     dietaryPreferences: strings(v.dietaryPreferences),
     restrictions: strings(v.restrictions, 30),

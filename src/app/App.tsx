@@ -8,6 +8,9 @@ import { SourcesPage } from '../features/settings/SourcesPage'
 import { NutritionPage } from '../features/nutrition/NutritionPage'
 import { NutrientDetail } from '../features/nutrition/NutrientDetail'
 import { NutritionReport } from '../features/nutrition/NutritionReport'
+import { FuelingPage } from '../features/fueling/FuelingPage'
+import { SchedulePage } from '../features/fueling/SchedulePage'
+import { CompetitionPage } from '../features/fueling/CompetitionPage'
 
 /**
  * Hash routing works unchanged on GitHub Pages (no server rewrites),
@@ -24,6 +27,9 @@ export function App() {
           <Route path="/nutrition" element={<NutritionPage />} />
           <Route path="/nutrition/n/:key" element={<NutrientDetail />} />
           <Route path="/nutrition/report" element={<NutritionReport />} />
+          <Route path="/nutrition/fueling" element={<FuelingPage />} />
+          <Route path="/nutrition/fueling/schedule" element={<SchedulePage />} />
+          <Route path="/nutrition/fueling/competition/:id" element={<CompetitionPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/settings/sources" element={<SourcesPage />} />
           <Route path="*" element={<Navigate to="/today" replace />} />

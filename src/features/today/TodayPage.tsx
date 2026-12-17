@@ -15,6 +15,7 @@ import { relogDraft } from '../../domain/saved'
 import { EntryForm } from '../journal/EntryForm'
 import { UnfinishedMeal } from '../journal/MealEditor'
 import { QuickLog } from './QuickLog'
+import { FuelingTodayCard } from '../fueling/FuelingTodayCard'
 
 function greeting(name?: string): string {
   const h = new Date().getHours()
@@ -41,6 +42,8 @@ export function TodayPage() {
       <UnfinishedMeal />
 
       <DaySummaryCard summary={summarize(entries ?? [])} system={settings.measurement} link="/nutrition" />
+
+      <FuelingTodayCard />
 
       <div className="row">
         <button type="button" className="btn" onClick={() => (form ? close() : open())} aria-expanded={Boolean(form)}>

@@ -101,12 +101,21 @@ Prioritised.
 - [ ] Week strip or month dots in the journal calendar (native date input today).
 - [ ] Future themes: Higher Ground, Vivid, Coastal, Woodland, Midnight, Earth & Clay, seasonal collections.
 
-## 1G — Athletic Fueling (owner-approved)
+## Done in 1G
 
-- Every item must pass the scientific acceptance gate (SCIENTIFIC_VALIDATION.md); this also applies to 1H.
+- [x] Optional exercise context, sports and athletic level in the profile.
+- [x] Activity schedule with weekly rules and exceptions; competition mode.
+- [x] Fueling timeline and associations; per-session guidance with sources.
+- [x] Backup v4. Delete the schedule on its own.
 
-- [ ] Optional practice, competition and recovery context.
-- [ ] Athletic nutritional guidance without duplicating WHOOP functionality.
+## 1G follow-ups
+
+- [ ] Inspect full texts of SDA 2014, IOC REDs 2023 and AAP 2011 (owner-supplied copies) and upgrade them from partial.
+- [ ] AAP heat-illness guidance for children (Pediatrics 2011) for heat education.
+- [ ] Professional review (RD, CSSD) of the 28 rules, especially before any adolescent amounts (Desbrow 2021 per-kg suggestions) are considered.
+- [ ] Daily carbohydrate by training load only with a professionally agreed mapping from schedule to load.
+- [ ] Week view of the schedule; copy a competition; start "Log this" from a planned item.
+- [ ] Time-zone travel: sessions are local wall-clock times.
 
 ## 1H — Silent Nutrition Coach (owner-approved)
 
@@ -139,7 +148,7 @@ Prioritised.
 
 ## Later
 
-- [ ] Activity sessions as first-class records (link entries via `activity.sessionId`).
+- [x] Activity sessions as first-class records (1G: `activityPlans`; links in `entryLinks`, not in the entry).
 - [ ] Capacitor shell and native adapters.
 - [ ] Optional encrypted backups.
 

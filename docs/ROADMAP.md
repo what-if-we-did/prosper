@@ -90,13 +90,24 @@ The gate is satisfied for 1F and 1F.1.
 
 Every future nutritional value follows [NUTRITION_SCIENCE.md](NUTRITION_SCIENCE.md): primary published sources (NASEM DRIs; for sport and adolescents AAP, ACSM, Academy of Nutrition and Dietetics, peer-reviewed consensus), a versioned dataset with full provenance, independently transcribed test fixtures, deterministic calculations, no runtime AI, no diagnosis from logs, no weight-cutting or restriction, and no claim of clinical validation without real professional review.
 
-## 1G — Athletic Fueling (next)
+## 1G — Athletic Fueling & Recovery ✅
 
-- Optional practice, competition and recovery context.
-- Athletic nutritional guidance without duplicating WHOOP functionality, from ACSM/AND/DC and IOC consensus sources (carbohydrate g/kg by training load, protein timing, fluids and sodium around sessions), stated as ranges with sources — never energy deficits.
-- Must not infer low energy availability or REDs from logs.
+Delivered (see HANDOFF and [ATHLETIC_SCIENCE.md](ATHLETIC_SCIENCE.md)):
 
-## 1H — Silent Nutrition Coach
+- optional exercise context and sports in the profile;
+- a lightweight schedule with weekly rules and exceptions;
+- a fueling timeline with time-based and manual associations;
+- per-session Before, During and After context;
+- competition mode (multi-day, estimated times, quick shifts, planned items);
+- a Today card;
+- 28 sourced guidance rules: adult ranges from ACSM/AND/DC 2016, hydration from NATA 2017, food-based adolescent guidance from Desbrow 2021 and SDA 2014;
+- backup v4.
+
+The gate is satisfied for every shipped rule. Unsupported items are suppressed and listed. Professional review is outstanding.
+
+## 1H — Silent Nutrition Coach (next)
+
+- Consume `evaluateGuidance`, `dailyGuidance`, `windowIntake` and `associationMap` from 1G; add rules to `guidance.json` with fixtures instead of new calculations.
 
 - Passive, personalized nutritional opportunities, built on 1F aggregation and coverage (no observation from incomplete data).
 - Rule-based guidance without paid AI dependencies; every rule cites its source.
@@ -113,7 +124,7 @@ Optional themes: Botanical (current default), Golden Hour, Open Air, Higher Grou
 ## 3 — Nutritional awareness
 
 - (Delivered in 1F) Descriptive day/week/month views with completeness; adolescent DRIs, not adult %DV.
-- Training-context views (fuelling around sessions) — 1G.
+- (Delivered in 1G) Training-context views (fueling around sessions).
 
 ## 4 — Passive coaching
 

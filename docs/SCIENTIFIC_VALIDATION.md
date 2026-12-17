@@ -185,7 +185,7 @@ These are unsupported:
 - medical conditions;
 - vegetarian iron needs (×1.8);
 - the vitamin C adjustment for smokers;
-- athletes' sport-specific needs;
+- athletes' sport-specific needs, except the 1G rules (adults: ranges; under 19: food-based only);
 - anyone outside "healthy" population references.
 
 ## Professional review requirement
@@ -220,3 +220,24 @@ The gate is **satisfied** for 1F and 1F.1:
 | No unsupported medical claims | Interpretation audit; no diagnosis wording |
 
 **Outstanding, outside the gate:** professional clinical review by a qualified professional, such as a registered dietitian. Until it happens, Prosper must not be described as clinically validated or professionally reviewed.
+
+## 1G athletic guidance: gate status
+
+The gate is **satisfied for every rule that ships**. Full evidence is in [ATHLETIC_SCIENCE.md](ATHLETIC_SCIENCE.md).
+
+| Requirement | How it is met |
+|---|---|
+| Authoritative published evidence | ACSM/AND/DC 2016 and NATA 2017 position statements; Desbrow 2021 review; SDA 2014, IOC 2023 and AAP 2011 abstracts, used for education only |
+| Traceable provenance | Registry entries with section, URL, inspection date, and status (verified or partial). Every rule cites a source and a verbatim excerpt id |
+| Deterministic calculation | `guidance.ts`: per-kg ranges × profile weight, adults only. Nothing else is calculated |
+| Independently verified expected values | `source-fixtures.json` excerpts, copied programmatically from the inspected texts. Tests parse the published numbers from them |
+| Population applicability | Adult 19+ for all quantitative rules. Adolescents get food-based rules only. Missing age is never treated as adult |
+| Explicit uncertainty | Each item is tagged as a published range or general education. Recorded intake shows ≥ and — as in 1F. Empty windows read "No food recorded during this period." |
+| User-accessible attribution | About this guidance on each item (why, inputs, calculation, source passage, limits); Science & Data Sources |
+| No unsupported medical claims | No inference of under-fueling, dehydration, REDs or deficiency. No weight-cutting, restriction or weighing prompts |
+
+**Verification layers.**
+
+1. **Source verification:** the inspections listed above.
+2. **Software testing:** 44 new tests.
+3. **Professional review:** not done. Prosper must not be described as clinically validated.

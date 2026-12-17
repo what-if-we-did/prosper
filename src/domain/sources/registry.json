@@ -1,5 +1,5 @@
 {
-  "version": "1F.1",
+  "version": "1G",
   "note": "Central, version-controlled source registry. Every source Prosper uses is listed once here; datasets and screens refer to sources by id. Add a source only when a feature actually uses it.",
   "categories": [
     {
@@ -16,8 +16,8 @@
     },
     {
       "id": "guidance",
-      "title": "Athletic and wellness guidance",
-      "empty": "No athletic or wellness guidance sources are in use yet. Sources such as ACSM, AAP, the Academy of Nutrition and Dietetics or IOC consensus statements will be listed here only when a feature (1G, 1H) actually uses them."
+      "title": "Athletic nutrition guidance",
+      "empty": "No athletic guidance sources are in use."
     }
   ],
   "sources": {
@@ -392,6 +392,126 @@
       "verified": "2026-12-17: version pinned in package-lock.json.",
       "limitations": [
         "English, US-format labels only; misreads are possible, so values are confirmed by you."
+      ]
+    },
+    "acsm-and-dc-2016": {
+      "category": "guidance",
+      "organization": "Academy of Nutrition and Dietetics, Dietitians of Canada and American College of Sports Medicine",
+      "title": "Nutrition and Athletic Performance (joint position paper)",
+      "kind": "joint position statement",
+      "url": "https://www.dietitians.ca/DietitiansOfCanada/media/Documents/Resources/noap-position-paper.pdf",
+      "role": "Adult (19+) ranges in Fueling: carbohydrate before (1–4 g/kg, 1–4 h before sessions over 60 min), during (not needed under 45 min; small amounts 45–75 min hard; 30–60 g/h for 1–2.5 h; up to 90 g/h beyond 2.5–3 h), speedy refuelling (1–1.2 g/kg/h), protein after sessions (0.25–0.3 g/kg) and per day (1.2–2.0 g/kg), fluid before (5–10 mL/kg) and during (typical 0.4–0.8 L/h), sodium during long sessions and after exercise; supplements not justified for young athletes.",
+      "version": "February 2016, revised December 2016 (Dietitians of Canada edition). Concurrently published in Med Sci Sports Exerc 2016;48(3):543–568 (PMID 26891166, doi 10.1249/MSS.0000000000000852) and J Acad Nutr Diet 2016;116(3):501–528 (PMID 26920240, doi 10.1016/j.jand.2015.12.006).",
+      "verified": "2026-12-17: full text inspected (official Dietitians of Canada PDF, 48 pages, SHA-256 fa0dae8a1ad8ca3b…). Excerpts are stored verbatim in src/domain/athletic/source-fixtures.json and compared with the guidance dataset by tests. Journal page numbers were not checked; page numbers refer to the Dietitians of Canada edition.",
+      "limitations": [
+        "Written for active adults and competitive athletes; Prosper does not apply its amounts to anyone under 19 or of unknown age.",
+        "General recommendations that the authors expect sports dietitians to adjust for individuals."
+      ],
+      "status": "verified",
+      "verifiedOn": "2026-12-17",
+      "section": "Abstract (scope); Table 1 Summary of Guidelines for Carbohydrate Intake by Athletes (pp. 14–15); Protein Needs and Protein Timing (p. 16); Fluid: Before, During and After Exercise (pp. 23–24); Supplements (p. 28)",
+      "supports": [
+        "Adult before/during/after carbohydrate, protein, fluid and sodium guidance",
+        "Young-athlete supplement statement"
+      ]
+    },
+    "nata-2017-fluid": {
+      "category": "guidance",
+      "organization": "National Athletic Trainers' Association",
+      "title": "Position Statement: Fluid Replacement for the Physically Active",
+      "kind": "position statement",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5634236/",
+      "role": "Hydration guidance for physically active people of all ages: drinks available before, during and after; no advantage in drinking more than is lost; heat changes fluid and electrolyte needs; individual plans; refuel within about 2 hours; sodium individualised; children need different rehydration plans. Sets the 2-hour \"after\" timeline window.",
+      "version": "McDermott BP et al. J Athl Train 2017 Sep;52(9):877–895. PMID 28985128, PMC5634236, doi 10.4085/1062-6050-52.9.02",
+      "verified": "2026-12-17: full text inspected on PubMed Central (recommendations 1–31). Excerpts stored verbatim in source-fixtures.json.",
+      "limitations": [
+        "Several recommendations rely on body-mass measurement; Prosper does not ask anyone to weigh themselves and does not calculate sweat losses.",
+        "Written for athletic trainers; Prosper shows only the general education."
+      ],
+      "status": "verified",
+      "verifiedOn": "2026-12-17",
+      "section": "Recommendations 1, 5, 6, 13, 14, 15, 18 and 30",
+      "supports": [
+        "All-ages hydration and refuelling education",
+        "After-session timeline window (2 h)"
+      ]
+    },
+    "desbrow-2021": {
+      "category": "guidance",
+      "organization": "Sports Medicine (peer-reviewed journal)",
+      "title": "Youth Athlete Development and Nutrition (Desbrow, 2021)",
+      "kind": "peer-reviewed narrative review",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8566439/",
+      "role": "Adolescent (13–18) food-based guidance: regular carbohydrate and protein over the day, especially after training; small carbohydrate in sessions under an hour if not eaten beforehand; endurance strategies only where relevant for events over 90 minutes; heat awareness; long-term health first. Defines adolescence as 13–18.",
+      "version": "Sports Med 2021 Sep;51(Suppl 1):3–12. PMID 34515968, PMC8566439, doi 10.1007/s40279-021-01534-6 (CC BY 4.0)",
+      "verified": "2026-12-17: full text inspected (PubMed Central open-access record via the NCBI BioC service). Excerpts stored verbatim in source-fixtures.json.",
+      "limitations": [
+        "A narrative review, not a consensus statement. Its per-kg suggestions (protein ~0.3 g/kg per meal, fluid ~13 mL/kg per hour) are not used in Prosper pending professional review."
+      ],
+      "status": "verified",
+      "verifiedOn": "2026-12-17",
+      "section": "Abstract; Key Points; Protein; Carbohydrate; Fluid Needs of Developing Athletes; Conclusion",
+      "supports": [
+        "Adolescent qualitative guidance",
+        "Adolescent age band 13–18"
+      ]
+    },
+    "sda-2014-adolescent": {
+      "category": "guidance",
+      "organization": "Sports Dietitians Australia",
+      "title": "Position statement: sports nutrition for the adolescent athlete",
+      "kind": "position statement",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/24668620/",
+      "role": "Adolescent guidance: eating that reflects daily training with a regular spread of carbohydrate and protein, especially after training; attention to calcium, vitamin D and iron; clean, cool fluids before, during and after sport; core foods rather than supplements.",
+      "version": "Desbrow B et al. Int J Sport Nutr Exerc Metab 2014 Oct;24(5):570–584. PMID 24668620, doi 10.1123/ijsnem.2014-0031",
+      "verified": "2026-12-17: only the published abstract (the position summary) was inspected, from the PubMed record; the full text is behind a publisher paywall. Only statements in the abstract are used.",
+      "limitations": [
+        "Full text not inspected; no quantitative values from it are used.",
+        "Australian professional body; consistent with the US sources used."
+      ],
+      "status": "partial",
+      "verifiedOn": "2026-12-17",
+      "section": "Abstract (position summary)",
+      "supports": [
+        "Adolescent qualitative guidance (abstract statements only)"
+      ]
+    },
+    "ioc-reds-2023": {
+      "category": "guidance",
+      "organization": "International Olympic Committee",
+      "title": "2023 consensus statement on Relative Energy Deficiency in Sport (REDs)",
+      "kind": "consensus statement",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37752011/",
+      "role": "Neutral education that low energy availability (too little energy intake for exercise energy expenditure) is linked to health and performance problems in female and male athletes. Prosper never estimates energy availability or screens for REDs.",
+      "version": "Mountjoy M et al. Br J Sports Med 2023 Sep;57(17):1073–1097. PMID 37752011, doi 10.1136/bjsports-2023-106994",
+      "verified": "2026-12-17: only the abstract was inspected (PubMed record). Used for its definition of low energy availability only.",
+      "limitations": [
+        "Full text not inspected. Clinical assessment tools in it are for clinicians and are not used."
+      ],
+      "status": "partial",
+      "verifiedOn": "2026-12-17",
+      "section": "Abstract",
+      "supports": [
+        "Energy-availability education (no calculation)"
+      ]
+    },
+    "aap-2011-sports-drinks": {
+      "category": "guidance",
+      "organization": "American Academy of Pediatrics",
+      "title": "Sports Drinks and Energy Drinks for Children and Adolescents: Are They Appropriate? (clinical report)",
+      "kind": "clinical report",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/21624882/",
+      "role": "Under-18 education: stimulants in energy drinks have no place in the diet of children and adolescents; energy drinks differ from sports drinks.",
+      "version": "Committee on Nutrition and the Council on Sports Medicine and Fitness. Pediatrics 2011 Jun;127(6):1182–1189. PMID 21624882, doi 10.1542/peds.2011-0965",
+      "verified": "2026-12-17: only the abstract was inspected (PubMed record).",
+      "limitations": [
+        "Full text not inspected. The report states that appropriate sports-drink use in youth athletes is beyond its scope, so it is not used for sports-drink advice."
+      ],
+      "status": "partial",
+      "verifiedOn": "2026-12-17",
+      "section": "Abstract",
+      "supports": [
+        "Energy-drink education for under-18s"
       ]
     }
   }
