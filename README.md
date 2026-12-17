@@ -4,11 +4,11 @@
 
 Prosper makes food journaling nearly effortless, starting with a busy teenage competitive athlete and designed to serve people of any age, lifestyle and nutritional need. It is about nourishment, growth, strength, performance and recovery — never restriction.
 
-> Status: **Assignment 1A — Foundation.** Navigation, the journal data model, local persistence, PWA installation and deployment are in place. Camera, barcode, OCR and recognition are defined as interfaces only.
+> Status: **Assignment 1B — First Sight.** Live camera scanner with continuous retail barcode reading and opt-in, on-device food recognition (single food, Food-101 vocabulary), on top of the 1A journal, persistence, PWA and deployment foundation.
 
 ## Principles
 
-- **Private by default.** Everything is stored on the device in IndexedDB. No account, no server, no analytics.
+- **Private by default.** Everything is stored on the device in IndexedDB. Camera frames are analysed on the device and never uploaded or saved. No account, no server, no analytics.
 - **Local-first, free to run.** No paid AI, no subscriptions, no API keys.
 - **Honest data.** Every value is *verified*, *estimated* or *unknown*. Missing information is never shown or summed as zero.
 - **No guilt.** No calorie targets, weight-loss features, scores or streak pressure. No chatbot.
@@ -21,6 +21,12 @@ Requires Node.js 22+.
 npm install
 ```
 
+Food recognition needs the model files (git-ignored, ~93 MB, pinned revision and SHA-256). Without them the app still runs; recognition reports itself unavailable.
+
+```bash
+npm run fetch-model
+```
+
 ```bash
 npm run dev
 ```
@@ -31,13 +37,14 @@ npm run dev
 | `npm run build` | Type-check and production build to `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Oxlint |
-| `npm test` | Vitest (domain + IndexedDB persistence via fake-indexeddb) |
+| `npm test` | Vitest (domain, IndexedDB persistence, barcode decoder) |
+| `npm run fetch-model` | Download and verify the food recognition model into `public/models/` |
 
 `BASE_PATH` overrides the public base path (default `/prosper/`), e.g. `BASE_PATH=./ npm run build` for a Capacitor bundle.
 
 ## Deployment
 
-`.github/workflows/deploy.yml` lints, tests and builds on every push and pull request, and deploys `main` to GitHub Pages. One-time setup: **Settings → Pages → Source: GitHub Actions**.
+`.github/workflows/deploy.yml` lints, tests, fetches the pinned model (cached), builds on every push and pull request, and deploys `main` to GitHub Pages. The model is served from the app's own origin. One-time setup: **Settings → Pages → Source: GitHub Actions**.
 
 ## Documentation
 

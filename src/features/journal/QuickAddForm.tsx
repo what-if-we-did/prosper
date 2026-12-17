@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { addEntry } from '../../data/journalRepository'
 import { ACTIVITY_TIMING_LABELS, SERVING_UNITS, type ActivityTiming, type EntryKind, type ServingUnit } from '../../domain/journal'
-import { buildManualEntry } from '../../domain/manualEntry'
+import { buildManualEntry, type ConfirmedIdentity } from '../../domain/manualEntry'
 
 const NUTRIENT_FIELDS = [
   { key: 'energy', label: 'Energy (kcal)' },
@@ -21,9 +21,26 @@ function nowForInput(): string {
  * when camera, barcode and recognition are unavailable. Blank nutrient
  * fields are stored as unknown, never as zero.
  */
-export function QuickAddForm({ showActivity, onSaved }: { showActivity: boolean; onSaved?: () => void }) {
-  const [kind, setKind] = useState<EntryKind>('food')
-  const [name, setName] = useState('')
+export interface QuickAddInitial {
+  name?: string
+  kind?: EntryKind
+  identity?: ConfirmedIdentity
+}
+
+export function QuickAddForm({
+  showActivity,
+  onSaved,
+  onCancel,
+  initial,
+}: {
+  showActivity: boolean
+  onSaved?: () => void
+  onCancel?: () => void
+  /** Prefill from a scan. Remount (change `key`) to apply a new prefill. */
+  initial?: QuickAddInitial
+}) {
+  const [kind, setKind] = useState<EntryKind>(initial?.kind ?? 'food')
+  const [name, setName] = useState(initial?.name ?? '')
   const [quantity, setQuantity] = useState('1')
   const [unit, setUnit] = useState<ServingUnit>('serving')
   const [when, setWhen] = useState(nowForInput)
@@ -50,6 +67,7 @@ export function QuickAddForm({ showActivity, onSaved }: { showActivity: boolean;
           fluidMl: kind === 'drink' ? fluid : undefined,
           fromLabel,
           activityTiming: timing || undefined,
+          identity: initial?.identity,
         }),
       )
       setName('')
@@ -65,6 +83,7 @@ export function QuickAddForm({ showActivity, onSaved }: { showActivity: boolean;
 
   return (
     <form className="form" onSubmit={submit} aria-label="Log food or drink">
+      {initial?.identity?.method === 'barcode' && <p className="note" style={{ margin: 0 }}>Barcode {initial.identity.gtin}</p>}
       <div className="row" role="radiogroup" aria-label="Type">
         {(['food', 'drink'] as const).map((k) => (
           <button
@@ -138,9 +157,16 @@ export function QuickAddForm({ showActivity, onSaved }: { showActivity: boolean;
           </select>
         </label>
       )}
-      <button className="btn" type="submit" disabled={saving || !name.trim()}>
-        {saving ? 'Saving…' : 'Add to journal'}
-      </button>
+      <div className="row">
+        <button className="btn" type="submit" disabled={saving || !name.trim()}>
+          {saving ? 'Saving…' : 'Add to journal'}
+        </button>
+        {onCancel && (
+          <button className="btn btn--ghost" type="button" onClick={onCancel}>
+            Cancel
+          </button>
+        )}
+      </div>
     </form>
   )
 }

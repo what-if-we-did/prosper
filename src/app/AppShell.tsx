@@ -1,4 +1,6 @@
 import { NavLink, Outlet } from 'react-router'
+import { useSettings } from '../data/useSettings'
+import { useAppearance } from './useAppearance'
 import { BookIcon, CameraIcon, GearIcon, SunIcon } from '../ui/icons'
 
 const NAV = [
@@ -9,11 +11,9 @@ const NAV = [
 ]
 
 export function AppShell() {
+  useAppearance(useSettings().appearance)
   return (
     <div className="shell">
-      <header className="shell__header">
-        <span className="shell__brand">Prosper</span>
-      </header>
       <main className="shell__main">
         <Outlet />
       </main>

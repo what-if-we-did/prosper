@@ -1,9 +1,15 @@
 import type { ActivityTiming, EntryKind, NewJournalEntry, ServingUnit } from './journal'
 import type { NutrientKey, NutrientProfile } from './nutrients'
-import { manualProvenance } from './provenance'
+import { manualProvenance, type Provenance } from './provenance'
 import { estimated, unknown, verified, type QuantifiedValue } from './values'
 
+/** How the food was identified before the user confirmed it in the form. */
+export type ConfirmedIdentity =
+  | { method: 'recognition'; labelId: string; confidence: number; modelId: string; modelVersion?: string }
+  | { method: 'barcode'; gtin: string; format?: string }
+
 export interface ManualEntryInput {
+  identity?: ConfirmedIdentity
   name: string
   kind: EntryKind
   quantity: number
@@ -38,14 +44,44 @@ export function buildManualEntry(input: ManualEntryInput): NewJournalEntry {
 
   const fluid = input.fluidMl !== undefined ? parseAmount(input.fluidMl, input.fromLabel, prov.id) : undefined
 
+  const provenance: Provenance[] = [prov]
+  const food: NewJournalEntry['food'] = { name: input.name.trim(), identification: { method: 'manual', status: 'confirmed' } }
+  const id = input.identity
+  if (id?.method === 'recognition') {
+    // The user confirmed (or corrected) a suggestion; the model's confidence is kept for the record.
+    food.identification = { method: 'recognition', status: 'confirmed', confidence: id.confidence }
+    food.externalIds = [{ source: 'food-101', id: id.labelId }]
+    provenance.push({
+      id: 'recognition',
+      method: 'recognition',
+      source: 'on-device-model',
+      reference: id.modelId,
+      sourceVersion: id.modelVersion,
+      confidence: id.confidence,
+      retrievedAt: new Date().toISOString(),
+      note: 'Identification only; no nutrient values come from recognition',
+    })
+  } else if (id?.method === 'barcode') {
+    food.gtin = id.gtin
+    food.identification = { method: 'barcode', status: 'confirmed' }
+    provenance.push({
+      id: 'barcode',
+      method: 'barcode',
+      source: 'on-device-scan',
+      reference: id.gtin,
+      retrievedAt: new Date().toISOString(),
+      note: id.format ? `Scanned ${id.format}` : undefined,
+    })
+  }
+
   return {
     kind: input.kind,
-    food: { name: input.name.trim(), identification: { method: 'manual', status: 'confirmed' } },
+    food,
     consumedAt: input.consumedAt,
     serving: { quantity: input.quantity, unit: input.unit },
     nutrients,
     hydration: fluid && fluid.status !== 'unknown' ? { fluidMl: fluid } : undefined,
-    provenance: [prov],
+    provenance,
     activity: input.activityTiming ? { timing: input.activityTiming } : undefined,
   }
 }

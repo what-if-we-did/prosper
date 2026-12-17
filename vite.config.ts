@@ -27,8 +27,8 @@ export default defineConfig({
         scope: base,
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#fbf8ef',
-        theme_color: '#2f6b4f',
+        background_color: '#f6f3e9',
+        theme_color: '#56613a',
         categories: ['health', 'food', 'lifestyle'],
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
@@ -38,11 +38,24 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        // The ONNX runtime and model are large and opt-in: never precached
+        // with the app shell. The model is cached by the app (modelStore);
+        // the runtime wasm is cached on first use here.
+        globIgnores: ['**/models/**'],
         navigateFallback: 'index.html',
+        navigateFallbackDenylist: [/\/models\//],
         cleanupOutdatedCaches: true,
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.endsWith('.wasm'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'prosper-runtime-wasm', expiration: { maxEntries: 4 } },
+          },
+        ],
       },
     }),
   ],
+  worker: { format: 'es' },
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],

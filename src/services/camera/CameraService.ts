@@ -10,6 +10,12 @@ export interface CameraSession {
   /** Live preview stream to attach to a <video> element. */
   readonly stream: MediaStream
   captureFrame(): Promise<CapturedImage>
+  /**
+   * Cheap synchronous sample of the current frame, scaled so its longest side
+   * is at most `maxSide` (optionally a centred square). Null until the
+   * camera delivers frames. Pixels never leave the device.
+   */
+  sampleFrame(maxSide: number, options?: { square?: boolean }): ImageData | null
   /** Toggle the torch where the device supports it. */
   setTorch?(on: boolean): Promise<void>
   stop(): void

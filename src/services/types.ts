@@ -19,7 +19,7 @@ export interface CapturedImage {
 }
 
 /** Anything a decoder can read from. */
-export type ImageInput = CapturedImage | ImageBitmap | HTMLVideoElement | HTMLCanvasElement | Blob
+export type ImageInput = CapturedImage | ImageBitmap | ImageData | HTMLVideoElement | HTMLCanvasElement | Blob
 
 /** Identifies the code or model that produced a result, for provenance and licensing. */
 export interface ServiceDescriptor {
