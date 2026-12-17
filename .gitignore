@@ -38,3 +38,4 @@ reference/
 
 # Model binaries are fetched by tools/fetch-model.mjs, never committed
 public/models/
+public/ocr/

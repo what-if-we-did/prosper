@@ -7,7 +7,10 @@ import { summarize } from '../../domain/summary'
 import { formatDay, toLocalDate } from '../../lib/dates'
 import { DaySummaryCard } from '../../ui/DaySummaryCard'
 import { EntryList } from '../../ui/EntryList'
-import { QuickAddForm } from '../journal/QuickAddForm'
+import { draftFromEntry, draftFromReference, occasionFor } from '../../domain/entryDraft'
+import type { JournalEntry } from '../../domain/journal'
+import { EntryForm } from '../journal/EntryForm'
+import { RecentFoods } from '../journal/RecentFoods'
 
 function greeting(): string {
   const h = new Date().getHours()
@@ -16,11 +19,20 @@ function greeting(): string {
   return 'Good evening'
 }
 
+/** Re-log a previous entry now, with the same food, portion and reference. */
+function relogDraft(e: JournalEntry) {
+  const now = new Date().toISOString()
+  return { ...draftFromEntry(e), consumedAt: now, occasion: occasionFor(now) }
+}
+
 export function TodayPage() {
   const today = toLocalDate()
   const settings = useSettings()
   const entries = useLiveQuery(() => listEntriesForDate(today), [today])
-  const [adding, setAdding] = useState(false)
+  // One form at a time: a new entry, a re-log of a recent food, or an edit.
+  const [form, setForm] = useState<{ key: number; mode: 'new' | 'edit'; entry?: JournalEntry } | null>(null)
+  const open = (mode: 'new' | 'edit', entry?: JournalEntry) => setForm({ key: Date.now(), mode, entry })
+  const close = () => setForm(null)
 
   return (
     <div className="page">
@@ -32,8 +44,8 @@ export function TodayPage() {
       <DaySummaryCard summary={summarize(entries ?? [])} />
 
       <div className="row">
-        <button type="button" className="btn" onClick={() => setAdding((a) => !a)} aria-expanded={adding}>
-          {adding ? 'Close' : 'Log food or drink'}
+        <button type="button" className="btn" onClick={() => (form ? close() : open('new'))} aria-expanded={Boolean(form)}>
+          {form ? 'Close' : 'Log food or drink'}
         </button>
         <button
           type="button"
@@ -44,9 +56,25 @@ export function TodayPage() {
         </button>
       </div>
 
-      {adding && (
-        <section className="card">
-          <QuickAddForm showActivity={settings.showActivityContext} onSaved={() => setAdding(false)} />
+      {!form && <RecentFoods onPick={(e) => open('new', e)} />}
+
+      {form && (
+        <section className="card" aria-label={form.mode === 'edit' ? 'Edit entry' : 'New entry'}>
+          <EntryForm
+            key={form.key}
+            mode={form.mode}
+            prior={form.entry}
+            initial={
+              form.entry
+                ? form.mode === 'edit'
+                  ? draftFromEntry(form.entry)
+                  : relogDraft(form.entry)
+                : draftFromReference('', undefined)
+            }
+            showActivity={settings.showActivityContext}
+            onSaved={close}
+            onCancel={close}
+          />
         </section>
       )}
 
@@ -55,7 +83,7 @@ export function TodayPage() {
         {entries === undefined ? null : entries.length === 0 ? (
           <p className="empty">Nothing logged yet today. Every entry helps you understand what fuels you.</p>
         ) : (
-          <EntryList entries={entries} onDelete={deleteEntry} />
+          <EntryList entries={entries} onDelete={deleteEntry} onSelect={(e) => open('edit', e)} />
         )}
       </section>
     </div>

@@ -1,10 +1,19 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useState } from 'react'
-import { deleteAllData, exportAll, isStoragePersisted, requestPersistentStorage } from '../../data/backup'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
+import {
+  createBackup,
+  deleteAllData,
+  isStoragePersisted,
+  markBackedUp,
+  parseBackup,
+  requestPersistentStorage,
+  restoreBackup,
+  type BackupData,
+} from '../../data/backup'
 import { countEntries } from '../../data/journalRepository'
 import { saveSetting } from '../../data/settingsRepository'
 import { useSettings } from '../../data/useSettings'
-import { toLocalDate } from '../../lib/dates'
+import { formatDay, toLocalDate } from '../../lib/dates'
 
 const REPO_URL = 'https://github.com/what-if-we-did/prosper'
 
@@ -17,18 +26,46 @@ export function SettingsPage() {
     isStoragePersisted().then(setPersisted)
   }, [])
 
-  async function download() {
-    const blob = await exportAll()
+  const fileInput = useRef<HTMLInputElement>(null)
+  const [restore, setRestore] = useState<
+    | { kind: 'ready'; data: BackupData; exportedAt?: string }
+    | { kind: 'error' | 'done'; message: string }
+    | null
+  >(null)
+
+  async function backUp() {
+    const blob = await createBackup()
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `prosper-${toLocalDate()}.prosper-export.json`
+    a.download = `prosper-backup-${toLocalDate()}.json`
     a.click()
-    URL.revokeObjectURL(url)
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    await markBackedUp()
+  }
+
+  async function pickFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    if (file.size > 50e6) return setRestore({ kind: 'error', message: 'That file is too large to be a Prosper backup.' })
+    const parsed = parseBackup(await file.text())
+    setRestore(parsed.ok ? { kind: 'ready', data: parsed.data, exportedAt: parsed.exportedAt } : { kind: 'error', message: parsed.error })
+  }
+
+  async function apply(mode: 'merge' | 'replace') {
+    if (restore?.kind !== 'ready') return
+    if (mode === 'replace' && !window.confirm('Replace all journal entries, saved products and preferences on this device with this backup?')) return
+    try {
+      const r = await restoreBackup(restore.data, mode)
+      setRestore({ kind: 'done', message: `Restored ${r.added} entries${r.skipped ? `, skipped ${r.skipped} already here` : ''}.` })
+    } catch {
+      setRestore({ kind: 'error', message: 'Restore failed. Nothing was changed.' })
+    }
   }
 
   async function wipe() {
-    if (window.confirm('Delete every journal entry and setting stored on this device? This cannot be undone.')) {
+    if (window.confirm('Delete every journal entry, saved product and setting stored on this device? This cannot be undone.')) {
       await deleteAllData()
     }
   }
@@ -81,24 +118,55 @@ export function SettingsPage() {
       </section>
 
       <section className="card form" aria-labelledby="data-title">
-        <h2 className="card__title" id="data-title">Your data</h2>
+        <h2 className="card__title" id="data-title">Data &amp; Privacy</h2>
         <p className="note" style={{ marginTop: 0 }}>
-          Everything you log is stored only on this device. Prosper has no account and no server.
+          Everything you log stays on this device. No account, no server. Camera images are never uploaded or kept.
         </p>
         <ul className="capabilities">
           <li><span>Journal entries</span><strong>{count}</strong></li>
+          <li><span>Last backup</span><strong>{settings.lastBackupAt ? formatDay(toLocalDate(settings.lastBackupAt)) : 'Never'}</strong></li>
           <li>
             <span>Protected from automatic cleanup</span>
             <strong>{persisted === null ? 'Unknown' : persisted ? 'Yes' : 'No'}</strong>
           </li>
         </ul>
+        <p className="note">Backups contain your private food and health records. Keep the file somewhere safe.</p>
+        <div className="row">
+          <button type="button" className="btn" onClick={backUp}>Back Up Data</button>
+          <button type="button" className="btn btn--secondary" onClick={() => fileInput.current?.click()}>Restore Data</button>
+          <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={pickFile} aria-label="Backup file" />
+        </div>
+        {restore?.kind === 'error' && <p className="note model__error" role="alert">{restore.message}</p>}
+        {restore?.kind === 'done' && <p className="note" role="status">{restore.message}</p>}
+        {restore?.kind === 'ready' && (
+          <div className="card" role="dialog" aria-label="Restore backup">
+            <p style={{ marginTop: 0 }}>
+              {restore.data.journalEntries.length} entries, {restore.data.products.length} saved products
+              {restore.exportedAt ? ` · backed up ${formatDay(toLocalDate(restore.exportedAt))}` : ''}
+            </p>
+            <p className="note">Merge adds what’s new and skips duplicates. Replace erases this device’s journal first.</p>
+            <div className="row">
+              <button type="button" className="btn" onClick={() => apply('merge')}>Merge</button>
+              <button type="button" className="btn btn--danger" onClick={() => apply('replace')}>Replace</button>
+              <button type="button" className="btn btn--ghost" onClick={() => setRestore(null)}>Cancel</button>
+            </div>
+          </div>
+        )}
+        <label className="field">
+          Product lookups (Open Food Facts)
+          <select value={settings.productLookup} onChange={(e) => saveSetting('productLookup', e.target.value as typeof settings.productLookup)}>
+            <option value="ask">Ask each time</option>
+            <option value="allowed">Always look up</option>
+            <option value="off">Never</option>
+          </select>
+        </label>
+        <p className="note" style={{ marginTop: 0 }}>Only the barcode number is sent. Results are saved on this device.</p>
         <div className="row">
           {persisted === false && (
             <button type="button" className="btn btn--secondary" onClick={() => requestPersistentStorage().then(setPersisted)}>
               Keep my data
             </button>
           )}
-          <button type="button" className="btn btn--secondary" onClick={download}>Export</button>
           <button type="button" className="btn btn--danger" onClick={wipe}>Delete all data</button>
         </div>
       </section>

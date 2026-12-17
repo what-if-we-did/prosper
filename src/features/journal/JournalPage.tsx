@@ -1,15 +1,21 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
+import { useSettings } from '../../data/useSettings'
+import { draftFromEntry } from '../../domain/entryDraft'
 import { deleteEntry, listEntriesBetween } from '../../data/journalRepository'
 import type { JournalEntry } from '../../domain/journal'
 import { summarize } from '../../domain/summary'
 import { formatDay, shiftLocalDate, toLocalDate } from '../../lib/dates'
 import { EntryList } from '../../ui/EntryList'
 import { TotalText } from '../../ui/ValueText'
+import { EntryForm } from './EntryForm'
 
 const DAYS = 14
 
 export function JournalPage() {
   const today = toLocalDate()
+  const settings = useSettings()
+  const [editing, setEditing] = useState<JournalEntry | null>(null)
   const entries = useLiveQuery(() => listEntriesBetween(shiftLocalDate(today, -(DAYS - 1)), today), [today])
 
   const byDay = new Map<string, JournalEntry[]>()
@@ -36,7 +42,20 @@ export function JournalPage() {
               {formatDay(day)} · <TotalText total={s.nutrients.energy} unit="kcal" /> ·{' '}
               <TotalText total={s.fluidMl} unit="ml" />
             </h2>
-            <EntryList entries={list} onDelete={deleteEntry} />
+            {editing && list.some((e) => e.id === editing.id) && (
+              <section className="card" aria-label="Edit entry">
+                <EntryForm
+                  key={editing.id + editing.updatedAt}
+                  mode="edit"
+                  prior={editing}
+                  initial={draftFromEntry(editing)}
+                  showActivity={settings.showActivityContext}
+                  onSaved={() => setEditing(null)}
+                  onCancel={() => setEditing(null)}
+                />
+              </section>
+            )}
+            <EntryList entries={list} onDelete={deleteEntry} onSelect={setEditing} />
           </section>
         )
       })}

@@ -2,11 +2,19 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './app/App'
 import { browserBarcode, browserCamera, foodRecognition, registerServices } from './services'
+import { localNutritionDb } from './services/nutrition/localNutritionDb'
+import { tesseractOcr } from './services/ocr/tesseractOcr'
 import './styles/global.css'
 
-// On-device capability implementations (Assignment 1B). Nothing here
-// downloads or starts until the scanner asks for it.
-registerServices({ camera: browserCamera, barcode: browserBarcode, recognition: foodRecognition })
+// Capability implementations. Nothing here downloads or starts until the
+// scanner asks for it; product lookups go online only with consent.
+registerServices({
+  camera: browserCamera,
+  barcode: browserBarcode,
+  recognition: foodRecognition,
+  ocr: tesseractOcr,
+  nutritionDb: localNutritionDb,
+})
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

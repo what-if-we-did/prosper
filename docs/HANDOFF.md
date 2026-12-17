@@ -1,74 +1,63 @@
-# Handoff — after Assignment 1B (First Sight)
+# Handoff — after Assignment 1C (Intelligent Capture)
 
 ## State
 
-Everything from 1A still works (Today, Journal, Settings, manual logging, water, export/delete, persistence). 1B adds a live camera scanner on the **Scan** tab.
+Everything from 1A/1B still works: camera, barcode reading, on-device Food-101 recognition (model unchanged), journal, appearance and offline use. 1C turns scans into nutrition.
 
 | Area | Status |
 |---|---|
-| Live camera | Rear camera preferred; live preview; permission-denied / no camera / in-use messages with retry; camera released when leaving Scan or when the page is hidden |
-| Automatic sampling | 250 ms ticks of tiny frames; recognition only when the view is still and has changed since the last inference; paused while a result is shown |
-| Barcodes | EAN-13, EAN-8, UPC-A (and UPC-E via the native detector). Check-digit validated, GTIN-13 normalised, de-duplicated (same code ignored while shown and 4 s after dismissal; software reads must agree twice) |
-| Product lookup | `NutritionDatabaseService.lookupBarcode(gtin)` is called by the barcode card and currently returns null → "Product details aren't available yet". **1C plugs in here.** |
-| Food recognition | Opt-in one-time download (93.3 MB, disclosed with size and Wi-Fi advice), progress bar, cached and SHA-256-verified, Web Worker inference, ranked top-5 suggestions, alternatives as chips |
-| Confirm flow | "Use this" / pick an alternative / "Something else" opens the log form pre-filled with the name only. Nothing is logged without "Add to journal"; no nutrients are ever filled in |
-| Manual capture | Shutter analyses the current view now; gallery button analyses a chosen photo; pencil opens manual logging |
-| Appearance | System / Light / Dark in Settings; approved palette; no in-app brand header |
-| Privacy | Frames processed in memory only; never uploaded or saved; model served from the app's own origin |
+| Barcode → product | `NutritionDatabaseService` (`services/nutrition/localNutritionDb.ts`): device cache first, then Open Food Facts **only with consent** ("Look up" once / "Always" / Settings: Ask, Always, Never). Card shows name, brand, pack size, key nutrients per label serving, ingredients and ODbL attribution. Successful lookups are cached on the device (`products` table) and work offline afterwards |
+| No product data | Not found / offline / rate-limited / error each say so and offer **Scan label** (creates a local product for that barcode) or **Log manually** |
+| Label OCR | Tesseract.js 7 on device, lazy-loaded on first use of **Label** mode. Auto-captures when the view is still and at least 4 values parse; the shutter or gallery reads on demand. Shows the values read, then an editable review. Images stay in memory and are never uploaded or kept |
+| Label parser | `domain/labelParser.ts`: serving size, servings per container, energy, fat (total/saturated/trans), cholesterol, sodium, carbohydrate, fibre, total and added sugars, protein, vitamins and minerals with g/mg/mcg. Per-100 g/ml normalisation from the printed weight, else per serving. %DV-only lines stay unknown; "<1g" is an estimate; implausible panels are downgraded to estimates with a warning |
+| Food-101 → nutrition | 72 labels map to generic USDA FNDDS records (`src/data/genericFoods.json`); confirming a suggestion opens the form with typical portions. Values and typical portions are always **estimates**; the 29 labels without a reliable record leave nutrients unknown |
+| Entry form | `features/journal/EntryForm.tsx` replaces QuickAddForm for new, scanned, re-logged and edited entries: name, amount × portion (label serving / typical portions / grams) with ½–2 quick chips, time, meal, nutrients that follow the portion, "Adjust values" for corrections, fluid, training context |
+| Editing | Tap any entry on Today or Journal: change name, amount, portion, meal, time or nutrients; nutrients recalculate from the stored per-100 g reference (or by ratio for older entries); provenance and certainty are kept; Delete is there too |
+| Re-logging | Today shows recent distinct foods as chips; one tap opens the form pre-filled for "now" |
+| Backup / restore | Settings → **Data & Privacy**: Back Up Data (versioned JSON; journal incl. hydration, preferences, saved products; no models/caches), last backup date, Restore Data with Merge (skips duplicates) or Replace (confirmed). Fully validated before writing, one transaction, 1A exports accepted |
 
-## Selected model
+## Data sources and limits
 
-**Swin-Base fine-tuned on Food-101, int8 ONNX** (`onnx-community/swin-finetuned-food101-ONNX`, revision `e5e50bf…`, Apache-2.0).
+- **Open Food Facts** API v2 `GET /api/v2/product/{gtin}` with a field list. Free, no key; ODbL with attribution shown on every product card and stored in provenance. Published limit for product reads is 100/min per IP; Prosper limits itself to 10/min and 1/s per device. Browsers cannot set the `User-Agent` OFF asks for, so requests are anonymous (`credentials: omit`, no referrer). Only the barcode number is sent.
+- **USDA FNDDS** (public domain) via NutriLens's compiled table (MIT). Only entries NutriLens marked USDA-verified or kept on review were taken; every entry its AI-assisted overlay modified was excluded. Regenerate with `node tools/build-generic-foods.mjs <nutrilens-checkout>` (the checkout is never committed).
+- No paid services, credentials or servers.
 
-- Why: highest documented accuracy among browser-ready food classifiers (92.1 % top-1 reported; NutriLens measured 90.2 % on its validation sample with this exact int8 file), proven in the NutriLens browser pipeline, permissive licence. MobileCLIP (open vocabulary) was rejected on licence grounds; the smaller q4f16 export fails to load in ONNX Runtime (NutriLens finding); q4 (60 MB) is untested and deferred to 1D.
-- Download: 93.3 MB model + ONNX Runtime wasm (14.8 MB, ≈3.9 MB gzipped; 28.7 MB / ≈7.3 MB gzipped on WebGPU-capable devices). One time, then offline.
-- Capability: one food per photo, 101 dish classes (Food-101: e.g. pizza, hamburger, sushi, ramen, salads, desserts). **Not covered:** raw fruit and vegetables, plain staples (rice, oats, chicken breast), drinks, packaged products (use the barcode), most home-cooked mixed plates.
+## OCR implementation and size
 
-## Validation performed (headless Chromium, fake camera)
+`services/ocr/tesseractOcr.ts`: `tesseract.js` loaded with dynamic `import()`, LSTM-only engine, English `4.0.0_best_int` model, grey + contrast-stretched frames up to 1600 px. Assets are self-hosted under `public/ocr/` (copied from `node_modules` by `tools/copy-ocr-assets.mjs` on `predev`/`prebuild`; git-ignored) and cached by the service worker (`prosper-ocr-v1`) on first use. Per device: worker 0.1 MB + one 3.9 MB core (SIMD / relaxed-SIMD / plain chosen automatically) + 3.0 MB language data ≈ **7 MB**, downloaded only when Label mode is first used. App shell grew by ~13 KB gzipped.
 
-- `npm run lint`, `npm test` (12 tests: 1A regressions + barcode decoder), `npm run build`.
-- Camera: start, live stream, release on leaving Scan (tracks `ended`), release on hidden page, permission denied message, no-camera message.
-- Barcode: an EAN-13 on the live feed detected in ~0.9 s, one card only, not re-shown within the cooldown after dismissal, re-detected after it; logging stores `gtin`, barcode provenance, empty nutrients.
-- Recognition smoke test: consent → download with progress → worker on WASM → a Food-101 hamburger photo on the live feed recognised automatically as "Hamburger, 99 %" in ~7.9 s including download; after reload, loaded from cache with no prompt (~3.8 s to first result). Choosing an alternative stored its true low confidence.
-- Layout: 390 px phone viewport, no horizontal overflow on any tab, light and dark.
+## Validation performed
 
-**Not verified:** real phones (iOS Safari, Android Chrome), the native `BarcodeDetector` path, WebGPU execution, real-world lighting/angles, inference speed on mobile CPUs (NutriLens measured ~1.4 s median per image on desktop CPU; expect several seconds on mid-range phones, single-threaded on GitHub Pages), recognition accuracy beyond the single smoke-test image, the GitHub Actions run itself.
+- `npm run lint` clean, `npm test` 33 tests (1A/1B regressions; label parsing on 2016+, classic and drink labels; unit conversion; product/generic scaling and certainty; quantity edits; manual corrections; OFF mapping, consent, caching, not-found/offline/rate limit; backup round trip, merge de-duplication, 1A format, invalid rejection, failed restore writes nothing), `npm run build`.
+- One headless Chromium smoke test (fake camera, OFF mocked): barcode → consent prompt (no request before it) → product card → log → edit to 2 servings → 162 kcal (doubled) → recent chip → label photo read on device (15 values, ~1 s) → review → log → backup → delete all → restore (replace) → newer-version backup rejected; no page errors.
+
+**Not verified:** real phones and real packaging (OCR accuracy on curved, glossy or small labels), live Open Food Facts responses (blocked in this environment; mapping tested with fixtures), the auto-capture threshold in practice, iOS storage behaviour for the OCR cache.
 
 ## Owner acceptance test (phone)
 
-1. Enable Pages once (Settings → Pages → Source: GitHub Actions), merge, open the site on your phone, and add it to the Home Screen.
-2. Open **Scan** → allow the camera. Expect a live rear-camera view and "Point at food or a barcode".
-3. Point at a packaged product's barcode. Expect a gentle vibration (Android) and a card with the 13-digit number. Tap **Scan again**: the same barcode should not pop straight back. **Log this product** → type a name → **Add to journal** → check **Journal**.
-4. Tap **Download (93 MB)** on Wi-Fi. Expect a progress bar, then recognition starts by itself.
-5. Point at a plated dish (pizza, burger, fries, salad, sushi…) and hold still. Expect "Looks like / Might be …" with alternatives. Tap an alternative or **Use this** → confirm → it appears in the journal with no nutrition values.
-6. Point at something that isn't food: expect "No food recognised" or a low-confidence "Not sure — maybe…", never a confident claim.
-7. Leave the Scan tab: the phone's camera indicator should turn off. Re-open Scan: no download prompt this time.
-8. Settings → Appearance: try Light, Dark and System.
-9. Deny camera permission (browser settings) → Scan shows how to re-enable; gallery and pencil still work.
-
-## Where to plug in Assignment 1C
-
-1. Implement `NutritionDatabaseService` in `src/services/nutrition/` and register it in `src/main.tsx`.
-2. `BarcodeResult` in `src/features/scan/ScanPage.tsx` already calls `lookupBarcode(gtin)` and uses `product.name`; extend it to offer servings and pass nutrients (with provenance) into the form.
-3. For recognition, map Food-101 `labelId` (stored in `externalIds` as `food-101`) to database foods.
-4. Add a pure `scaleProfile(record, grams)` in `src/domain` that preserves certainty (database values `verified`, portion-derived amounts `estimated`).
+1. Merge, open the site, add to Home Screen.
+2. **Scan** a packaged product's barcode → "Look up online?" → **Look up**. Expect product name, brand, nutrients per serving and "© Open Food Facts contributors (ODbL)". **Log** → check amount ×½/1/2 changes the nutrients → **Add to journal**.
+3. Scan the same barcode in airplane mode: it opens instantly from the device.
+4. Scan an unknown or local product → **Scan label** → point at the Nutrition Facts and hold still (first time: ~7 MB download). Expect "Nutrition label · N values". **Review & log**: name it, fix any value via **Adjust values**, save. Scan the barcode again: it now shows your product.
+5. Switch to **Label** mode directly and use the shutter or gallery on a label photo.
+6. Recognise a dish (e.g. pizza) → **Use this**. Expect "~" estimated values, typical portions and "Typical values · estimate". Try a dish without a record (e.g. takoyaki): values show "—".
+7. **Today** → tap an entry → change amount, meal and time → Save: totals update. Tap a recent-food chip to log it again.
+8. **Settings → Data & Privacy** → **Back Up Data** (file downloads; "Last backup" updates). **Restore Data** with that file → **Merge**: "skipped N already here". Try Replace (asks to confirm).
+9. Light / Dark / System still look right on every new card.
 
 ## Conventions
 
-- Never write a nutrient as `0` unless it is knowably zero; recognition never supplies nutrients.
-- Automated identification is a *suggestion* until the user confirms; store the model's confidence for the label actually chosen.
-- Camera frames: memory only. Do not add image persistence without an explicit, opt-in user setting.
-- Model files are never committed: change the pinned revision/hash in `tools/fetch-model.mjs` (CI cache key follows that file).
-- Schema changes: new Dexie `version(n)` with `upgrade()`.
-- Use `import.meta.env.BASE_URL` for static asset URLs.
+- Never write a nutrient as `0` unless it is knowably zero; recognition never supplies nutrients itself.
+- Entries keep a per-100 g `reference` when one exists; edit through `domain/entryDraft.ts` so certainty rules stay in one place (generic data and typical portions → estimated; label/product values with a label serving or weighed grams → verified).
+- External requests: consent-gated, barcode number only, rate-limited, attributed.
+- Camera frames and label images: memory only.
+- Schema changes: new Dexie `version(n)`; journal `schemaVersion` 2 adds optional `reference` (v1 entries remain valid). Backup format version 2.
 
 ## Known limitations
 
-- Food-101 vocabulary only; no non-food class (low confidence stands in for "not food").
-- Confidence bands (60 / 30 / 15 %) are provisional and uncalibrated (temperature 1).
-- WebGPU path is attempted automatically but unvalidated; if it misbehaves, set `preferGpu: false` in `onnxFoodRecognition.ts`.
-- No way to delete the downloaded model from Settings yet (clearing site data removes it).
-- iOS Safari may evict the cached model for sites not added to the Home Screen.
-- Largest deployed file is the 28.7 MB WebGPU runtime wasm; the site totals ~132 MB (well within the GitHub Pages 1 GB limit).
-- Food-101 training data is research-licensed; review before commercial release.
-- Earlier 1A limitations (no entry editing, no import) still apply.
+- OCR is English and US-format only; dual-column and horizontal labels may parse partially (the review step catches it). %DV-only vitamins and IU amounts are left unknown.
+- No product search by name and no manual barcode entry yet; the local `search()` only covers saved products and generic foods.
+- Generic USDA records are single representative dishes (e.g. "hamburger" → fast-food cheeseburger).
+- Open Food Facts data quality varies; implausible records are shown as estimates with a warning in provenance.
+- Backups are unencrypted JSON. Restore does not import the recognition model or caches (by design).
+- Earlier 1B limitations (Food-101 vocabulary, uncalibrated confidence, no "remove model" control) still apply.

@@ -1,18 +1,37 @@
+import type React from 'react'
 import { ACTIVITY_TIMING_LABELS, type JournalEntry } from '../domain/journal'
 import { nutrientOf } from '../domain/nutrients'
 import { formatTime } from '../lib/dates'
 import { ValueText } from './ValueText'
 
 
-export function EntryList({ entries, onDelete }: { entries: JournalEntry[]; onDelete?: (id: string) => void }) {
+export function EntryList({
+  entries,
+  onDelete,
+  onSelect,
+}: {
+  entries: JournalEntry[]
+  onDelete?: (id: string) => void
+  /** Tap an entry to edit it. */
+  onSelect?: (e: JournalEntry) => void
+}) {
   return (
     <ul className="entries">
       {entries.map((e) => (
         <li key={e.id} className="entry">
-          <div className="entry__main">
+          <div
+            className={onSelect ? 'entry__main entry--button' : 'entry__main'}
+            {...(onSelect && {
+              role: 'button',
+              tabIndex: 0,
+              'aria-label': `Edit ${e.food.name}`,
+              onClick: () => onSelect(e),
+              onKeyDown: (k: React.KeyboardEvent) => (k.key === 'Enter' || k.key === ' ') && onSelect(e),
+            })}
+          >
             <div className="entry__name">{e.food.name}</div>
             <div className="entry__meta">
-              {formatTime(e.consumedAt)} · {e.serving.quantity} {e.serving.unit}
+              {formatTime(e.consumedAt)} · {e.serving.description ? `${e.serving.quantity} × ${e.serving.description}` : `${e.serving.quantity} ${e.serving.unit}`}
               {e.activity && <span className="badge badge--context">{ACTIVITY_TIMING_LABELS[e.activity.timing]}</span>}
             </div>
           </div>
