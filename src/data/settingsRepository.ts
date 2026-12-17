@@ -1,6 +1,9 @@
 import { getDatabase } from './db'
 
+export type Appearance = 'system' | 'light' | 'dark'
+
 export interface AppSettings {
+  appearance: Appearance
   /** Quick-add hydration amount in millilitres. */
   quickWaterMl: number
   /** Whether to show the optional training-context field when logging. */
@@ -8,6 +11,7 @@ export interface AppSettings {
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
+  appearance: 'system',
   quickWaterMl: 250,
   showActivityContext: true,
 }

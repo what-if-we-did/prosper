@@ -31,8 +31,21 @@ export interface RecognitionResult {
  * status 'suggested' until confirmed). Models load lazily and are cached
  * — never fetched before the user opts in.
  */
+export type RecognitionStatus =
+  | { state: 'idle' }
+  | { state: 'downloading'; fraction: number }
+  | { state: 'preparing' }
+  | { state: 'ready'; backend: 'webgpu' | 'wasm' }
+  | { state: 'error'; message: string }
+
 export interface FoodRecognitionService extends CapabilityService {
   /** Download/initialise model weights; reports progress 0–1. */
   prepare?(onProgress?: (fraction: number) => void): Promise<void>
+  /** Approximate one-time download size in bytes, disclosed before `prepare`. */
+  readonly downloadBytes?: number
+  /** Whether the model is already stored on this device (no download needed). */
+  isCached?(): Promise<boolean>
+  /** Observe loading state; returns an unsubscribe function. */
+  subscribe?(listener: (status: RecognitionStatus) => void): () => void
   recognize(image: ImageInput, options?: { maxCandidates?: number }): Promise<RecognitionResult>
 }

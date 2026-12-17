@@ -25,6 +25,13 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      # Food recognition model: pinned revision + SHA-256, cached between runs,
+      # deployed with the site so users only ever download from this origin.
+      - uses: actions/cache@v4
+        with:
+          path: public/models
+          key: food-model-${{ hashFiles('tools/fetch-model.mjs') }}
+      - run: npm run fetch-model
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/

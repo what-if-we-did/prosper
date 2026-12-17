@@ -1,39 +1,33 @@
 /*
- * Prosper design tokens — "fresh summer day, golden hour".
- * Botanical greens, warm gold, soft ivory, natural accents.
+ * Prosper design tokens.
+ * Light: warm ivory, muted olive, soft sage. Dark: deep charcoal-green with
+ * muted botanical accents. Supporting accents: soft gold and slate blue.
+ * Components use only the semantic --color-* tokens below.
  */
 :root {
-  --ivory-50: #fffdf7;
-  --ivory-100: #fbf8ef;
-  --ivory-200: #f3eddc;
-  --gold-200: #f6e7bf;
-  --gold-400: #efc767;
-  --gold-500: #e9b64a;
-  --gold-700: #8a6414;
-  --leaf-50: #eef5ee;
-  --leaf-100: #dcebdf;
-  --leaf-500: #3f8a5f;
-  --leaf-700: #2f6b4f;
-  --leaf-900: #1d4532;
-  --sky-100: #e4f0f3;
-  --sky-600: #3b7387;
-  --clay-500: #c97b4a;
-  --ink-900: #1f2a24;
-  --ink-600: #4f5d55;
-  --ink-400: #7d8a82;
-
-  --color-bg: var(--ivory-100);
-  --color-surface: var(--ivory-50);
-  --color-surface-alt: var(--leaf-50);
-  --color-border: var(--ivory-200);
-  --color-text: var(--ink-900);
-  --color-text-muted: var(--ink-600);
-  --color-primary: var(--leaf-700);
+  color-scheme: light;
+  --color-bg: #f6f3e9;
+  --color-surface: #fcfaf4;
+  --color-surface-alt: #e6ebdc; /* soft sage */
+  --color-surface-info: #e3e8ec; /* slate tint */
+  --color-border: #e2ddcd;
+  --color-input-bg: #ffffff;
+  --color-text: #262b22;
+  --color-text-muted: #5b6253;
+  --color-text-faint: #868c7e;
+  --color-primary: #56613a; /* muted olive */
   --color-primary-contrast: #ffffff;
-  --color-accent: var(--gold-500);
-  --color-hydration: var(--sky-600);
-  --color-estimated: var(--gold-700);
-  --color-danger: #a3402c;
+  --color-accent: #c9a24c; /* soft gold */
+  --color-accent-text: #2a2412;
+  --color-slate: #4f6577; /* slate blue */
+  --color-estimated: #7f6420;
+  --color-badge: #ece7d8;
+  --color-badge-text: #4d5446;
+  --color-danger: #9a3f2c;
+  --color-focus: #c9a24c;
+  --color-nav-bg: rgb(252 250 244 / 94%);
+  --color-scrim: rgb(20 24 20 / 55%);
+  --shadow-card: 0 1px 2px rgb(38 43 34 / 6%), 0 4px 14px rgb(38 43 34 / 4%);
 
   --radius-sm: 8px;
   --radius-md: 14px;
@@ -44,9 +38,63 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
-  --shadow-card: 0 1px 2px rgb(31 42 36 / 6%), 0 4px 16px rgb(31 42 36 / 5%);
 
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* Understated serif for headings; system fonts only, nothing downloaded. */
+  --font-heading: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif;
   --nav-height: 64px;
   --content-max: 560px;
+}
+
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #151b17;
+  --color-surface: #1c241f;
+  --color-surface-alt: #243029;
+  --color-surface-info: #212b33;
+  --color-border: #2c3831;
+  --color-input-bg: #111612;
+  --color-text: #e5e8df;
+  --color-text-muted: #a7b0a1;
+  --color-text-faint: #7a8476;
+  --color-primary: #a3b582;
+  --color-primary-contrast: #141b12;
+  --color-accent: #d3b46c;
+  --color-accent-text: #1d1a10;
+  --color-slate: #93abbf;
+  --color-estimated: #d8bd78;
+  --color-badge: #2a352e;
+  --color-badge-text: #c3cbbd;
+  --color-danger: #d77c66;
+  --color-focus: #d3b46c;
+  --color-nav-bg: rgb(28 36 31 / 94%);
+  --shadow-card: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --color-bg: #151b17;
+    --color-surface: #1c241f;
+    --color-surface-alt: #243029;
+    --color-surface-info: #212b33;
+    --color-border: #2c3831;
+    --color-input-bg: #111612;
+    --color-text: #e5e8df;
+    --color-text-muted: #a7b0a1;
+    --color-text-faint: #7a8476;
+    --color-primary: #a3b582;
+    --color-primary-contrast: #141b12;
+    --color-accent: #d3b46c;
+    --color-accent-text: #1d1a10;
+    --color-slate: #93abbf;
+    --color-estimated: #d8bd78;
+    --color-badge: #2a352e;
+    --color-badge-text: #c3cbbd;
+    --color-danger: #d77c66;
+    --color-focus: #d3b46c;
+    --color-nav-bg: rgb(28 36 31 / 94%);
+    --shadow-card: none;
+  }
 }

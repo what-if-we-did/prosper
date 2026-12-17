@@ -39,6 +39,24 @@ export function SettingsPage() {
         <h1 className="page__title">Settings</h1>
       </header>
 
+      <section className="card form" aria-labelledby="look-title">
+        <h2 className="card__title" id="look-title">Appearance</h2>
+        <div className="row" role="radiogroup" aria-label="Appearance">
+          {(['system', 'light', 'dark'] as const).map((a) => (
+            <button
+              key={a}
+              type="button"
+              role="radio"
+              aria-checked={settings.appearance === a}
+              className={settings.appearance === a ? 'btn' : 'btn btn--secondary'}
+              onClick={() => saveSetting('appearance', a)}
+            >
+              {a === 'system' ? 'System' : a === 'light' ? 'Light' : 'Dark'}
+            </button>
+          ))}
+        </div>
+      </section>
+
       <section className="card form" aria-labelledby="prefs-title">
         <h2 className="card__title" id="prefs-title">Logging</h2>
         <label className="field">

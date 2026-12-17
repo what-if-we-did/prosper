@@ -4,7 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Prosper — nourish your potential. A camera-first, private food journal." />
-    <meta name="theme-color" content="#2f6b4f" />
+    <meta name="theme-color" content="#f6f3e9" />
+    <script>
+      // Apply the saved appearance before first paint (mirrors the IndexedDB setting).
+      try {
+        var a = localStorage.getItem('prosper.appearance')
+        if (a === 'light' || a === 'dark') document.documentElement.dataset.theme = a
+      } catch (e) {}
+    </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Prosper" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
