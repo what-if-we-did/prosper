@@ -1,0 +1,1142 @@
+{
+  "dataset": "prosper-dri",
+  "version": "1F.1",
+  "compiled": "2026-12-17",
+  "scope": "US/Canadian Dietary Reference Intakes for healthy people aged 9 years and older, by sex, excluding pregnancy and lactation. Population planning references, not individual clinical requirements.",
+  "bands": [
+    {
+      "id": "9-13",
+      "min": 9,
+      "max": 13
+    },
+    {
+      "id": "14-18",
+      "min": 14,
+      "max": 18
+    },
+    {
+      "id": "19-30",
+      "min": 19,
+      "max": 30
+    },
+    {
+      "id": "31-50",
+      "min": 31,
+      "max": 50
+    },
+    {
+      "id": "51-70",
+      "min": 51,
+      "max": 70
+    },
+    {
+      "id": "71+",
+      "min": 71,
+      "max": 200
+    }
+  ],
+  "nutrients": {
+    "protein": {
+      "intake": {
+        "type": "RDA",
+        "male": [
+          34,
+          52,
+          56,
+          56,
+          56,
+          56
+        ],
+        "female": [
+          34,
+          46,
+          46,
+          46,
+          46,
+          46
+        ]
+      },
+      "perKg": {
+        "type": "RDA",
+        "values": [
+          0.95,
+          0.85,
+          0.8,
+          0.8,
+          0.8,
+          0.8
+        ],
+        "equation": "RDA (g/day) = RDA (g/kg/day) × body weight (kg)"
+      },
+      "sources": [
+        "nasem-2005-macro",
+        "nasem-tables"
+      ],
+      "limitations": [
+        "Tabulated g/day values use reference body weights; with a weight in your profile the per-kilogram RDA is used instead.",
+        "Many athletes are advised to eat more protein than the RDA; sport-specific guidance is not part of the DRIs."
+      ]
+    },
+    "carbohydrate": {
+      "intake": {
+        "type": "RDA",
+        "male": [
+          130,
+          130,
+          130,
+          130,
+          130,
+          130
+        ],
+        "female": [
+          130,
+          130,
+          130,
+          130,
+          130,
+          130
+        ]
+      },
+      "sources": [
+        "nasem-2005-macro",
+        "nasem-tables"
+      ],
+      "limitations": [
+        "130 g/day is the minimum average glucose needed by the brain, not an amount that covers activity. Active people usually eat considerably more."
+      ]
+    },
+    "fiber": {
+      "intake": {
+        "type": "AI",
+        "male": [
+          31,
+          38,
+          38,
+          38,
+          30,
+          30
+        ],
+        "female": [
+          26,
+          26,
+          25,
+          25,
+          21,
+          21
+        ]
+      },
+      "sources": [
+        "nasem-2005-macro",
+        "nasem-tables"
+      ],
+      "limitations": [
+        "Derived from 14 g per 1,000 kcal at median energy intakes; Prosper uses the tabulated value and does not rescale it to your energy intake."
+      ]
+    },
+    "fluids": {
+      "intake": {
+        "type": "AI",
+        "male": [
+          1800,
+          2600,
+          3000,
+          3000,
+          3000,
+          3000
+        ],
+        "female": [
+          1600,
+          1800,
+          2200,
+          2200,
+          2200,
+          2200
+        ]
+      },
+      "sources": [
+        "nasem-2005-water",
+        "nasem-tables"
+      ],
+      "form": "drinking water and beverages",
+      "limitations": [
+        "This is the AI for beverages (including drinking water); total water AI also counts water in food. Needs rise with heat and exercise.",
+        "Recorded fluids are only what was logged; Prosper does not infer dehydration."
+      ]
+    },
+    "vitaminA": {
+      "intake": {
+        "type": "RDA",
+        "male": [
+          600,
+          900,
+          900,
+          900,
+          900,
+          900
+        ],
+        "female": [
+          600,
+          700,
+          700,
+          700,
+          700,
+          700
+        ]
+      },
+      "ul": {
+        "values": [
+          1700,
+          2800,
+          3000,
+          3000,
+          3000,
+          3000
+        ],
+        "appliesTo": "preformed",
+        "comparable": false,
+        "note": "The UL applies to preformed vitamin A (retinol) only. Food records report total vitamin A as RAE, which includes carotenoids, so Prosper does not compare it with the UL."
+      },
+      "sources": [
+        "nasem-2001",
+        "nasem-tables",
+        "ods"
+      ],
+      "factSheet": "https://ods.od.nih.gov/factsheets/VitaminA-HealthProfessional/"
+    },
+    "vitaminC": {
+      "intake": {
+        "type": "RDA",
+        "male": [
+          45,
+          75,
+          90,
+          90,
+          90,
+          90
+        ],
+        "female": [
+          45,
+          65,
+          75,
+          75,
+          75,
+          75
+        ]
+      },
+      "ul": {
+        "values": [
+          1200,
+          1800,
+          2000,
+          2000,
+          2000,
+          2000
+        ],
+        "appliesTo": "total",
+        "comparable": true
+      },
+      "sources": [
+        "nasem-2000",
+        "nasem-tables",
+        "ods"
+      ],
+      "limitations": [
+        "People who smoke need 35 mg/day more; Prosper does not record smoking."
+      ],
+      "factSheet": "https://ods.od.nih.gov/factsheets/VitaminC-HealthProfessional/"
+    },
+    "vitaminD": {
+      "intake": {
+        "type": "RDA",
+        "male": [
+          15,
+          15,
+          15,
+          15,
+          15,
+          20
+        ],
+        "female": [
+          15,
+          15,
+          15,
+          15,
+          15,
+          20
+        ]
+      },
+      "ul": {
+        "values": [
+          100,
+          100,
+          100,
+          100,
+          100,
+          100
+        ],
+        "appliesTo": "total",
+        "comparable": true
+      },
+      "sources": [
+        "nasem-2011",
+        "nasem-tables",
+        "ods"
+      ],
+      "limitations": [
+        "Assumes minimal sun exposure. Sunlight also makes vitamin D, which no food log can measure."
+      ],
+      "factSheet": "https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/"
+    },
+    "vitaminE": {
+      "intake": {
+        "type": "RDA",
+        "male": [
+          11,
+          15,
+          15,
+          15,
+          15,
+          15
+        ],
+        "female": [
+          11,
+          15,
+          15,
+          15,
+          15,
+          15
+        ]
+      },
+      "ul": {
+        "values": [
+          600,
+          800,
+          1000,
+          1000,
+          1000,
+          1000
+        ],
+        "appliesTo": "supplemental",
+        "comparable": false,
+        "note": "The UL applies to supplemental alpha-tocopherol only, not to vitamin E naturally present in food."
+      },
+      "sources": [
+        "nasem-2000",
+        "nasem-tables",
+        "ods"
+      ],
+      "factSheet": "https://ods.od.nih.gov/factsheets/VitaminE-HealthProfessional/"
+    },
+    "vitaminK": {
+      "intake": {
+        "type": "AI",
+        "male": [
+          60,
+          75,
+          120,
+          120,
+          120,
+          120
+        ],
+        "female": [
+          60,
+          75,
+          90,
+          90,
+          90,
+          90
+        ]
+      },
+      "sources": [
+        "nasem-2001",
+        "nasem-tables",
+        "ods"
+      ],
+      "factSheet": "https://ods.od.nih.gov/factsheets/VitaminK-HealthProfessional/"
+    },
+    "thiamin": {
+      "intake": {
+        "type": "RDA",
+        "male": [
+          0.9,
+          1.2,
+          1.2,
+          1.2,
+          1.2,
+          1.2
+        ],
+        "female": [
+          0.9,
+          1.0,
+          1.1,
+          1.1,
+          1.1,
+          1.1
+        ]
+      },
+      "sources": [
+        "nasem-1998",
+        "nasem-tables",
+        "ods"
+      ],
+      "factSheet": "https://ods.od.nih.gov/factsheets/Thiamin-HealthProfessional/"
+    },
+    "riboflavin": {
+      "intake": {
+        "type": "RDA",
+        "male": [
+          0.9,
+          1.3,
+          1.3,
+          1.3,
+          1.3,
+          1.3
+        ],
+        "female": [
+          0.9,
+          1.0,
+          1.1,
+          1.1,
+          1.1,
+          1.1
+        ]
+      },
+      "sources": [
+        "nasem-1998",
+        "nasem-tables",
+        "ods"
+      ],
+      "factSheet": "https://ods.od.nih.gov/factsheets/Riboflavin-HealthProfessional/"
+    },
+    "niacin": {
+      "intake": {
+        "type": "RDA",
+        "male": [
+          12,
+          16,
+          16,
+          16,
+          16,
+          16
+        ],
+        "female": [
+          12,
+          14,
+          14,
+          14,
+          14,
+          14
+        ]
+      },
+      "ul": {
+        "values": [
+          20,
+          30,
+          35,
+          35,
+          35,
+          35
+        ],
+        "appliesTo": "supplemental",
+        "comparable": false,
+        "note": "The UL applies to synthetic niacin from supplements and fortified foods, not to niacin naturally present in food."
+      },
+      "sources": [
+        "nasem-1998",
+        "nasem-tables",
+        "ods"
+      ],
+      "form": "niacin equivalents (NE)",
+      "limitations": [
+        "The RDA is in niacin equivalents (NE), which include niacin made from tryptophan (60 mg tryptophan = 1 mg NE). Food records list preformed niacin only, so recorded niacin understates NE. Prosper shows the comparison with this caveat and adds no conversion."
+      ],
+      "factSheet": "https://ods.od.nih.gov/factsheets/Niacin-HealthProfessional/"
+    },
+    "pantothenicAcid": {
+      "intake": {
+        "type": "AI",
+        "male": [
+          4,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "female": [
+          4,
+          5,
+          5,
+          5,
+          5,
+          5
+        ]
+      },
+      "sources": [
+        "nasem-1998",
+        "nasem-tables",
+        "ods"
+      ],
+      "factSheet": "https://ods.od.nih.gov/factsheets/PantothenicAcid-HealthProfessional/"
+    },
+    "vitaminB6": {
+      "intake": {
+        "type": "RDA",
+        "male": [
+          1.0,
+          1.3,
+          1.3,
+          1.3,
+          1.7,
+          1.7
+        ],
+        "female": [
+          1.0,
+          1.2,
+          1.3,
+          1.3,
+          1.5,
+          1.5
+        ]
+      },
+      "ul": {
+        "values": [
+          60,
+          80,
+          100,
+          100,
+          100,
+          100
+        ],
+        "appliesTo": "total",
+        "comparable": true
+      },
+      "sources": [
+        "nasem-1998",
+        "nasem-tables",
+        "ods"
+      ],
+      "factSheet": "https://ods.od.nih.gov/factsheets/VitaminB6-HealthProfessional/"
+    },
+    "biotin": {
+      "intake": {
+        "type": "AI",
+        "male": [
+          20,
+          25,
+          30,
+          30,
+          30,
+          30
+        ],
+        "female": [
+          20,
+          25,
+          30,
+          30,
+          30,
+          30
+        ]
+      },
+      "sources": [
+        "nasem-1998",
+        "nasem-tables",
+        "ods"
+      ],
+      "limitations": [
+        "USDA food records do not report biotin, so it is usually unknown unless a label lists it."
+      ],
+      "factSheet": "https://ods.od.nih.gov/factsheets/Biotin-HealthProfessional/"
+    },
+    "folate": {
+      "intake": {
+        "type": "RDA",
+        "male": [
+          300,
+          400,
+          400,
+          400,
+          400,
+          400
+        ],
+        "female": [
+          300,
+          400,
+          400,
+          400,
+          400,
+          400
+        ]
+      },
+      "ul": {
+        "values": [
+          600,
+          800,
+          1000,
+          1000,
+          1000,
+          1000
+        ],
+        "appliesTo": "synthetic",
+        "comparable": false,
+        "note": "The UL applies to synthetic folic acid from supplements and fortified foods only, not to folate in food. Food records give total folate as DFE, so Prosper does not compare it with the UL."
+      },
+      "sources": [
+        "nasem-1998",
+        "nasem-tables",
+        "ods"
+      ],
+      "limitations": [
+        "People who could become pregnant are advised to take 400 µg/day of folic acid from supplements or fortified foods in addition to food folate; Prosper does not record this."
+      ],
+      "factSheet": "https://ods.od.nih.gov/factsheets/Folate-HealthProfessional/"
+    },
+    "vitaminB12": {
+      "intake": {
+        "type": "RDA",
+        "male": [
+          1.8,
+          2.4,
+          2.4,
+          2.4,
+          2.4,
+          2.4
+        ],
+        "female": [
+          1.8,
+          2.4,
+          2.4,
+          2.4,
+          2.4,
+          2.4
+        ]
+      },
+      "sources": [
+        "nasem-1998",
+        "nasem-tables",
+        "ods"
+      ],
+      "limitations": [
+        "Adults over 50 are advised to get most B12 from fortified foods or supplements because absorption from food can decline."
+      ],
+      "factSheet": "https://ods.od.nih.gov/factsheets/VitaminB12-HealthProfessional/"
+    },
+    "choline": {
+      "intake": {
+        "type": "AI",
+        "male": [
+          375,
+          550,
+          550,
+          550,
+          550,
+          550
+        ],
+        "female": [
+          375,
+          400,
+          425,
+          425,
+          425,
+          425
+        ]
+      },
+      "ul": {
+        "values": [
+          2000,
+          3000,
+          3500,
+          3500,
+          3500,
+          3500
+        ],
+        "appliesTo": "total",
+        "comparable": true
+      },
+      "sources": [
+        "nasem-1998",
+        "nasem-tables",
+        "ods"
+      ],
+      "factSheet": "https://ods.od.nih.gov/factsheets/Choline-HealthProfessional/"
+    },
+    "calcium": {
+      "intake": {
+        "type": "RDA",
+        "male": [
+          1300,
+          1300,
+          1000,
+          1000,
+          1000,
+          1200
+        ],
+        "female": [
+          1300,
+          1300,
+          1000,
+          1000,
+          1200,
+          1200
+        ]
+      },
+      "ul": {
+        "values": [
+          3000,
+          3000,
+          2500,
+          2500,
+          2000,
+          2000
+        ],
+        "appliesTo": "total",
+        "comparable": true
+      },
+      "sources": [
+        "nasem-2011",
+        "nasem-tables",
+        "ods"
+      ],
+      "factSheet": "https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/"
+    },
+    "iron": {
+      "intake": {
+        "type": "RDA",
+        "male": [
+          8,
+          11,
+          8,
+          8,
+          8,
+          8
+        ],
+        "female": [
+          8,
+          15,
+          18,
+          18,
+          8,
+          8
+        ]
+      },
+      "ul": {
+        "values": [
+          40,
+          45,
+          45,
+          45,
+          45,
+          45
+        ],
+        "appliesTo": "total",
+        "comparable": true
+      },
+      "sources": [
+        "nasem-2001",
+        "nasem-tables",
+        "ods"
+      ],
+      "limitations": [
+        "The RDA is 1.8 times higher for vegetarians because iron from plants is absorbed less well; Prosper does not adjust for diet.",
+        "Endurance athletes and people with heavy menstrual losses may need more; that is a question for a health professional."
+      ],
+      "factSheet": "https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/"
+    },
+    "magnesium": {
+      "intake": {
+        "type": "RDA",
+        "male": [
+          240,
+          410,
+          400,
+          420,
+          420,
+          420
+        ],
+        "female": [
+          240,
+          360,
+          310,
+          320,
+          320,
+          320
+        ]
+      },
+      "ul": {
+        "values": [
+          350,
+          350,
+          350,
+          350,
+          350,
+          350
+        ],
+        "appliesTo": "supplemental",
+        "comparable": false,
+        "note": "The UL applies to magnesium from supplements and medicines only, not to magnesium in food and water."
+      },
+      "sources": [
+        "nasem-1997",
+        "nasem-tables",
+        "ods"
+      ],
+      "factSheet": "https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/"
+    },
+    "phosphorus": {
+      "intake": {
+        "type": "RDA",
+        "male": [
+          1250,
+          1250,
+          700,
+          700,
+          700,
+          700
+        ],
+        "female": [
+          1250,
+          1250,
+          700,
+          700,
+          700,
+          700
+        ]
+      },
+      "ul": {
+        "values": [
+          4000,
+          4000,
+          4000,
+          4000,
+          4000,
+          3000
+        ],
+        "appliesTo": "total",
+        "comparable": true
+      },
+      "sources": [
+        "nasem-1997",
+        "nasem-tables",
+        "ods"
+      ],
+      "factSheet": "https://ods.od.nih.gov/factsheets/Phosphorus-HealthProfessional/"
+    },
+    "zinc": {
+      "intake": {
+        "type": "RDA",
+        "male": [
+          8,
+          11,
+          11,
+          11,
+          11,
+          11
+        ],
+        "female": [
+          8,
+          9,
+          8,
+          8,
+          8,
+          8
+        ]
+      },
+      "ul": {
+        "values": [
+          23,
+          34,
+          40,
+          40,
+          40,
+          40
+        ],
+        "appliesTo": "total",
+        "comparable": true
+      },
+      "sources": [
+        "nasem-2001",
+        "nasem-tables",
+        "ods"
+      ],
+      "factSheet": "https://ods.od.nih.gov/factsheets/Zinc-HealthProfessional/"
+    },
+    "selenium": {
+      "intake": {
+        "type": "RDA",
+        "male": [
+          40,
+          55,
+          55,
+          55,
+          55,
+          55
+        ],
+        "female": [
+          40,
+          55,
+          55,
+          55,
+          55,
+          55
+        ]
+      },
+      "ul": {
+        "values": [
+          280,
+          400,
+          400,
+          400,
+          400,
+          400
+        ],
+        "appliesTo": "total",
+        "comparable": true
+      },
+      "sources": [
+        "nasem-2000",
+        "nasem-tables",
+        "ods"
+      ],
+      "factSheet": "https://ods.od.nih.gov/factsheets/Selenium-HealthProfessional/"
+    },
+    "copper": {
+      "intake": {
+        "type": "RDA",
+        "male": [
+          0.7,
+          0.89,
+          0.9,
+          0.9,
+          0.9,
+          0.9
+        ],
+        "female": [
+          0.7,
+          0.89,
+          0.9,
+          0.9,
+          0.9,
+          0.9
+        ]
+      },
+      "ul": {
+        "values": [
+          5,
+          8,
+          10,
+          10,
+          10,
+          10
+        ],
+        "appliesTo": "total",
+        "comparable": true
+      },
+      "sources": [
+        "nasem-2001",
+        "nasem-tables",
+        "ods"
+      ],
+      "limitations": [
+        "Published in µg/day (700, 890, 900 µg; UL 5,000–10,000 µg); stored here in mg, the unit Prosper records copper in."
+      ],
+      "factSheet": "https://ods.od.nih.gov/factsheets/Copper-HealthProfessional/"
+    },
+    "manganese": {
+      "intake": {
+        "type": "AI",
+        "male": [
+          1.9,
+          2.2,
+          2.3,
+          2.3,
+          2.3,
+          2.3
+        ],
+        "female": [
+          1.6,
+          1.6,
+          1.8,
+          1.8,
+          1.8,
+          1.8
+        ]
+      },
+      "ul": {
+        "values": [
+          6,
+          9,
+          11,
+          11,
+          11,
+          11
+        ],
+        "appliesTo": "total",
+        "comparable": true
+      },
+      "sources": [
+        "nasem-2001",
+        "nasem-tables",
+        "ods"
+      ],
+      "limitations": [
+        "Only older USDA (SR Legacy) records report manganese, so it is often unknown."
+      ],
+      "factSheet": "https://ods.od.nih.gov/factsheets/Manganese-HealthProfessional/"
+    },
+    "iodine": {
+      "intake": {
+        "type": "RDA",
+        "male": [
+          120,
+          150,
+          150,
+          150,
+          150,
+          150
+        ],
+        "female": [
+          120,
+          150,
+          150,
+          150,
+          150,
+          150
+        ]
+      },
+      "ul": {
+        "values": [
+          600,
+          900,
+          1100,
+          1100,
+          1100,
+          1100
+        ],
+        "appliesTo": "total",
+        "comparable": true
+      },
+      "sources": [
+        "nasem-2001",
+        "nasem-tables",
+        "ods"
+      ],
+      "limitations": [
+        "USDA food records rarely report iodine and iodized salt is not tracked, so recorded iodine is usually unknown or far below actual intake."
+      ],
+      "factSheet": "https://ods.od.nih.gov/factsheets/Iodine-HealthProfessional/"
+    },
+    "potassium": {
+      "intake": {
+        "type": "AI",
+        "male": [
+          2500,
+          3000,
+          3400,
+          3400,
+          3400,
+          3400
+        ],
+        "female": [
+          2300,
+          2300,
+          2600,
+          2600,
+          2600,
+          2600
+        ]
+      },
+      "sources": [
+        "nasem-2019",
+        "nasem-tables",
+        "ods"
+      ],
+      "factSheet": "https://ods.od.nih.gov/factsheets/Potassium-HealthProfessional/"
+    },
+    "sodium": {
+      "intake": {
+        "type": "AI",
+        "male": [
+          1200,
+          1500,
+          1500,
+          1500,
+          1500,
+          1500
+        ],
+        "female": [
+          1200,
+          1500,
+          1500,
+          1500,
+          1500,
+          1500
+        ]
+      },
+      "cdrr": {
+        "values": [
+          1800,
+          2300,
+          2300,
+          2300,
+          2300,
+          2300
+        ],
+        "note": "Chronic Disease Risk Reduction intake (CDRR): reducing intakes above this level is expected to lower chronic disease risk in the general population. It is not a UL; the 2019 review set no UL for sodium."
+      },
+      "sources": [
+        "nasem-2019",
+        "nasem-tables"
+      ],
+      "limitations": [
+        "Salt added at the table or in cooking is usually not recorded.",
+        "Athletes who sweat heavily can lose substantial sodium; sport-specific guidance is not part of the DRIs."
+      ]
+    }
+  },
+  "amdr": {
+    "sources": [
+      "nasem-2005-macro",
+      "nasem-tables"
+    ],
+    "note": "Acceptable Macronutrient Distribution Ranges: percent of energy, associated with reduced chronic disease risk while providing adequate essential nutrients.",
+    "protein": {
+      "adolescent": [
+        10,
+        30
+      ],
+      "adult": [
+        10,
+        35
+      ]
+    },
+    "carbohydrate": {
+      "adolescent": [
+        45,
+        65
+      ],
+      "adult": [
+        45,
+        65
+      ]
+    },
+    "fat": {
+      "adolescent": [
+        25,
+        35
+      ],
+      "adult": [
+        20,
+        35
+      ]
+    }
+  },
+  "noReference": {
+    "energy": "Energy needs depend on body size, growth and activity. Prosper deliberately shows no calorie target or allowance; it records what you logged.",
+    "fat": "No RDA or AI is set for total fat; the AMDR (share of energy) applies instead.",
+    "saturatedFat": "The Dietary Reference Intakes set no RDA, AI or UL for saturated fat.",
+    "transFat": "The Dietary Reference Intakes set no RDA, AI or UL for trans fat.",
+    "sugars": "The Dietary Reference Intakes set no RDA, AI or UL for total sugars.",
+    "addedSugars": "The Dietary Reference Intakes set no RDA, AI or UL for added sugars.",
+    "cholesterol": "The Dietary Reference Intakes set no RDA, AI or UL for dietary cholesterol."
+  }
+}

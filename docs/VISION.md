@@ -28,6 +28,8 @@ These are non-negotiable and apply to every assignment:
 - Missing nutritional information is **never** represented as zero. Values are verified, estimated or unknown, and totals that include unknowns are shown as lower bounds.
 - Private by default: data stays on the device unless the user exports it.
 - No paid AI or mandatory subscriptions. No API credentials in the repository.
+- **Scientific accuracy (from 1F, permanent):** reference values only from published authoritative sources (NASEM DRIs first; USDA DRI calculator and NIH ODS as checks; FoodData Central and FDA label rules for composition), stored with full provenance and tested against independent fixtures. Deterministic calculations; no AI-generated requirements or multipliers. Recorded intake, estimates, unknowns, population references and individual clinical needs are always distinguished. No diagnosis of deficiency, dehydration, toxicity, disease, impaired recovery or low energy availability from logs. Prosper is not described as clinically validated unless a qualified professional has reviewed it. See [NUTRITION_SCIENCE.md](NUTRITION_SCIENCE.md).
+- **Source transparency (permanent):** every source Prosper uses is listed once in a central, version-controlled registry and shown in Settings → Science & Data Sources, with its role, version, verification status and limitations; any insight lets the user see where its reference came from and how certain the food data is.
 
 ## Tone and look
 

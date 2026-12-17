@@ -4,12 +4,13 @@ import { applyUpdate, subscribeUpdates, type UpdateState } from './appUpdate'
 import { useSettings } from '../data/useSettings'
 import { useAppearance } from './useAppearance'
 import { UndoBar } from '../ui/UndoBar'
-import { BookIcon, CameraIcon, GearIcon, SunIcon } from '../ui/icons'
+import { BookIcon, CameraIcon, GearIcon, LeafIcon, SunIcon } from '../ui/icons'
 
 const NAV = [
   { to: '/today', label: 'Today', Icon: SunIcon },
   { to: '/scan', label: 'Scan', Icon: CameraIcon, scan: true },
   { to: '/journal', label: 'Journal', Icon: BookIcon },
+  { to: '/nutrition', label: 'Nutrition', Icon: LeafIcon },
   { to: '/settings', label: 'Settings', Icon: GearIcon },
 ]
 

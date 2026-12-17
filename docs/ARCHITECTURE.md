@@ -70,6 +70,15 @@ Because `unknown` has no amount, the type system prevents it being summed or dis
 
 `summary.ts` produces descriptive day totals — deliberately no targets or scores.
 
+### Nutrition awareness (1F) — `dri/`, `nutritionAnalysis.ts`, `nutritionReport.ts`
+
+- `dri/dri.json` — versioned DRI dataset (sources, bands, RDA/AI by sex, per-kg protein, ULs with applicability, sodium CDRR, AMDRs, reasons for "no reference"). `dri/references.ts` — `referenceProfile`, `referenceFor(key, profile)` → available / none / suppressed, `amdrFor`. `dri/nutrientInfo.ts` — short role texts. `dri/fixtures.ts` — independent expected values for tests. Method and sources: [NUTRITION_SCIENCE.md](NUTRITION_SCIENCE.md).
+- `nutritionAnalysis.ts` — `entryValue` (known reported/estimated, unknown, other-form, not-applicable), `tally`, `topContributors`, `macroShare`, `analyzeDay`, `analyzePeriod`, `weekOf`/`monthOf`. Pure and recomputed from entries; no stored summaries.
+- `nutritionReport.ts` — CSV for a period (summary, daily totals, entries).
+- UI: `features/nutrition/` (`NutritionPage`, `NutrientDetail`, `NutritionReport`, components in `shared.tsx`, hooks/helpers in `period.ts`), routes `/nutrition`, `/nutrition/n/:key`, `/nutrition/report`. Meters and SVG charts use `--color-chart-*` tokens and always carry text; print CSS in `global.css`.
+- `sources/registry.json` + `registry.ts` — central source registry (categories, role, link, version, last verified, limitations). `dri.json` names sources by id. UI: `features/settings/SourcesPage.tsx` (`/settings/sources`), and the About this reference panel in `NutrientDetail`.
+- Permanent rule for 1G/1H: any reference or guidance value goes in a versioned dataset with source, URL, date, population, type, unit and limitations, and is tested against independently transcribed fixtures.
+
 ### Portions and recalculation — `foodReference.ts`, `entryDraft.ts`, `units.ts`
 
 `scaleReference(ref, grams, portionCertainty)` scales per-100 values. A value is `verified` only if the reference value is verified, the data is `specific` (product or label) and the portion is a label serving or weighed grams; generic records and typical portions give `estimated`. Unknown stays absent. `entryDraft.ts` is the single path for new, scanned, re-logged and edited entries: nutrients come from typed values (which become a new reference when the weight is known), else the reference, else the previous totals rescaled by quantity ratio. `units.ts` converts g/mg/µg exactly and household measures (oz, lb; ml, fl oz, cup, tbsp…).

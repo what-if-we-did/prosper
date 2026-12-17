@@ -47,6 +47,8 @@ const NUTRIENT_IDS = {
   1098: 'copper', 1103: 'selenium', 1100: 'iodine', 1106: 'vitaminA', 1162: 'vitaminC', 1114: 'vitaminD',
   1109: 'vitaminE', 1185: 'vitaminK', 1165: 'thiamin', 1166: 'riboflavin', 1167: 'niacin', 1175: 'vitaminB6',
   1190: 'folate', 1178: 'vitaminB12', 1180: 'choline',
+  // 1F: present in SR Legacy only (FNDDS does not report them; biotin is not in either dataset).
+  1170: 'pantothenicAcid', 1176: 'biotin', 1101: 'manganese',
 }
 const WATER = 1051
 const ML_PER_CUP = 236.5882365

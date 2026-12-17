@@ -40,7 +40,7 @@ export function TodayPage() {
 
       <UnfinishedMeal />
 
-      <DaySummaryCard summary={summarize(entries ?? [])} system={settings.measurement} />
+      <DaySummaryCard summary={summarize(entries ?? [])} system={settings.measurement} link="/nutrition" />
 
       <div className="row">
         <button type="button" className="btn" onClick={() => (form ? close() : open())} aria-expanded={Boolean(form)}>

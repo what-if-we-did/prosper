@@ -12,8 +12,8 @@ export const NUTRIENTS = {
   protein: { label: 'Protein', unit: 'g', group: 'macro' },
   carbohydrate: { label: 'Carbohydrate', unit: 'g', group: 'macro' },
   fat: { label: 'Fat', unit: 'g', group: 'macro' },
-  fiber: { label: 'Fibre', unit: 'g', group: 'macro' },
-  sugars: { label: 'Sugars', unit: 'g', group: 'macro' },
+  fiber: { label: 'Fiber', unit: 'g', group: 'macro' },
+  sugars: { label: 'Total sugars', unit: 'g', group: 'macro' },
   saturatedFat: { label: 'Saturated fat', unit: 'g', group: 'macro' },
   transFat: { label: 'Trans fat', unit: 'g', group: 'macro' },
   addedSugars: { label: 'Added sugars', unit: 'g', group: 'macro' },
@@ -29,7 +29,10 @@ export const NUTRIENTS = {
   copper: { label: 'Copper', unit: 'mg', group: 'mineral' },
   selenium: { label: 'Selenium', unit: 'µg', group: 'mineral' },
   iodine: { label: 'Iodine', unit: 'µg', group: 'mineral' },
+  manganese: { label: 'Manganese', unit: 'mg', group: 'mineral' },
   // Micronutrients — vitamins
+  // Chemical forms (see NUTRIENT_FORMS): vitamin A as RAE, folate as DFE,
+  // vitamin E as alpha-tocopherol — the forms USDA, US labels and the DRIs use.
   vitaminA: { label: 'Vitamin A', unit: 'µg', group: 'vitamin' },
   vitaminC: { label: 'Vitamin C', unit: 'mg', group: 'vitamin' },
   vitaminD: { label: 'Vitamin D', unit: 'µg', group: 'vitamin' },
@@ -38,11 +41,28 @@ export const NUTRIENTS = {
   thiamin: { label: 'Thiamin (B1)', unit: 'mg', group: 'vitamin' },
   riboflavin: { label: 'Riboflavin (B2)', unit: 'mg', group: 'vitamin' },
   niacin: { label: 'Niacin (B3)', unit: 'mg', group: 'vitamin' },
+  pantothenicAcid: { label: 'Pantothenic acid (B5)', unit: 'mg', group: 'vitamin' },
   vitaminB6: { label: 'Vitamin B6', unit: 'mg', group: 'vitamin' },
-  folate: { label: 'Folate', unit: 'µg', group: 'vitamin' },
+  biotin: { label: 'Biotin (B7)', unit: 'µg', group: 'vitamin' },
+  folate: { label: 'Folate (B9)', unit: 'µg', group: 'vitamin' },
   vitaminB12: { label: 'Vitamin B12', unit: 'µg', group: 'vitamin' },
   choline: { label: 'Choline', unit: 'mg', group: 'vitamin' },
 } as const
+
+/**
+ * Nutrients whose amount depends on the chemical form counted. Values in
+ * Prosper are always stored in this form; a value from a source that may use
+ * another form (e.g. retinol-equivalents or IU-converted vitamin A) is not
+ * comparable and is treated as unknown for analysis (`domain/nutritionAnalysis.ts`).
+ */
+export const NUTRIENT_FORMS: Partial<Record<string, string>> = {
+  vitaminA: 'RAE (retinol activity equivalents)',
+  folate: 'DFE (dietary folate equivalents)',
+  vitaminE: 'alpha-tocopherol',
+  niacin: 'preformed niacin (foods); references are niacin equivalents (NE)',
+  vitaminD: 'vitamin D2 + D3',
+  vitaminK: 'phylloquinone (K1)',
+}
 
 export type NutrientKey = keyof typeof NUTRIENTS
 export type NutrientGroup = (typeof NUTRIENTS)[NutrientKey]['group']

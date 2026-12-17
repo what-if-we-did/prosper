@@ -1,0 +1,129 @@
+/**
+ * Nutrition report (1F): CSV text for a date range, built locally from the
+ * same aggregation the screens use. Unknown values are left blank, never 0.
+ */
+import type { JournalEntry } from './journal'
+import { NUTRIENTS } from './nutrients'
+import type { MeasurementSystem } from './measurement'
+import { referenceFor, populationLabel, DRI_DATASET, type ReferenceKey } from './dri/references'
+import { TRACKED, entryValue, type PeriodNutrition, type TrackedKey } from './nutritionAnalysis'
+import type { Profile } from './profile'
+import { ACTIVITY_LABELS } from './profile'
+
+const ML_PER_FL_OZ = 29.5735295625
+
+export const nutrientLabel = (k: TrackedKey) => (k === 'fluids' ? 'Fluids' : NUTRIENTS[k].label)
+
+export function displayUnit(k: TrackedKey, system: MeasurementSystem): string {
+  if (k === 'fluids') return system === 'us' ? 'fl oz' : 'mL'
+  return NUTRIENTS[k].unit
+}
+
+/** Canonical amount → report unit (only fluids change with the measurement system). */
+export function toDisplay(k: TrackedKey, amount: number, system: MeasurementSystem): number {
+  return k === 'fluids' && system === 'us' ? amount / ML_PER_FL_OZ : amount
+}
+
+const num = (v: number | null | undefined) => (v === null || v === undefined ? '' : String(Math.round(v * 100) / 100))
+const pct = (a: number, b: number) => (b === 0 ? '' : `${Math.round((a / b) * 100)}%`)
+
+export function csvCell(v: string | number): string {
+  const s = String(v)
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+}
+const row = (cells: (string | number)[]) => cells.map(csvCell).join(',')
+
+function sourceLabel(e: JournalEntry): string {
+  const s = new Set<string>()
+  for (const p of [...e.provenance, ...(e.reference ? [e.reference.provenance] : [])]) {
+    if (p.source === 'usda-fdc') s.add('USDA FoodData Central')
+    else if (p.source === 'open-food-facts') s.add('Open Food Facts')
+    else if (p.method === 'label-ocr') s.add('Nutrition label (scanned)')
+    else if (p.source === 'user') s.add('Entered by user')
+    else s.add(String(p.source))
+  }
+  return [...s].join('; ')
+}
+
+export interface ReportOptions {
+  system: MeasurementSystem
+  /** Include age, sex, height, weight and activity. Off by default. */
+  includeProfile: boolean
+}
+
+export function reportCsv(period: PeriodNutrition, entries: readonly JournalEntry[], profile: Profile | null, opts: ReportOptions): string {
+  const lines: string[] = []
+  const totalDays = period.days.length
+  lines.push(row(['Prosper nutrition report']))
+  lines.push(row(['Period', period.from, period.to]))
+  lines.push(row(['Days in period', totalDays]))
+  lines.push(row(['Days logged', period.loggedDays]))
+  lines.push(row(['Reference population', populationLabel(profile)]))
+  if (opts.includeProfile && profile) {
+    lines.push(row(['Age (years)', profile.ageYears ?? '']))
+    lines.push(row(['Sex for reference values', profile.sex]))
+    lines.push(row(['Height (cm)', profile.heightCm ?? '']))
+    lines.push(row(['Weight (kg)', profile.weightKg ?? '']))
+    lines.push(row(['Activity', profile.activity ? ACTIVITY_LABELS[profile.activity] : '']))
+  }
+  lines.push(row(['Reference dataset', `US Dietary Reference Intakes (National Academies), Prosper dataset ${DRI_DATASET.version}`]))
+  lines.push(row(['Notes', 'Recorded intake only. Blank = not known (never zero). Averages are over logged days with data; unlogged days are excluded. Reference values are population planning references, not individual requirements or a diagnosis.']))
+  lines.push('')
+  lines.push(row(['Summary']))
+  lines.push(row(['Nutrient', 'Unit', 'Average per logged day', 'Days with data', 'Days with incomplete data', 'Lowest day', 'Highest day', 'Total recorded', 'Label/product share', 'Estimated share', 'Entries with data', 'Entries without data', 'Entries in another form', 'Reference type', 'Reference value', 'Upper limit (food-comparable)']))
+  for (const k of TRACKED) {
+    const s = period.stats[k]
+    const r = referenceFor(k as ReferenceKey, profile)
+    const ref = r.status === 'available' ? r.reference : null
+    const conv = (v: number | null) => (v === null ? null : toDisplay(k, v, opts.system))
+    const known = s.reported + s.estimated
+    lines.push(
+      row([
+        nutrientLabel(k),
+        displayUnit(k, opts.system),
+        num(conv(s.average)),
+        s.daysWithData,
+        s.partialDays,
+        num(conv(s.min)),
+        num(conv(s.max)),
+        num(conv(s.total)),
+        pct(s.reported, known),
+        pct(s.estimated, known),
+        s.withData,
+        s.missing,
+        s.otherForm,
+        ref ? ref.type : r.status === 'suppressed' ? 'Not shown (profile incomplete)' : 'None',
+        ref ? num(toDisplay(k, ref.value, opts.system)) : '',
+        ref?.ul?.comparable ? num(toDisplay(k, ref.ul.value, opts.system)) : '',
+      ]),
+    )
+  }
+  lines.push('')
+  lines.push(row(['Daily totals (recorded)']))
+  lines.push(row(['Date', 'Entries', ...TRACKED.map((k) => `${nutrientLabel(k)} (${displayUnit(k, opts.system)})`), 'Nutrients with incomplete data']))
+  for (const d of period.days) {
+    if (d.entryCount === 0) {
+      lines.push(row([d.date, 0, ...TRACKED.map(() => ''), 'not logged']))
+      continue
+    }
+    const partial = TRACKED.filter((k) => d.tallies[k].amount !== null && d.tallies[k].withData < d.tallies[k].relevant).map(nutrientLabel)
+    lines.push(row([d.date, d.entryCount, ...TRACKED.map((k) => num(d.tallies[k].amount === null ? null : toDisplay(k, d.tallies[k].amount!, opts.system))), partial.join('; ')]))
+  }
+  lines.push('')
+  lines.push(row(['Food and beverage entries']))
+  lines.push(row(['Date', 'Time', 'Food or drink', 'Kind', 'Serving', 'Source', 'Values', ...TRACKED.map((k) => `${nutrientLabel(k)} (${displayUnit(k, opts.system)})`)]))
+  const own = entries.filter((e) => e.localDate >= period.from && e.localDate <= period.to).sort((a, b) => a.consumedAt.localeCompare(b.consumedAt))
+  for (const e of own) {
+    const t = new Date(e.consumedAt)
+    const time = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`
+    const certs = new Set<string>()
+    const vals = TRACKED.map((k) => {
+      const v = entryValue(e, k)
+      if (v.status !== 'known') return ''
+      certs.add(v.certainty === 'reported' ? 'label/product' : 'estimated')
+      return num(toDisplay(k, v.amount, opts.system))
+    })
+    lines.push(row([e.localDate, time, e.food.name, e.kind, e.serving.description ?? `${e.serving.quantity} ${e.serving.unit}`, sourceLabel(e), [...certs].join(' + '), ...vals]))
+  }
+  return lines.join('\r\n') + '\r\n'
+}

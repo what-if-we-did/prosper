@@ -56,6 +56,9 @@ const FIELDS: Partial<Record<NutrientKey, [string, number]>> = {
   folate: ['vitamin-b9', 1e6],
   vitaminB12: ['vitamin-b12', 1e6],
   choline: ['choline', 1000],
+  pantothenicAcid: ['pantothenic-acid', 1000],
+  biotin: ['biotin', 1e6],
+  manganese: ['manganese', 1000],
 }
 
 const KJ_PER_KCAL = 4.184

@@ -45,6 +45,23 @@ Prioritised.
 - [x] Search aliases (half & half, heavy cream, scallions, garbanzo, hamburger meat…), exact-name and everyday-food ranking.
 - [x] USDA records for 10 of the 17 unmapped recognition labels.
 
+## Done in 1F
+
+- [x] DRI reference dataset + engine (ages 9+, sex-specific, RDA/AI/UL/CDRR/AMDR, per-kg protein), independent fixtures.
+- [x] Pantothenic acid, biotin, manganese (catalogue, USDA, label, OFF); folic acid no longer read as folate.
+- [x] Form-aware, completeness-aware aggregation; Nutrition tab (Day/Week/Month), nutrient detail, report (print/PDF, CSV).
+
+## Nutrition follow-ups
+
+- [ ] Owner/reviewer spot-check of fixture profiles against the USDA DRI calculator; record results in NUTRITION_SCIENCE.md.
+- [ ] Professional review by a registered dietitian before describing outputs to others as reviewed.
+- [ ] Pregnancy/lactation and ages 4–8 references (needs a profile field and separate DRI rows) — only if requested.
+- [ ] Optional vegetarian iron note driven by dietary preference (text only; no ×1.8 value without review).
+- [ ] Extend nutrients-of-interest choices to all tracked nutrients and fluids.
+- [ ] Week start preference (Sunday/Monday); chart axis month labels.
+- [ ] Iodine and biotin coverage: no USDA source; consider label-only.
+- [ ] Mark supplements explicitly so supplement-only ULs could be compared correctly (1H prerequisite).
+
 ## Food library follow-ups
 
 - [ ] Remaining unmapped labels (beet-salad, croque-madame, macarons, risotto, seaweed-salad, shrimp-and-grits, takoyaki) if USDA adds records.
