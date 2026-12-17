@@ -1,0 +1,191 @@
+{
+ "note": "1G independent fixtures: verbatim excerpts copied programmatically from the inspected publications on 2026-12-17 (text extracted from the official PDF or the NCBI full-text/abstract record; PDF table bullet glyphs shown as •). Tests parse the numbers out of these excerpts and compare them with guidance.json; expected values are never written from memory or from Prosper output.",
+ "retrievedOn": "2026-12-17",
+ "fixtures": {
+  "scope": {
+   "source": "acsm-and-dc-2016",
+   "location": "Abstract (p. 1 of position paper)",
+   "excerpt": "This paper outlines the current energy, nutrient, and fluid recommendations for active adults and competitive athletes."
+  },
+  "pre-cho": {
+   "source": "acsm-and-dc-2016",
+   "location": "Table 1, Acute fuelling strategies, Pre-event fuelling (p. 15)",
+   "excerpt": "Pre-event fuelling • Before exercise > 60 min 1-4 g/kg consumed 1-4 h before exercise"
+  },
+  "pre-gi": {
+   "source": "acsm-and-dc-2016",
+   "location": "Table 1, comments on Pre-event fuelling (p. 15)",
+   "excerpt": "Choices high in fat/protein/fibre may need to be avoided to reduce risk of gastrointestinal issues during the event."
+  },
+  "during-brief": {
+   "source": "acsm-and-dc-2016",
+   "location": "Table 1, During brief exercise (p. 15)",
+   "excerpt": "During brief exercise During sustained high intensity exercise • < 45 min Not needed"
+  },
+  "during-sustained": {
+   "source": "acsm-and-dc-2016",
+   "location": "Table 1, During sustained high intensity exercise (p. 15)",
+   "excerpt": "45-75 min Small amounts including mouth rinse"
+  },
+  "during-endurance": {
+   "source": "acsm-and-dc-2016",
+   "location": "Table 1, During endurance exercise including stop and start sports (p. 15)",
+   "excerpt": "During endurance exercise including “stop and start” sports • 1-2.5 h 30-60 g/h"
+  },
+  "during-ultra": {
+   "source": "acsm-and-dc-2016",
+   "location": "Table 1, During ultra-endurance exercise (p. 15)",
+   "excerpt": "During ultraendurance exercise • > 2.5-3 h Up to 90 g/h"
+  },
+  "speedy-refuel": {
+   "source": "acsm-and-dc-2016",
+   "location": "Table 1, Speedy refuelling (p. 14)",
+   "excerpt": "Speedy refuelling • < 8 h recovery between 2 1-1.2 g/kg/h for first 4 h, then resume daily fuel needs fuel-demanding sessions"
+  },
+  "protein-daily": {
+   "source": "acsm-and-dc-2016",
+   "location": "Protein Needs (p. 16)",
+   "excerpt": "Current data suggest that dietary protein intake necessary to support metabolic adaptation, repair, remodeling, and for protein turnover generally ranges from 1.2 to 2.0 g/kg/d."
+  },
+  "protein-post": {
+   "source": "acsm-and-dc-2016",
+   "location": "Protein Timing as a Trigger for Metabolic Adaptation (p. 16)",
+   "excerpt": "early recovery phase (0 to 2 hours after exercise).40,53 This translates to a recommended protein intake of 0.25-0.3g/kg BW or 15 to 25 g protein across the typical range of athlete body sizes"
+  },
+  "protein-spread": {
+   "source": "acsm-and-dc-2016",
+   "location": "Protein Timing (p. 16)",
+   "excerpt": "these targets as 0.3 g/kg BW after key exercise sessions and every 3 to 5 hours over multiple meals."
+  },
+  "fluid-pre": {
+   "source": "acsm-and-dc-2016",
+   "location": "Fluid, Before Exercise (p. 23)",
+   "excerpt": "Athletes may achieve euhydration prior to exercise by consuming a fluid volume equivalent to 5-10 ml/kg BW in the 2 to 4 hours before exercise to achieve urine that is pale yellow in color"
+  },
+  "fluid-during": {
+   "source": "acsm-and-dc-2016",
+   "location": "Fluid, During Exercise (p. 23)",
+   "excerpt": "The fluid plan that suits most athletes and athletic events will typically achieve an intake of 0.4 to 0.8 L/h,104 although this needs to be customized to the athlete’s tolerance and experience, their opportunities for drinking fluids"
+  },
+  "sodium-during": {
+   "source": "acsm-and-dc-2016",
+   "location": "Fluid, During Exercise (p. 24)",
+   "excerpt": "Sodium should be ingested during exercise when large sweat sodium losses occur. Scenarios include athletes with high sweat rates (> 1.2 L/h), salty sweat, or prolonged exercise exceeding 2 hours in duration."
+  },
+  "sodium-after": {
+   "source": "acsm-and-dc-2016",
+   "location": "Fluid, After Exercise (p. 24)",
+   "excerpt": "athletes should not be advised to restrict sodium in their post-exercise nutrition particularly when large sodium losses have been incurred."
+  },
+  "supplements-young": {
+   "source": "acsm-and-dc-2016",
+   "location": "Supplements and Ergogenic Aids (p. 28)",
+   "excerpt": "It is rarely effective outside these conditions and not justified in the case of young athletes who can make significant performance gains via maturation in age, sports experience, and the development of a sports nutrition plan."
+  },
+  "nata-individual": {
+   "source": "nata-2017-fluid",
+   "location": "Recommendation 1 (SOR A)",
+   "excerpt": "Therefore, individualized fluid-maintenance recommendations need to be considered for physically active people."
+  },
+  "nata-no-gain": {
+   "source": "nata-2017-fluid",
+   "location": "Recommendation 6 (SOR A)",
+   "excerpt": "Individuals should not gain body mass (or body weight) during exercise (from pre-exercise to postexercise) unless they begin activity with an unavoidable fluid deficit."
+  },
+  "nata-overdrink": {
+   "source": "nata-2017-fluid",
+   "location": "Recommendation 5 (SOR A)",
+   "excerpt": "Physically active individuals should not consume fluid that exceeds their exercise-related body mass losses"
+  },
+  "nata-heat": {
+   "source": "nata-2017-fluid",
+   "location": "Recommendation 13 (SOR A)",
+   "excerpt": "Heat acclimatization affects the fluid and electrolyte requirements of physically active people."
+  },
+  "nata-access": {
+   "source": "nata-2017-fluid",
+   "location": "Recommendation 14 (SOR B)",
+   "excerpt": "Water or other palatable fluids should be easily accessible before, during, and after activity."
+  },
+  "nata-refuel": {
+   "source": "nata-2017-fluid",
+   "location": "Recommendation 15 (SOR B)",
+   "excerpt": "Physically active individuals should refuel (ie, eat and drink) within 2 hours of physical activity to replace fluid, electrolytes, carbohydrates, and protein."
+  },
+  "nata-sodium": {
+   "source": "nata-2017-fluid",
+   "location": "Recommendation 18 (SOR B)",
+   "excerpt": "Sodium supplementation before and during exercise should be individualized based on specific losses and needs and should be practiced."
+  },
+  "nata-children": {
+   "source": "nata-2017-fluid",
+   "location": "Recommendation 30 (SOR B)",
+   "excerpt": "Whole-body sweat losses in children are less than in adults, and children require different rehydration plans than adults.24,55,156−158 Hydration education is important for youth and adolescent athletes."
+  },
+  "desbrow-ages": {
+   "source": "desbrow-2021",
+   "location": "Abstract",
+   "excerpt": "Adolescence (ages 13–18 years) is a period of significant growth"
+  },
+  "desbrow-short": {
+   "source": "desbrow-2021",
+   "location": "Carbohydrate section",
+   "excerpt": "During short bouts of exercise (i.e. < 1 h in duration), a CHO mouth rinse or small amounts of CHO may benefit performance, particularly if the athlete has not eaten prior to the exercise."
+  },
+  "desbrow-long": {
+   "source": "desbrow-2021",
+   "location": "Carbohydrate section",
+   "excerpt": "these recommendations should only be employed in relevant situations, which are less likely for adolescent athletes given the shorter duration of many events."
+  },
+  "desbrow-fluid": {
+   "source": "desbrow-2021",
+   "location": "Fluid Needs of Developing Athletes",
+   "excerpt": "Consequently, fluid intake guidelines for young athletes are similar to those recommended for adults."
+  },
+  "desbrow-heat": {
+   "source": "desbrow-2021",
+   "location": "Fluid Needs of Developing Athletes",
+   "excerpt": "developing athletes may not recognise the signs or symptoms of heat stress, forget to drink unless reminded and continue to exercise to keep up with their peers."
+  },
+  "desbrow-conclusion": {
+   "source": "desbrow-2021",
+   "location": "Conclusion",
+   "excerpt": "the developing athlete should be encouraged to moderate eating patterns to reflect daily exercise demands and provide a regular spread of high-quality CHO and protein sources over the day, especially in the period immediately after training."
+  },
+  "desbrow-longterm": {
+   "source": "desbrow-2021",
+   "location": "Key Points",
+   "excerpt": "Advice to developing athletes regarding nutrition should prioritise long-term and sustainable health."
+  },
+  "sda-spread": {
+   "source": "sda-2014-adolescent",
+   "location": "Abstract (position)",
+   "excerpt": "the adolescent athlete should be encouraged to moderate eating patterns to reflect daily exercise demands and provide a regular spread of high quality carbohydrate and protein sources over the day, especially in the period immediately after training."
+  },
+  "sda-nutrients": {
+   "source": "sda-2014-adolescent",
+   "location": "Abstract (position)",
+   "excerpt": "SDA recommends that consideration also be given to the dietary calcium, Vitamin D and iron intake of adolescent athletes due to the elevated risk of deficiency of these nutrients."
+  },
+  "sda-fluids": {
+   "source": "sda-2014-adolescent",
+   "location": "Abstract (position)",
+   "excerpt": "To maintain optimal hydration, adolescent athletes should have access to fluids that are clean, cool and supplied in sufficient quantities before, during and after participation in sport."
+  },
+  "sda-core-foods": {
+   "source": "sda-2014-adolescent",
+   "location": "Abstract (position)",
+   "excerpt": "nutrient needs should be met by core foods rather than supplements"
+  },
+  "ioc-lea": {
+   "source": "ioc-reds-2023",
+   "location": "Abstract",
+   "excerpt": "identifying a syndrome of deleterious health and performance outcomes experienced by female and male athletes exposed to low energy availability (LEA; inadequate energy intake in relation to exercise energy expenditure)"
+  },
+  "aap-energy-drinks": {
+   "source": "aap-2011-sports-drinks",
+   "location": "Abstract",
+   "excerpt": "caffeine and other stimulant substances contained in energy drinks have no place in the diet of children and adolescents."
+  }
+ }
+}

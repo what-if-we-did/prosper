@@ -9,6 +9,7 @@ import { DailyChart, MacroShare, Meter, PeriodNav, ReferenceContext, ReferenceTe
 import { chartPoints, fmt, focusKeys, noReferenceReason, percentText, useEntries, usePeriod, usePeriodParams } from './period'
 import type { JournalEntry } from '../../domain/journal'
 import { useState } from 'react'
+import { athleticEnabled } from '../../domain/athletic/guidance'
 
 export function NutritionPage() {
   const settings = useSettings()
@@ -31,6 +32,13 @@ export function NutritionPage() {
         <h1 className="page__title">Nutrition</h1>
         <p className="page__subtitle">What you've recorded, next to reference values.</p>
       </header>
+      {athleticEnabled(profile) && (
+        <p className="row">
+          <Link className="btn btn--secondary" to="/nutrition/fueling">
+            Fueling: activity, timeline and competition mode
+          </Link>
+        </p>
+      )}
       <PeriodNav p={pp} />
       {!period || !entries ? null : (
         <>

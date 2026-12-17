@@ -33,6 +33,14 @@ FDA Daily Values are **not** used as personal references and are never substitut
 
 For 1G/1H, adolescent and athletic guidance must come from AAP, ACSM, the Academy of Nutrition and Dietetics (and Dietitians of Canada / ACSM joint position on nutrition and athletic performance) and peer-reviewed consensus statements (e.g. IOC consensus on REDs), with publication date, population and superseded status recorded the same way.
 
+### Athletic guidance (1G)
+
+Sports-nutrition guidance is kept apart from the DRIs, in `domain/athletic/guidance.json`, and never changes a reference value.
+
+- **Sources:** ACSM/AND/DC 2016 (full text), NATA 2017 (full text), Desbrow 2021 (full text), and SDA 2014, IOC REDs 2023 and AAP 2011 (abstracts).
+- **Who gets numbers:** quantitative ranges are applied only to adults (19+). Adolescents (13–18) get food-based guidance; children and people of unknown age get only all-ages guidance.
+- **Details:** rules, populations, verbatim evidence, validation and blockers are in [ATHLETIC_SCIENCE.md](ATHLETIC_SCIENCE.md).
+
 ## Scientific acceptance gate (permanent, from 1F.1)
 
 No nutritional value, reference or interpretation ships in 1G, 1H or later until it meets all eight conditions:
@@ -98,7 +106,7 @@ Energy, total fat, saturated fat, trans fat, total sugars, added sugars and chol
 - No age → every reference suppressed ("add your age"); ages 5–8 → unsupported life stage, suppressed. Intake is still shown.
 - Sex unspecified → a reference is shown only if the published female and male values are identical for that band; otherwise suppressed ("needs sex").
 - Protein: with a weight in the profile, RDA = per-kg RDA × weight, rounded to the gram (same method as the USDA calculator; sex not needed). Otherwise the tabulated value (reference body weights).
-- Height and activity never change a value. Athlete mode only adds a note that needs are higher and that sport guidance isn't part of Prosper yet.
+- Height and activity never change a value. Athlete mode, or exercise context, only adds a note pointing to Fueling (1G), which holds separate sports guidance.
 - ULs are flagged only when `comparable` (UL applies to total intake) and recorded intake for that day exceeds it, worded as "ULs describe usual intake over time; a single day is not a medical finding".
 
 ## Food data and chemical forms
@@ -147,7 +155,7 @@ Energy, total fat, saturated fat, trans fat, total sugars, added sugars and chol
 ## Known scientific limitations
 
 - DRIs are population planning references for healthy people; individual needs vary. Short-term intake below an RDA/AI is not inadequacy; a single day above a UL is not toxicity.
-- Not supported: pregnancy, lactation, ages under 9, medical conditions, vegetarian iron adjustment (×1.8), smoker vitamin C (+35 mg), sport-specific needs, sweat losses, sun-derived vitamin D, supplements (not logged as such).
+- Not supported: pregnancy, lactation, ages under 9, medical conditions, vegetarian iron adjustment (×1.8), smoker vitamin C (+35 mg), sport-specific needs beyond the 1G rules in ATHLETIC_SCIENCE.md, sweat losses, sun-derived vitamin D, supplements (not logged as such).
 - Food data gaps: biotin and iodine are rarely known; manganese and pantothenic acid only from SR Legacy records; vitamin D and added sugars missing for many SR records; table salt usually unrecorded. Coverage indicators show this.
 - Logged portions and generic records are estimates; recorded totals describe the record, not absorption.
 
