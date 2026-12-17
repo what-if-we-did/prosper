@@ -1,3 +1,4 @@
+import type { MeasurementSystem } from '../domain/measurement'
 import { getDatabase } from './db'
 
 export type Appearance = 'system' | 'light' | 'dark'
@@ -8,8 +9,10 @@ export interface AppSettings {
   productLookup: 'ask' | 'allowed' | 'off'
   /** ISO time of the last successful backup export. */
   lastBackupAt: string | null
-  /** Quick-add hydration amount in millilitres. */
-  quickWaterMl: number
+  /** Display and input units. Stored values are always metric. */
+  measurement: MeasurementSystem
+  /** Quick-add hydration amount in millilitres; null = the default for the measurement system (8 fl oz / 250 mL). */
+  quickWaterMl: number | null
   /** Whether to show the optional training-context field when logging. */
   showActivityContext: boolean
 }
@@ -18,7 +21,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   appearance: 'system',
   productLookup: 'ask',
   lastBackupAt: null,
-  quickWaterMl: 250,
+  measurement: 'us',
+  quickWaterMl: null,
   showActivityContext: true,
 }
 

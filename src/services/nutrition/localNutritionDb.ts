@@ -3,6 +3,8 @@ import { loadSettings } from '../../data/settingsRepository'
 import type { FoodReference } from '../../domain/foodReference'
 import type { NutrientKey, NutrientProfile } from '../../domain/nutrients'
 import type { Provenance } from '../../domain/provenance'
+import type { JournalEntry } from '../../domain/journal'
+import { matchScore, normalise } from '../../domain/search'
 import { estimated } from '../../domain/values'
 import type { Availability } from '../types'
 import type { BarcodeLookup, FoodRecord, FoodSearchResult, NutritionDatabaseService } from './NutritionDatabaseService'
@@ -42,20 +44,53 @@ function toRecord(p: StoredProduct): FoodRecord {
   }
 }
 
-interface GenericFile {
-  source: string
-  foods: Record<string, { name: string; fdcId: number | null; description: string; recipe: boolean; per100g: Record<string, number>; portions: { label: string; grams: number }[] }>
+export interface GenericFood {
+  name: string
+  aliases?: string[]
+  category?: string
+  fdcId: number | null
+  /** USDA dataset the record comes from, e.g. "SR Legacy", "FNDDS 2021–2023". */
+  dataset?: string
+  description: string
+  recipe: boolean
+  /** Food-101 class this record serves for recognition. */
+  f101?: string
+  /** `ml`: values are per 100 mL (drinks). Default per 100 g. */
+  per?: 'g' | 'ml'
+  per100g: Record<string, number>
+  /** Drinks: mL of water per 100 mL (for hydration). */
+  waterPer100?: number
+  portions: { label: string; grams: number }[]
 }
-let generic: Promise<GenericFile> | null = null
-const loadGeneric = () => (generic ??= import('../../data/genericFoods.json').then((m) => m.default as unknown as GenericFile))
+export interface GenericFile {
+  source: string
+  foods: Record<string, GenericFood>
+}
+let generic: Promise<{ file: GenericFile; byF101: Map<string, string> }> | null = null
+const loadGenericIndex = () =>
+  (generic ??= import('../../data/genericFoods.json').then((m) => {
+    const file = m.default as unknown as GenericFile
+    const byF101 = new Map<string, string>()
+    for (const [id, g] of Object.entries(file.foods)) if (g.f101) byF101.set(g.f101, id)
+    return { file, byF101 }
+  }))
+const loadGeneric = async () => (await loadGenericIndex()).file
 
-function genericRecord(labelId: string, g: GenericFile['foods'][string], source: string): FoodRecord {
+/** Generic record by food id, Food-101 class or (1B/1C) Food-101 label. */
+export async function findGeneric(id: string): Promise<[string, GenericFood] | null> {
+  const { file, byF101 } = await loadGenericIndex()
+  const key = file.foods[id] ? id : byF101.get(id) ?? byF101.get(id.replace(/-/g, '_'))
+  return key ? [key, file.foods[key]] : null
+}
+
+function genericRecord(labelId: string, g: GenericFood, source: string): FoodRecord {
+  const dataset = g.dataset ?? 'FNDDS 2021–2023'
   const provenance: Provenance = {
     id: 'usda',
     method: g.recipe ? 'recipe' : 'database',
     source: 'usda-fdc',
-    reference: g.fdcId ? `FNDDS ${g.fdcId}` : undefined,
-    sourceVersion: 'FNDDS 2021–2023',
+    reference: g.fdcId ? `${dataset.startsWith('FNDDS') ? 'FNDDS' : 'FDC'} ${g.fdcId}` : undefined,
+    sourceVersion: dataset,
     license: 'Public domain',
     attribution: source,
     retrievedAt: new Date().toISOString(),
@@ -67,13 +102,14 @@ function genericRecord(labelId: string, g: GenericFile['foods'][string], source:
   const reference: FoodReference = {
     source: 'usda-fdc',
     id: labelId,
-    basis: 'per-100g',
+    basis: g.per === 'ml' ? 'per-100ml' : 'per-100g',
     nutrients,
     specificity: 'generic',
     servings: g.portions.map((p) => ({ label: p.label, grams: p.grams, kind: 'typical' as const })),
     provenance,
+    ...(g.waterPer100 !== undefined ? { waterPer100: g.waterPer100 } : {}),
   }
-  return { source: 'usda-fdc', id: labelId, name: g.name, description: g.description, reference }
+  return { source: 'usda-fdc', id: labelId, name: g.name, description: g.description, category: g.category, reference }
 }
 
 export const localNutritionDb: NutritionDatabaseService = {
@@ -121,8 +157,8 @@ export const localNutritionDb: NutritionDatabaseService = {
 
   async genericForLabel(labelId) {
     const file = await loadGeneric()
-    const g = file.foods[labelId]
-    return g ? genericRecord(labelId, g, file.source) : null
+    const hit = await findGeneric(labelId)
+    return hit ? genericRecord(hit[0], hit[1], file.source) : null
   },
 
   async getFood(source, id) {
@@ -132,20 +168,49 @@ export const localNutritionDb: NutritionDatabaseService = {
   },
 
   async search(query, options = {}) {
-    const q = query.trim().toLowerCase()
-    if (!q) return []
+    if (!normalise(query).length) return []
     const out: FoodSearchResult[] = []
+    // Previously logged foods first among equals: they are what people eat again.
+    const seen = new Set<string>()
+    for (const e of await getDatabase().journalEntries.orderBy('consumedAt').reverse().limit(500).toArray()) {
+      const key = e.food.gtin ?? e.food.name.trim().toLowerCase()
+      if (seen.has(key) || (e.food.name === 'Water' && e.food.identification.method === 'manual')) continue
+      seen.add(key)
+      const score = matchScore(query, e.food.name, e.food.brand ? [e.food.brand] : [])
+      if (score > 0) out.push({ food: historyRecord(e), score: score + 0.15, origin: 'history', entry: e })
+    }
     for (const p of await getDatabase().products.toArray()) {
-      const hay = `${p.name} ${p.brand ?? ''}`.toLowerCase()
-      if (hay.includes(q)) out.push({ food: toRecord(p), score: hay.startsWith(q) ? 2 : 1 })
+      if (seen.has(p.gtin)) continue
+      const score = matchScore(query, p.name, p.brand ? [p.brand, `${p.brand} ${p.name}`] : [])
+      if (score > 0) out.push({ food: toRecord(p), score: score + 0.05, origin: 'product' })
     }
     const file = await loadGeneric()
-    for (const [label, g] of Object.entries(file.foods)) {
-      const hay = g.name.toLowerCase()
-      if (hay.includes(q)) out.push({ food: genericRecord(label, g, file.source), score: hay.startsWith(q) ? 1.5 : 0.5 })
+    for (const [id, g] of Object.entries(file.foods)) {
+      const score = matchScore(query, g.name, g.aliases)
+      if (score > 0) out.push({ food: genericRecord(id, g, file.source), score, origin: 'generic' })
     }
-    return out.sort((a, b) => b.score - a.score).slice(0, options.limit ?? 10)
+    return out.sort((a, b) => b.score - a.score).slice(0, options.limit ?? 12)
   },
+}
+
+/** A previous journal entry as a search result (re-logged through its own reference or totals). */
+function historyRecord(e: JournalEntry): FoodRecord {
+  return {
+    source: 'journal',
+    id: e.id,
+    name: e.food.name,
+    brand: e.food.brand,
+    gtin: e.food.gtin,
+    reference: e.reference ?? {
+      source: 'journal',
+      id: e.id,
+      basis: 'per-serving',
+      nutrients: {},
+      specificity: 'specific',
+      servings: [],
+      provenance: e.provenance[0],
+    },
+  }
 }
 
 async function saveProductRecord(record: FoodRecord, origin: StoredProduct['origin']): Promise<void> {

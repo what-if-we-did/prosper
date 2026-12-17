@@ -1,8 +1,10 @@
+import type { MeasurementSystem } from '../domain/measurement'
+import { formatVolume } from '../domain/measurement'
 import type { DaySummary } from '../domain/summary'
 import { TotalText } from './ValueText'
 
 /** Descriptive totals only — no targets, no scores, no "remaining". */
-export function DaySummaryCard({ summary }: { summary: DaySummary }) {
+export function DaySummaryCard({ summary, system }: { summary: DaySummary; system: MeasurementSystem }) {
   const n = summary.nutrients
   const partial = [n.energy, n.protein, n.carbohydrate, n.fat].some((t) => !t.complete && t.knownAmount !== null)
   return (
@@ -15,7 +17,7 @@ export function DaySummaryCard({ summary }: { summary: DaySummary }) {
         <Stat label="Protein"><TotalText total={n.protein} unit="g" /></Stat>
         <Stat label="Carbohydrate"><TotalText total={n.carbohydrate} unit="g" /></Stat>
         <Stat label="Fat"><TotalText total={n.fat} unit="g" /></Stat>
-        <Stat label="Fluids" hydration><TotalText total={summary.fluidMl} unit="ml" /></Stat>
+        <Stat label="Fluids" hydration><TotalText total={summary.fluidMl} unit="mL" convert={(ml) => formatVolume(ml, system)} /></Stat>
       </div>
       {partial && <p className="note">“≥” means some items don't have this value yet, so the true total is higher.</p>}
     </section>

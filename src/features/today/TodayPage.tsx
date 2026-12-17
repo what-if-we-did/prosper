@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { addEntry, deleteEntry, listEntriesForDate } from '../../data/journalRepository'
 import { useSettings } from '../../data/useSettings'
 import { buildWaterEntry } from '../../domain/manualEntry'
+import { defaultWaterMl, formatVolume } from '../../domain/measurement'
 import { summarize } from '../../domain/summary'
 import { formatDay, toLocalDate } from '../../lib/dates'
 import { DaySummaryCard } from '../../ui/DaySummaryCard'
@@ -33,6 +34,7 @@ export function TodayPage() {
   const [form, setForm] = useState<{ key: number; mode: 'new' | 'edit'; entry?: JournalEntry } | null>(null)
   const open = (mode: 'new' | 'edit', entry?: JournalEntry) => setForm({ key: Date.now(), mode, entry })
   const close = () => setForm(null)
+  const waterMl = settings.quickWaterMl ?? defaultWaterMl(settings.measurement)
 
   return (
     <div className="page">
@@ -41,7 +43,7 @@ export function TodayPage() {
         <p className="page__subtitle">{formatDay(today)}</p>
       </header>
 
-      <DaySummaryCard summary={summarize(entries ?? [])} />
+      <DaySummaryCard summary={summarize(entries ?? [])} system={settings.measurement} />
 
       <div className="row">
         <button type="button" className="btn" onClick={() => (form ? close() : open('new'))} aria-expanded={Boolean(form)}>
@@ -50,9 +52,9 @@ export function TodayPage() {
         <button
           type="button"
           className="btn btn--gold"
-          onClick={() => addEntry(buildWaterEntry(settings.quickWaterMl))}
+          onClick={() => addEntry(buildWaterEntry(waterMl))}
         >
-          + {settings.quickWaterMl} ml water
+          + {formatVolume(waterMl, settings.measurement).text} water
         </button>
       </div>
 
@@ -69,7 +71,7 @@ export function TodayPage() {
                 ? form.mode === 'edit'
                   ? draftFromEntry(form.entry)
                   : relogDraft(form.entry)
-                : draftFromReference('', undefined)
+                : draftFromReference('', undefined, { system: settings.measurement })
             }
             showActivity={settings.showActivityContext}
             onSaved={close}
@@ -83,7 +85,7 @@ export function TodayPage() {
         {entries === undefined ? null : entries.length === 0 ? (
           <p className="empty">Nothing logged yet today. Every entry helps you understand what fuels you.</p>
         ) : (
-          <EntryList entries={entries} onDelete={deleteEntry} onSelect={(e) => open('edit', e)} />
+          <EntryList entries={entries} onDelete={deleteEntry} onSelect={(e) => open('edit', e)} system={settings.measurement} />
         )}
       </section>
     </div>

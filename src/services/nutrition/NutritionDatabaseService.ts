@@ -1,4 +1,5 @@
 import type { FoodReference } from '../../domain/foodReference'
+import type { JournalEntry } from '../../domain/journal'
 import type { CapabilityService } from '../types'
 
 /** A reference food: identity plus per-100 g nutrition with provenance. */
@@ -13,12 +14,18 @@ export interface FoodRecord {
   packageQuantity?: string
   /** Human-readable description of the matched database record. */
   description?: string
+  /** Generic foods: food group, for display. */
+  category?: string
   reference: FoodReference
 }
 
 export interface FoodSearchResult {
   food: FoodRecord
   score: number
+  /** `generic`: bundled USDA food; `product`: saved on this device; `history`: something logged before. */
+  origin: 'generic' | 'product' | 'history'
+  /** For `history`: the most recent entry, so it can be re-logged exactly. */
+  entry?: JournalEntry
 }
 
 export type BarcodeLookup =

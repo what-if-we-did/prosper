@@ -1,11 +1,14 @@
 import type { CapabilityService, ImageInput } from '../types'
+import type { ModelKey } from './models'
 
 export interface RecognitionCandidate {
   /** Stable label id in the model's vocabulary. */
   labelId: string
   displayName: string
-  /** Calibrated 0–1 probability. */
+  /** 0–1 probability (not calibrated against real-world accuracy). */
   confidence: number
+  /** Food-101 class name, when the label is one of the 101 dishes. */
+  f101?: string
   /** Link into the nutrition database, when the label maps to a food. */
   foodRef?: { source: string; id: string }
 }
@@ -35,7 +38,16 @@ export type RecognitionStatus =
   | { state: 'idle' }
   | { state: 'downloading'; fraction: number }
   | { state: 'preparing' }
-  | { state: 'ready'; backend: 'webgpu' | 'wasm' }
+  | { state: 'ready'; backend: 'webgpu' | 'wasm'; models?: string[] }
+  | { state: 'error'; message: string }
+
+/** Whether a model is on this device (Settings → Recognition). */
+export type ModelInstallState =
+  | { state: 'unknown' }
+  | { state: 'absent' }
+  | { state: 'downloading'; fraction: number }
+  /** `loadError`: stored, but this device could not load it (recognition falls back to the other model). */
+  | { state: 'installed'; bytes: number; loadError?: string }
   | { state: 'error'; message: string }
 
 export interface FoodRecognitionService extends CapabilityService {
@@ -48,4 +60,8 @@ export interface FoodRecognitionService extends CapabilityService {
   /** Observe loading state; returns an unsubscribe function. */
   subscribe?(listener: (status: RecognitionStatus) => void): () => void
   recognize(image: ImageInput, options?: { maxCandidates?: number }): Promise<RecognitionResult>
+  /** Model management: observe, download and remove individual models. */
+  subscribeModels?(listener: (s: Record<ModelKey, ModelInstallState>) => void): () => void
+  installModel?(key: ModelKey): Promise<void>
+  removeModel?(key: ModelKey): Promise<void>
 }

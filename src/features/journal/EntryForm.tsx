@@ -6,10 +6,22 @@ import {
   type EntryDraft,
   type PortionChoice,
 } from '../../domain/entryDraft'
-import { ACTIVITY_TIMING_LABELS, SERVING_UNITS, type ActivityTiming, type JournalEntry, type MealOccasion, type NewJournalEntry, type ServingUnit } from '../../domain/journal'
+import { ACTIVITY_TIMING_LABELS, type ActivityTiming, type JournalEntry, type MealOccasion, type NewJournalEntry, type ServingUnit } from '../../domain/journal'
+import {
+  fluidInputToMl,
+  fluidUnitLabel,
+  measureUnits,
+  mlToFluidInput,
+  portionWeight,
+  UNIT_LABEL,
+  unitChoices,
+  type MeasurementSystem,
+} from '../../domain/measurement'
 import { NUTRIENTS, type NutrientKey } from '../../domain/nutrients'
 import { roundAmount } from '../../domain/units'
+import { useSettings } from '../../data/useSettings'
 import { ValueText } from '../../ui/ValueText'
+import { FoodSearch } from './FoodSearch'
 
 const BASE_KEYS: NutrientKey[] = ['energy', 'protein', 'carbohydrate', 'fat']
 const OCCASIONS: MealOccasion[] = ['breakfast', 'lunch', 'dinner', 'snack', 'other']
@@ -61,8 +73,12 @@ export function EntryForm({
   onSaved?: (entry?: NewJournalEntry) => void
   onCancel?: () => void
 }) {
+  const { measurement: system } = useSettings()
   const [d, setD] = useState<EntryDraft>(initial)
   const [qtyText, setQtyText] = useState(String(initial.quantity))
+  // Fluid is typed in fl oz or mL; the draft keeps millilitres.
+  const [fluidText, setFluidText] = useState(() => (initial.fluidMl ? mlToFluidInput(Number(initial.fluidMl), system) : ''))
+  const [searching, setSearching] = useState(mode === 'new' && !prior && !initial.reference && !initial.name)
   const [saving, setSaving] = useState(false)
   const set = (patch: Partial<EntryDraft>) => setD((x) => ({ ...x, ...patch }))
 
@@ -75,7 +91,21 @@ export function EntryForm({
   }, [nutrients, d.manual])
 
   const ref = d.reference
-  const massLabel = ref?.basis === 'per-100ml' ? 'ml' : 'g'
+  const portionChoices = useMemo(() => choicesFor(d, system), [d, system])
+
+  function setFluid(text: string) {
+    setFluidText(text)
+    const n = Number(text.replace(',', '.'))
+    set({ fluidMl: text.trim() && Number.isFinite(n) ? String(fluidInputToMl(n, system)) : '' })
+  }
+
+  /** A search pick replaces the draft with that food (keeping time and meal). */
+  function pick(next: EntryDraft) {
+    setD({ ...next, consumedAt: d.consumedAt, occasion: d.occasion, activityTiming: d.activityTiming })
+    setQtyText(String(next.quantity))
+    setFluidText(next.fluidMl ? mlToFluidInput(Number(next.fluidMl), system) : '')
+    setSearching(false)
+  }
 
   function setQuantity(text: string) {
     setQtyText(text)
@@ -119,7 +149,7 @@ export function EntryForm({
               role="radio"
               aria-checked={d.kind === k}
               className={d.kind === k ? 'btn' : 'btn btn--secondary'}
-              onClick={() => set({ kind: k, ...(d.base ? {} : { portion: { type: 'unit', unit: k === 'drink' ? 'ml' : 'serving' } }) })}
+              onClick={() => set({ kind: k, ...(d.base ? {} : { portion: { type: 'unit', unit: k === 'drink' ? (system === 'us' ? 'fl-oz' : 'ml') : 'serving' } }) })}
             >
               {k === 'food' ? 'Food' : 'Drink'}
             </button>
@@ -128,8 +158,16 @@ export function EntryForm({
       )}
       <label className="field">
         What did you have?
-        <input value={d.name} onChange={(e) => set({ name: e.target.value })} required placeholder="e.g. Greek yoghurt with berries" />
+        <input
+          value={d.name}
+          onChange={(e) => set({ name: e.target.value })}
+          onFocus={() => mode === 'new' && !prior && setSearching(true)}
+          required
+          placeholder="Search or type, e.g. banana"
+          autoComplete="off"
+        />
       </label>
+      {searching && <FoodSearch query={d.name} system={system} onPick={pick} />}
       {d.brand && <p className="note" style={{ margin: 0 }}>{d.brand}</p>}
       <div className="form__grid">
         <label className="field">
@@ -139,22 +177,9 @@ export function EntryForm({
         <label className="field">
           {ref ? 'Portion' : 'Unit'}
           <select value={encodePortion(d.portion)} onChange={(e) => set({ portion: decodePortion(e.target.value) })}>
-            {ref ? (
-              <>
-                {ref.servings.map((s, i) => (
-                  <option key={s.label} value={`o${i}`}>
-                    {s.label}
-                    {ref.basis === 'per-serving' || /\d\s*(g|ml)\b/i.test(s.label) ? '' : ` (${roundAmount(s.grams)} ${massLabel})`}
-                    {s.kind === 'typical' ? ' · typical' : ''}
-                  </option>
-                ))}
-                {ref.basis !== 'per-serving' && <option value="g">{massLabel}</option>}
-              </>
-            ) : (
-              SERVING_UNITS.map((u) => (
-                <option key={u} value={`u:${u}`}>{u}</option>
-              ))
-            )}
+            {portionChoices.map((c) => (
+              <option key={c.value} value={c.value}>{c.label}</option>
+            ))}
           </select>
         </label>
       </div>
@@ -226,8 +251,8 @@ export function EntryForm({
       )}
       {d.kind === 'drink' && (
         <label className="field">
-          Fluid (ml)
-          <input inputMode="decimal" value={d.fluidMl ?? ''} onChange={(e) => set({ fluidMl: e.target.value })} />
+          Fluid ({fluidUnitLabel(system)})
+          <input inputMode="decimal" value={fluidText} onChange={(e) => setFluid(e.target.value)} />
         </label>
       )}
       {showActivity && (
@@ -268,4 +293,29 @@ export function EntryForm({
       </div>
     </form>
   )
+}
+
+/** Portion options for the select: the food's servings plus weights/volumes in the preferred units. */
+function choicesFor(d: EntryDraft, system: MeasurementSystem): Array<{ value: string; label: string }> {
+  const ref = d.reference
+  const out: Array<{ value: string; label: string }> = []
+  const unit = (u: ServingUnit) => out.push({ value: `u:${u}`, label: UNIT_LABEL[u] })
+  if (ref) {
+    ref.servings.forEach((s, i) => {
+      const weight = ref.basis === 'per-serving' || /\d\s*(g|ml)\b/i.test(s.label) ? '' : ` (${portionWeight(s.grams, ref.basis, system)})`
+      out.push({ value: `o${i}`, label: `${s.label}${weight}${s.kind === 'typical' ? ' · typical' : ''}` })
+    })
+    if (ref.basis !== 'per-serving') {
+      if (system === 'metric') out.push({ value: 'g', label: ref.basis === 'per-100ml' ? 'mL' : 'g' })
+      for (const u of measureUnits(system, ref.basis)) if (u !== 'g' && u !== 'ml') unit(u)
+    }
+  } else {
+    for (const u of unitChoices(system, d.kind)) unit(u)
+  }
+  // Keep whatever the entry was recorded with, even if it belongs to the other system.
+  const current = encodePortion(d.portion)
+  if (!out.some((c) => c.value === current)) {
+    out.push({ value: current, label: d.portion.type === 'unit' ? UNIT_LABEL[d.portion.unit] : ref?.basis === 'per-100ml' ? 'mL' : 'g' })
+  }
+  return out
 }

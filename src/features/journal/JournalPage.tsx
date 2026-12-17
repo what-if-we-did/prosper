@@ -8,6 +8,7 @@ import { summarize } from '../../domain/summary'
 import { formatDay, shiftLocalDate, toLocalDate } from '../../lib/dates'
 import { EntryList } from '../../ui/EntryList'
 import { TotalText } from '../../ui/ValueText'
+import { formatVolume } from '../../domain/measurement'
 import { EntryForm } from './EntryForm'
 
 const DAYS = 14
@@ -40,7 +41,7 @@ export function JournalPage() {
           <section key={day} aria-label={formatDay(day)}>
             <h2 className="day-heading">
               {formatDay(day)} · <TotalText total={s.nutrients.energy} unit="kcal" /> ·{' '}
-              <TotalText total={s.fluidMl} unit="ml" />
+              <TotalText total={s.fluidMl} unit="mL" convert={(ml) => formatVolume(ml, settings.measurement)} />
             </h2>
             {editing && list.some((e) => e.id === editing.id) && (
               <section className="card" aria-label="Edit entry">
@@ -55,7 +56,7 @@ export function JournalPage() {
                 />
               </section>
             )}
-            <EntryList entries={list} onDelete={deleteEntry} onSelect={setEditing} />
+            <EntryList entries={list} onDelete={deleteEntry} onSelect={setEditing} system={settings.measurement} />
           </section>
         )
       })}

@@ -5,8 +5,10 @@ import { estimated, unknown, verified, type QuantifiedValue } from './values'
 
 /** How the food was identified before the user confirmed it in the form. */
 export type ConfirmedIdentity =
-  | { method: 'recognition'; labelId: string; confidence: number; modelId: string; modelVersion?: string }
+  | { method: 'recognition'; labelId: string; confidence: number; modelId: string; modelVersion?: string; f101?: string }
   | { method: 'barcode'; gtin: string; format?: string }
+  /** Picked from food search (a generic USDA food, a saved product or a previous entry). */
+  | { method: 'search'; source: string; id: string; gtin?: string }
 
 export interface ManualEntryInput {
   identity?: ConfirmedIdentity
@@ -50,7 +52,9 @@ export function buildManualEntry(input: ManualEntryInput): NewJournalEntry {
   if (id?.method === 'recognition') {
     // The user confirmed (or corrected) a suggestion; the model's confidence is kept for the record.
     food.identification = { method: 'recognition', status: 'confirmed', confidence: id.confidence }
-    food.externalIds = [{ source: 'food-101', id: id.labelId }]
+    // Food-101 dishes keep their Food-101 class (as in 1B/1C); every label also has its Prosper vocabulary id.
+    food.externalIds = id.f101 ? [{ source: 'food-101', id: id.f101 }] : []
+    food.externalIds.push({ source: 'prosper-recognition', id: id.labelId })
     provenance.push({
       id: 'recognition',
       method: 'recognition',
@@ -61,6 +65,9 @@ export function buildManualEntry(input: ManualEntryInput): NewJournalEntry {
       retrievedAt: new Date().toISOString(),
       note: 'Identification only; no nutrient values come from recognition',
     })
+  } else if (id?.method === 'search') {
+    food.identification = { method: 'search', status: 'confirmed' }
+    if (id.gtin) food.gtin = id.gtin
   } else if (id?.method === 'barcode') {
     food.gtin = id.gtin
     food.identification = { method: 'barcode', status: 'confirmed' }

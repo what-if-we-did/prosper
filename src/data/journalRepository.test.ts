@@ -69,6 +69,6 @@ describe('journal persistence', () => {
     await saveSetting('quickWaterMl', 500)
     expect((await loadSettings()).quickWaterMl).toBe(500)
     await deleteAllData()
-    expect((await loadSettings()).quickWaterMl).toBe(250)
+    expect((await loadSettings()).quickWaterMl).toBe(null)
   })
 })

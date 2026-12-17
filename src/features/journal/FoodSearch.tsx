@@ -1,0 +1,86 @@
+import { useEffect, useState } from 'react'
+import { draftFromEntry, draftFromReference, type EntryDraft } from '../../domain/entryDraft'
+import { scaleReference } from '../../domain/foodReference'
+import { portionWeight, type MeasurementSystem } from '../../domain/measurement'
+import { getServices, type FoodSearchResult } from '../../services'
+import { ValueText } from '../../ui/ValueText'
+
+/**
+ * Search-as-you-type under the name field: generic USDA foods, products saved
+ * on this device and foods logged before — all offline. Picking one fills the
+ * form; typing on without picking simply logs a custom food.
+ */
+export function FoodSearch({ query, system, onPick }: { query: string; system: MeasurementSystem; onPick: (d: EntryDraft) => void }) {
+  const [found, setFound] = useState<{ query: string; results: FoodSearchResult[] } | null>(null)
+  const active = query.trim().length >= 2
+  useEffect(() => {
+    let live = true
+    if (!active) return
+    const t = setTimeout(() => {
+      getServices()
+        .nutritionDb.search(query, { limit: 8 })
+        .then((results) => live && setFound({ query, results }))
+        .catch(() => live && setFound({ query, results: [] }))
+    }, 120)
+    return () => {
+      live = false
+      clearTimeout(t)
+    }
+  }, [query, active])
+
+  const results = active ? found?.results : null
+  if (!results) return null
+  if (!results.length) return <p className="note search__empty">No match on this device — keep typing to log it as your own food.</p>
+
+  const pick = (r: FoodSearchResult) => {
+    if (r.origin === 'history' && r.entry) {
+      const now = new Date().toISOString()
+      onPick({ ...draftFromEntry(r.entry), consumedAt: now })
+      return
+    }
+    const f = r.food
+    onPick(
+      draftFromReference(f.name, f.reference, {
+        brand: f.brand,
+        system,
+        identity: { method: 'search', source: f.source, id: f.id, ...(f.gtin ? { gtin: f.gtin } : {}) },
+      }),
+    )
+  }
+
+  return (
+    <ul className="search" aria-label="Matching foods">
+      {results.map((r) => (
+        <li key={`${r.origin}-${r.food.id}`}>
+          <button type="button" className="search__item" onClick={() => pick(r)}>
+            <span className="search__name">{r.food.name}</span>
+            <span className="search__meta">
+              {detail(r, system)}
+              {energy(r)}
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function detail(r: FoodSearchResult, system: MeasurementSystem): string {
+  if (r.origin === 'history') return 'Logged before'
+  if (r.origin === 'product') return r.food.brand ?? 'Saved product'
+  const s = r.food.reference.servings[0]
+  const per = s ? `${s.label}${/\d\s*(g|ml)\b/i.test(s.label) ? '' : ` (${portionWeight(s.grams, r.food.reference.basis === 'per-100ml' ? 'per-100ml' : 'per-100g', system)})`}` : null
+  return [r.food.category, per].filter(Boolean).join(' · ')
+}
+
+/** Energy for the first serving (or per 100 g), when known. */
+function energy(r: FoodSearchResult) {
+  if (r.origin === 'history' && r.entry) {
+    const v = r.entry.nutrients.energy
+    return v ? <> · <ValueText value={v} unit="kcal" /></> : null
+  }
+  const ref = r.food.reference
+  const s = ref.servings[0]
+  const v = scaleReference(ref, s ? s.grams : ref.basis === 'per-serving' ? 1 : 100, 'estimated').energy
+  return v ? <> · <ValueText value={v} unit="kcal" /></> : null
+}

@@ -1,63 +1,71 @@
-# Handoff — after Assignment 1C (Intelligent Capture)
+# Handoff — after Assignment 1D-A (Expanded Intelligence)
 
 ## State
 
-Everything from 1A/1B still works: camera, barcode reading, on-device Food-101 recognition (model unchanged), journal, appearance and offline use. 1C turns scans into nutrition.
+Everything from 1A–1C still works: camera scanner, barcode → Open Food Facts (consented), label OCR, entry editing, recent foods, backup/restore, appearance. 1D-A adds measurement preferences, a much larger offline food library with search, manual barcode entry and a second, open-vocabulary recognition model with model management.
 
 | Area | Status |
 |---|---|
-| Barcode → product | `NutritionDatabaseService` (`services/nutrition/localNutritionDb.ts`): device cache first, then Open Food Facts **only with consent** ("Look up" once / "Always" / Settings: Ask, Always, Never). Card shows name, brand, pack size, key nutrients per label serving, ingredients and ODbL attribution. Successful lookups are cached on the device (`products` table) and work offline afterwards |
-| No product data | Not found / offline / rate-limited / error each say so and offer **Scan label** (creates a local product for that barcode) or **Log manually** |
-| Label OCR | Tesseract.js 7 on device, lazy-loaded on first use of **Label** mode. Auto-captures when the view is still and at least 4 values parse; the shutter or gallery reads on demand. Shows the values read, then an editable review. Images stay in memory and are never uploaded or kept |
-| Label parser | `domain/labelParser.ts`: serving size, servings per container, energy, fat (total/saturated/trans), cholesterol, sodium, carbohydrate, fibre, total and added sugars, protein, vitamins and minerals with g/mg/mcg. Per-100 g/ml normalisation from the printed weight, else per serving. %DV-only lines stay unknown; "<1g" is an estimate; implausible panels are downgraded to estimates with a warning |
-| Food-101 → nutrition | 72 labels map to generic USDA FNDDS records (`src/data/genericFoods.json`); confirming a suggestion opens the form with typical portions. Values and typical portions are always **estimates**; the 29 labels without a reliable record leave nutrients unknown |
-| Entry form | `features/journal/EntryForm.tsx` replaces QuickAddForm for new, scanned, re-logged and edited entries: name, amount × portion (label serving / typical portions / grams) with ½–2 quick chips, time, meal, nutrients that follow the portion, "Adjust values" for corrections, fluid, training context |
-| Editing | Tap any entry on Today or Journal: change name, amount, portion, meal, time or nutrients; nutrients recalculate from the stored per-100 g reference (or by ratio for older entries); provenance and certainty are kept; Delete is there too |
-| Re-logging | Today shows recent distinct foods as chips; one tap opens the form pre-filled for "now" |
-| Backup / restore | Settings → **Data & Privacy**: Back Up Data (versioned JSON; journal incl. hydration, preferences, saved products; no models/caches), last backup date, Restore Data with Merge (skips duplicates) or Replace (confirmed). Fully validated before writing, one transaction, 1A exports accepted |
+| Measurements | Settings → **Measurements**: US customary (default) or Metric. `domain/measurement.ts` converts for display and input only; stored values stay grams / millilitres and are never rewritten (no migration). US: fl oz for drinks and hydration, oz/lb for weights, cups/tbsp/tsp kept as household measures; metric: mL, L, g, kg. Nutrients always kcal, g, mg, µg. Applied in Today (totals, quick water, list), Journal, entry form (portion units, fluid field), Scan (form defaults), Settings and search results |
+| Quick water | Setting is now `number \| null`; null = 8 fl oz (236.6 mL) in US or 250 mL in metric. Presets follow the chosen system; a previously chosen value (e.g. 250 mL) is kept and shown converted |
+| Generic food library | `src/data/genericFoods.json`: **251 foods**, 37 KB gzipped, lazy-loaded. 179 curated USDA records pinned by FDC id (`tools/data/generic-catalogue.mjs`): fruit, vegetables (raw and cooked where they differ), chicken/beef/pork/fish/eggs (raw and cooked), rice/oats/pasta (dry and cooked), bread, cereal, milk/yogurt/cheese, nuts/seeds/legumes, drinks (per 100 mL), snacks, everyday meals; plus 15 more Food-101 dishes. The 72 Food-101 dishes from 1C are carried over **unchanged** (values verified identical). **87** foods serve Food-101 classes (was 72) |
+| Food search | Type in "What did you have?" on any new entry (Today, Scan → pencil). Offline: previously logged foods, saved products and generic foods; aliases ("garbanzo", "yoghurt", "OJ"), plurals, partial words and typos ("bananna", "chicken brest"). Each row shows source, first serving and energy. Picking fills the form with that food's servings; typing on logs a custom food. Picked items are recorded as identification method `search` |
+| Manual barcode | Scan → **Type a barcode**: 8/12/13/14 digits, check digit validated, then the same lookup card as a scanned code (cache → consent → Open Food Facts → label scan) |
+| Recognition | Two optional on-device models, either alone or combined: **Everyday foods** (SigLIP 2, open vocabulary, ~250 labels incl. all 101 dishes, 70.3 MB) and **Prepared dishes** (Swin Food-101, 93.3 MB, unchanged from 1B). Non-food probes ("a person", "a room", "a nutrition facts label"…) suppress food guesses on non-food scenes. Suggestions only; nutrition comes from the confirmed food's generic record |
+| Model management | Settings → **Recognition**: each model's capabilities, size, licence, status (not downloaded / downloading % / on this device / failed / couldn't load on this device); Download, Remove (confirmed; journal untouched), Re-download. Nothing downloads at startup. The Scan page's one-tap download installs Everyday foods |
 
-## Data sources and limits
+## Recognition design
 
-- **Open Food Facts** API v2 `GET /api/v2/product/{gtin}` with a field list. Free, no key; ODbL with attribution shown on every product card and stored in provenance. Published limit for product reads is 100/min per IP; Prosper limits itself to 10/min and 1/s per device. Browsers cannot set the `User-Agent` OFF asks for, so requests are anonymous (`credentials: omit`, no referrer). Only the barcode number is sent.
-- **USDA FNDDS** (public domain) via NutriLens's compiled table (MIT). Only entries NutriLens marked USDA-verified or kept on review were taken; every entry its AI-assisted overlay modified was excluded. Regenerate with `node tools/build-generic-foods.mjs <nutrilens-checkout>` (the checkout is never committed).
-- No paid services, credentials or servers.
+- **Model**: `google/siglip2-base-patch32-256` (Apache-2.0), vision tower only, 4-bit ONNX (`onnx-community/siglip2-base-patch32-256-ONNX` @ `7efccb86…`, `onnx/vision_model_q4.onnx`, 69.9 MB) + 393 KiB float16 label embeddings = **70.3 MB** download. Input 256 px, mean/std 0.5.
+- **Why**: NutriLens uses MobileCLIP-S2, whose weights are under Apple's research licence — not usable for public distribution. SigLIP 2 is Apache-2.0, runs on the existing ONNX Runtime Web (WASM/WebGPU) worker, and the B/32 variant needs about a third of the compute of B/16 on a phone. A spot check on ~17 real phone photos (scratch only, not committed) found the q4 export closer to correct than int8 (int8 named a pomegranate "red velvet cake" and a window "lemon"; q4 got both), and smaller.
+- **Vocabulary**: `tools/recognition/vocabulary.mjs` (262 labels: 101 Food-101 dishes adapted from NutriLens's vocabulary, ~150 everyday foods, 11 non-food probes). Text embeddings are computed at build time (`build-embeddings.mjs`, prompt-ensembled, lower-cased) and committed; the app ships no tokenizer or text model. `src/services/recognition/vocabulary.json` is the app's copy (ids, names, food links).
+- **Fusion** (`recognition/fusion.ts`): with both models, an equal-weight linear mixture over vocabulary ids; Food-101 outputs map onto vocabulary ids via `f101`. Untuned by design (no evaluation set). "Not food" when non-food probes take ≥ 50 % or the top food < 15 %.
+- **Worker**: one worker, one ONNX Runtime, one session per installed model. A model that fails to load (e.g. memory) is reported and skipped; the other keeps working. Both run on every analysed frame (still the 1.5 s cadence from 1B).
+- **Storage**: `public/models/{everyday,food101}/` with per-part SHA-256 (new in 1D) checked as each part downloads; Cache Storage `prosper-models-v1`; resumable. 1B caches of the dishes model remain valid.
+- **Identity**: confirmed suggestions store `externalIds` `prosper-recognition/<vocab id>` and, for dishes, `food-101/<class>` as before.
 
-## OCR implementation and size
+## Data sources
 
-`services/ocr/tesseractOcr.ts`: `tesseract.js` loaded with dynamic `import()`, LSTM-only engine, English `4.0.0_best_int` model, grey + contrast-stretched frames up to 1600 px. Assets are self-hosted under `public/ocr/` (copied from `node_modules` by `tools/copy-ocr-assets.mjs` on `predev`/`prebuild`; git-ignored) and cached by the service worker (`prosper-ocr-v1`) on first use. Per device: worker 0.1 MB + one 3.9 MB core (SIMD / relaxed-SIMD / plain chosen automatically) + 3.0 MB language data ≈ **7 MB**, downloaded only when Label mode is first used. App shell grew by ~13 KB gzipped.
+- **USDA FoodData Central** CSV downloads (public domain), read directly by `tools/build-generic-foods.mjs`: SR Legacy 2018-04 (`FoodData_Central_sr_legacy_food_csv_2018-04.zip`, sha256 `b8081729…6fd0`) and FNDDS 2021–2023 (`FoodData_Central_survey_food_csv_2024-10-31.zip`, sha256 `5ccc25ec…4f29c`). The downloads are not committed. FNDDS survey files store legacy nutrient numbers (208 = energy) in `food_nutrient.nutrient_id`; the builder maps them.
+- Nutrients USDA does not report stay absent (unknown). Drinks are converted to per 100 mL with the density from USDA's own cup / fl oz weight. Portions are USDA household measures for each record (max 5).
+- Provenance on every generic value: `usda-fdc`, `FDC <id>` (SR) or `FNDDS <id>`, dataset name, public domain; always **estimated** (generic food, not the one eaten).
+- No AI-generated or AI-adjusted nutrition anywhere (NutriLens's Claude-derived library and overlay remain excluded).
 
 ## Validation performed
 
-- `npm run lint` clean, `npm test` 33 tests (1A/1B regressions; label parsing on 2016+, classic and drink labels; unit conversion; product/generic scaling and certainty; quantity edits; manual corrections; OFF mapping, consent, caching, not-found/offline/rate limit; backup round trip, merge de-duplication, 1A format, invalid rejection, failed restore writes nothing), `npm run build`.
-- One headless Chromium smoke test (fake camera, OFF mocked): barcode → consent prompt (no request before it) → product card → log → edit to 2 servings → 162 kcal (doubled) → recent chip → label photo read on device (15 values, ~1 s) → review → log → backup → delete all → restore (replace) → newer-version backup rejected; no page errors.
+- `npm run lint` clean; `npm test` **56 tests** (33 from 1A–1C plus: unit formatting and fl oz / mL round trips, canonical storage of US inputs; search normalisation, aliases, typos, ranking; food library integrity — ids, units, plausible energy/macros, portions, raw vs cooked, 1C values unchanged, vocabulary links, drinks per 100 mL; service search across generic/product/history and label resolution; fusion; model download → offline load → embeddings → removal, corrupted part rejected and resumed download); `npm run build` passes.
+- Everyday model inference was checked in Node (onnxruntime-node) on sample phone photos during selection only.
 
-**Not verified:** real phones and real packaging (OCR accuracy on curved, glossy or small labels), live Open Food Facts responses (blocked in this environment; mapping tested with fixtures), the auto-capture threshold in practice, iOS storage behaviour for the OCR cache.
+**Not verified (owner acceptance):** anything on a real phone; the everyday model inside the browser worker (WASM and WebGPU, 4-bit `MatMulNBits` on Safari/iOS); memory with both models loaded on older phones; fusion behaviour on real meals; the Settings and search UI visually in light and dark.
 
 ## Owner acceptance test (phone)
 
-1. Merge, open the site, add to Home Screen.
-2. **Scan** a packaged product's barcode → "Look up online?" → **Look up**. Expect product name, brand, nutrients per serving and "© Open Food Facts contributors (ODbL)". **Log** → check amount ×½/1/2 changes the nutrients → **Add to journal**.
-3. Scan the same barcode in airplane mode: it opens instantly from the device.
-4. Scan an unknown or local product → **Scan label** → point at the Nutrition Facts and hold still (first time: ~7 MB download). Expect "Nutrition label · N values". **Review & log**: name it, fix any value via **Adjust values**, save. Scan the barcode again: it now shows your product.
-5. Switch to **Label** mode directly and use the shutter or gallery on a label photo.
-6. Recognise a dish (e.g. pizza) → **Use this**. Expect "~" estimated values, typical portions and "Typical values · estimate". Try a dish without a record (e.g. takoyaki): values show "—".
-7. **Today** → tap an entry → change amount, meal and time → Save: totals update. Tap a recent-food chip to log it again.
-8. **Settings → Data & Privacy** → **Back Up Data** (file downloads; "Last backup" updates). **Restore Data** with that file → **Merge**: "skipped N already here". Try Replace (asks to confirm).
-9. Light / Dark / System still look right on every new card.
+1. Merge, open the site (update the installed app).
+2. **Settings → Measurements**: US customary is selected. Today shows fluids in fl oz and "+ 8 fl oz water". Switch to Metric: the same entries show mL/g, totals unchanged. Switch back.
+3. **Today → Log food or drink**, type `banan` → Banana (Fruit · 1 cup, sliced…) → pick → portions list (oz in US), ½–2 chips, "Typical values · estimate". Try `chicken brest`, `garbanzo`, `oj`, `rice` (cooked and uncooked both listed). Log one, then search its name again: it appears first as "Logged before".
+4. **Scan → Type a barcode**: enter a product's digits → same product card as scanning. A wrong digit says it isn't valid.
+5. **Settings → Recognition**: two models with sizes. Download **Everyday foods** (~70 MB, Wi-Fi). Scan a banana, an apple, a glass of milk, a bowl of rice: suggestions should name them; point at a wall or a person: "No food recognised". **Use this** opens the USDA record (e.g. Banana, cup/medium portions).
+6. Download **Prepared dishes** too: a pizza or burger should still be named well (both models combined). Remove one model: recognition keeps working with the other; journal unchanged. Re-download works.
+7. Airplane mode: search, logging and recognition still work.
+8. Check light/dark on Settings → Recognition, the search list and the barcode entry.
 
-## Conventions
+## Conventions (unchanged, plus)
 
 - Never write a nutrient as `0` unless it is knowably zero; recognition never supplies nutrients itself.
-- Entries keep a per-100 g `reference` when one exists; edit through `domain/entryDraft.ts` so certainty rules stay in one place (generic data and typical portions → estimated; label/product values with a label serving or weighed grams → verified).
-- External requests: consent-gated, barcode number only, rate-limited, attributed.
-- Camera frames and label images: memory only.
-- Schema changes: new Dexie `version(n)`; journal `schemaVersion` 2 adds optional `reference` (v1 entries remain valid). Backup format version 2.
+- Canonical units only in storage (g, mL); convert in `domain/measurement.ts`.
+- New generic foods: add a row to `tools/data/generic-catalogue.mjs` with an FDC id, rebuild; never hand-edit `genericFoods.json`.
+- New recognition labels: edit `tools/recognition/vocabulary.mjs`, rebuild embeddings (needs the SigLIP 2 text tower, see the script header), commit both outputs.
 
 ## Known limitations
 
-- OCR is English and US-format only; dual-column and horizontal labels may parse partially (the review step catches it). %DV-only vitamins and IU amounts are left unknown.
-- No product search by name and no manual barcode entry yet; the local `search()` only covers saved products and generic foods.
-- Generic USDA records are single representative dishes (e.g. "hamburger" → fast-food cheeseburger).
-- Open Food Facts data quality varies; implausible records are shown as estimates with a warning in provenance.
-- Backups are unencrypted JSON. Restore does not import the recognition model or caches (by design).
-- Earlier 1B limitations (Food-101 vocabulary, uncalibrated confidence, no "remove model" control) still apply.
+- 17 vocabulary labels have no reliable USDA record (e.g. takoyaki, macarons, risotto, sashimi, brownie, meatballs, sausage): recognising them leaves nutrients unknown.
+- Generic records are single representative foods (e.g. "Sandwich, NFS", "Burrito, NFS", milk 2 % as "Milk"); the user should pick the closest variant in search.
+- Recognition confidence is not calibrated; fusion weights and thresholds are untuned. Everyday-foods accuracy on mixed plates is lower than on single foods (single-label classifier; multi-food is 1D-B).
+- Both models together are ~164 MB on the device and two sessions in memory; older phones may only manage one (reported in Settings).
+- Earlier limitations remain: English/US labels only for OCR, unencrypted backups, Food-101 training-data licence caveat for the dishes model.
+
+## Deferred
+
+- Multi-food segmentation, portion estimation and combined meal logging (1D-B).
+- Tuning fusion weights / confidence bands from owner testing; temperature calibration.
+- A larger vocabulary or a fine-tuned linear probe on SigLIP embeddings (NutriLens-style) if owner testing shows systematic confusions.

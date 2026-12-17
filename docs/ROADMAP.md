@@ -20,16 +20,20 @@ React + TypeScript + Vite PWA, GitHub Pages deployment, bottom navigation (Today
 - Food-101 suggestions linked to generic USDA records (estimates, typical portions).
 - Entry editing with recalculation, recent foods, versioned backup/restore.
 
-## 1D — Recognition validation and breadth
+## 1D-A — Expanded Intelligence ✅
 
-- Owner real-world testing feedback; tune thresholds and sampling cadence.
-- Measured evaluation of int8 vs smaller variants (q4 60 MB) on device; temperature calibration.
-- Broaden beyond Food-101 (fruit, vegetables, plain staples): needs a permissively licensed open-vocabulary or larger-vocabulary model; review licences first.
-- Then multi-food segmentation and portion estimation.
+- US customary / metric display and input (canonical storage unchanged).
+- 251 generic USDA foods (SR Legacy + FNDDS): produce, meats, grains, dairy, nuts, legumes, drinks, snacks, cooked ingredients, 87 Food-101 dishes.
+- Offline food search (history, saved products, generic) with aliases and typo tolerance; manual barcode entry.
+- Everyday-foods recognition (SigLIP 2, Apache-2.0) alongside Food-101, fused; model management in Settings.
 
-## 2 — Food search and broader capture
+## 1D-B — Complete Plate (next)
 
-- Name search over saved products and generic foods; manual barcode entry.
+- Multi-food detection, meal confirmation, portion estimation.
+- Tune fusion weights, thresholds and cadence from owner testing.
+
+## 2 — Broader capture
+
 - Label OCR for non-US formats (EU per-100 g tables, other languages).
 
 ## 3 — Nutritional awareness
