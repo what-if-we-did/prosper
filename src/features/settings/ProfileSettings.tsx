@@ -74,6 +74,8 @@ function ProfileForm({ initial, us, onDone }: { initial: Profile; us: boolean; o
   const [restrictions, setRestrictions] = useState(initial.restrictions.join(', '))
   const [otherPrefs, setOtherPrefs] = useState(initial.dietaryPreferences.filter((d) => !(DIETARY_PREFERENCES as readonly string[]).includes(d)).join(', '))
   const [errors, setErrors] = useState<ProfileErrors>({})
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
   const [sports, setSports] = useState((initial.sports ?? []).join(', '))
 
   function submit(e: FormEvent) {
@@ -94,15 +96,27 @@ function ProfileForm({ initial, us, onDone }: { initial: Profile; us: boolean; o
     }
     const errs = validateProfile(next)
     setErrors(errs)
-    if (Object.keys(errs).length) return
-    void saveProfile(next).then(onDone)
+    setSaveError(null)
+    if (Object.keys(errs).length) {
+      // The athletic section makes the form long: bring the first problem into view.
+      requestAnimationFrame(() => (e.target as HTMLFormElement).querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
+      return
+    }
+    setSaving(true)
+    saveProfile(next)
+      .then(onDone)
+      .catch((err: unknown) => {
+        setSaveError(`Your profile wasn't saved (${err instanceof Error ? err.message : 'storage error'}). Your entries are still in the form: try Save again. If it keeps failing, check that the browser isn't in private mode and has storage space.`)
+      })
+      .finally(() => setSaving(false))
   }
+  const errorList = Object.values(errors).filter(Boolean)
 
   return (
     <form className="form" onSubmit={submit} aria-label="Personal profile">
       <label className="field">
         First name or nickname
-        <input value={p.name ?? ''} onChange={(e) => set({ name: e.target.value })} maxLength={40} autoComplete="nickname" />
+        <input value={p.name ?? ''} onChange={(e) => set({ name: e.target.value })} maxLength={40} autoComplete="nickname" aria-invalid={!!errors.name} />
       </label>
       <div className="form__grid">
         <label className="field">
@@ -124,19 +138,19 @@ function ProfileForm({ initial, us, onDone }: { initial: Profile; us: boolean; o
           <div className="field">
             Height (optional)
             <span className="row" style={{ flexWrap: 'nowrap' }}>
-              <input inputMode="numeric" value={feet} onChange={(e) => setFeet(e.target.value)} aria-label="Height, feet" placeholder="ft" />
+              <input inputMode="numeric" value={feet} onChange={(e) => setFeet(e.target.value)} aria-label="Height, feet" placeholder="ft" aria-invalid={!!errors.heightCm} />
               <input inputMode="decimal" value={inches} onChange={(e) => setInches(e.target.value)} aria-label="Height, inches" placeholder="in" />
             </span>
           </div>
         ) : (
           <label className="field">
             Height, cm (optional)
-            <input inputMode="decimal" value={cm} onChange={(e) => setCm(e.target.value)} />
+            <input inputMode="decimal" value={cm} onChange={(e) => setCm(e.target.value)} aria-invalid={!!errors.heightCm} />
           </label>
         )}
         <label className="field">
           Weight, {us ? 'lb' : 'kg'} (optional)
-          <input inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} />
+          <input inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} aria-invalid={!!errors.weightKg} />
         </label>
       </div>
       {(errors.heightCm || errors.weightKg) && <p className="note model__error" role="alert">{errors.heightCm ?? errors.weightKg}</p>}
@@ -228,8 +242,18 @@ function ProfileForm({ initial, us, onDone }: { initial: Profile; us: boolean; o
           ))}
         </div>
       </fieldset>
+      {errorList.length > 0 && (
+        <p className="note model__error" role="alert">
+          Not saved yet: {errorList.join(' ')}
+        </p>
+      )}
+      {saveError && (
+        <p className="note model__error" role="alert">
+          {saveError}
+        </p>
+      )}
       <div className="row">
-        <button type="submit" className="btn">Save profile</button>
+        <button type="submit" className="btn" disabled={saving}>{saving ? 'Saving…' : 'Save profile'}</button>
         <button type="button" className="btn btn--ghost" onClick={onDone}>Cancel</button>
       </div>
     </form>

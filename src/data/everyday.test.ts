@@ -239,3 +239,13 @@ describe('backup (v3)', () => {
     expect(odd.ok && 'ageYears' in (odd.data.settings[0].value as object)).toBe(false)
   })
 })
+
+describe('competitive athlete profile', () => {
+  it('saves athlete mode and optional athletic fields, and keeps the rest of the profile', async () => {
+    await saveProfile({ ...EMPTY_PROFILE, name: 'Riley', ageYears: 16, sex: 'female', weightKg: 60.1, goals: ['performance'], restrictions: ['peanuts'] })
+    await saveProfile({ ...(await loadSettings()).profile!, activity: 'athlete', athleteMode: true, athleticLevel: 'competitive', activityKinds: ['competitive-sport', 'strength'], sports: ['Wrestling'], exerciseContext: undefined })
+    const s = await loadSettings()
+    expect(s.profile).toMatchObject({ name: 'Riley', ageYears: 16, weightKg: 60.1, goals: ['performance'], restrictions: ['peanuts'], activity: 'athlete', athleteMode: true, athleticLevel: 'competitive', activityKinds: ['competitive-sport', 'strength'], sports: ['Wrestling'] })
+    expect(s.showActivityContext).toBe(true)
+  })
+})
