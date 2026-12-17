@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router'
 import { applyUpdate, subscribeUpdates, type UpdateState } from './appUpdate'
 import { useSettings } from '../data/useSettings'
 import { useAppearance } from './useAppearance'
+import { UndoBar } from '../ui/UndoBar'
 import { BookIcon, CameraIcon, GearIcon, SunIcon } from '../ui/icons'
 
 const NAV = [
@@ -13,7 +14,8 @@ const NAV = [
 ]
 
 export function AppShell() {
-  useAppearance(useSettings().appearance)
+  const settings = useSettings()
+  useAppearance(settings.appearance, settings.theme)
   const [update, setUpdate] = useState<UpdateState>('idle')
   useEffect(() => subscribeUpdates(setUpdate), [])
   // Never offered over the camera: a scan in progress is left alone.
@@ -31,6 +33,7 @@ export function AppShell() {
         )}
         <Outlet />
       </main>
+      <UndoBar />
       <nav className="nav" aria-label="Main">
         {NAV.map(({ to, label, Icon, scan }) => (
           <NavLink key={to} to={to} className={scan ? 'nav__link nav__link--scan' : 'nav__link'}>

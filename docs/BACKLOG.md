@@ -59,15 +59,26 @@ Prioritised.
 - [ ] Revisit an optional detector only if side-by-side foods are routinely missed (must be optional, lazy-loaded, commercially licensed).
 - [ ] Per-item time within a meal (currently one time per meal).
 
-## Next — 1E Everyday Journal (owner-approved)
+## Done in 1E
 
-- [ ] Favorites and saved meals.
-- [ ] Remembered corrections and usual portions.
-- [ ] Personal profile: age, sex used for nutritional reference values, activity level, optional height/weight, wellness goals, dietary preferences.
-- [ ] Optional competitive athlete mode; support adult users and adolescent athletes.
-- [ ] Theme architecture independent of Light / Dark / System appearance; persistent theme selection.
+- [x] Favorites, recent foods, saved meal templates (save a journal meal, edit, delete, log with review).
+- [x] Remembered portions (per food) and explicit recognition corrections (reorder among the model's own candidates).
+- [x] Configurable hydration shortcuts (up to 4).
+- [x] Journal: previous/next day, calendar picker, Today, re-log entry or meal, undo delete (10 s).
+- [x] Personal profile (optional, local, clearable on its own); athlete mode controls training context.
+- [x] Personalised Today (greeting, quick log card, Scan and water shortcuts).
+- [x] Theme architecture + Botanical, Golden Hour, Open Air (light and dark); contrast tested; persisted.
+- [x] Backup v3 with all new data; v1/v2 backups still restore.
 
-## 1F — Personalized Nutrition Awareness (owner-approved)
+## Everyday journal follow-ups
+
+- [ ] Favorites and saved meals on Scan (Meal mode "add from saved").
+- [ ] Reorder / rename favorites; frequent-foods tab (frequency already boosts search).
+- [ ] Corrections for plate (region) results and for "Something else" picks (today: only the single-food suggestion card).
+- [ ] Week strip or month dots in the journal calendar (native date input today).
+- [ ] Future themes: Higher Ground, Vivid, Coastal, Woodland, Midnight, Earth & Clay, seasonal collections.
+
+## Next — 1F Personalized Nutrition Awareness (owner-approved)
 
 - [ ] Personalized reference values from age and relevant profile information.
 - [ ] Macro and micronutrient analysis; daily, weekly and monthly reporting; data completeness indicators.

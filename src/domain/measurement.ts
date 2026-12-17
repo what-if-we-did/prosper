@@ -151,3 +151,24 @@ export function portionWeight(grams: number, basis: 'per-100g' | 'per-100ml', sy
 }
 
 export { COUNT_UNITS }
+
+/** At most this many hydration shortcuts on Today. */
+export const MAX_HYDRATION_SHORTCUTS = 4
+
+/**
+ * Today's water shortcuts in mL. Before 1E there was one configurable amount
+ * (`quickWaterMl`); it remains the first shortcut until the user sets a list.
+ */
+export function hydrationShortcuts(s: { hydrationShortcuts: number[] | null; quickWaterMl: number | null; measurement: MeasurementSystem }): number[] {
+  const list = (s.hydrationShortcuts ?? []).filter((ml) => ml > 0 && ml <= 3000)
+  if (list.length) return list.slice(0, MAX_HYDRATION_SHORTCUTS)
+  return [s.quickWaterMl ?? defaultWaterMl(s.measurement)]
+}
+
+/** A shortcut amount typed in the user's unit (fl oz or mL) → mL, or null when not a sensible drink size. */
+export function parseShortcut(text: string, system: MeasurementSystem): number | null {
+  const n = Number(text.replace(',', '.'))
+  if (!text.trim() || !Number.isFinite(n) || n <= 0) return null
+  const ml = fluidInputToMl(n, system)
+  return ml >= 10 && ml <= 3000 ? ml : null
+}

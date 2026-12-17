@@ -4,7 +4,7 @@
 
 Prosper makes food journaling nearly effortless, starting with a busy teenage competitive athlete and designed to serve people of any age, lifestyle and nutritional need. It is about nourishment, growth, strength, performance and recovery — never restriction.
 
-> Status: **Assignment 1D-A — Expanded Intelligence.** US customary or metric units, a ~2,500-food offline USDA library (1D-C) with search (generic foods, saved products, past entries) and manual barcode entry, and an optional open-vocabulary recognition model for everyday foods managed in Settings → Recognition — on top of 1C capture (Open Food Facts, label OCR, editing, backup), the 1B scanner and the 1A journal.
+> Status: **Assignment 1E — Everyday Journal, Profiles & Themes** (favorites, saved meals, optional local profile, three themes). US customary or metric units, a ~2,500-food offline USDA library (1D-C) with search (generic foods, saved products, past entries) and manual barcode entry, and an optional open-vocabulary recognition model for everyday foods managed in Settings → Recognition — on top of 1C capture (Open Food Facts, label OCR, editing, backup), the 1B scanner and the 1A journal.
 
 ## Principles
 

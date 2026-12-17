@@ -1,4 +1,62 @@
-# Handoff — after Assignment 1D-C (Everyday Food Library Expansion)
+# Handoff — after Assignment 1E (Everyday Journal, Personal Profiles & Themes)
+
+## 1E summary
+
+| Area | What's there |
+|---|---|
+| Favorites | ☆ / ★ on any entry (tap it in Today or Journal). One favorite per food (reference record, else barcode, else name); stores a copy of the food and its portion. Listed in Today → Quick log → Favorites; ✕ removes. Favorites rank first in search (+0.18), below the exact-name bonus, so "banana" still shows Banana before a "Banana bread" favorite |
+| Recent / frequent | Quick log → Recent (distinct foods, last 30 days). In search, logged foods get +0.15 plus up to +0.05 for how often they were logged |
+| Saved meals | A journal meal → **Save as meal** (name prompt). Quick log → Saved meals: tap to open a **Log meal** review (copies, current time, editable), **Edit** (name, occasion, items, portions — only the template changes), ✕ delete (logged meals stay). Templates hold copies, never links, so history and templates never change each other |
+| Confirmation | Every shortcut opens the entry form or a meal review; nothing is logged without Add / Save. Meal re-logs fix their entry ids when the review opens, so a double tap or retry never duplicates |
+| Remembered portions | Each saved entry records the food's portion (household portion by label, weight or unit). Picking the same food from search or recognition starts at that portion. Untouched suggested plate portions are not remembered |
+| Recognition corrections | Choosing another suggestion than the model's first ("Your choice" → Use this) is remembered as from→to. Next time the same first answer appears **and** the corrected label is among the model's own candidates, it is moved first ("You chose this before"). Labels the model doesn't propose are never added; accepting the model's answer weakens the correction. Settings → Data → Forget recognition corrections. No model change |
+| Hydration | Settings → Logging → Water shortcuts: up to 4 amounts typed in fl oz or mL (stored in mL, 10–3000 mL). Without a list, the earlier single quick-water amount is used |
+| Journal | One day at a time: ‹ › days, calendar (native date input), **Today**; the day is in the URL (`#/journal?date=…`). Day totals as before. Entries: edit, **Log again now**, favorite. Meals: Log again (review), Save as meal, Edit, Delete |
+| Undo | Deleting an entry or a meal shows "Removed … · Undo" for 10 s; Undo restores the same entries (ids, times, values). Meal delete no longer asks first (Undo replaces the confirm). In memory only |
+| Profile | Settings → Personal Profile (all optional, local): nickname, age (5–120, whole years), sex for reference values (female / male / prefer not to say), height (ft+in or cm), weight (lb or kg), activity (lightly / moderately / very active / competitive athlete), athlete mode, wellness goals (8, multi-select), dietary preferences (8 + free text), restrictions & allergies (free text), nutrients of interest. Out-of-range input is an error, never replaced. **Clear profile** removes only the profile. Nothing is calculated from it |
+| Athlete mode | Controls the optional training-context field when logging: saving a profile sets it to athlete mode (off → hidden). Without a profile the earlier checkbox remains (existing behaviour) |
+| 1F foundation | `domain/profile.ts`: `lifeStage()` → adolescent (<18) / adult / **unknown** when no age (never assumed adult); `referenceInputs()` returns explicit nulls / 'unspecified' |
+| Today | Greeting with nickname ("Good evening, Sam"); summary; **Log food or drink** and **Scan**; water shortcut buttons; one compact Quick log card (Favorites / Saved meals / Recent tabs, only non-empty ones); unfinished meal and grouped journal unchanged. Works with no profile |
+| Themes | Settings → Appearance: System / Light / Dark (unchanged) and a theme preview grid (swatches in the current appearance), applied immediately, persisted (IndexedDB + localStorage for first paint). **Botanical** (default, identical to before), **Golden Hour** (cream, honey, amber, terracotta; dark: warm charcoal, bronze), **Open Air** (soft white, sky blue, eucalyptus, slate; dark: blue-grey, muted blue/green) |
+
+### Data model changes
+
+- Dexie **v4**: new tables `favorites`, `mealTemplates`, `portionMemory`, `corrections`. No change to existing tables or entries; journal schema stays 3.
+- Settings: `profile` (or absent), `theme` ('botanical' default), `hydrationShortcuts` (null = earlier `quickWaterMl`).
+- Backup **v3**: adds the four tables; profile / theme / shortcuts are in settings and validated (`parseProfile`, theme id, amounts). v1 and v2 backups restore unchanged (new lists empty). Merge never overwrites local favorites, templates, portions or corrections. A theme unknown to this version is skipped, not fatal. Settings → Data says backups may contain the profile and are not encrypted. Delete all data clears the new tables too.
+
+### Validation
+
+- `npm run lint` clean; `npm test` **100 tests** (adds: profile validation, normalisation, unspecified values, adolescent/adult/unknown life stage; favorites toggle and search ranking without burying exact matches; template from a journal meal, edits independent both ways; re-logging a saved meal twice → no duplicates, originals untouched; remembered portions incl. suggested portions not remembered; corrections reorder only among the model's candidates, weaken/forget; undo of entry and meal delete; profile persistence, athlete mode sync, independent clear; theme/appearance persistence; hydration shortcut conversions and fallback; backup v3 round-trip, merge without duplicates, v2 compatibility, malformed 1E data rejected; theme tokens complete, WCAG AA contrast in all 6 palettes, Botanical = tokens.css); `npm run build` passes.
+- One browser integration check (headless Chromium, built app): profile set up (Sam, 16, athlete) → Golden Hour, then Dark, survives reload → Today greets "Good evening, Sam" → search banana → log → favorite → log the favorite from Quick log (2 entries) → save the meal as "Weekday breakfast" → log it from Saved meals with a double-click on Save meal (exactly +2 entries) → Journal previous day / Today → delete meal → Undo restores it. No page errors.
+- **Not verified:** physical phones, every screen in every theme (only Today in Open Air light and Settings in Golden Hour dark were looked at), recognition corrections in the live camera flow (logic unit-tested only), screen readers.
+
+### Known limitations
+
+- Corrections apply to the single-food suggestion card, not to Complete Plate regions or "Something else" picks.
+- Favorites and saved meals are on Today, not inside Scan's Meal mode.
+- The journal calendar is the browser's date input (looks different per platform); future days are not selectable.
+- Undo lasts 10 s and does not survive closing the app.
+- Saved meals store no time and an optional occasion; logging one uses the current time.
+- Theme previews show swatches, not a full mock screen. Camera overlay colours are fixed (over live video).
+
+### 1E owner acceptance test (phone)
+
+1. Update, open Today: same look as before (Botanical), greeting without a name.
+2. Settings → Personal Profile → Set up: nickname, age (try 15 and an adult age), sex or prefer not to say, optional height/weight, activity, goals, preferences, an allergy. Save; Today greets you by name. Turn athlete mode off: the training-context field disappears when logging; on: it returns.
+3. Settings → Appearance: try each theme in Light and Dark and System; text stays readable; close and reopen the app: the choice is kept, no flash of the wrong colours.
+4. Log a food by search; tap it in the journal → ☆ Add to favorites. Today → Quick log → Favorites → tap → the form opens prefilled → Add. Search the food: ★ Favorite near the top, but an exact generic match is still first.
+5. Change a food's portion (e.g. 2 medium bananas) and log; search it again: it starts at 2.
+6. Build or open a meal → Save as meal. Today → Saved meals → tap → review → Save meal (tap twice quickly: logged once). Edit the saved meal (rename, remove an item): yesterday's journal is unchanged.
+7. Journal: ‹ / › and the calendar; Today returns. On a past day: Log again on an entry and on a meal (logged now, at today's date).
+8. Delete an entry and a meal → Undo within 10 s.
+9. Recognition: when Prosper suggests X but you pick Y from the chips, Use this; next time X is first and Y is a candidate, Y comes first ("You chose this before"). Settings → Forget recognition corrections resets.
+10. Settings → Logging → Water shortcuts: add 16.9 fl oz (or 500 mL), remove one; Today shows the buttons.
+11. Back up: the note mentions the profile and no encryption. Restore the file on another browser/device (Merge and Replace): profile, theme, favorites and saved meals come back. Clear profile: journal and favorites remain.
+
+---
+
+# Earlier: 1D-C (Everyday Food Library Expansion)
 
 ## 1D-C summary
 

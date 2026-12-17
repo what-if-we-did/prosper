@@ -3,6 +3,7 @@ import { JOURNAL_SCHEMA_VERSION, type JournalEntry } from '../domain/journal'
 import { mealEntries, type MealDraft } from '../domain/meal'
 import { toLocalDate } from '../lib/dates'
 import { getDatabase } from './db'
+import { rememberPortions } from './savedRepository'
 
 const SLOT = 'current'
 
@@ -31,7 +32,7 @@ export async function discardMealDraft(): Promise<void> {
  */
 export async function saveMeal(meal: MealDraft): Promise<JournalEntry[]> {
   const db = getDatabase()
-  return db.transaction('rw', db.journalEntries, db.mealDrafts, async () => {
+  const rows = await db.transaction('rw', db.journalEntries, db.mealDrafts, async () => {
     const now = new Date().toISOString()
     const existing = await db.journalEntries.where('meal.id').equals(meal.id).toArray()
     const byId = new Map(existing.map((e) => [e.id, e]))
@@ -53,6 +54,8 @@ export async function saveMeal(meal: MealDraft): Promise<JournalEntry[]> {
     if (current?.id === meal.id) await db.mealDrafts.delete(SLOT)
     return rows
   })
+  await rememberPortions(rows)
+  return rows
 }
 
 /** Delete every entry of a meal (other entries are untouched). */

@@ -1,4 +1,6 @@
 import type { MeasurementSystem } from '../domain/measurement'
+import type { Profile } from '../domain/profile'
+import type { ThemeId } from '../styles/themes'
 import { getDatabase } from './db'
 
 export type Appearance = 'system' | 'light' | 'dark'
@@ -17,6 +19,12 @@ export interface AppSettings {
   showActivityContext: boolean
   /** Scan logs one item at a time, or collects several into a meal before saving. */
   loggingMode: LoggingMode
+  /** Colour theme (1E), independent of light/dark appearance. */
+  theme: ThemeId
+  /** Water shortcuts on Today in mL; null = the single `quickWaterMl` amount. */
+  hydrationShortcuts: number[] | null
+  /** Personal profile (1E); null when none was entered. */
+  profile: Profile | null
 }
 
 export type LoggingMode = 'single' | 'multiple'
@@ -29,6 +37,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   quickWaterMl: null,
   showActivityContext: true,
   loggingMode: 'single',
+  theme: 'botanical',
+  hydrationShortcuts: null,
+  profile: null,
 }
 
 export async function loadSettings(): Promise<AppSettings> {

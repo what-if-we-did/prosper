@@ -13,9 +13,11 @@ import {
 import { countEntries } from '../../data/journalRepository'
 import { saveSetting } from '../../data/settingsRepository'
 import { useSettings } from '../../data/useSettings'
-import { defaultWaterMl, formatVolume, waterPresetsMl } from '../../domain/measurement'
 import { formatDay, toLocalDate } from '../../lib/dates'
 import { RecognitionSettings } from './RecognitionSettings'
+import { AppearanceSettings, HydrationSettings } from './AppearanceSettings'
+import { ProfileSettings } from './ProfileSettings'
+import { clearCorrections } from '../../data/savedRepository'
 import { applyUpdate, checkForUpdate, subscribeUpdates, type UpdateState } from '../../app/appUpdate'
 
 const REPO_URL = 'https://github.com/what-if-we-did/prosper'
@@ -68,7 +70,7 @@ export function SettingsPage() {
   }
 
   async function wipe() {
-    if (window.confirm('Delete every journal entry, saved product and setting stored on this device? This cannot be undone.')) {
+    if (window.confirm('Delete every journal entry, saved product, favorite, saved meal, your profile and all settings stored on this device? This cannot be undone.')) {
       await deleteAllData()
     }
   }
@@ -79,23 +81,9 @@ export function SettingsPage() {
         <h1 className="page__title">Settings</h1>
       </header>
 
-      <section className="card form" aria-labelledby="look-title">
-        <h2 className="card__title" id="look-title">Appearance</h2>
-        <div className="row" role="radiogroup" aria-label="Appearance">
-          {(['system', 'light', 'dark'] as const).map((a) => (
-            <button
-              key={a}
-              type="button"
-              role="radio"
-              aria-checked={settings.appearance === a}
-              className={settings.appearance === a ? 'btn' : 'btn btn--secondary'}
-              onClick={() => saveSetting('appearance', a)}
-            >
-              {a === 'system' ? 'System' : a === 'light' ? 'Light' : 'Dark'}
-            </button>
-          ))}
-        </div>
-      </section>
+      <AppearanceSettings />
+
+      <ProfileSettings />
 
       <section className="card form" aria-labelledby="units-title">
         <h2 className="card__title" id="units-title">Measurements</h2>
@@ -145,15 +133,17 @@ export function SettingsPage() {
 
       <section className="card form" aria-labelledby="prefs-title">
         <h2 className="card__title" id="prefs-title">Logging</h2>
-        <WaterSetting />
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={settings.showActivityContext}
-            onChange={(e) => saveSetting('showActivityContext', e.target.checked)}
-          />
-          Show optional training context when logging
-        </label>
+        <HydrationSettings />
+        {!settings.profile && (
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={settings.showActivityContext}
+              onChange={(e) => saveSetting('showActivityContext', e.target.checked)}
+            />
+            Show optional training context when logging
+          </label>
+        )}
       </section>
 
       <RecognitionSettings />
@@ -171,7 +161,10 @@ export function SettingsPage() {
             <strong>{persisted === null ? 'Unknown' : persisted ? 'Yes' : 'No'}</strong>
           </li>
         </ul>
-        <p className="note">Backups contain your private food and health records. Keep the file somewhere safe.</p>
+        <p className="note">
+          Backups contain your private food and health records, favorites and saved meals — and your personal profile if you
+          entered one. Backup files are not encrypted: keep them somewhere safe.
+        </p>
         <div className="row">
           <button type="button" className="btn" onClick={backUp}>Back Up Data</button>
           <button type="button" className="btn btn--secondary" onClick={() => fileInput.current?.click()}>Restore Data</button>
@@ -208,6 +201,9 @@ export function SettingsPage() {
               Keep my data
             </button>
           )}
+          <button type="button" className="btn btn--ghost" onClick={() => window.confirm('Forget the recognition corrections you made? Suggestions go back to the models’ own order.') && void clearCorrections()}>
+            Forget recognition corrections
+          </button>
           <button type="button" className="btn btn--danger" onClick={wipe}>Delete all data</button>
         </div>
       </section>
@@ -223,24 +219,6 @@ export function SettingsPage() {
         </p>
       </section>
     </div>
-  )
-}
-
-function WaterSetting() {
-  const settings = useSettings()
-  const system = settings.measurement
-  const current = settings.quickWaterMl ?? defaultWaterMl(system)
-  const presets = waterPresetsMl(system)
-  const options = presets.includes(current) ? presets : [...presets, current].sort((a, b) => a - b)
-  return (
-    <label className="field">
-      Quick water amount
-      <select value={current} onChange={(e) => saveSetting('quickWaterMl', Number(e.target.value))}>
-        {options.map((ml) => (
-          <option key={ml} value={ml}>{formatVolume(ml, system).text}</option>
-        ))}
-      </select>
-    </label>
   )
 }
 

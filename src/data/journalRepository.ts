@@ -2,6 +2,7 @@ import { JOURNAL_SCHEMA_VERSION, type JournalEntry, type NewJournalEntry } from 
 import { toLocalDate } from '../lib/dates'
 import { newId } from '../lib/id'
 import { getDatabase } from './db'
+import { rememberPortions } from './savedRepository'
 
 export async function addEntry(input: NewJournalEntry): Promise<JournalEntry> {
   const now = new Date().toISOString()
@@ -14,6 +15,7 @@ export async function addEntry(input: NewJournalEntry): Promise<JournalEntry> {
     updatedAt: now,
   }
   await getDatabase().journalEntries.add(entry)
+  await rememberPortions([entry])
   return entry
 }
 
@@ -28,6 +30,9 @@ export async function updateEntry(
     const next: JournalEntry = { ...existing, ...changes, updatedAt: new Date().toISOString() }
     if (changes.consumedAt && !changes.localDate) next.localDate = toLocalDate(changes.consumedAt)
     await db.journalEntries.put(next)
+    return next
+  }).then(async (next) => {
+    if (next) await rememberPortions([next])
     return next
   })
 }

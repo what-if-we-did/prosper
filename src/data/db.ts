@@ -2,6 +2,7 @@ import { Dexie, type EntityTable } from 'dexie'
 import type { FoodReference } from '../domain/foodReference'
 import type { JournalEntry } from '../domain/journal'
 import type { MealDraft } from '../domain/meal'
+import type { Correction, Favorite, MealTemplate, PortionMemory } from '../domain/saved'
 
 export interface SettingRecord {
   key: string
@@ -31,6 +32,10 @@ export class ProsperDatabase extends Dexie {
   products!: EntityTable<StoredProduct, 'gtin'>
   /** The meal being built (device-only, never in backups). Key 'current'. */
   mealDrafts!: EntityTable<MealDraft & { slot: string }, 'slot'>
+  favorites!: EntityTable<Favorite, 'id'>
+  mealTemplates!: EntityTable<MealTemplate, 'id'>
+  portionMemory!: EntityTable<PortionMemory, 'key'>
+  corrections!: EntityTable<Correction, 'key'>
 
   constructor(name = 'prosper') {
     super(name)
@@ -45,6 +50,13 @@ export class ProsperDatabase extends Dexie {
     this.version(3).stores({
       journalEntries: 'id, localDate, consumedAt, [localDate+consumedAt], kind, food.gtin, meal.id',
       mealDrafts: 'slot',
+    })
+    // v4 (1E): everyday shortcuts. New tables only; existing data is untouched.
+    this.version(4).stores({
+      favorites: 'id, &key, updatedAt',
+      mealTemplates: 'id, name, updatedAt',
+      portionMemory: 'key',
+      corrections: 'key, from',
     })
   }
 }

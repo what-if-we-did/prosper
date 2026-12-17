@@ -74,5 +74,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],
+    // Theme test reads the static token fallback as text.
+    css: { include: [/tokens\.css/] },
   },
 })

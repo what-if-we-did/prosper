@@ -48,17 +48,13 @@ Delivered (see HANDOFF): logging preference, meal building with tray and review,
 
 Delivered (see HANDOFF): 2,488 USDA generic foods (from 251) across dairy, meat, seafood, eggs, produce, grains, pantry, condiments, beverages, snacks and prepared foods; all earlier records preserved; tbsp/fl-oz servings for liquids; aliases and better ranking in offline search; 10 more recognition labels with nutrients. Same lazy-loaded, offline architecture.
 
-## 1E — Everyday Journal (next)
+## 1E — Everyday Journal, Profiles & Themes ✅
 
-- Favorites and saved meals.
-- Remembered corrections and usual portions.
-- Personal profile settings: age, sex used for nutritional reference values, activity level, optional height/weight, wellness goals and dietary preferences.
-- Optional competitive athlete mode.
-- Support both adult users and adolescent athletes.
-- Theme architecture independent of Light, Dark and System appearance.
-- Persistent theme selection.
+Delivered (see HANDOFF): favorites, recent foods, saved meal templates (from a journal meal, editable without touching history), quick logging with confirmation, remembered portions and recognition corrections, configurable hydration shortcuts, day-by-day journal navigation with calendar, re-log from history, undo delete; optional local personal profile (adult and adolescent, athlete mode); personalised Today; theme architecture with Botanical, Golden Hour and Open Air, each light and dark. No targets, requirements or analysis (1F).
 
-## 1F — Personalized Nutrition Awareness
+Future themes (definitions only, not implemented): Higher Ground, Vivid, Coastal, Woodland, Midnight, Earth & Clay, seasonal collections. Each is one entry in `src/styles/themes.ts` (light + dark palettes) that must pass the contrast test.
+
+## 1F — Personalized Nutrition Awareness (next)
 
 - Personalized nutritional reference values based on age and relevant profile information.
 - Macro and micronutrient analysis.
