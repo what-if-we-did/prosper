@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import calc from './calculator-fixtures.json'
+import nasem from './nasem-fixtures.json'
 import manifest from './verification.json'
 import dri from './dri.json'
 import { EMPTY_PROFILE, type Profile } from '../profile'
@@ -31,7 +32,7 @@ const profileOf = (f: Fixture): Profile => ({
   weightKg: parseFloat(f.inputs.Weight),
 })
 
-/** Documented calculator discrepancies (SCIENTIFIC_VALIDATION.md, D2/D3). */
+/** Calculator errors, resolved against the NASEM tables (SCIENTIFIC_VALIDATION.md, D2/D3). */
 const isKnownDiscrepancy = (id: string, k: string, what: 'ul') =>
   what === 'ul' && k === 'niacin' && id.startsWith('f') && parseInt(id.slice(1)) <= 50
 
@@ -57,9 +58,10 @@ describe('USDA DRI Calculator comparison', () => {
       const r = referenceFor(k as ReferenceKey, p)
       if (r.status !== 'available') continue
       if (k === 'sodium') {
-        // The calculator lists 2,300 mg (14+) in its UL column: Prosper treats it as the 2019 CDRR; 9–13 is pending (D3).
+        // The calculator lists 2,300 mg (14+) in its UL column, equal to the 2019 CDRR. For 9–13 it shows
+        // 2,200 mg where the NASEM table and the 2019 report give a CDRR of 1,800 mg (D3, calculator error).
         const cdrr = r.reference.cdrr?.value ?? null
-        expect(cdrr, 'sodium').toBe(parseInt(f.inputs.Age) < 14 ? null : parse(v.ul, 'mg'))
+        expect(cdrr, 'sodium').toBe(parseInt(f.inputs.Age) < 14 ? 1800 : parse(v.ul, 'mg'))
         continue
       }
       if (isKnownDiscrepancy(id, k, 'ul')) continue
@@ -91,8 +93,8 @@ describe('verification manifest', () => {
 
   it('marks verified only what was compared with an inspected source', () => {
     const verified = Object.entries(manifest.nutrients).filter(([, v]) => v.intake.status === 'verified').map(([k]) => k)
-    for (const k of verified) expect(Object.keys((calc.profiles as Record<string, Fixture>)['f16-55'].micro)).toContain(k)
-    expect(getSource('usda-dri-calculator')).toMatchObject({ status: 'verified' })
-    for (const id of ['nasem-tables', 'ods']) expect(getSource(id).status).toBe('pending')
+    for (const k of verified) expect(Object.keys(nasem.intake)).toContain(k)
+    for (const id of ['usda-dri-calculator', 'nasem-tables', 'nasem-2019']) expect(getSource(id).status).toBe('verified')
+    expect(getSource('ods').status).toBe('partial')
   })
 })

@@ -58,9 +58,18 @@ Future themes (definitions only, not implemented): Higher Ground, Vivid, Coastal
 
 Delivered (see HANDOFF, NUTRITION_SCIENCE): versioned DRI reference engine (ages 9+, by sex; RDA/AI/UL/CDRR/AMDR distinct; suppressed when the profile lacks what's needed), 3 more nutrients (B5, biotin, manganese), form-aware aggregation with completeness, Nutrition tab with Day/Week/Month, nutrient detail with sources, print/PDF and CSV report. No energy targets.
 
-## 1F.1 — Independent Scientific Verification (in progress, gate not yet satisfied)
+## 1F.1 — Independent Scientific Verification (one reference pending)
 
-Done: 405 of 465 reference values verified against the USDA DRI Calculator, which was run for 36 profiles; UL applicability verified from its footnotes; a verification manifest tied to the dataset version; verification status shown in the app; seven interpretation and provenance corrections. Blocked: the primary NASEM tables and the ODS pages could not be inspected; the carbohydrate RDA, fiber AI, beverage AI and the 9–13 sodium CDRR are pending and hidden. See [SCIENTIFIC_VALIDATION.md](SCIENTIFIC_VALIDATION.md).
+Done:
+
+- 555 of 567 reference values verified against the primary NASEM DRI Summary Tables (the project owner supplied copies) and against the USDA DRI Calculator.
+- UL applicability verified from the table footnotes.
+- Label units verified against 21 CFR 101.9.
+- Both calculator discrepancies resolved as calculator errors.
+- A verification manifest tied to the dataset version; verification status shown in the app.
+- Seven interpretation and provenance corrections.
+
+Open: the beverage AI (2005 Water report) is pending and hidden. See [SCIENTIFIC_VALIDATION.md](SCIENTIFIC_VALIDATION.md).
 
 **Acceptance gate (permanent, applies to 1G and 1H):** every nutritional value or interpretation needs:
 
@@ -73,7 +82,7 @@ Done: 405 of 465 reference values verified against the USDA DRI Calculator, whic
 - attribution users can see;
 - no unsupported medical claims.
 
-1G does not start until 1F.1's blockers are resolved or the owner explicitly accepts them.
+1G does not start until the beverage AI is verified, or the owner decides to drop the fluid reference.
 
 ## Scientific standards (permanent, 1G onward)
 

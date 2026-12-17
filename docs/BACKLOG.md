@@ -54,10 +54,9 @@ Prioritised.
 ## 1F.1 — Scientific verification
 
 - [x] USDA DRI Calculator comparison (36 profiles); UL applicability; manifest; status shown in the app; corrections C1–C7 (SCIENTIFIC_VALIDATION.md).
-- [ ] **Blocker:** inspect the NASEM DRI summary tables (NCBI NBK545442) and the NAP reports. Automated access was refused, so the owner or a reviewer needs to provide them. Then confirm the 405 calculator-verified values against them.
-- [ ] **Blocker:** verify the carbohydrate RDA, fiber AI and beverage AI (IOM 2005) and the sodium CDRR for ages 9–13 (NASEM 2019); un-hide them by setting `verified` in `verification.json`.
-- [ ] Resolve the niacin UL for females (calculator inconsistency D2) against the NASEM table.
-- [ ] Inspect the ODS fact sheets (HTTP 403) and the label units in 21 CFR 101.9 (eCFR).
+- [x] NASEM DRI Summary Tables (copies supplied by the owner): every intake, UL, CDRR and AMDR value matches; carbohydrate, fiber and the 9–13 sodium CDRR shown again; D2 and D3 resolved as calculator errors; 21 CFR 101.9 units verified.
+- [ ] **Blocker:** beverage AI. Verify it against the 2005 Water report, or have the owner decide to drop the fluid reference.
+- [ ] Optional: the other ODS fact sheets (not material).
 
 ## Nutrition follow-ups
 

@@ -11,7 +11,7 @@ const p = (ageYears: number | undefined, sex: Profile['sex'] = 'unspecified', ex
 })
 
 /** Pending verification (1F.1): suppressed, so excluded from value comparisons. */
-const PENDING = ['carbohydrate', 'fiber', 'fluids']
+const PENDING = ['fluids']
 const drop = (row: Record<string, number>) => Object.fromEntries(Object.entries(row).filter(([k]) => !PENDING.includes(k)))
 
 const value = (key: string, prof: Profile) => {
@@ -97,17 +97,14 @@ describe('reference types', () => {
   })
 
   it('has no UL where none is set', () => {
-    for (const k of ['vitaminK', 'thiamin', 'riboflavin', 'vitaminB12', 'pantothenicAcid', 'biotin', 'potassium', 'sodium', 'protein'] as const) {
+    for (const k of ['vitaminK', 'thiamin', 'riboflavin', 'vitaminB12', 'pantothenicAcid', 'biotin', 'potassium', 'sodium', 'protein', 'fiber', 'carbohydrate'] as const) {
       const r = referenceFor(k, p(40, 'male'))
       expect(r.status === 'available' && r.reference.ul, k).toBeUndefined()
     }
   })
 
   it('keeps the sodium CDRR separate from the AI (no sodium UL)', () => {
-    // 1F.1: the 9–13 CDRR is pending verification and not shown.
-    expect(referenceFor('sodium', p(11, 'female'))).toMatchObject({ reference: { type: 'AI', value: 1200 } })
-    expect(referenceFor('sodium', p(11, 'female')).status === 'available' && (referenceFor('sodium', p(11, 'female')) as { reference: { cdrr?: unknown } }).reference.cdrr).toBeUndefined()
-    for (const [age, cdrr] of SODIUM_CDRR.filter(([a]) => a >= 14)) {
+    for (const [age, cdrr] of SODIUM_CDRR) {
       const r = referenceFor('sodium', p(age, 'female'))
       expect(r.status === 'available' && r.reference).toMatchObject({ type: 'AI', cdrr: { value: cdrr } })
     }

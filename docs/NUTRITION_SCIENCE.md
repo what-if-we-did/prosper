@@ -120,7 +120,12 @@ Energy, total fat, saturated fat, trans fat, total sugars, added sugars and chol
 
 ## Independent validation fixtures
 
-**1F.1:** the independent evidence is now `calculator-fixtures.json`: output from the USDA DRI Calculator for 36 profiles, compared automatically in `verification.test.ts`. Statuses are in `verification.json`. See [SCIENTIFIC_VALIDATION.md](SCIENTIFIC_VALIDATION.md). The 1F fixtures below share their author with the dataset, so they count as consistency checks only.
+**1F.1:** the independent evidence is now two fixture sets:
+
+- `nasem-fixtures.json`: the NASEM DRI Summary Tables, extracted cell by cell and compared in `nasem.test.ts`;
+- `calculator-fixtures.json`: USDA DRI Calculator output for 36 profiles, compared in `verification.test.ts`.
+
+ Statuses are in `verification.json`. See [SCIENTIFIC_VALIDATION.md](SCIENTIFIC_VALIDATION.md). The 1F fixtures below share their author with the dataset, so they count as consistency checks only.
 
 `src/domain/dri/fixtures.ts` holds expected values organised **by profile** (12 profiles: female and male at ages 11, 16, 25, 40, 60, 80), plus all 11 band boundaries (9, 13, 14, 18, 19, 30, 31, 50, 51, 70, 71), food-comparable ULs at 5 ages, the five non-comparable ULs, RDA/AI classification and sodium CDRR. They were transcribed by hand from the published summary tables, separately from `dri.json` (organised by nutrient), and are **not** produced by the implementation. Every supported nutrient is checked for every fixture profile (`references.test.ts`).
 
@@ -131,7 +136,7 @@ Energy, total fat, saturated fat, trans fat, total sugars, added sugars and chol
 
 ### Discrepancies and open verification
 
-> Superseded in part by 1F.1. The calculator has now been checked (1,842 of 1,872 comparisons agree). Carbohydrate, fiber, beverage fluids and the 9–13 sodium CDRR are pending and hidden. See SCIENTIFIC_VALIDATION.md for the current state; the notes below are kept for history.
+> Superseded by 1F.1. Every value now matches the NASEM Summary Tables. The two differences from the calculator are calculator errors. Only the beverage AI is pending, and it is hidden. See SCIENTIFIC_VALIDATION.md for the current state; the notes below are kept for history.
 
 - **The USDA DRI calculator and the NASEM/ODS web pages could not be opened from the build environment (network restricted).** Dataset and fixtures were transcribed from the published tables as known to the implementer; the two were written separately and agree, but they share one transcriber. **Before relying on these values, a reviewer should spot-check the 12 fixture profiles in the USDA calculator and the ODS tables** (owner acceptance step 7). Any difference must be resolved to the current primary NASEM table and recorded here.
 - Protein: the DRI tables list g/day at reference weights; the calculator uses weight × g/kg. Prosper uses the per-kg method when weight is known, otherwise the table — both are NASEM methods.
@@ -148,6 +153,6 @@ Energy, total fat, saturated fat, trans fat, total sugars, added sugars and chol
 
 ## Separation of verification layers
 
-1. **Scientific source verification** is now partially complete (1F.1). 405 of 465 values are verified against the USDA DRI Calculator; the primary NASEM tables have not been inspected. The status of each value is shown in the app.
+1. **Scientific source verification (1F.1):** 555 of 567 values are verified against the primary NASEM DRI Summary Tables, and also against the USDA DRI Calculator. The beverage AI (12 cells) is pending and hidden. The status of each value is shown in the app.
 2. **Software testing** — the engine returns the dataset faithfully and aggregation is correct (done; automated).
 3. **Professional clinical review** — not done. Prosper must not be described as clinically validated, medically approved or professionally vetted until a qualified professional (e.g. a registered dietitian) has reviewed it.

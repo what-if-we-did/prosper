@@ -1,8 +1,8 @@
 # Handoff — after Assignment 1F (Personalized Nutrition Awareness)
 
-> **1F.1 (scientific verification) is in progress; its acceptance gate is not yet satisfied.** See [SCIENTIFIC_VALIDATION.md](SCIENTIFIC_VALIDATION.md) for results, corrections C1–C7 and the blockers. What changed for users:
+> **1F.1 (scientific verification):** every shown reference is verified against the NASEM DRI Summary Tables. Only the beverage fluid AI is pending, and it is hidden. See [SCIENTIFIC_VALIDATION.md](SCIENTIFIC_VALIDATION.md) for results, corrections C1–C7 and the remaining blocker. What changed for users:
 >
-> - Carbohydrate, fiber and fluid reference values, and the sodium CDRR for ages 9–13, are hidden until they are verified.
+> - The fluid reference value is hidden until it is verified.
 > - Fluids now count drinks only.
 > - The macro energy split needs complete data.
 > - Verification status is shown on each reference and source.

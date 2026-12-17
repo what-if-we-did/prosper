@@ -29,11 +29,11 @@
       "kind": "authoritative consensus report",
       "role": "DRIs for calcium, phosphorus, magnesium and vitamin D (phosphorus and magnesium still current).",
       "version": "1997",
-      "verified": "Not inspected: on 2026-12-17 the National Academies Press site returned \"Access Denied\" to the build environment. Values attributed to this report were checked instead against the USDA DRI Calculator, which cites it (see SCIENTIFIC_VALIDATION.md).",
+      "verified": "2026-12-17: the values Prosper uses from this report were checked against the NASEM DRI Summary Tables, which reproduce it. The report itself was not inspected: nationalacademies.org refused automated access.",
       "limitations": [],
-      "status": "pending",
-      "verifiedOn": null,
-      "section": "Summary tables of the report",
+      "status": "partial",
+      "verifiedOn": "2026-12-17",
+      "section": "Values as reproduced in the NASEM DRI Summary Tables",
       "supports": [
         "Primary source for the values listed under its role"
       ]
@@ -46,11 +46,11 @@
       "kind": "authoritative consensus report",
       "role": "DRIs for the B vitamins and choline.",
       "version": "1998",
-      "verified": "Not inspected: on 2026-12-17 the National Academies Press site returned \"Access Denied\" to the build environment. Values attributed to this report were checked instead against the USDA DRI Calculator, which cites it (see SCIENTIFIC_VALIDATION.md).",
+      "verified": "2026-12-17: the values Prosper uses from this report were checked against the NASEM DRI Summary Tables, which reproduce it. The report itself was not inspected: nationalacademies.org refused automated access.",
       "limitations": [],
-      "status": "pending",
-      "verifiedOn": null,
-      "section": "Summary tables of the report",
+      "status": "partial",
+      "verifiedOn": "2026-12-17",
+      "section": "Values as reproduced in the NASEM DRI Summary Tables",
       "supports": [
         "Primary source for the values listed under its role"
       ]
@@ -63,11 +63,11 @@
       "kind": "authoritative consensus report",
       "role": "DRIs for vitamin C, vitamin E and selenium.",
       "version": "2000",
-      "verified": "Not inspected: on 2026-12-17 the National Academies Press site returned \"Access Denied\" to the build environment. Values attributed to this report were checked instead against the USDA DRI Calculator, which cites it (see SCIENTIFIC_VALIDATION.md).",
+      "verified": "2026-12-17: the values Prosper uses from this report were checked against the NASEM DRI Summary Tables, which reproduce it. The report itself was not inspected: nationalacademies.org refused automated access.",
       "limitations": [],
-      "status": "pending",
-      "verifiedOn": null,
-      "section": "Summary tables of the report",
+      "status": "partial",
+      "verifiedOn": "2026-12-17",
+      "section": "Values as reproduced in the NASEM DRI Summary Tables",
       "supports": [
         "Primary source for the values listed under its role"
       ]
@@ -80,11 +80,11 @@
       "kind": "authoritative consensus report",
       "role": "DRIs for vitamin A, vitamin K, copper, iodine, iron, manganese and zinc.",
       "version": "2001",
-      "verified": "Not inspected: on 2026-12-17 the National Academies Press site returned \"Access Denied\" to the build environment. Values attributed to this report were checked instead against the USDA DRI Calculator, which cites it (see SCIENTIFIC_VALIDATION.md).",
+      "verified": "2026-12-17: the values Prosper uses from this report were checked against the NASEM DRI Summary Tables, which reproduce it. The report itself was not inspected: nationalacademies.org refused automated access.",
       "limitations": [],
-      "status": "pending",
-      "verifiedOn": null,
-      "section": "Summary tables of the report",
+      "status": "partial",
+      "verifiedOn": "2026-12-17",
+      "section": "Values as reproduced in the NASEM DRI Summary Tables",
       "supports": [
         "Primary source for the values listed under its role"
       ]
@@ -97,11 +97,11 @@
       "kind": "authoritative consensus report",
       "role": "Protein and carbohydrate RDAs, fiber AI and the AMDRs.",
       "version": "2002/2005",
-      "verified": "Not inspected: on 2026-12-17 the National Academies Press site returned \"Access Denied\" to the build environment. Values attributed to this report were checked instead against the USDA DRI Calculator, which cites it (see SCIENTIFIC_VALIDATION.md).",
+      "verified": "2026-12-17: the values Prosper uses from this report were checked against the NASEM DRI Summary Tables, which reproduce it. The report itself was not inspected: nationalacademies.org refused automated access.",
       "limitations": [],
-      "status": "pending",
-      "verifiedOn": null,
-      "section": "Summary tables of the report",
+      "status": "partial",
+      "verifiedOn": "2026-12-17",
+      "section": "Values as reproduced in the NASEM DRI Summary Tables",
       "supports": [
         "Primary source for the values listed under its role"
       ]
@@ -114,11 +114,11 @@
       "kind": "authoritative consensus report",
       "role": "Adequate Intake for water and beverages.",
       "version": "2005 (sodium and potassium superseded in 2019)",
-      "verified": "Not inspected: on 2026-12-17 the National Academies Press site returned \"Access Denied\" to the build environment. Values attributed to this report were checked instead against the USDA DRI Calculator, which cites it (see SCIENTIFIC_VALIDATION.md).",
+      "verified": "2026-12-17: the total water AI was checked against the NASEM DRI Summary Tables. Not inspected: the report itself, including the beverage portion of the AI that Prosper compares with, so Prosper's fluid reference stays hidden.",
       "limitations": [],
-      "status": "pending",
-      "verifiedOn": null,
-      "section": "Summary tables of the report",
+      "status": "partial",
+      "verifiedOn": "2026-12-17",
+      "section": "Values as reproduced in the NASEM DRI Summary Tables",
       "supports": [
         "Primary source for the values listed under its role"
       ]
@@ -131,11 +131,11 @@
       "kind": "authoritative consensus report",
       "role": "Current RDAs and ULs for calcium and vitamin D.",
       "version": "2011 (supersedes 1997 for calcium and vitamin D)",
-      "verified": "Not inspected: on 2026-12-17 the National Academies Press site returned \"Access Denied\" to the build environment. Values attributed to this report were checked instead against the USDA DRI Calculator, which cites it (see SCIENTIFIC_VALIDATION.md).",
+      "verified": "2026-12-17: the values Prosper uses from this report were checked against the NASEM DRI Summary Tables, which reproduce it. The report itself was not inspected: nationalacademies.org refused automated access.",
       "limitations": [],
-      "status": "pending",
-      "verifiedOn": null,
-      "section": "Summary tables of the report",
+      "status": "partial",
+      "verifiedOn": "2026-12-17",
+      "section": "Values as reproduced in the NASEM DRI Summary Tables",
       "supports": [
         "Primary source for the values listed under its role"
       ]
@@ -148,13 +148,15 @@
       "kind": "authoritative consensus report",
       "role": "Current AIs for sodium and potassium and the sodium CDRR.",
       "version": "2019 (supersedes 2005 for sodium and potassium)",
-      "verified": "Not inspected: on 2026-12-17 the National Academies Press site returned \"Access Denied\" to the build environment. Values attributed to this report were checked instead against the USDA DRI Calculator, which cites it (see SCIENTIFIC_VALIDATION.md).",
+      "verified": "2026-12-17: full report PDF (doi:10.17226/25353), supplied by the project owner, inspected. The sodium and potassium AIs and the sodium CDRR (1,800 mg for 9–13 y; 2,300 mg for 14 y and over) match.",
       "limitations": [],
-      "status": "pending",
-      "verifiedOn": null,
-      "section": "Summary tables of the report",
+      "status": "verified",
+      "verifiedOn": "2026-12-17",
+      "section": "Table S-1 (potassium), Table S-2 (sodium AI, UL ND, CDRR), Appendix J",
       "supports": [
-        "Primary source for the values listed under its role"
+        "Sodium and potassium AIs",
+        "Sodium CDRR",
+        "No sodium UL"
       ]
     },
     "nasem-tables": {
@@ -165,15 +167,19 @@
       "kind": "authoritative consensus report",
       "role": "Consolidated summary tables used to transcribe every reference value.",
       "version": "2019",
-      "verified": "Not inspected: on 2026-12-17 NCBI Bookshelf answered the build environment with a reCAPTCHA challenge. Earlier wording claiming transcription from these tables was withdrawn in 1F.1.",
+      "verified": "2026-12-17: a saved copy of the NCBI Bookshelf page, supplied by the project owner because automated access was refused. All 336 intake cells and 204 UL cells for ages 9 and over match dri.json; the cells are stored verbatim in nasem-fixtures.json and tested.",
       "limitations": [
         "Population planning references for healthy people; not individual clinical requirements."
       ],
-      "status": "pending",
-      "verifiedOn": null,
-      "section": "DRI summary tables (RDA/AI, UL, AMDR, macronutrient tables)",
+      "status": "verified",
+      "verifiedOn": "2026-12-17",
+      "section": "RDA/AI tables (Vitamins; Elements; Total Water and Macronutrients), AMDR, CDRR, UL tables (Vitamins; Elements), with footnotes",
       "supports": [
-        "Intended primary transcription source for every reference value"
+        "Every RDA, AI and UL value",
+        "RDA vs AI classification",
+        "UL applicability (footnotes)",
+        "AMDRs",
+        "Sodium CDRR"
       ]
     },
     "ods": {
@@ -184,16 +190,16 @@
       "kind": "government-published",
       "role": "Nutrient fact sheets: plain-language roles of each nutrient, UL applicability and a cross-check of the DRI tables.",
       "version": "continuously updated",
-      "verified": "Not inspected: on 2026-12-17 ods.od.nih.gov returned HTTP 403 to the build environment.",
+      "verified": "2026-12-17: the niacin fact sheet PDF, supplied by the project owner, was inspected; its RDAs and ULs match. Other fact sheets were not inspected (ods.od.nih.gov returned HTTP 403).",
       "limitations": [
         "Summarises the National Academies values; the DRI reports remain the primary standard."
       ],
-      "status": "pending",
-      "verifiedOn": null,
-      "section": "Nutrient Recommendations; Health Professional Fact Sheets",
+      "status": "partial",
+      "verifiedOn": "2026-12-17",
+      "section": "Niacin Health Professional Fact Sheet (updated 2022-11-18), Tables 1 and 3",
       "supports": [
-        "Plain-language nutrient roles",
-        "Cross-check of UL applicability (not yet performed)"
+        "Niacin RDA and UL cross-check",
+        "Plain-language nutrient roles"
       ]
     },
     "usda-dri-calculator": {
@@ -206,8 +212,8 @@
       "version": "continuously updated",
       "verified": "2026-12-17: 36 profiles submitted to the official calculator; 1,842 of 1,872 comparisons agreed. Differences are documented (SCIENTIFIC_VALIDATION.md).",
       "limitations": [
-        "Female niacin ULs shown for ages 9–50 are internally inconsistent (35/20/30 mg); Prosper keeps 20/30/35 mg, which match the male values, and marks the female niacin UL partially verified.",
-        "Shows 2,200 mg sodium for ages 9–13 (apparently the superseded 2005 UL); Prosper hides the 9–13 CDRR until it is verified.",
+        "Female niacin ULs shown for ages 9–50 (35/20/30 mg) are wrong: the NASEM tables and the NIH ODS fact sheet give 20/30/35 mg for both sexes, as Prosper does.",
+        "Shows 2,200 mg sodium for ages 9–13; the NASEM tables and the 2019 report give a CDRR of 1,800 mg, which Prosper uses.",
         "Shows total water, not the beverage AI; fiber from 14 g/1,000 kcal of its energy estimate, not the tabulated AI; carbohydrate as an AMDR range only.",
         "A calculator, not the primary publication."
       ],
@@ -229,14 +235,15 @@
       "role": "Defines the units Prosper reads from US labels (vitamin A µg RAE, folate µg DFE, vitamin E mg alpha-tocopherol, vitamin D µg). FDA Daily Values are not used as personal references.",
       "url": "https://www.fda.gov/food/food-labeling-nutrition/changes-nutrition-facts-label",
       "version": "2016 final rule",
-      "verified": "2026-12-17: FDA page inspected; it confirms the 2016 update and that vitamin D, calcium, iron and potassium amounts are mandatory. The units in 21 CFR 101.9 (eCFR) could not be reached and remain unverified.",
+      "verified": "2026-12-17: 21 CFR 101.9 (a saved copy of the 2025-04-01 edition, supplied by the project owner) and FDA's \"Changes to the Nutrition Facts Label\" page inspected. Label units match Prosper's forms: vitamin A mcg RAE, vitamin E mg α-tocopherol, vitamin D mcg, folate mcg DFE with folic acid declared separately, niacin mg NE.",
       "limitations": [
         "Older labels may give vitamins in IU or %DV only; those values are not read."
       ],
-      "status": "partial",
+      "status": "verified",
       "verifiedOn": "2026-12-17",
-      "section": "\"Changes to the Nutrition Facts Label\" page",
+      "section": "21 CFR 101.9(c)(8)(iv) and footnotes 2–7 (eCFR edition 2025-04-01)",
       "supports": [
+        "Units and chemical forms read from US labels",
         "Which label amounts are mandatory"
       ]
     },

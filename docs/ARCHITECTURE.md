@@ -80,6 +80,7 @@ Because `unknown` has no amount, the type system prevents it being summed or dis
 - 1F.1 verification files:
   - `dri/verification.json` is the verification manifest. It must have the same `datasetVersion` as `dri.json`, or `references.ts` throws when it loads. It holds a status (verified / partial / pending / superseded) and evidence for each value.
   - `references.ts` attaches a `verification` to each reference, UL and CDRR. It returns `suppressed: 'pending-verification'` for pending references and leaves out pending CDRR bands.
+  - `dri/nasem-fixtures.json` holds the NASEM DRI Summary Table cells, verbatim. `dri/nasem.test.ts` compares the engine with them.
   - `dri/calculator-fixtures.json` holds raw USDA DRI Calculator output for 36 profiles. `dri/verification.test.ts` compares the engine with it.
   - Registry entries carry `status`, `verifiedOn`, `section` and `supports`.
 - **Scientific acceptance gate (permanent, 1G/1H onward):** any reference or guidance value goes in a versioned dataset with its source, URL, table or section, date, population, type, unit and limitations, and needs:
