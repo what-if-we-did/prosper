@@ -16,6 +16,7 @@ import { useSettings } from '../../data/useSettings'
 import { defaultWaterMl, formatVolume, waterPresetsMl } from '../../domain/measurement'
 import { formatDay, toLocalDate } from '../../lib/dates'
 import { RecognitionSettings } from './RecognitionSettings'
+import { applyUpdate, checkForUpdate, subscribeUpdates, type UpdateState } from '../../app/appUpdate'
 
 const REPO_URL = 'https://github.com/what-if-we-did/prosper'
 
@@ -192,6 +193,7 @@ export function SettingsPage() {
         <p style={{ margin: 0 }}>
           <strong>Prosper</strong> {__APP_VERSION__} — Nourish your potential.
         </p>
+        <AppVersion />
         <p className="note">
           By What If We Did. <a href={`${REPO_URL}/blob/main/THIRD_PARTY_LICENSES.md`}>Open-source licences</a>
         </p>
@@ -215,5 +217,41 @@ function WaterSetting() {
         ))}
       </select>
     </label>
+  )
+}
+
+const UPDATE_TEXT: Record<UpdateState, string> = {
+  unsupported: 'Updates are managed by the browser.',
+  idle: '',
+  checking: 'Checking for updates…',
+  current: 'You have the latest version.',
+  available: 'A new version is ready. Updating restarts Prosper; your journal, settings and models are kept.',
+  error: 'Couldn’t check for updates. Try again when online.',
+}
+
+/** Build id and a manual update check (the app also checks on its own). */
+function AppVersion() {
+  const [state, setState] = useState<UpdateState>('idle')
+  useEffect(() => subscribeUpdates(setState), [])
+  return (
+    <>
+      <p className="note">
+        Build {__APP_BUILD__}
+        {UPDATE_TEXT[state] && <> · <span role="status">{UPDATE_TEXT[state]}</span></>}
+      </p>
+      {state !== 'unsupported' && (
+        <div className="row">
+          {state === 'available' ? (
+            <button type="button" className="btn btn--secondary" onClick={() => void applyUpdate()}>
+              Update now
+            </button>
+          ) : (
+            <button type="button" className="btn btn--ghost" disabled={state === 'checking'} onClick={() => void checkForUpdate()}>
+              Check for updates
+            </button>
+          )}
+        </div>
+      )}
+    </>
   )
 }

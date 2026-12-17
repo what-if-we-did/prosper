@@ -1,4 +1,37 @@
-# Handoff — after Assignment 1D-A (Expanded Intelligence)
+# Handoff — after Assignment 1D-A.1 (Stabilization)
+
+## 1D-A.1 summary
+
+**Root cause of the owner's recognition worker error.** The PWA was built with `registerType: 'autoUpdate'` (Workbox `skipWaiting` + `clientsClaim`) and the plain `registerSW.js`, which never reloads the page. On the first launch after the 1D-A deploy the phone ran the *1C* app from its precache (hence the 1C scanner text "about 93 MB" — 1C's `MODEL_DOWNLOAD_BYTES = 93_000_000`; 1D-A shows 70 MB). The 1D-A service worker then installed, activated immediately and deleted the 1C precache, while the 1C page kept running. When that page started recognition, its hashed worker chunk was neither in the cache nor on GitHub Pages any more (replaced by 1D-A's), so the worker failed to load. Not an ONNX Runtime, operator or model problem: the 1D-A code runs SigLIP 2 q4 in a browser worker (Chromium, WASM) and gave correct suggestions. Reproduced in the build: precache of the running version deleted on activation; after the fix the old chunk is still served (HTTP 200) while the new version waits.
+
+**Fixes**
+- Updates (`src/app/appUpdate.ts`, `vite.config.ts`): new versions install and wait; never take over a running page. Applied immediately if the app hasn't been touched since it opened, otherwise offered by a discreet banner (never on Scan) or Settings → About → **Update now**. Checks at start, on returning to the foreground and hourly; a missing chunk or worker script triggers a check. Settings → About shows the build id and **Check for updates**. Nothing in IndexedDB, `localStorage`, model or OCR caches is cleared.
+- Recognition (`recognition.worker.ts`, `onnxFoodRecognition.ts`): each model is loaded, warmed up (one blank inference) and run in isolation. WebGPU → WASM fallback at runtime import, session creation, warm-up and per frame. A failing model is switched off and remembered on the device (reset per build), so it isn't retried on every scan; a worker crash while loading a model (memory) is attributed to that model and the others restart. Scan shows "Food recognition is unavailable" with the reason, **Retry** and a Settings link while barcodes, labels and typing keep working. Settings → Recognition: **Retry** (clear the failure) and **Repair** (delete + re-download that model; journal untouched) replace Re-download.
+- Model/app compatibility (`modelStore.ts`): before each start, the stored manifest is compared with the deployed one (online); only changed files are re-downloaded. Fixes a latent bug where a label/embeddings change kept the old `embeddings.bin`. 1B caches of Prepared dishes stay valid (no per-part digests needed while the model is unchanged).
+- Cadence: Prepared dishes runs only when Everyday foods sees a Food-101 dish in its top 5 (and the view is food). Plain foods, drinks and non-food scenes cost one inference instead of two; when both run, fusion is unchanged. Side effect: plain foods are no longer diluted 50/50 by a dishes-only model, so their confidence is that of Everyday foods alone.
+
+**Transition note.** Phones still running 1D-A have the old auto-update registration. They pick up this version once Prosper is fully closed (swipe away) and reopened; from then on updates are handled as above.
+
+**Validation (this assignment)**
+- `npm run lint` clean, `npm test` 59 passed (adds: conditional dishes inference; changed-files-only manifest sync; 1B-part compatibility), `npm run build` passes.
+- Browser (headless Chromium, Playwright, real worker, WASM): Everyday foods alone on an apple/orange photo → Mandarin orange / Apple / Orange (~0.55 s per frame, ~1.2 s load incl. warm-up). Both models: both loaded; the dishes model skipped for this plain-fruit frame. Dishes files corrupted → Everyday keeps working, dishes marked "files are damaged", not reloaded on the next start; Repair restores both. Everyday corrupted → Prepared dishes alone works.
+- Update (two production builds under `vite preview`): v1 running and touched → v2 waits, old chunk still served; Check for updates → Update now → v2; IndexedDB, `localStorage` and model cache intact. Fresh untouched launch → newer v3 applied automatically.
+
+**Not verified:** any physical phone; WebGPU (no adapter in headless Chromium, so the WebGPU → WASM fallback paths are untested); iOS Safari/WebKit; real memory pressure with both models; the installed-PWA (home screen) update path; UI appearance of the new banner and Settings rows in light/dark.
+
+## 1D-A.1 owner acceptance test (phone)
+
+1. Merge and wait for the Pages deploy. Open the installed app, then **swipe it away and reopen** (one-time, to leave the 1D-A updater). Settings → About shows a build id that matches the merge commit's first 7 characters.
+2. Scan: the recognition card (if no model) says about **70 MB**, not 93 MB.
+3. With Everyday foods installed: scan a banana, an apple, milk — suggestions appear; no worker error.
+4. Install Prepared dishes too: a pizza or burger is still named; a banana is still named (only Everyday foods runs for it).
+5. If a model fails on the phone: Scan shows the reason, Retry, and barcodes / label / typing still work; Settings → Recognition shows the failed model with Retry and Repair; the other model keeps working.
+6. Next deploy: keep the app open on Today and tap around → a "new version is ready" banner appears (not on Scan) → Update → journal, settings and models are still there. Settings → About → Check for updates says "latest version" otherwise.
+7. Airplane mode: open the app, scan with an installed model, search and log a food.
+
+---
+
+# Earlier: 1D-A (Expanded Intelligence)
 
 ## State
 
@@ -20,7 +53,7 @@ Everything from 1A–1C still works: camera scanner, barcode → Open Food Facts
 - **Why**: NutriLens uses MobileCLIP-S2, whose weights are under Apple's research licence — not usable for public distribution. SigLIP 2 is Apache-2.0, runs on the existing ONNX Runtime Web (WASM/WebGPU) worker, and the B/32 variant needs about a third of the compute of B/16 on a phone. A spot check on ~17 real phone photos (scratch only, not committed) found the q4 export closer to correct than int8 (int8 named a pomegranate "red velvet cake" and a window "lemon"; q4 got both), and smaller.
 - **Vocabulary**: `tools/recognition/vocabulary.mjs` (262 labels: 101 Food-101 dishes adapted from NutriLens's vocabulary, ~150 everyday foods, 11 non-food probes). Text embeddings are computed at build time (`build-embeddings.mjs`, prompt-ensembled, lower-cased) and committed; the app ships no tokenizer or text model. `src/services/recognition/vocabulary.json` is the app's copy (ids, names, food links).
 - **Fusion** (`recognition/fusion.ts`): with both models, an equal-weight linear mixture over vocabulary ids; Food-101 outputs map onto vocabulary ids via `f101`. Untuned by design (no evaluation set). "Not food" when non-food probes take ≥ 50 % or the top food < 15 %.
-- **Worker**: one worker, one ONNX Runtime, one session per installed model. A model that fails to load (e.g. memory) is reported and skipped; the other keeps working. Both run on every analysed frame (still the 1.5 s cadence from 1B).
+- **Worker**: one worker, one ONNX Runtime, one session per installed model, each isolated (see 1D-A.1). Everyday foods runs on every analysed frame (1.5 s cadence from 1B); Prepared dishes only when a dish is in view.
 - **Storage**: `public/models/{everyday,food101}/` with per-part SHA-256 (new in 1D) checked as each part downloads; Cache Storage `prosper-models-v1`; resumable. 1B caches of the dishes model remain valid.
 - **Identity**: confirmed suggestions store `externalIds` `prosper-recognition/<vocab id>` and, for dishes, `food-101/<class>` as before.
 
@@ -38,7 +71,7 @@ Everything from 1A–1C still works: camera scanner, barcode → Open Food Facts
 
 **Not verified (owner acceptance):** anything on a real phone; the everyday model inside the browser worker (WASM and WebGPU, 4-bit `MatMulNBits` on Safari/iOS); memory with both models loaded on older phones; fusion behaviour on real meals; the Settings and search UI visually in light and dark.
 
-## Owner acceptance test (phone)
+## 1D-A owner acceptance test (phone)
 
 1. Merge, open the site (update the installed app).
 2. **Settings → Measurements**: US customary is selected. Today shows fluids in fl oz and "+ 8 fl oz water". Switch to Metric: the same entries show mL/g, totals unchanged. Switch back.

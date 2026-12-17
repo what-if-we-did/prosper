@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { deleteModel, downloadModel, halfToFloat, isModelCached, loadEmbeddings, loadModelBytes, type ModelManifest } from './modelStore'
+import { deleteModel, downloadModel, halfToFloat, isModelCached, loadEmbeddings, loadModelBytes, staleFiles, syncModel, type ModelManifest } from './modelStore'
 
 /** Minimal Cache Storage for Node. */
 class MemoryCache {
@@ -101,6 +101,33 @@ describe('model installation and removal', () => {
     fetchMock.mockClear()
     await downloadModel(BASE + 'manifest.json')
     expect(fetchMock.mock.calls.map((c) => String(c[0]).slice(BASE.length))).not.toContain('model.onnx.p00')
+  })
+
+  it('replaces only changed files when a deployment updates the labels (no stale embeddings)', async () => {
+    const url = BASE + 'manifest.json'
+    await downloadModel(url)
+    const oldFiles = files
+    const newEmb = new Uint8Array(new Uint16Array([0x3c00, 0x3c00, 0x3800, 0x3800]).buffer)
+    await hashAll([newEmb])
+    const next = { ...manifest, labels: ['a', 'c'], embeddings: { ...manifest.embeddings!, sha256: sha(newEmb) } }
+    files = { ...files, 'manifest.json': new TextEncoder().encode(JSON.stringify(next)), 'embeddings.bin': newEmb }
+    fetchMock.mockClear()
+    expect(await syncModel(url)).toBe(true)
+    const fetched = fetchMock.mock.calls.map((c) => String(c[0]).slice(BASE.length))
+    expect(fetched).toContain('embeddings.bin')
+    expect(fetched).not.toContain('model.onnx.p00')
+    expect([...(await loadEmbeddings(url, next))]).toEqual([1, 1, 0.5, 0.5])
+    fetchMock.mockClear()
+    expect(await syncModel(url)).toBe(false)
+    expect(fetchMock.mock.calls.map((c) => String(c[0]).slice(BASE.length))).toEqual(['manifest.json'])
+    files = oldFiles
+  })
+
+  it('keeps 1B-era parts (no per-part digest) when the model is unchanged', () => {
+    const legacy = { ...manifest, kind: undefined, parts: manifest.parts.map(({ path, bytes }) => ({ path, bytes })), embeddings: undefined }
+    const current = { ...manifest, embeddings: undefined }
+    expect(staleFiles(legacy, current)).toEqual([])
+    expect(staleFiles(legacy, { ...current, sha256: 'other' })).toHaveLength(2)
   })
 
   it('decodes half precision', () => {

@@ -27,10 +27,55 @@ React + TypeScript + Vite PWA, GitHub Pages deployment, bottom navigation (Today
 - Offline food search (history, saved products, generic) with aliases and typo tolerance; manual barcode entry.
 - Everyday-foods recognition (SigLIP 2, Apache-2.0) alongside Food-101, fused; model management in Settings.
 
+## 1D-A.1 — Stabilization ✅
+
+- Root cause of the 1D-A recognition worker failure fixed: service-worker updates no longer take over (and delete the files of) a running older version; update check and version in Settings.
+- Per-model isolation, WebGPU → WASM fallback, no automatic retries after failure, Retry and Repair; deployed manifests kept in step with stored models; Prepared dishes run only when a dish is in view.
+
 ## 1D-B — Complete Plate (next)
 
-- Multi-food detection, meal confirmation, portion estimation.
-- Tune fusion weights, thresholds and cadence from owner testing.
+Owner-approved requirements:
+
+- Single-item or multiple-item logging preference.
+- Continuous scanning of separate foods and beverages.
+- Multiple-food recognition from a single plate.
+- Editable meal review.
+- Combined meal logging.
+- Correctable portion estimates.
+- (Carried) Tune fusion weights, thresholds and cadence from owner testing.
+
+## 1E — Everyday Journal
+
+- Favorites and saved meals.
+- Remembered corrections and usual portions.
+- Personal profile settings: age, sex used for nutritional reference values, activity level, optional height/weight, wellness goals and dietary preferences.
+- Optional competitive athlete mode.
+- Support both adult users and adolescent athletes.
+- Theme architecture independent of Light, Dark and System appearance.
+- Persistent theme selection.
+
+## 1F — Personalized Nutrition Awareness
+
+- Personalized nutritional reference values based on age and relevant profile information.
+- Macro and micronutrient analysis.
+- Daily, weekly and monthly reporting.
+- Data completeness indicators.
+- Age-appropriate guidance without restrictive targets for adolescents.
+
+## 1G — Athletic Fueling
+
+- Optional practice, competition and recovery context.
+- Athletic nutritional guidance without duplicating WHOOP functionality.
+
+## 1H — Silent Nutrition Coach
+
+- Passive, personalized nutritional opportunities.
+- Rule-based guidance without paid AI dependencies.
+- No conversational interface.
+
+## Future visual refinement
+
+Optional themes: Botanical (current default), Golden Hour, Open Air, Higher Ground, Vivid, Coastal, Woodland, Midnight, Earth & Clay. Themes must preserve accessibility, layout consistency and understated styling.
 
 ## 2 — Broader capture
 

@@ -112,8 +112,8 @@ export async function downloadModel(manifestUrl: string, onProgress?: Progress):
   if (!cache) throw new Error('This browser cannot store models for offline use')
   const old = await cachedManifest(manifestUrl)
   const manifest = await fetchManifest(manifestUrl, { network: true })
-  // A newer model revision replaces the old parts rather than mixing with them.
-  if (old && old.sha256 !== manifest.sha256) await deleteFiles(cache, manifestUrl, old)
+  // A newer model revision or label set replaces the changed files rather than mixing with them.
+  if (old) await deleteFiles(cache, manifestUrl, staleFiles(old, manifest))
   const base = baseOf(manifestUrl)
   const total = manifestBytes(manifest)
   let loaded = 0
@@ -181,9 +181,50 @@ export function halfToFloat(h: Uint16Array): Float32Array {
   return out
 }
 
-async function deleteFiles(cache: Cache, manifestUrl: string, manifest: ModelManifest): Promise<void> {
+/**
+ * Files of the old manifest that the new one does not use as they are: all of
+ * them for a different model file, otherwise any part or embeddings file whose
+ * size or digest changed. Parts cached by 1B (no per-part digest) are kept
+ * when the model itself is unchanged.
+ */
+export function staleFiles(old: ModelManifest, next: ModelManifest): ModelPart[] {
+  if (old.sha256 !== next.sha256) return filesOf(old)
+  const byPath = new Map(filesOf(next).map((p) => [p.path, p]))
+  return filesOf(old).filter((p) => {
+    const n = byPath.get(p.path)
+    return !n || n.bytes !== p.bytes || (n.sha256 !== undefined && p.sha256 !== undefined && n.sha256 !== p.sha256)
+  })
+}
+
+/** Whether two manifests describe the same files and labels (the app can keep using the cached copy). */
+export function sameModel(a: ModelManifest, b: ModelManifest): boolean {
+  return staleFiles(a, b).length === 0 && filesOf(a).length === filesOf(b).length && a.labels.join('\n') === b.labels.join('\n')
+}
+
+/**
+ * Bring an installed model in line with the manifest this version of the app
+ * deploys (online only; a no-op offline or when nothing changed). Returns true
+ * when files were replaced.
+ */
+export async function syncModel(manifestUrl: string, onProgress?: Progress): Promise<boolean> {
+  const cached = await cachedManifest(manifestUrl)
+  if (!cached || (typeof navigator !== 'undefined' && navigator.onLine === false)) return false
+  let current: ModelManifest
+  try {
+    const res = await fetch(manifestUrl, { cache: 'no-cache' })
+    if (!res.ok || (res.headers.get('Content-Type') ?? '').includes('text/html')) return false
+    current = (await res.json()) as ModelManifest
+  } catch {
+    return false
+  }
+  if (!Array.isArray(current.parts) || sameModel(cached, current)) return false
+  await downloadModel(manifestUrl, onProgress)
+  return true
+}
+
+async function deleteFiles(cache: Cache, manifestUrl: string, files: ModelPart[]): Promise<void> {
   const base = baseOf(manifestUrl)
-  for (const p of filesOf(manifest)) await cache.delete(base + p.path)
+  for (const p of files) await cache.delete(base + p.path)
 }
 
 /** Remove a model's files from the device. Journal data is in IndexedDB and is never touched. */
@@ -191,7 +232,7 @@ export async function deleteModel(manifestUrl: string, manifest?: ModelManifest)
   const cache = await openCache()
   if (!cache) return
   const m = manifest ?? (await cachedManifest(manifestUrl))
-  if (m) await deleteFiles(cache, manifestUrl, m)
+  if (m) await deleteFiles(cache, manifestUrl, filesOf(m))
   await cache.delete(manifestUrl)
 }
 
