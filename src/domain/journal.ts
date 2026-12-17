@@ -3,8 +3,11 @@ import type { NutrientProfile } from './nutrients'
 import type { Provenance } from './provenance'
 import type { QuantifiedValue } from './values'
 
-/** v2 adds the optional `reference` (no migration needed: v1 entries remain valid). */
-export const JOURNAL_SCHEMA_VERSION = 2
+/**
+ * v2 adds the optional `reference`; v3 the optional `meal` group and
+ * `serving.amountSource`. No migration: earlier entries remain valid.
+ */
+export const JOURNAL_SCHEMA_VERSION = 3
 
 /** Units a serving may be recorded in. Conversion to grams is optional and may be estimated. */
 export type ServingUnit =
@@ -40,6 +43,12 @@ export interface Serving {
   grams?: QuantifiedValue
   /** Volume equivalent, if known or estimated (drinks). */
   millilitres?: QuantifiedValue
+  /**
+   * `suggested`: a starting portion Prosper proposed (e.g. for a food found on
+   * a plate) that the user did not change; `user`: an amount the user set.
+   * Absent on entries logged one by one (the form always shows the amount).
+   */
+  amountSource?: 'suggested' | 'user'
 }
 
 export type IdentificationMethod = 'manual' | 'search' | 'barcode' | 'label-ocr' | 'recognition'
@@ -127,6 +136,11 @@ export interface JournalEntry {
   provenance: Provenance[]
   activity?: ActivityContext
   notes?: string
+  /**
+   * Meal group: entries logged together share a stable id. Each entry keeps
+   * its own nutrients; a meal has no totals of its own (no double counting).
+   */
+  meal?: { id: string }
   /** Reference to a locally stored photo (future; never uploaded). */
   photoId?: string
   createdAt: string

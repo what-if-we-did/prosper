@@ -15,7 +15,11 @@ export interface AppSettings {
   quickWaterMl: number | null
   /** Whether to show the optional training-context field when logging. */
   showActivityContext: boolean
+  /** Scan logs one item at a time, or collects several into a meal before saving. */
+  loggingMode: LoggingMode
 }
+
+export type LoggingMode = 'single' | 'multiple'
 
 export const DEFAULT_SETTINGS: AppSettings = {
   appearance: 'system',
@@ -24,6 +28,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   measurement: 'us',
   quickWaterMl: null,
   showActivityContext: true,
+  loggingMode: 'single',
 }
 
 export async function loadSettings(): Promise<AppSettings> {

@@ -32,9 +32,9 @@ React + TypeScript + Vite PWA, GitHub Pages deployment, bottom navigation (Today
 - Root cause of the 1D-A recognition worker failure fixed: service-worker updates no longer take over (and delete the files of) a running older version; update check and version in Settings.
 - Per-model isolation, WebGPU → WASM fallback, no automatic retries after failure, Retry and Repair; deployed manifests kept in step with stored models; Prepared dishes run only when a dish is in view.
 
-## 1D-B — Complete Plate (next)
+## 1D-B — Complete Plate ✅
 
-Owner-approved requirements:
+Delivered (see HANDOFF): logging preference, meal building with tray and review, Complete Plate region recognition with manual region selection, suggested portions, atomic meal saving with meal groups, resumable drafts, grouped Today/Journal. Original requirements:
 
 - Single-item or multiple-item logging preference.
 - Continuous scanning of separate foods and beverages.
@@ -42,9 +42,9 @@ Owner-approved requirements:
 - Editable meal review.
 - Combined meal logging.
 - Correctable portion estimates.
-- (Carried) Tune fusion weights, thresholds and cadence from owner testing.
+- (Carried to backlog) Tune fusion weights, thresholds, cadence and plate regions from owner testing.
 
-## 1E — Everyday Journal
+## 1E — Everyday Journal (next)
 
 - Favorites and saved meals.
 - Remembered corrections and usual portions.

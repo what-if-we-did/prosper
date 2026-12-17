@@ -129,6 +129,14 @@ camera released on leaving the screen and whenever the page is hidden
 
 The shutter button and gallery picker run the same barcode → recognition path (or OCR in label mode) on a single still. Nothing is logged until the user confirms in the form. Recognition itself never supplies nutrients: after confirmation, a generic USDA record (estimates) is used where one maps reliably.
 
+### Meals and Complete Plate (`domain/meal.ts`, `data/mealRepository.ts`, `features/scan/MealBuilder.tsx`)
+
+- A meal is a set of ordinary journal entries sharing `meal.id`; meals store no totals, so summaries (which sum entries) never double count. `groupEntries` groups them for display (`ui/EntryList.tsx GroupedEntryList`).
+- The unfinished meal (`MealDraft`: id, time, occasion, items of `EntryDraft`) lives in the `mealDrafts` table (Dexie v3, device-only) and is written on every change (`features/scan/useMealDraft.ts`).
+- `saveMeal` runs one transaction over `journalEntries` and `mealDrafts`: puts each item as an entry whose id is the item key (idempotent), deletes entries removed while editing, clears the draft. `deleteMeal` / `mealForEditing` work only on that meal's entries.
+- Logging mode (`settings.loggingMode`) only changes what the entry form's submit does on Scan (`EntryForm onSubmitDraft`): save now, or add to the meal.
+- Complete Plate: `features/scan/plateAnalysis.ts` keeps one `ImageBitmap` in memory, crops the whole square and five regions (`services/recognition/plate.ts PLATE_REGIONS`) to 336 px and calls the existing `recognize` sequentially; `mergePlate` turns region answers into distinct items (top answer per region, same-label merge, IoU suppression, mixed-dish rule). No additional model.
+
 ### Recognition pipeline
 
 1. Model files live at `public/models/everyday/` and `public/models/food101/` (git-ignored), produced by `tools/fetch-model.mjs`: pinned Hugging Face revisions, SHA-256 check, split into 10 MB parts with per-part SHA-256 in `manifest.json`. The everyday manifest also names `embeddings.bin` (float16 text embeddings for the 262-label vocabulary, built by `tools/recognition/build-embeddings.mjs` and committed) plus SigLIP's `logitScale`/`logitBias`. CI runs it before `vite build`, so models deploy with the site.

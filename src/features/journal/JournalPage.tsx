@@ -1,15 +1,17 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useSettings } from '../../data/useSettings'
 import { draftFromEntry } from '../../domain/entryDraft'
 import { deleteEntry, listEntriesBetween } from '../../data/journalRepository'
 import type { JournalEntry } from '../../domain/journal'
 import { summarize } from '../../domain/summary'
 import { formatDay, shiftLocalDate, toLocalDate } from '../../lib/dates'
-import { EntryList } from '../../ui/EntryList'
+import { GroupedEntryList } from '../../ui/EntryList'
+import { deleteMeal } from '../../data/mealRepository'
 import { TotalText } from '../../ui/ValueText'
 import { formatVolume } from '../../domain/measurement'
 import { EntryForm } from './EntryForm'
+import { MealEditor } from './MealEditor'
 
 const DAYS = 14
 
@@ -17,6 +19,8 @@ export function JournalPage() {
   const today = toLocalDate()
   const settings = useSettings()
   const [editing, setEditing] = useState<JournalEntry | null>(null)
+  const [editingMeal, setEditingMeal] = useState<string | null>(null)
+  const closeMeal = useCallback(() => setEditingMeal(null), [])
   const entries = useLiveQuery(() => listEntriesBetween(shiftLocalDate(today, -(DAYS - 1)), today), [today])
 
   const byDay = new Map<string, JournalEntry[]>()
@@ -56,7 +60,15 @@ export function JournalPage() {
                 />
               </section>
             )}
-            <EntryList entries={list} onDelete={deleteEntry} onSelect={setEditing} system={settings.measurement} />
+            {editingMeal && list.some((e) => e.meal?.id === editingMeal) && <MealEditor key={editingMeal} mealId={editingMeal} onDone={closeMeal} />}
+            <GroupedEntryList
+              entries={list}
+              onDelete={deleteEntry}
+              onSelect={setEditing}
+              onEditMeal={setEditingMeal}
+              onDeleteMeal={(id) => void deleteMeal(id)}
+              system={settings.measurement}
+            />
           </section>
         )
       })}

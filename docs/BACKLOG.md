@@ -30,16 +30,22 @@ Prioritised.
 - [x] Service-worker update lifecycle: no takeover of a running version; auto-apply on untouched start; update banner; Settings → About build id and Check for updates.
 - [x] Recognition: per-model isolation (load, warm-up, run), WebGPU → WASM fallback, crash attribution, remembered failures (no automatic retries), Retry / Repair, manifest sync, conditional dishes inference.
 
-## Next — 1D-B Complete Plate (owner-approved)
+## Done in 1D-B
 
-- [ ] Single-item or multiple-item logging preference.
-- [ ] Continuous scanning of separate foods and beverages.
-- [ ] Multiple-food recognition from a single plate.
-- [ ] Editable meal review.
-- [ ] Combined meal logging.
-- [ ] Correctable portion estimates.
+- [x] Single / multiple-item logging preference (Settings and Scan).
+- [x] Continuous meal building from camera, barcode, label, search and custom entries; tray; accidental-duplicate guard.
+- [x] Complete Plate: region recognition with existing models, dedup, mixed-dish preservation, manual region selection.
+- [x] Meal review with editable portions, totals with completeness, atomic idempotent save, meal groups, edit/delete meal.
+- [x] Resumable meal draft (restart/update safe); grouped Today and Journal.
 
-## 1E — Everyday Journal (owner-approved)
+## Complete Plate follow-ups
+
+- [ ] Tune plate regions, the 20 % region threshold and the 45 % mixed-dish rule from owner photos.
+- [ ] Measure plate analysis time on phones; consider 3 regions on slow devices.
+- [ ] Revisit an optional detector only if side-by-side foods are routinely missed (must be optional, lazy-loaded, commercially licensed).
+- [ ] Per-item time within a meal (currently one time per meal).
+
+## Next — 1E Everyday Journal (owner-approved)
 
 - [ ] Favorites and saved meals.
 - [ ] Remembered corrections and usual portions.

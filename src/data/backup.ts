@@ -98,6 +98,8 @@ function checkEntry(e: unknown, path: string): JournalEntry {
   if (o.reference !== undefined) checkReference(o.reference, `${path}.reference`)
   if (!Array.isArray(o.provenance)) fail(`${path}.provenance`, 'expected a list')
   const entry = { ...o } as unknown as JournalEntry
+  // Meal group (v3): kept when well-formed, dropped otherwise (the entry stays valid on its own).
+  if (o.meal !== undefined && !(isObj(o.meal) && typeof (o.meal as Record<string, unknown>).id === 'string')) delete entry.meal
   if (typeof o.localDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(o.localDate)) entry.localDate = toLocalDate(entry.consumedAt)
   entry.createdAt = isIso(o.createdAt) ? (o.createdAt as string) : entry.consumedAt
   entry.updatedAt = isIso(o.updatedAt) ? (o.updatedAt as string) : entry.createdAt
@@ -218,7 +220,8 @@ export async function restoreBackup(data: BackupData, mode: 'merge' | 'replace')
 /** Permanently remove all locally stored Prosper data. */
 export async function deleteAllData(): Promise<void> {
   const db = getDatabase()
-  await db.transaction('rw', db.journalEntries, db.settings, db.products, async () => {
+  await db.transaction('rw', db.journalEntries, db.settings, db.products, db.mealDrafts, async () => {
+    await db.mealDrafts.clear()
     await db.journalEntries.clear()
     await db.settings.clear()
     await db.products.clear()

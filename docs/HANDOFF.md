@@ -1,4 +1,54 @@
-# Handoff — after Assignment 1D-A.1 (Stabilization)
+# Handoff — after Assignment 1D-B (Complete Plate & Continuous Scanning)
+
+## 1D-B summary
+
+| Area | What's there |
+|---|---|
+| Logging preference | Settings → **Food Logging**: Single item (default, unchanged workflow) or Multiple items. Also switchable on Scan (**One item / Meal** chips); stored in settings (`loggingMode`), included in backups |
+| Meal building | In Meal mode every confirmation path (live recognition, barcode, typed barcode, label OCR, search, custom entry) ends in **Add to meal** instead of saving; scanning resumes. A compact tray shows the item count and **Review**. Food and drinks mix freely |
+| Duplicates | The same capture (barcode, recognition label or search pick) again within 10 s is refused as accidental with **Add another** / **Skip**; repeats via the review form, "Add another" or later captures are allowed (`domain/meal.ts addItem`) |
+| Complete Plate | Meal mode: **Find foods on the plate** (camera) or the gallery button. Region-based recognition with the installed models (no new model, see below). Each found food is a separately editable suggestion with its own region's alternatives; untick wrong ones; **Select an area** draws a box around a missed food; nothing is added until **Add N to meal**. Confident mixed dishes stay one food |
+| Portions | USDA household portions as before; plate items start at the food's first typical portion and are marked **Suggested portion** (also stored as `serving.amountSource: 'suggested'`) until the user changes the amount; ½ / 1 / 1½ / 2× chips in review; US units by default, metric when selected |
+| Review | Meal occasion, date/time, items (tap to edit/replace, ✕ remove, quantity chips), **Add food or drink**, **Scan more**, estimated combined totals with incomplete-information count ("≥" totals), **Save meal**, Discard (confirmed) |
+| Saving | One Dexie transaction: entries + draft removal. Entry ids are the items' keys, so a double tap or retry rewrites the same rows. Each item stays an individual journal entry with `meal: { id }`; a meal has no stored totals |
+| Reliability | The unfinished meal is stored in IndexedDB (`mealDrafts`, device-only, not in backups) on every change: survives navigation, restart and app updates (the 1D-A.1 updater never reloads a touched app on its own). Today shows **Unfinished meal · Resume / Discard**. Recognition failure leaves barcode, label, search and manual adds working. Plate photos are held in memory only and released when closed or when leaving Scan |
+| Today & Journal | Meals appear as one row (occasion, time, item count, names, combined energy) that expands to the items; items remain editable and deletable individually; **Edit meal** (same review, replaces only that meal's entries) and **Delete meal**. Day totals are computed from entries, so nothing is counted twice |
+| Data | `JOURNAL_SCHEMA_VERSION` 3: optional `meal` and `serving.amountSource`; no migration. Dexie v3 adds the `meal.id` index and `mealDrafts`. Backups: same format (v2); meal groups round-trip; malformed groups are dropped; older backups restore unchanged |
+
+### Multi-food recognition approach
+
+No detector or segmentation model. The photo's centred square is classified as a whole plus five overlapping regions (four 60 % quadrants and the centre) with the already-loaded models, sequentially (6 inferences; Prepared dishes only runs on regions where Everyday foods sees a dish). Each region contributes only its top answer (≥ 20 % and food); regions with the same answer merge; different answers on strongly overlapping regions (IoU > 0.6) keep the more confident; at most 6 items. If the whole photo is a Food-101 dish at ≥ 45 % and most regions agree, it stays one mixed dish. Alternatives are only offered as corrections for their own region — never as separate foods. Manual **Select an area** classifies the drawn box. Logic: `services/recognition/plate.ts` (tested); page side: `features/scan/plateAnalysis.ts`.
+
+Why no extra model: open-vocabulary detectors/segmenters that run in a browser (OWL-ViT/OWLv2, Grounding DINO, SAM variants) are 100–600 MB or far slower on phones, and food-specific detectors with commercial licences were not found. The assisted region approach reuses what is loaded and costs a few seconds once per plate. Revisit if owner testing shows foods that sit side by side in one region are routinely missed.
+
+### Limitations
+
+- Region recognition needs foods in different parts of the frame; two foods inside one quadrant yield one answer (use Select an area). Small items (sauces, garnish) are usually missed. Confidence is uncalibrated.
+- Phone timing unmeasured: about 6 × the single-frame time (~0.5 s each on desktop WASM).
+- Suggested portions are the USDA record's first household measure — a starting point, not a visual estimate. Nothing is derived from image size.
+- Recognised foods without a USDA record keep unknown nutrients (shown as "—" / "≥" totals).
+- Editing a meal sets one time and occasion for all its items.
+
+### Validation
+
+- `npm run lint` clean; `npm test` **73 tests** (adds: logging preference default/persistence; draft persistence across a fresh connection and discard; accidental vs intentional duplicates; portion scaling and suggested→user portions; missing values stay unknown with incomplete totals; atomic save, double save, failure mid-save writes nothing; edit/delete without touching other entries; backup round-trip incl. malformed groups; no double counting; plate dedup, mixed dish, overlap suppression, manual region); `npm run build` passes.
+- Browser (headless Chromium, real worker, Everyday foods, WASM): Meal mode → plate photo of an apple and an orange → **1. Apple | 2. Orange** → added; search "banan" → Banana → Add to meal → tray 3 items → page reload → tray still 3 → Review shows 2 "Suggested portion" badges → 2× chip → totals ~411 kcal → Save meal (double-click) → 3 rows in the database; Today shows one "Snack · 3 items" group and day totals equal the meal totals; expands to the 3 items; Journal groups it too.
+- **Not verified:** physical phones (timing, camera plate capture, touch box selection), a real mixed plate (chicken / rice / broccoli), barcode/label paths inside Meal mode in a browser (same components as single mode, covered by type-checking only), light/dark appearance of the new tray/review/plate UI.
+
+### 1D-B owner acceptance test (phone)
+
+1. Settings → Food Logging shows **Single item**; Scan behaves exactly as before (one confirmation saves).
+2. On Scan tap **Meal**. Scan a barcode → Log → **Add to meal**; the tray shows 1 item and scanning resumes. Keep the same barcode in view and log it again within a few seconds → "already in this meal" → **Add another** works.
+3. **Find foods on the plate** over a plate of chicken, rice and broccoli: up to a few seconds of "Looking for foods… n/6", then separate suggestions. Untick a wrong one, switch one to an alternative, **Select an area** around a missed food, **Add … to meal**.
+4. Add a drink by search and a custom food via the pencil. Leave Scan, open Today: **Unfinished meal · Resume**. Close the app fully and reopen: still there.
+5. **Review**: set the meal, adjust a portion (½–2× or tap the item), remove one, check the "Suggested portion" badges and "≥" totals when something has no values. **Save meal**.
+6. Today: one meal row with combined energy; expand it; edit one item on its own; **Edit meal** to add/remove an item; day totals and fluids match the items. Journal shows the same. **Delete meal** leaves other entries.
+7. Airplane mode: build and save a meal with search/manual items. Backup and restore (merge) keeps the meal grouped.
+8. Light and dark: tray, review, plate photo boxes, meal rows.
+
+---
+
+# Earlier: 1D-A.1 (Stabilization)
 
 ## 1D-A.1 summary
 
