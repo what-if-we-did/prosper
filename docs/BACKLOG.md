@@ -18,10 +18,17 @@ Prioritised.
 - [x] Entry editing, meal occasion, portion selector, recent foods, micronutrients in the form.
 - [x] Backup / restore (merge, replace, validation, 1A compatibility).
 
+## Done in 1D-A
+
+- [x] Measurement preference (US customary / metric) for display and input.
+- [x] 251 generic USDA foods (SR Legacy + FNDDS), traceable by FDC id.
+- [x] Offline food search (history, products, generic; aliases, typos) and manual barcode entry.
+- [x] Everyday-foods recognition (SigLIP 2) fused with Food-101; Settings → Recognition (download, status, remove, re-download).
+
 ## Next
 
-- [ ] Food search by name (saved products, generic foods; later a bundled USDA subset).
-- [ ] Manual barcode number entry (worn labels, no camera).
+- [ ] 1D-B: multi-food detection, meal confirmation, portions.
+- [ ] USDA records for the 17 vocabulary labels without one (takoyaki, macarons, risotto, sashimi, brownie…), if reliable records exist.
 - [ ] Undo delete.
 - [ ] Tune label auto-capture (stillness ticks, 4-value threshold) and OCR preprocessing from real packaging.
 - [ ] Non-US label formats.
@@ -29,12 +36,11 @@ Prioritised.
 ## Recognition follow-ups
 
 - [ ] Tune confidence bands (60 % / 30 % / 15 %) and sampling cadence from owner testing.
-- [ ] Evaluate q4 (60 MB) vs int8 (93 MB) on-device: accuracy and speed.
+- [ ] Tune fusion weight (50/50) and non-food threshold from owner testing.
 - [ ] Measure WebGPU vs WASM on Android Chrome; keep WebGPU only if faster and identical in output.
 - [ ] Optional cross-origin isolation (e.g. coi-serviceworker) for multi-threaded WASM on GitHub Pages.
-- [ ] "Remove downloaded model" control in Settings, with storage size.
 - [ ] Torch toggle in low light.
-- [ ] Wider vocabulary (fruit, vegetables, staples) — licence review first.
+- [ ] Linear probe on SigLIP embeddings if zero-shot confusions are systematic.
 
 ## Soon
 
@@ -44,7 +50,6 @@ Prioritised.
 
 ## Later
 
-- [ ] Multi-food segmentation and portion estimation.
 - [ ] Adolescent reference values for nutritional awareness views.
 - [ ] Activity sessions as first-class records (link entries via `activity.sessionId`).
 - [ ] Capacitor shell and native adapters.

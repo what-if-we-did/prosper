@@ -78,7 +78,7 @@ export function matchScore(query: string, name: string, aliases: readonly string
       let s = 0
       for (const w of words) s = Math.max(s, wordScore(q, w, i === qWords.length - 1))
       // "chick pea" vs "chickpea": compare the query without spaces.
-      if (!s && qWords.length > 1) for (const w of words) if (w.startsWith(joined) || joined.startsWith(w)) s = 0.8
+      if (!s && qWords.length > 1) for (const w of words) if (w.startsWith(joined)) s = 0.8
       if (!s) ok = false
       total += s
     })

@@ -81,3 +81,37 @@ describe('barcode lookup', () => {
     expect(await localNutritionDb.genericForLabel!('takoyaki')).toBeNull()
   })
 })
+
+describe('food search', () => {
+  it('finds generic foods by name, alias and misspelling', async () => {
+    const top = async (q: string) => (await localNutritionDb.search(q))[0]?.food.name
+    expect(await top('banana')).toBe('Banana')
+    expect(await top('bananna')).toBe('Banana')
+    expect(await top('garbanzo')).toMatch(/Chickpeas/)
+    expect((await localNutritionDb.search('rice')).some((r) => r.food.name === 'White rice, cooked')).toBe(true)
+    expect(await localNutritionDb.search('zzzz')).toEqual([])
+  })
+
+  it('includes saved products and previously logged foods', async () => {
+    fetchMock.mockResolvedValue(new Response(JSON.stringify(OFF_BODY), { status: 200 }))
+    await saveSetting('productLookup', 'allowed')
+    await localNutritionDb.lookupBarcode('3017624010701', { allowNetwork: true })
+    const { addEntry } = await import('../../data/journalRepository')
+    const { buildManualEntry } = await import('../../domain/manualEntry')
+    await addEntry(buildManualEntry({ name: 'Grandma’s banana bread', kind: 'food', quantity: 1, unit: 'slice', consumedAt: new Date().toISOString(), nutrients: { energy: '200' }, fromLabel: false }))
+    const nut = await localNutritionDb.search('nutel')
+    expect(nut[0]).toMatchObject({ origin: 'product' })
+    const bread = await localNutritionDb.search('banana bread')
+    expect(bread[0]).toMatchObject({ origin: 'history' })
+    expect(bread[0].entry?.food.name).toBe('Grandma’s banana bread')
+  })
+
+  it('resolves recognition labels by food id and Food-101 class', async () => {
+    expect((await localNutritionDb.genericForLabel!('banana'))?.name).toBe('Banana')
+    expect((await localNutritionDb.genericForLabel!('apple-pie'))?.name).toBe('Apple pie')
+    expect((await localNutritionDb.genericForLabel!('apple_pie'))?.name).toBe('Apple pie')
+    const milk = await localNutritionDb.genericForLabel!('milk')
+    expect(milk?.reference.basis).toBe('per-100ml')
+    expect(milk?.reference.provenance.sourceVersion).toBe('SR Legacy (2018)')
+  })
+})

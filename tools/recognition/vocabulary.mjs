@@ -161,7 +161,7 @@ export const VOCABULARY = [
   { id: 'green-beans', name: 'Green beans', syn: ['string beans'] },
   { id: 'peas', name: 'Green peas' },
   { id: 'sweet-corn', name: 'Corn', syn: ['corn kernels', 'sweet corn'] },
-  { id: 'corn-on-cob', name: 'Corn on the cob' },
+  { id: 'corn-on-cob', name: 'Corn on the cob', food: 'sweet-corn' },
   { id: 'asparagus', name: 'Asparagus' },
   { id: 'brussels-sprouts', name: 'Brussels sprouts' },
   { id: 'cabbage', name: 'Cabbage' },

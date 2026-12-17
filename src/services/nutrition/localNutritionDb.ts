@@ -58,6 +58,8 @@ export interface GenericFood {
   /** `ml`: values are per 100 mL (drinks). Default per 100 g. */
   per?: 'g' | 'ml'
   per100g: Record<string, number>
+  /** Drinks: mL of water per 100 mL (for hydration). */
+  waterPer100?: number
   portions: { label: string; grams: number }[]
 }
 export interface GenericFile {
@@ -105,6 +107,7 @@ function genericRecord(labelId: string, g: GenericFood, source: string): FoodRec
     specificity: 'generic',
     servings: g.portions.map((p) => ({ label: p.label, grams: p.grams, kind: 'typical' as const })),
     provenance,
+    ...(g.waterPer100 !== undefined ? { waterPer100: g.waterPer100 } : {}),
   }
   return { source: 'usda-fdc', id: labelId, name: g.name, description: g.description, category: g.category, reference }
 }

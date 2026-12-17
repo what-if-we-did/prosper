@@ -30,7 +30,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: public/models
-          key: food-model-${{ hashFiles('tools/fetch-model.mjs') }}
+          key: food-models-${{ hashFiles('tools/fetch-model.mjs', 'tools/recognition/everyday-foods.embeddings.json') }}
       - run: npm run fetch-model
       - run: npm run build
         env:

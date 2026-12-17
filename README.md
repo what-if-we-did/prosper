@@ -4,7 +4,7 @@
 
 Prosper makes food journaling nearly effortless, starting with a busy teenage competitive athlete and designed to serve people of any age, lifestyle and nutritional need. It is about nourishment, growth, strength, performance and recovery — never restriction.
 
-> Status: **Assignment 1C — Intelligent Capture.** Barcodes resolve to Open Food Facts product data (with consent, cached on the device), nutrition labels are read on the device, recognised dishes get generic USDA estimates, entries can be edited and re-logged, and data can be backed up and restored — on top of the 1B camera scanner and the 1A journal foundation.
+> Status: **Assignment 1D-A — Expanded Intelligence.** US customary or metric units, a 251-food offline USDA library with search (generic foods, saved products, past entries) and manual barcode entry, and an optional open-vocabulary recognition model for everyday foods managed in Settings → Recognition — on top of 1C capture (Open Food Facts, label OCR, editing, backup), the 1B scanner and the 1A journal.
 
 ## Principles
 
@@ -21,7 +21,7 @@ Requires Node.js 22+.
 npm install
 ```
 
-Food recognition needs the model files (git-ignored, ~93 MB, pinned revision and SHA-256). Without them the app still runs; recognition reports itself unavailable.
+Food recognition needs the model files (git-ignored; Everyday foods ~70 MB and Prepared dishes ~93 MB, pinned revisions and SHA-256). Without them the app still runs; recognition reports itself unavailable.
 
 ```bash
 npm run fetch-model
@@ -37,14 +37,16 @@ npm run dev
 | `npm run build` | Type-check and production build to `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run lint` | Oxlint |
-| `npm test` | Vitest (domain, label parser, persistence, backup, product lookup, barcode decoder) |
-| `npm run fetch-model` | Download and verify the food recognition model into `public/models/` |
+| `npm test` | Vitest (domain, units, search, label parser, persistence, backup, product lookup, food library, model store, fusion, barcode decoder) |
+| `npm run fetch-model` | Download and verify both recognition models into `public/models/` (`node tools/fetch-model.mjs everyday` for one) |
+| `node tools/build-generic-foods.mjs --sr … --fndds …` | Rebuild `src/data/genericFoods.json` from the USDA FoodData Central CSV downloads (see the script header) |
+| `node tools/recognition/build-embeddings.mjs …` | Rebuild the everyday-foods label embeddings after editing `tools/recognition/vocabulary.mjs` |
 
 `BASE_PATH` overrides the public base path (default `/prosper/`), e.g. `BASE_PATH=./ npm run build` for a Capacitor bundle.
 
 ## Deployment
 
-`.github/workflows/deploy.yml` lints, tests, fetches the pinned model (cached), builds on every push and pull request, and deploys `main` to GitHub Pages. The model is served from the app's own origin. One-time setup: **Settings → Pages → Source: GitHub Actions**.
+`.github/workflows/deploy.yml` lints, tests, fetches the pinned models (cached), builds on every push and pull request, and deploys `main` to GitHub Pages. The models are served from the app's own origin. One-time setup: **Settings → Pages → Source: GitHub Actions**.
 
 ## Documentation
 

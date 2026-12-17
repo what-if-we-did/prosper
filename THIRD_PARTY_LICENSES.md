@@ -1,6 +1,6 @@
 # Third-party licences
 
-Prosper is built with the open-source components, ported code and model listed below.
+Prosper is built with the open-source components, ported code, models and data listed below.
 
 ## Runtime (shipped to users)
 
@@ -35,10 +35,11 @@ Prosper is built with the open-source components, ported code and model listed b
 
 Full licence texts are distributed with each package in `node_modules/<package>/LICENSE`.
 
-## Machine-learning model (downloaded at build time, served with the app)
+## Machine-learning models (downloaded at build time, served with the app, downloaded to the device only on request)
 
 | Model | Source | Licence | Notes |
 |---|---|---|---|
+| SigLIP 2 base patch32-256, vision tower, 4-bit ONNX (`onnx/vision_model_q4.onnx`, 69.9 MB) — "Everyday foods" | [onnx-community/siglip2-base-patch32-256-ONNX](https://huggingface.co/onnx-community/siglip2-base-patch32-256-ONNX) @ `7efccb86b5b6601bfe9e14326e1c11b40b68d44c`, export of [google/siglip2-base-patch32-256](https://huggingface.co/google/siglip2-base-patch32-256) | Apache-2.0, © Google | `tools/recognition/everyday-foods.embeddings.bin` (393 KiB) is derived from the same model's text tower (fp32 `onnx/text_model.onnx`, same revision) by `tools/recognition/build-embeddings.mjs`; Apache-2.0. The model binary is not committed. |
 | Swin-Base fine-tuned on Food-101, int8 ONNX (`onnx/model_int8.onnx`, 93.3 MB) | [onnx-community/swin-finetuned-food101-ONNX](https://huggingface.co/onnx-community/swin-finetuned-food101-ONNX) @ `e5e50bfc6425aa546f3b4421ca8bd79d0dd610b8`, export of [aspis/swin-finetuned-food101](https://huggingface.co/aspis/swin-finetuned-food101) | Apache-2.0 | Fine-tuned on the Food-101 dataset (Bossard et al., 2014), which is published for research use. The weights are Apache-2.0 but their training data's terms are a recognised grey area for commercial use — review before any commercial release. The model binary is not committed to this repository. |
 
 ## Data
@@ -46,11 +47,11 @@ Full licence texts are distributed with each package in `node_modules/<package>/
 | Data | Where | Licence | Obligation |
 |---|---|---|---|
 | Open Food Facts product data | Fetched per barcode with consent; cached on the device | ODbL-1.0 (database) | "© Open Food Facts contributors (ODbL)" shown on product cards and stored in provenance. Prosper does not redistribute an OFF-derived database |
-| USDA FoodData Central — FNDDS | `src/data/genericFoods.json` (72 records) | Public domain (U.S. Government work) | Cited in provenance ("USDA FNDDS", food code) |
+| USDA FoodData Central — SR Legacy (2018-04) and FNDDS 2021–2023 (survey release 2024-10-31) | `src/data/genericFoods.json` (251 records) | Public domain (U.S. Government work) | Cited in provenance (dataset, FDC id / food code). Source: U.S. Department of Agriculture, Agricultural Research Service, FoodData Central, fdc.nal.usda.gov |
 
 ## Code and data derived from NutriLens
 
-Files: `src/services/barcode/ean.ts`, `src/services/barcode/ean.test.ts` (ported), `src/services/recognition/preprocess.ts`, `src/services/recognition/modelStore.ts`, `src/services/nutrition/openFoodFacts.ts` (adapted from `packages/off-food`), and `src/data/genericFoods.json` (selected from NutriLens's compiled USDA table by `tools/build-generic-foods.mjs`; entries changed by its AI-assisted overlay were excluded).
+Files: `src/services/barcode/ean.ts`, `src/services/barcode/ean.test.ts` (ported), `src/services/recognition/preprocess.ts`, `src/services/recognition/modelStore.ts`, `src/services/nutrition/openFoodFacts.ts` (adapted from `packages/off-food`), the 72 Food-101 records in `src/data/genericFoods.json` (selected from NutriLens's compiled USDA table in 1C; entries changed by its AI-assisted overlay were excluded), the Food-101 entries of `tools/recognition/vocabulary.mjs` (names and prompts adapted from NutriLens's vocabulary) and the zero-shot/classifier fusion approach in `src/services/recognition/fusion.ts`.
 
 ```
 MIT License
