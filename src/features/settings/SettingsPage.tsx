@@ -13,7 +13,9 @@ import {
 import { countEntries } from '../../data/journalRepository'
 import { saveSetting } from '../../data/settingsRepository'
 import { useSettings } from '../../data/useSettings'
+import { defaultWaterMl, formatVolume, waterPresetsMl } from '../../domain/measurement'
 import { formatDay, toLocalDate } from '../../lib/dates'
+import { RecognitionSettings } from './RecognitionSettings'
 
 const REPO_URL = 'https://github.com/what-if-we-did/prosper'
 
@@ -94,19 +96,31 @@ export function SettingsPage() {
         </div>
       </section>
 
+      <section className="card form" aria-labelledby="units-title">
+        <h2 className="card__title" id="units-title">Measurements</h2>
+        <div className="row" role="radiogroup" aria-label="Measurements">
+          {(['us', 'metric'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              role="radio"
+              aria-checked={settings.measurement === m}
+              className={settings.measurement === m ? 'btn' : 'btn btn--secondary'}
+              onClick={() => saveSetting('measurement', m)}
+            >
+              {m === 'us' ? 'US customary' : 'Metric'}
+            </button>
+          ))}
+        </div>
+        <p className="note" style={{ marginTop: 0 }}>
+          {settings.measurement === 'us' ? 'fl oz for drinks; oz and lb for food; cups and spoons for volume.' : 'mL and L for drinks; g and kg for food.'} Nutrients
+          stay in kcal, g, mg and µg. Changing this never changes what you’ve logged.
+        </p>
+      </section>
+
       <section className="card form" aria-labelledby="prefs-title">
         <h2 className="card__title" id="prefs-title">Logging</h2>
-        <label className="field">
-          Quick water amount (ml)
-          <select
-            value={settings.quickWaterMl}
-            onChange={(e) => saveSetting('quickWaterMl', Number(e.target.value))}
-          >
-            {[150, 200, 250, 330, 500, 750].map((ml) => (
-              <option key={ml} value={ml}>{ml} ml</option>
-            ))}
-          </select>
-        </label>
+        <WaterSetting />
         <label className="check">
           <input
             type="checkbox"
@@ -116,6 +130,8 @@ export function SettingsPage() {
           Show optional training context when logging
         </label>
       </section>
+
+      <RecognitionSettings />
 
       <section className="card form" aria-labelledby="data-title">
         <h2 className="card__title" id="data-title">Data &amp; Privacy</h2>
@@ -181,5 +197,23 @@ export function SettingsPage() {
         </p>
       </section>
     </div>
+  )
+}
+
+function WaterSetting() {
+  const settings = useSettings()
+  const system = settings.measurement
+  const current = settings.quickWaterMl ?? defaultWaterMl(system)
+  const presets = waterPresetsMl(system)
+  const options = presets.includes(current) ? presets : [...presets, current].sort((a, b) => a - b)
+  return (
+    <label className="field">
+      Quick water amount
+      <select value={current} onChange={(e) => saveSetting('quickWaterMl', Number(e.target.value))}>
+        {options.map((ml) => (
+          <option key={ml} value={ml}>{formatVolume(ml, system).text}</option>
+        ))}
+      </select>
+    </label>
   )
 }

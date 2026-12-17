@@ -3,7 +3,8 @@ import type { ActivityTiming, EntryKind, JournalEntry, MealOccasion, NewJournalE
 import { buildManualEntry, parseAmount, type ConfirmedIdentity } from './manualEntry'
 import type { NutrientKey, NutrientProfile } from './nutrients'
 import { manualProvenance, type Provenance } from './provenance'
-import { massUnitToGrams, roundAmount } from './units'
+import { defaultMeasure, type MeasurementSystem } from './measurement'
+import { massUnitToGrams, roundAmount, volumeUnitToMl } from './units'
 import { estimated, verified, type QuantifiedValue } from './values'
 
 /** How the amount is expressed: one of the reference's portions, grams of it, or a free unit. */
@@ -47,12 +48,16 @@ export function portionOption(d: Pick<EntryDraft, 'portion' | 'reference'>): Por
   return null
 }
 
-/** Grams consumed when they can be worked out, with their certainty. */
+/**
+ * Grams consumed (millilitres for a per-100 ml reference) when they can be
+ * worked out, with their certainty. A weight or volume the user states is
+ * treated as measured; typical portions are estimates.
+ */
 export function draftGrams(d: EntryDraft): { grams: number; certainty: 'verified' | 'estimated' } | null {
   const opt = portionOption(d)
   if (opt) return { grams: portionGrams(d.quantity, opt), certainty: portionCertainty(opt) }
   if (d.portion.type === 'unit') {
-    const g = massUnitToGrams(d.quantity, d.portion.unit)
+    const g = d.reference?.basis === 'per-100ml' ? volumeUnitToMl(d.quantity, d.portion.unit) : massUnitToGrams(d.quantity, d.portion.unit)
     if (g !== null) return { grams: g, certainty: 'verified' }
   }
   return null
@@ -103,11 +108,13 @@ export function draftNutrients(d: EntryDraft): NutrientProfile {
 export function draftServing(d: EntryDraft): Serving {
   const opt = portionOption(d)
   const g = draftGrams(d)
-  const gramsValue = g && d.reference?.basis !== 'per-serving' ? (g.certainty === 'verified' ? verified(roundAmount(g.grams)) : estimated(roundAmount(g.grams))) : undefined
-  if (opt && opt !== 'g') return { quantity: d.quantity, unit: 'serving', description: opt.label, grams: gramsValue }
-  if (opt === 'g') return { quantity: d.quantity, unit: 'g', grams: gramsValue }
+  const value = g && d.reference?.basis !== 'per-serving' ? (g.certainty === 'verified' ? verified(roundAmount(g.grams)) : estimated(roundAmount(g.grams))) : undefined
+  // A per-100 ml reference measures volume: the canonical amount is millilitres, not grams.
+  const amount = value ? (d.reference?.basis === 'per-100ml' ? { millilitres: value } : { grams: value }) : {}
+  if (opt && opt !== 'g') return { quantity: d.quantity, unit: 'serving', description: opt.label, ...amount }
+  if (opt === 'g') return { quantity: d.quantity, unit: d.reference?.basis === 'per-100ml' ? 'ml' : 'g', ...amount }
   const unit = d.portion.type === 'unit' ? d.portion.unit : 'serving'
-  return { quantity: d.quantity, unit, ...(gramsValue ? { grams: gramsValue } : {}) }
+  return { quantity: d.quantity, unit, ...amount }
 }
 
 /**
@@ -189,8 +196,11 @@ export function draftFromEntry(e: JournalEntry): EntryDraft {
   if (e.reference) {
     const i = e.reference.servings.findIndex((s) => s.label === e.serving.description)
     if (i >= 0) portion = { type: 'option', index: i }
-    else if (e.serving.unit === 'g') portion = { type: 'g' }
-    else {
+    else if (e.serving.unit === 'g' || (e.serving.unit === 'ml' && e.reference.basis === 'per-100ml')) portion = { type: 'g' }
+    else if (!e.serving.description && (massUnitToGrams(1, e.serving.unit) !== null || (e.reference.basis === 'per-100ml' && volumeUnitToMl(1, e.serving.unit) !== null))) {
+      // Weighed or measured in oz, lb, kg, fl oz…: keep the unit it was recorded in.
+      portion = { type: 'unit', unit: e.serving.unit }
+    } else {
       const g = massUnitToGrams(e.serving.quantity, e.serving.unit) ?? (e.serving.grams?.status !== 'unknown' ? e.serving.grams?.amount : undefined)
       if (g !== undefined && g !== null) {
         portion = { type: 'g' }
@@ -219,16 +229,18 @@ export function draftFromEntry(e: JournalEntry): EntryDraft {
 export function draftFromReference(
   name: string,
   reference: FoodReference | undefined,
-  opts: { brand?: string; identity?: ConfirmedIdentity; kind?: EntryKind; consumedAt?: string } = {},
+  opts: { brand?: string; identity?: ConfirmedIdentity; kind?: EntryKind; consumedAt?: string; system?: MeasurementSystem } = {},
 ): EntryDraft {
   const consumedAt = opts.consumedAt ?? new Date().toISOString()
   const hasServing = reference && reference.servings.length > 0
+  // Without a stated serving: 100 g / 250 mL, or 3 oz / 8 fl oz in US units (only with a known system).
+  const measure = reference && !hasServing && reference.basis !== 'per-serving' && opts.system ? defaultMeasure(opts.system, reference.basis) : null
   return {
     kind: opts.kind ?? (reference?.basis === 'per-100ml' ? 'drink' : 'food'),
     name,
     brand: opts.brand,
-    quantity: hasServing ? 1 : reference ? 100 : 1,
-    portion: hasServing ? { type: 'option', index: 0 } : reference ? { type: 'g' } : { type: 'unit', unit: 'serving' },
+    quantity: hasServing ? 1 : measure ? measure.quantity : reference ? 100 : 1,
+    portion: hasServing ? { type: 'option', index: 0 } : measure && measure.unit !== 'g' && measure.unit !== 'ml' ? { type: 'unit', unit: measure.unit } : reference ? { type: 'g' } : { type: 'unit', unit: 'serving' },
     consumedAt,
     occasion: occasionFor(consumedAt),
     reference,

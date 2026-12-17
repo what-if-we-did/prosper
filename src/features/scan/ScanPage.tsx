@@ -9,6 +9,7 @@ import type { ConfirmedIdentity } from '../../domain/manualEntry'
 import { NUTRIENTS, type NutrientKey } from '../../domain/nutrients'
 import { roundAmount } from '../../domain/units'
 import { confidenceBand, getServices, type BarcodeLookup, type RecognitionCandidate } from '../../services'
+import { normalizeGtin } from '../../services/barcode/ean'
 import { GalleryIcon, PencilIcon } from '../../ui/icons-scan'
 import { ValueText } from '../../ui/ValueText'
 import { EntryForm } from '../journal/EntryForm'
@@ -38,6 +39,9 @@ export function ScanPage() {
   const [saved, setSaved] = useState(false)
   /** Barcode with no product data: a label scan creates the product on this device. */
   const [pendingGtin, setPendingGtin] = useState<string | null>(null)
+  /** Barcode typed by hand (worn label, no camera). */
+  const [typedGtin, setTypedGtin] = useState<string | null>(null)
+  const [typing, setTyping] = useState(false)
 
   const openDraft = (initial: EntryDraft) => {
     scanner.setPaused(true)
@@ -46,6 +50,7 @@ export function ScanPage() {
   }
   const closeDraft = () => {
     setDraft(null)
+    setTypedGtin(null)
     scanner.clearResults()
   }
   const onSaved = (entry?: NewJournalEntry) => {
@@ -64,10 +69,17 @@ export function ScanPage() {
   }
   const scanLabel = (gtin: string | null) => {
     setPendingGtin(gtin)
+    setTypedGtin(null)
     scanner.clearResults()
     scanner.setLabelMode(true)
   }
-  const manual = () => openDraft(draftFromReference('', undefined))
+  const manual = () => openDraft(draftFromReference('', undefined, { system: settings.measurement }))
+  const enterBarcode = (gtin: string) => {
+    scanner.setPaused(true)
+    setTyping(false)
+    setSaved(false)
+    setTypedGtin(gtin)
+  }
 
   return (
     <div className="page scan">
@@ -109,6 +121,16 @@ export function ScanPage() {
         </button>
       </div>
 
+      {!draft && !typedGtin && !scanner.labelMode && (
+        typing ? (
+          <BarcodeEntry onSubmit={enterBarcode} onCancel={() => setTyping(false)} />
+        ) : (
+          <button type="button" className="btn btn--ghost scan__type" onClick={() => setTyping(true)}>
+            Type a barcode
+          </button>
+        )
+      )}
+
       {saved && !draft && <p className="note scan__saved" role="status">Added to your journal.</p>}
 
       {draft ? (
@@ -125,6 +147,18 @@ export function ScanPage() {
         <LabelResult scanner={scanner} gtin={pendingGtin} onLog={openDraft} />
       ) : scanner.labelMode ? (
         <LabelStatus scanner={scanner} gtin={pendingGtin} />
+      ) : typedGtin ? (
+        <BarcodeResult
+          key={typedGtin}
+          gtin={typedGtin}
+          format="manual"
+          onLog={openDraft}
+          onScanLabel={scanLabel}
+          onDismiss={() => {
+            setTypedGtin(null)
+            scanner.clearResults()
+          }}
+        />
       ) : scanner.barcode ? (
         <BarcodeResult
           key={scanner.barcode.gtin}
@@ -140,6 +174,45 @@ export function ScanPage() {
 
       {!scanner.labelMode && <ModelPanel scanner={scanner} />}
     </div>
+  )
+}
+
+/** Manual barcode entry: digits only, check digit validated before any lookup. */
+function BarcodeEntry({ onSubmit, onCancel }: { onSubmit: (gtin: string) => void; onCancel: () => void }) {
+  const [text, setText] = useState('')
+  const [invalid, setInvalid] = useState(false)
+  return (
+    <form
+      className="card form"
+      aria-label="Enter barcode"
+      onSubmit={(e) => {
+        e.preventDefault()
+        const digits = text.replace(/\D/g, '')
+        const gtin = normalizeGtin(digits)
+        if (gtin) onSubmit(gtin)
+        else setInvalid(true)
+      }}
+    >
+      <label className="field">
+        Barcode number
+        <input
+          inputMode="numeric"
+          autoComplete="off"
+          autoFocus
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value)
+            setInvalid(false)
+          }}
+          placeholder="8, 12 or 13 digits"
+        />
+      </label>
+      {invalid && <p className="note model__error" role="alert">That isn’t a valid barcode. Check the digits under the bars.</p>}
+      <div className="row">
+        <button type="submit" className="btn">Look up</button>
+        <button type="button" className="btn btn--ghost" onClick={onCancel}>Cancel</button>
+      </div>
+    </form>
   )
 }
 
@@ -227,6 +300,7 @@ function BarcodeResult({
   onScanLabel: (gtin: string) => void
   onDismiss: () => void
 }) {
+  const settings = useSettings()
   const [lookup, setLookup] = useState<BarcodeLookup | null>(null)
   const [consentOnce, setConsentOnce] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -266,7 +340,7 @@ function BarcodeResult({
           {r.reference.provenance.method === 'barcode' && r.reference.provenance.note ? ` · ${r.reference.provenance.note}` : ''}
         </p>
         <div className="row">
-          <button type="button" className="btn" onClick={() => onLog(draftFromReference(r.name, r.reference, { brand: r.brand, identity }))}>
+          <button type="button" className="btn" onClick={() => onLog(draftFromReference(r.name, r.reference, { brand: r.brand, identity, system: settings.measurement }))}>
             Log
           </button>
           <button type="button" className="btn btn--ghost" onClick={onDismiss}>
@@ -384,6 +458,7 @@ function LabelResult({ scanner, gtin, onLog }: { scanner: Scanner; gtin: string 
 }
 
 function FoodResult({ scanner, onLog }: { scanner: Scanner; onLog: (d: EntryDraft) => void }) {
+  const settings = useSettings()
   const result = scanner.food!
   const candidates = result.items[0]?.candidates ?? []
   const [chosen, setChosen] = useState(0)
@@ -411,12 +486,13 @@ function FoodResult({ scanner, onLog }: { scanner: Scanner; onLog: (d: EntryDraf
     labelId: c.labelId,
     confidence: c.confidence,
     modelId: result.modelId,
+    ...(c.f101 ? { f101: c.f101 } : {}),
   })
   // Generic USDA values only where the dish maps reliably; otherwise nutrients stay unknown.
   const use = async (c: RecognitionCandidate) => {
     setBusy(true)
-    const generic = await getServices().nutritionDb.genericForLabel?.(c.labelId).catch(() => null)
-    onLog(draftFromReference(c.displayName, generic?.reference, { identity: identity(c) }))
+    const generic = await getServices().nutritionDb.genericForLabel?.(c.foodRef?.id ?? c.labelId).catch(() => null)
+    onLog(draftFromReference(generic?.name ?? c.displayName, generic?.reference, { identity: identity(c), system: settings.measurement }))
   }
   return (
     <section className="card result" aria-label="Food suggestion">
@@ -470,8 +546,9 @@ function ModelPanel({ scanner }: { scanner: Scanner }) {
     <section className="card model" aria-label="Food recognition">
       <p className="model__title">Recognise food on this device</p>
       <p className="note" style={{ marginTop: 0 }}>
-        A one-time download of about {mb} MB, stored on this device. Wi-Fi recommended. Camera images are analysed on your
-        device and never uploaded or saved.
+        Everyday foods — fruit, vegetables, staples, drinks, snacks and common dishes. A one-time download of about {mb} MB,
+        stored on this device. Wi-Fi recommended. Camera images are analysed on your device and never uploaded or saved. More
+        options in Settings → Recognition.
       </p>
       {rec.state === 'error' && <p className="note model__error">{rec.message}</p>}
       <button type="button" className="btn btn--secondary" onClick={scanner.downloadModel}>

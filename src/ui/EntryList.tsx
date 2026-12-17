@@ -1,5 +1,6 @@
 import type React from 'react'
 import { ACTIVITY_TIMING_LABELS, type JournalEntry } from '../domain/journal'
+import { formatServing, formatVolume, type MeasurementSystem } from '../domain/measurement'
 import { nutrientOf } from '../domain/nutrients'
 import { formatTime } from '../lib/dates'
 import { ValueText } from './ValueText'
@@ -9,8 +10,10 @@ export function EntryList({
   entries,
   onDelete,
   onSelect,
+  system,
 }: {
   entries: JournalEntry[]
+  system: MeasurementSystem
   onDelete?: (id: string) => void
   /** Tap an entry to edit it. */
   onSelect?: (e: JournalEntry) => void
@@ -31,13 +34,13 @@ export function EntryList({
           >
             <div className="entry__name">{e.food.name}</div>
             <div className="entry__meta">
-              {formatTime(e.consumedAt)} · {e.serving.description ? `${e.serving.quantity} × ${e.serving.description}` : `${e.serving.quantity} ${e.serving.unit}`}
+              {formatTime(e.consumedAt)} · {formatServing(e.serving, system)}
               {e.activity && <span className="badge badge--context">{ACTIVITY_TIMING_LABELS[e.activity.timing]}</span>}
             </div>
           </div>
           <div className="entry__meta" style={{ textAlign: 'right' }}>
             {e.kind === 'drink' && e.hydration ? (
-              <ValueText value={e.hydration.fluidMl} unit="ml" />
+              <ValueText value={e.hydration.fluidMl} unit="mL" convert={(ml) => formatVolume(ml, system)} />
             ) : (
               <ValueText value={nutrientOf(e.nutrients, 'energy')} unit="kcal" />
             )}
