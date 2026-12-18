@@ -7,6 +7,11 @@ import { getDatabase } from './db'
 import { newId } from '../lib/id'
 import { addDays, occurrenceKey, type ActivityPlan, type Competition, type OccurrenceOverride } from '../domain/athletic/schedule'
 import type { EntryLink, PlannedItem } from '../domain/athletic/timeline'
+import { JOURNAL_SCHEMA_VERSION, type JournalEntry, type NewJournalEntry } from '../domain/journal'
+import type { MealDraft } from '../domain/meal'
+import { toLocalDate } from '../lib/dates'
+import { saveMeal } from './mealRepository'
+import { rememberPortions } from './savedRepository'
 
 const now = () => new Date().toISOString()
 
@@ -94,9 +99,59 @@ export async function deleteCompetition(id: string): Promise<void> {
 export async function savePlanned(input: Omit<PlannedItem, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }): Promise<PlannedItem> {
   const db = getDatabase()
   const existing = input.id ? await db.plannedFueling.get(input.id) : undefined
-  const p: PlannedItem = { ...input, id: input.id ?? newId(), createdAt: existing?.createdAt ?? now(), updatedAt: now() } as PlannedItem
+  // Editing a plan never forgets that it was logged.
+  const logged = input.logged ?? existing?.logged
+  const p: PlannedItem = { ...input, ...(logged ? { logged } : {}), id: input.id ?? newId(), createdAt: existing?.createdAt ?? now(), updatedAt: now() } as PlannedItem
   await db.plannedFueling.put(p)
   return p
+}
+
+/** Deterministic ids, so a repeated confirmation (double tap, retry) rewrites the same record. */
+export const plannedEntryId = (plannedId: string) => `planned-${plannedId}`
+
+/** Whether a planned item's confirmed record still exists (deleting it in the Journal makes the plan plain again). */
+export async function isPlannedLogged(p: PlannedItem): Promise<boolean> {
+  const db = getDatabase()
+  if (!p.logged) return false
+  if (p.logged.entryId) return Boolean(await db.journalEntries.get(p.logged.entryId))
+  if (p.logged.mealId) return (await db.journalEntries.where('meal.id').equals(p.logged.mealId).count()) > 0
+  return false
+}
+
+/**
+ * Log a planned item as one journal entry, after the user confirmed it in the
+ * entry form. Idempotent: at most one entry per plan; the time is the one the
+ * user confirmed (the actual time), never the planned time.
+ */
+export async function logPlannedEntry(plannedId: string, entry: NewJournalEntry): Promise<'logged' | 'already' | 'missing'> {
+  const db = getDatabase()
+  const result = await db.transaction('rw', db.plannedFueling, db.journalEntries, async () => {
+    const p = await db.plannedFueling.get(plannedId)
+    if (!p) return 'missing' as const
+    if (await isPlannedLogged(p)) return 'already' as const
+    const id = plannedEntryId(plannedId)
+    const at = now()
+    await db.journalEntries.put({ ...entry, id, schemaVersion: JOURNAL_SCHEMA_VERSION, localDate: entry.localDate ?? toLocalDate(entry.consumedAt), createdAt: at, updatedAt: at } as JournalEntry)
+    await db.plannedFueling.put({ ...p, logged: { entryId: id, at }, updatedAt: at })
+    return 'logged' as const
+  })
+  if (result === 'logged') {
+    const e = await db.journalEntries.get(plannedEntryId(plannedId))
+    if (e) await rememberPortions([e])
+  }
+  return result
+}
+
+/** Log a planned saved meal (already confirmed in Meal Review). The meal id is fixed per plan, so it is saved once. */
+export async function logPlannedMeal(plannedId: string, meal: MealDraft): Promise<'logged' | 'already' | 'missing'> {
+  const db = getDatabase()
+  const p = await db.plannedFueling.get(plannedId)
+  if (!p) return 'missing'
+  if (await isPlannedLogged(p)) return 'already'
+  const mealId = plannedEntryId(plannedId)
+  await saveMeal({ ...meal, id: mealId })
+  await db.plannedFueling.update(plannedId, { logged: { mealId, at: now() }, updatedAt: now() })
+  return 'logged'
 }
 
 export const deletePlanned = (id: string) => getDatabase().plannedFueling.delete(id)

@@ -119,9 +119,18 @@ export interface PlannedItem {
   anchor?: { occurrenceKey: string; relation: 'before' | 'after'; minutes: number }
   competitionId?: string
   notes?: string
+  /** Where the plan came from, so logging it can start from the same food or meal. */
+  source?: PlannedSource
+  /** Set only when the user confirms logging it: the journal entry or meal created. */
+  logged?: { entryId?: string; mealId?: string; at: string }
   createdAt: string
   updatedAt: string
 }
+
+export type PlannedSource = { kind: 'favorite' | 'template' | 'entry'; id: string }
+
+/** Display status of a planned item: logged only when the user confirmed it and the record still exists. */
+export type PlannedStatus = 'planned' | 'logged'
 
 /** When a planned item falls, or undefined when its time is not known. */
 export function plannedTime(p: PlannedItem, occurrences: readonly Occurrence[]): number | undefined {

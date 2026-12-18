@@ -9,13 +9,13 @@ All design audits approved; no implementation performed by this kit.
 | 03-scan-meal-review | Approved — merged to main (ade6a42), deployed (Pages run 50216636995 succeeded) |
 | 04-journal | Visually approved — merged to main (0d7274e), deployed (Pages run 50218583706 succeeded); owner stress testing and real-device testing ongoing |
 | 05-nutrition | Visually approved — merged to main (a53601e), deployed (Pages run 50219914683 succeeded); owner stress testing and real-device testing ongoing |
-| 06-insights | Complete — awaiting owner review |
-| 07-activity-fueling | Not started |
+| 06-insights | Provisionally approved — merged to main (c0533fe), deployed (Pages run 50222769961 succeeded); owner stress testing and real-device testing ongoing |
+| 07-activity-fueling | Complete — awaiting owner review |
 | 08-competition | Not started |
 | 09-settings-supporting | Not started |
 | 10-release-readiness | Not started |
 
-Next: 07-activity-fueling (after owner approves 06). Outstanding: owner stress testing of 04–05 and real-device testing of 01–06; neither is complete.
+Next: 08-competition (after owner approves 07). Outstanding: owner stress testing of 04–06, owner detailed visual review of 07, and real-device testing of 01–07; none is complete.
 
 For each phase record commit (if authorized), changed files, checks actually run/results, blockers, owner review and next phase. Do not mark approved until owner confirms.
 
@@ -245,4 +245,52 @@ Checks run:
   - Functional: tile opens its card; Not now → Set aside → Restore; pin persists after reload; pause/resume; disabled and re-enabled; calendar tap opens the Journal day; no dairy in any idea.
   - Empty, teen, no-age and disabled states reviewed.
 - Not checked on physical devices.
+
+## 07-activity-fueling
+Changed:
+- `FuelingPage.tsx` rewritten (Visual and Data).
+- `Timeline.tsx` reworked: explicit statuses, plan edit/log/remove, entry edit, Visual and Data styles.
+- New `PlanParts.tsx`: `PlannedForm`, moved from `QuickFuel.tsx`, now with sources, notes and edit; `LogPlanned` confirm-to-log.
+- `SchedulePage.tsx` adds a calendar: Visual week cards; Data week/month table with sport/type/status filters.
+- New `domain/athletic/activityDay.ts` (day kind, week, month and filters) with tests.
+- `PlannedItem` gains optional `source` and `logged`. Backup validation accepts both and rejects malformed values; there is no schema migration.
+- `athleticRepository.ts` adds `logPlannedEntry`, `logPlannedMeal` and `isPlannedLogged`. `savePlanned` keeps the logged state on edit.
+- Also: `CompetitionPage.tsx` (import only), `NutritionPage.tsx` (`Metric` exported), `global.css` (Overhaul 07 section).
+
+What it does:
+- **Fueling Visual.**
+  - A day banner from the actual schedule: Competition day, Activity day, Rest day only when a rest day is scheduled, or neutral "No activity scheduled".
+  - Session cards with existing Done/Cancel/Move/Edit, plus up next.
+  - Timeline with icons.
+  - Drinks recorded with the applicable reference via the Nutrition `Metric`.
+  - Per-phase focus from existing 1G guidance, and session context cards.
+  - Quick log, a Fueling guide (`dailyGuidance`), and Customize plan / Fueling guide / Science & sources shortcuts.
+- **Fueling Data.**
+  - Sessions table (time, sport, type, duration, intensity, status, estimated).
+  - Recorded carbohydrate, protein and fluids, with coverage.
+  - Before/during/after breakdown per session (existing `windowIntake`).
+  - Compact timeline, guidance, and limitations expanded.
+- **Timeline statuses:** Scheduled/Completed/Cancelled, Estimated time, Recorded, Planned, Untimed and Logged.
+- **Plans and logging.**
+  - Plans can be picked from favorites, saved meals, familiar (recent) foods or food search, with an optional time or session anchor and notes.
+  - "Log as eaten…" opens the shared entry form, or Meal Review for saved meals, at the actual time (now, editable), never the planned time.
+  - Each plan logs at most once: a deterministic entry or meal id plus a transaction check. A plan is never auto-marked by time. Deleting the logged entry makes the plan plain again.
+- **Schedule.** Week/month navigation and filters. Selecting a day or session opens its fueling day. Existing create/edit, one/this-and-later/all scopes, skip, cancel and delete are unchanged. Competition is unchanged (Assignment 08).
+
+Not implemented from the mocks (unsupported or deferred): hydration goal ("64 / 80 oz"), fixed meal-phase copy and food photos, Training/Rest/Competition/Travel day selector (the day type comes from the schedule; travel deferred), and plan focus slogans.
+
+Checks run:
+- `tsc -b`, `npm run lint` and `npm run build`: all clean.
+- `vitest src/domain src/data`: 411 passed. New tests cover:
+  - Day kind (rest only when scheduled), cancelled sessions and local-date boundaries.
+  - Week/month boundaries and filters.
+  - Plans are never logged by time, log once at the confirmed time, keep their logged state on edit, and revert when the entry is deleted.
+  - A saved meal logs once.
+  - Backup round-trip and rejection.
+  - Existing recurring-edit tests still pass.
+- Playwright, short pass (owner asked to limit), with a recurring practice, an anchored plan, an untimed plan, a recorded entry and a teen athlete profile:
+  - Fueling and Schedule in Floral light Visual, Alpine dark Visual and Floral dark Data at 390 px, plus Alpine light Data at 1280 px: no overflow and 0 console errors.
+  - Log planned → exactly one new entry and a Logged badge; adding a plan with notes; month view and status filter; the recurring edit scope choices are present.
+  - One Data-timeline layout bug found and fixed.
+- Not checked: detailed visual review across all eight combinations (owner), physical devices.
 

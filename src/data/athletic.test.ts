@@ -2,10 +2,12 @@ import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { buildManualEntry } from '../domain/manualEntry'
 import { expandOccurrences, occurrenceKey } from '../domain/athletic/schedule'
-import { changeFrom, deleteAthleticData, deleteCompetition, deletePlan, listLinks, listOverrides, listPlans, saveCompetition, savePlan, savePlanned, setLink, updateOccurrence } from './athleticRepository'
+import { changeFrom, deleteAthleticData, deleteCompetition, deletePlan, isPlannedLogged, listLinks, listOverrides, listPlanned, listPlans, logPlannedEntry, logPlannedMeal, plannedEntryId, saveCompetition, savePlan, savePlanned, setLink, updateOccurrence } from './athleticRepository'
 import { BACKUP_VERSION, createBackup, parseBackup, restoreBackup } from './backup'
 import { getDatabase, ProsperDatabase, setDatabase } from './db'
-import { addEntry, countEntries } from './journalRepository'
+import { addEntry, countEntries, deleteEntry } from './journalRepository'
+import { newMeal } from '../domain/meal'
+import { relogDraft } from '../domain/saved'
 
 let n = 0
 beforeEach(() => setDatabase(new ProsperDatabase(`prosper-athletic-${n++}`)))
@@ -107,5 +109,48 @@ describe('athletic persistence', () => {
       ['2026-12-23', '16:00', 'scheduled'],
     ])
     expect((await listLinks())[0].occurrenceKey).toBe(occurrenceKey(next.id, '2026-12-21'))
+  })
+})
+
+describe('planned items: logging needs confirmation and happens once', () => {
+  it('a planned item is never logged by time passing, logs once at the confirmed time, and reverts if the entry is deleted', async () => {
+    const p = await savePlanned({ label: 'Bagel', kind: 'snack', date: '2026-12-14', time: '13:00', source: { kind: 'entry', id: 'x' } })
+    expect(await isPlannedLogged(p)).toBe(false)
+    expect(await countEntries()).toBe(0)
+    const actual = { ...food(), consumedAt: new Date(2026, 11, 14, 13, 40).toISOString() }
+    expect(await logPlannedEntry(p.id, actual)).toBe('logged')
+    expect(await logPlannedEntry(p.id, actual)).toBe('already')
+    expect(await countEntries()).toBe(1)
+    const e = (await getDatabase().journalEntries.toArray())[0]
+    expect([e.id, e.consumedAt, e.localDate]).toEqual([plannedEntryId(p.id), actual.consumedAt, '2026-12-14'])
+    // Editing the plan keeps its logged state.
+    await savePlanned({ ...p, label: 'Bagel with jam' })
+    expect(await isPlannedLogged((await listPlanned())[0])).toBe(true)
+    await deleteEntry(e.id)
+    expect(await isPlannedLogged((await listPlanned())[0])).toBe(false)
+    expect(await logPlannedEntry(p.id, actual)).toBe('logged')
+    expect(await countEntries()).toBe(1)
+  })
+
+  it('a planned saved meal logs its items once', async () => {
+    const p = await savePlanned({ label: 'Pasta dinner', kind: 'meal', date: '2026-12-14' })
+    const at = new Date(2026, 11, 14, 19).toISOString()
+    const meal = { ...newMeal('m1', at, 'dinner'), items: [{ key: 'i1', draft: relogDraft({ ...(await addEntry(food())) }), addedAt: at }] }
+    await getDatabase().journalEntries.clear()
+    expect(await logPlannedMeal(p.id, meal)).toBe('logged')
+    expect(await logPlannedMeal(p.id, meal)).toBe('already')
+    expect(await countEntries()).toBe(1)
+    expect((await listPlanned())[0].logged?.mealId).toBe(plannedEntryId(p.id))
+  })
+
+  it('backups keep plan sources and logged state, and reject malformed ones', async () => {
+    const p = await savePlanned({ label: 'Trail mix', kind: 'snack', date: '2026-12-14', source: { kind: 'favorite', id: 'f1' } })
+    await logPlannedEntry(p.id, food())
+    const text = await (await createBackup()).text()
+    const parsed = parseBackup(text)
+    expect(parsed.ok && parsed.data.plannedFueling[0]).toMatchObject({ source: { kind: 'favorite', id: 'f1' }, logged: { entryId: plannedEntryId(p.id) } })
+    const bad = JSON.parse(text)
+    bad.data.plannedFueling[0].source = { kind: 'magic' }
+    expect(parseBackup(JSON.stringify(bad)).ok).toBe(false)
   })
 })
