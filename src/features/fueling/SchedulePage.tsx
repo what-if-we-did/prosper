@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
+import { ActivityTabs } from './ActivityTabs'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { changeFrom, deletePlan, listPlans, savePlan, updateOccurrence } from '../../data/athleticRepository'
 import { formatDuration, INTENSITY_LABELS, SESSION_TYPE_LABELS, type ActivityPlan } from '../../domain/athletic/schedule'
@@ -46,12 +47,10 @@ export function SchedulePage() {
   return (
     <div className="page">
       <header>
-        <p className="note">
-          <Link to="/nutrition/fueling">‹ Fueling</Link>
-        </p>
         <h1 className="page__title">Activity schedule</h1>
         <p className="page__subtitle">Practices, training and events. Weekly sessions are stored once as a rule.</p>
       </header>
+      <ActivityTabs />
 
       {editing ? (
         <section className="card" aria-label="Edit session">
@@ -125,7 +124,7 @@ export function SchedulePage() {
           <button type="button" className="btn" onClick={() => setParams({ new: '1' })}>
             Add session
           </button>
-          <Link className="btn btn--secondary" to="/nutrition/fueling/competition/new">
+          <Link className="btn btn--secondary" to="/activity/competition/new">
             New competition
           </Link>
         </p>

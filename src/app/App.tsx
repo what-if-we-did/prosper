@@ -1,4 +1,4 @@
-import { HashRouter, Navigate, Route, Routes } from 'react-router'
+import { HashRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router'
 import { JournalPage } from '../features/journal/JournalPage'
 import { ScanPage } from '../features/scan/ScanPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
@@ -11,6 +11,7 @@ import { NutritionReport } from '../features/nutrition/NutritionReport'
 import { FuelingPage } from '../features/fueling/FuelingPage'
 import { SchedulePage } from '../features/fueling/SchedulePage'
 import { CompetitionPage } from '../features/fueling/CompetitionPage'
+import { CompetitionsPage } from '../features/fueling/ActivityTabs'
 import { InsightsPage } from '../features/coach/InsightsPage'
 import { CoachSettings } from '../features/coach/CoachSettings'
 
@@ -29,9 +30,14 @@ export function App() {
           <Route path="/nutrition" element={<NutritionPage />} />
           <Route path="/nutrition/n/:key" element={<NutrientDetail />} />
           <Route path="/nutrition/report" element={<NutritionReport />} />
-          <Route path="/nutrition/fueling" element={<FuelingPage />} />
-          <Route path="/nutrition/fueling/schedule" element={<SchedulePage />} />
-          <Route path="/nutrition/fueling/competition/:id" element={<CompetitionPage />} />
+          <Route path="/activity" element={<FuelingPage />} />
+          <Route path="/activity/schedule" element={<SchedulePage />} />
+          <Route path="/activity/competition" element={<CompetitionsPage />} />
+          <Route path="/activity/competition/:id" element={<CompetitionPage />} />
+          {/* Overhaul 01: Fueling moved from Nutrition to the Activity tab. Old addresses (bookmarks, history) still work. */}
+          <Route path="/nutrition/fueling" element={<Moved to="/activity" />} />
+          <Route path="/nutrition/fueling/schedule" element={<Moved to="/activity/schedule" />} />
+          <Route path="/nutrition/fueling/competition/:id" element={<MovedCompetition />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/settings/sources" element={<SourcesPage />} />
           <Route path="/settings/guidance" element={<CoachSettings />} />
@@ -41,4 +47,15 @@ export function App() {
       </Routes>
     </HashRouter>
   )
+}
+
+/** Redirect an old address to its new one, keeping the query (e.g. ?date=, ?edit=, ?new=1&day=). */
+function Moved({ to }: { to: string }) {
+  const { search } = useLocation()
+  return <Navigate to={`${to}${search}`} replace />
+}
+
+function MovedCompetition() {
+  const { id = '' } = useParams()
+  return <Moved to={`/activity/competition/${encodeURIComponent(id)}`} />
 }

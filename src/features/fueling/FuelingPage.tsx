@@ -1,6 +1,5 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import { Link, useSearchParams } from 'react-router'
-import { listCompetitions } from '../../data/athleticRepository'
+import { ActivityTabs, CompetitionsCard } from './ActivityTabs'
 import { useSettings } from '../../data/useSettings'
 import { athleticEnabled, athleticPopulation, dailyGuidance, evaluateGuidance, NOT_IMPLEMENTED, POPULATIONS, sessionContext, WINDOWS } from '../../domain/athletic/guidance'
 import { addDays, isDate, isTrainingSession, localTime, upcoming } from '../../domain/athletic/schedule'
@@ -11,7 +10,7 @@ import { SessionRow } from './SessionRow'
 import { SessionContextCard, TimelineCard } from './Timeline'
 import { relativeText, sessionTitle, timeText, useFueling, useNow } from './useFueling'
 
-/** Nutrition → Fueling: schedule, timeline and evidence-based context around activity. */
+/** Activity → Fueling (was Nutrition → Fueling; old address redirects): schedule, timeline and evidence-based context around activity. */
 export function FuelingPage() {
   const [params, setParams] = useSearchParams()
   const settings = useSettings()
@@ -20,7 +19,6 @@ export function FuelingPage() {
   const raw = params.get('date')
   const date = raw && isDate(raw) ? raw : today
   const data = useFueling(date, date)
-  const competitions = useLiveQuery(listCompetitions, [])
   const now = useNow()
   const go = (d: string) => setParams(d === today ? {} : { date: d }, { replace: true })
 
@@ -34,12 +32,10 @@ export function FuelingPage() {
   return (
     <div className="page">
       <header>
-        <p className="note">
-          <Link to="/nutrition">‹ Nutrition</Link>
-        </p>
         <h1 className="page__title">Fueling</h1>
         <p className="page__subtitle">Food and drink around your activity, with the published guidance that applies to you.</p>
       </header>
+      <ActivityTabs />
 
       {!enabled && (
         <section className="card">
@@ -93,10 +89,10 @@ export function FuelingPage() {
               </ul>
             )}
             <p className="row">
-              <Link className="btn btn--secondary" to={`/nutrition/fueling/schedule?new=1&day=${date}`}>
+              <Link className="btn btn--secondary" to={`/activity/schedule?new=1&day=${date}`}>
                 Add session
               </Link>
-              <Link className="btn btn--ghost" to="/nutrition/fueling/schedule">
+              <Link className="btn btn--ghost" to="/activity/schedule">
                 All sessions
               </Link>
             </p>
@@ -122,30 +118,7 @@ export function FuelingPage() {
         </>
       )}
 
-      <section className="card" aria-labelledby="comp-title">
-        <h2 className="card__title" id="comp-title">Competition mode</h2>
-        <p className="note">For tournaments, meets, games and races: several events, estimated times, quick changes and a plan between events.</p>
-        {competitions && competitions.length > 0 && (
-          <ul className="entries">
-            {competitions.slice(0, 6).map((c) => (
-              <li key={c.id}>
-                <Link to={`/nutrition/fueling/competition/${c.id}`}>
-                  {c.name}
-                </Link>{' '}
-                <span className="muted">
-                  · {c.sport} · {c.startDate}
-                  {c.endDate !== c.startDate ? ` to ${c.endDate}` : ''}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        <p className="row">
-          <Link className="btn btn--secondary" to="/nutrition/fueling/competition/new">
-            New competition
-          </Link>
-        </p>
-      </section>
+      <CompetitionsCard limit={6} />
 
       <section className="card" aria-labelledby="about-title">
         <h2 className="card__title" id="about-title">About this guidance</h2>

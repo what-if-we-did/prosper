@@ -1407,3 +1407,258 @@ legend {
   font-size: 0.9rem;
   color: var(--color-text-muted);
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+ * Overhaul 01 — design foundation: header, navigation, sub-tabs, artwork
+ * strategy and responsive widths. Restyles the shell and shared vocabulary
+ * only; screens are redesigned in their own assignments.
+ * ══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Phone first; wider tablet and desktop columns (no global 560px cap). */
+  --content-max: 560px;
+  --topbar-w: 172px; /* view switch + profile button, kept clear of page titles */
+  --art-band-h: clamp(92px, 26vw, 210px);
+  --art-foot-img-h: clamp(58px, 15vw, 150px);
+}
+@media (min-width: 768px) {
+  :root {
+    --content-max: 720px;
+  }
+}
+@media (min-width: 1100px) {
+  :root[data-view='data'] {
+    --content-max: 1080px;
+  }
+}
+:root[data-view='data'] {
+  --art-band-h: clamp(64px, 16vw, 120px);
+}
+
+/* Mode-specific artwork: both appearances are in the markup; show the resolved one. */
+:root[data-mode='dark'] .art--light,
+:root:not([data-mode='dark']) .art--dark {
+  display: none !important;
+}
+.art__img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+.art__svg {
+  display: block;
+}
+.art--top {
+  height: auto;
+  -webkit-mask-image: linear-gradient(#000 62%, transparent);
+  mask-image: linear-gradient(#000 62%, transparent);
+}
+.art--top .art__img {
+  height: calc(var(--art-band-h) + env(safe-area-inset-top));
+  object-position: center 40%;
+}
+.art--top .art__svg {
+  height: calc(var(--art-top-h) + env(safe-area-inset-top));
+}
+.art--foot {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.art--foot .art__img {
+  height: var(--art-foot-img-h);
+  object-position: center bottom;
+  margin-bottom: calc(var(--nav-height) * 0.45);
+}
+.art--foot .art__svg {
+  height: 100%;
+}
+/* Dark raster art sits a little back so it never outshines content. */
+:root[data-mode='dark'] .art .art__img {
+  opacity: 0.9;
+}
+
+/* Header: view switch and profile on the title row, same place on every screen. */
+.shell__main {
+  position: relative;
+}
+.topbar {
+  position: absolute;
+  z-index: 2;
+  top: calc(env(safe-area-inset-top) + var(--space-4));
+  right: var(--space-4);
+  margin: 0;
+  gap: var(--space-2);
+  align-items: center;
+}
+.topbar .segmented__opt {
+  min-height: 34px;
+  min-width: 54px;
+  padding: 0 var(--space-2);
+  font-size: 0.82rem;
+}
+.profile-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  backdrop-filter: blur(6px);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-card);
+}
+.profile-btn svg {
+  width: 28px;
+  height: 28px;
+}
+.profile-btn[aria-current='page'] {
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  border-color: var(--color-primary);
+}
+:root[data-art='floral'] .page > header:first-child,
+:root[data-art='alpine'] .page > header:first-child,
+.page > header:first-child {
+  padding-right: 0;
+}
+.page > header:first-child > :first-child {
+  min-height: var(--control-h);
+  padding-right: var(--topbar-w);
+  display: flex;
+  align-items: center;
+}
+.page > header:first-child > .note:first-child {
+  margin: 0;
+}
+/* Phones: titles share the row with the header controls (as in the mocks). */
+@media (max-width: 420px) {
+  :root:not([data-view='data']) {
+    --title-size: 1.6rem;
+  }
+  :root[data-art='floral'] .page__title {
+    font-size: var(--title-size);
+  }
+}
+.scan > .page__title:first-child {
+  min-height: var(--control-h);
+}
+
+/* Navigation: Today · Journal · Scan (raised, centre) · Nutrition · Activity. */
+.nav {
+  overflow: visible;
+}
+.nav__link--scan {
+  position: relative;
+  gap: 0;
+}
+.nav__link--scan svg {
+  width: 52px;
+  height: 52px;
+  padding: 12px;
+  margin-top: -26px;
+  border: 3px solid var(--color-bg);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+.nav__link--scan[aria-current='page'] svg {
+  outline: 2px solid var(--color-nav-active);
+  outline-offset: 1px;
+}
+.nav__link--scan[aria-current='page'] {
+  color: var(--color-nav-active);
+}
+
+/* Sub-tabs: section navigation as a pill row (links). */
+.subtabs {
+  display: flex;
+  gap: var(--space-1);
+  padding: 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  box-shadow: var(--shadow-card);
+}
+.subtabs::-webkit-scrollbar {
+  display: none;
+}
+.subtabs__tab {
+  flex: 1 0 auto;
+  display: inline-grid;
+  place-items: center;
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border-radius: 999px;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.subtabs__tab[aria-current='page'] {
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+}
+.subtabs__tab:focus-visible,
+.profile-btn:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+:root[data-art='alpine'] .subtabs,
+:root[data-art='alpine'] .subtabs__tab {
+  border-radius: var(--radius-sm);
+}
+
+/* Art banner (primitive for later phases): landscape on top, live content below. */
+.art-banner {
+  position: relative;
+  overflow: hidden;
+}
+.art-banner__art {
+  margin: calc(-1 * var(--card-pad) - 4px) calc(-1 * var(--card-pad) - 4px) 0;
+  -webkit-mask-image: linear-gradient(#000 60%, transparent);
+  mask-image: linear-gradient(#000 60%, transparent);
+}
+.art-banner__art .art__img,
+.art-banner__art .art__svg {
+  height: clamp(72px, 20vw, 120px);
+}
+.art-banner__body {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+}
+:root[data-view='data'] .art-banner__art {
+  display: none;
+}
+
+/* Theme previews: raster art fills the swatch. */
+.theme__art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Data view, wide screens: a two-column dashboard. Headers, navigation rows and
+ * dialogs span both columns; cards flow in reading order. */
+@media (min-width: 1100px) {
+  :root[data-view='data'] .page {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  :root[data-view='data'] .page > :not(.card),
+  :root[data-view='data'] .page > .card[role='dialog'],
+  :root[data-view='data'] .page > form.card {
+    grid-column: 1 / -1;
+  }
+}
+
+@media print {
+  .profile-btn,
+  .subtabs {
+    display: none !important;
+  }
+}

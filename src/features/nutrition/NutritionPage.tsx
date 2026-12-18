@@ -37,7 +37,7 @@ export function NutritionPage() {
           Insights and ideas
         </Link>
         {athleticEnabled(profile) && (
-          <Link className="btn btn--secondary" to="/nutrition/fueling">
+          <Link className="btn btn--secondary" to="/activity">
             Fueling: activity, timeline and competition mode
           </Link>
         )}

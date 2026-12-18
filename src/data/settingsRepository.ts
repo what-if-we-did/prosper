@@ -1,7 +1,7 @@
 import type { MeasurementSystem } from '../domain/measurement'
 import type { Profile } from '../domain/profile'
 import type { CoachHistory, CoachPrefs } from '../domain/coach/preferences'
-import type { ThemeId } from '../styles/themes'
+import { DEFAULT_THEME, type ThemeId } from '../styles/themes'
 import { getDatabase } from './db'
 
 export type Appearance = 'system' | 'light' | 'dark'
@@ -47,7 +47,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   quickWaterMl: null,
   showActivityContext: true,
   loggingMode: 'single',
-  theme: 'botanical',
+  theme: DEFAULT_THEME,
   view: 'visual',
   hydrationShortcuts: null,
   profile: null,

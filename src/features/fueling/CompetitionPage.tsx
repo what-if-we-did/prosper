@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Fragment, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { ActivityTabs } from './ActivityTabs'
 import { deleteCompetition, getCompetition, saveCompetition, savePlan } from '../../data/athleticRepository'
 import { useSettings } from '../../data/useSettings'
 import { addDays, formatDuration, isDate, isTrainingSession, localTime, upcoming, type Competition } from '../../domain/athletic/schedule'
@@ -21,7 +22,7 @@ export function CompetitionPage() {
     return (
       <div className="page">
         <p className="note">
-          This competition no longer exists. <Link to="/nutrition/fueling">Back to Fueling</Link>
+          This competition no longer exists. <Link to="/activity/competition">Back to competitions</Link>
         </p>
       </div>
     )
@@ -46,7 +47,7 @@ function CompetitionEditor({ comp, onDone }: { comp?: Competition; onDone?: () =
         if (!ok) return
         const c = await saveCompetition({ id: comp?.id, name: name.trim(), sport: sport.trim(), startDate: start, endDate: end, ...(notes.trim() ? { notes: notes.trim() } : {}) })
         if (onDone) onDone()
-        else navigate(`/nutrition/fueling/competition/${c.id}`, { replace: true })
+        else navigate(`/activity/competition/${c.id}`, { replace: true })
       }}
     >
       <div className="form__grid">
@@ -89,7 +90,7 @@ function CompetitionEditor({ comp, onDone }: { comp?: Competition; onDone?: () =
     <div className="page">
       <header>
         <p className="note">
-          <Link to="/nutrition/fueling">‹ Fueling</Link>
+          <Link to="/activity/competition">‹ Competitions</Link>
         </p>
         <h1 className="page__title">New competition</h1>
         <p className="page__subtitle">Add events once it's created. Times can be estimates and changed in a tap.</p>
@@ -123,7 +124,7 @@ function CompetitionDay({ comp }: { comp: Competition }) {
     <div className="page">
       <header>
         <p className="note">
-          <Link to="/nutrition/fueling">‹ Fueling</Link>
+          <Link to="/activity/competition">‹ Competitions</Link>
         </p>
         <h1 className="page__title">{comp.name}</h1>
         <p className="page__subtitle">
@@ -131,6 +132,7 @@ function CompetitionDay({ comp }: { comp: Competition }) {
           {comp.endDate !== comp.startDate ? ` to ${formatDay(comp.endDate)}` : ''}
         </p>
       </header>
+      <ActivityTabs />
 
       {days.length > 1 && (
         <div className="chips" role="tablist" aria-label="Competition day">
@@ -224,7 +226,7 @@ function CompetitionDay({ comp }: { comp: Competition }) {
             onClick={async () => {
               if (!window.confirm(`Delete ${comp.name}, its events and plans? Your food journal is not affected.`)) return
               await deleteCompetition(comp.id)
-              navigate('/nutrition/fueling', { replace: true })
+              navigate('/activity/competition', { replace: true })
             }}
           >
             Delete competition

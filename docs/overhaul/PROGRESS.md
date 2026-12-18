@@ -3,8 +3,8 @@ All design audits approved; no implementation performed by this kit.
 
 | Phase | Status |
 |---|---|
-| 00-preparation | Not started |
-| 01-design-foundation | Not started |
+| 00-preparation | Approved |
+| 01-design-foundation | Technical implementation accepted — awaiting owner visual review |
 | 02-today | Not started |
 | 03-scan-meal-review | Not started |
 | 04-journal | Not started |
@@ -15,6 +15,100 @@ All design audits approved; no implementation performed by this kit.
 | 09-settings-supporting | Not started |
 | 10-release-readiness | Not started |
 
-Next: 00-preparation.
+Next: 02-today (after owner approves 01).
 
 For each phase record commit (if authorized), changed files, checks actually run/results, blockers, owner review and next phase. Do not mark approved until owner confirms.
+
+## 00-preparation
+
+- **Baseline:** branch `claude/peaceful-keller-2wsuad`, fast-forwarded to `main` @ `54889ac` (overhaul kit added on top of `f08fd3c`, the 1I-A visual overhaul merge, PR #14). The working tree was clean before the changes.
+- **Instructions:** there was no `CLAUDE.md`, so one was created with the permanent rules from `CLAUDE.overhaul.md` and links to the existing conventions in `docs/HANDOFF.md`, `docs/ARCHITECTURE.md` and the science docs, which were left as they are. `CLAUDE.overhaul.md` was kept unchanged; `CLAUDE.md` supersedes it.
+- **Test commands:** `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`. Last recorded baseline (HANDOFF 1I-A): 422 tests passed; lint, typecheck and build clean, apart from the existing large-chunk warning for the food catalogue. Not re-run in this phase.
+- **Design system paths (all exist):** `src/styles/themes.ts`, `src/styles/tokens.css`, `src/styles/global.css`, `src/app/useAppearance.ts`, `src/ui/art/` (`floral.tsx`, `alpine.tsx`, `index.tsx`).
+- **Reference location:** `reference/<archive>/` at the repo root; per-image paths are in `ARTWORK_MAP.md`. The 11 original PNGs from Journal, Fueling, Alpine Competition Fueling Plan and Supporting are committed unmodified, with owner approval. `.gitignore` was narrowed to re-include only those folders' `*.png`; ZIPs, secrets, exports and other reference material stay ignored. Not deployed: the folder is outside `public/` and the build.
+- **Privacy check:** all 11 images were viewed. They show placeholder data only (for example, opponents "R. Carter" and "M. Hayes", and invented weights and records), with no real personal information. Each embedded C2PA manifest holds only generator, signing-certificate and timestamp data.
+- **Known issues carried in (from HANDOFF 1I-A and REQUIREMENTS):**
+  - Meal Review and Competition were not browser-checked in 1I-A.
+  - Legacy Botanical, Golden Hour and Open Air are still in the theme selector. The design system says to hide them, with the mapping Botanical/Golden Hour → Floral and Open Air → Alpine.
+  - The shell has a global 560 px width cap.
+  - The Activity tab doesn't exist yet.
+  - The Competition 14-day selector inconsistency needs to be verified.
+  - Artwork is vector, not raster.
+- **Changed files:** `CLAUDE.md` (new), `docs/overhaul/PROGRESS.md`.
+- **Checks run:** none. These are documentation-only changes; no code was touched.
+- **Remaining archives (received later, same procedure):** the nested `Prosper_Remaining_Mocks.zip` matched the four separate uploads byte for byte. Meal Review, Nutrition and Insights were committed: 6 original PNGs, with placeholder data only and the same C2PA generator and signing record. The 2 Today PNGs stay local and git-ignored because both show the greeting "Good Morning, Jessica". The owner must confirm the name is a placeholder before they are committed; they are used locally as the reference for 01.
+- **Owner review:** approved. Owner will add the original mock references to the repository; `ARTWORK_MAP.md` gets their repository-relative paths once they're available.
+
+## 01-design-foundation
+
+- **Themes:**
+  - **Floral light:** controls are now olive (`#56632f`), with dusty rose as the secondary accent and active navigation, and antique gold as the accent.
+  - **Floral dark:** retuned to botanical twilight (green charcoal, ivory text, sage controls), using the suggested values from DESIGN_SYSTEM.md.
+  - **Alpine dark:** retuned to blue hour with the suggested values. Alpine light is unchanged.
+  - **Contrast:** all of these pass the existing WCAG AA test pairs.
+- **Default and legacy themes:**
+  - Floral is the default for new installations, including the static CSS fallback and pre-paint.
+  - Botanical, Golden Hour and Open Air are marked `legacy`. They're hidden from the picker unless they're the current choice (then shown as "Retired"); they still apply, and backups still restore them.
+  - Proposed safe mapping (`LEGACY_THEME_MAP`): Botanical → Floral, Golden Hour → Floral, Open Air → Alpine. It is documented only; nothing switches automatically.
+  - **Behaviour change to review:** an existing install that never explicitly chose a theme had the implicit Botanical default, and now opens in Floral.
+- **Appearance:**
+  - Theme, view and System/Light/Dark stay independent and persistent.
+  - Pre-paint now also sets the resolved `data-mode` and defaults to Floral; this was verified with the app bundle blocked.
+- **Navigation:**
+  - The tabs are now Today · Journal · Scan (raised, centre) · Nutrition · Activity.
+  - Settings opens from a profile button in the header, next to the Visual/Data switch.
+  - Insights stays reachable from Today and Nutrition.
+  - Activity has the sub-tabs Fueling (default), Schedule and Competition: `/activity`, `/activity/schedule`, `/activity/competition`, `/activity/competition/:id`.
+  - The old `/nutrition/fueling…` addresses redirect, keeping their query strings.
+  - The Competition tab shows the existing competitions list; the full landing page is 08.
+  - The camera page (`/scan`) shows no header controls.
+- **Shared primitives:**
+  - `SubTabs` (`src/ui/SubTabs.tsx`)
+  - `ArtBanner` (`src/ui/art/index.tsx`)
+  - `ActivityTabs` and `CompetitionsCard` (`src/features/fueling/ActivityTabs.tsx`)
+  - Profile button and header layout
+  - Nav, home, apple, activity and profile icons
+- **Artwork strategy:**
+  - Each art pack now supplies a header band and a foot scene per appearance.
+  - The bands are raster crops of clean mock regions, listed in `ARTWORK_MAP.md`. The pack falls back to the tinted SVG where no mock exists (Floral dark).
+  - CSS picks the appearance from `data-mode`.
+  - Data view reduces the art and hides the foot scene.
+- **Responsive layout:** the content column is 560 px on phones and 720 px on tablets. Data view at ≥1100 px uses a 1080 px two-column dashboard in which headers, navigation rows, forms and dialogs span both columns.
+- **Changed files:**
+  - `index.html`, `vite.config.ts` (precaches WebP)
+  - `src/app/App.tsx`, `AppShell.tsx`, `useAppearance.ts`
+  - `src/styles/themes.ts`, `tokens.css`, `global.css`, `themes.test.ts`
+  - `src/data/settingsRepository.ts`, `everyday.test.ts`
+  - `src/ui/art/index.tsx`, `src/ui/icons.tsx`, `src/ui/SubTabs.tsx` (new), `src/assets/art/*.webp` (new)
+  - `src/features/fueling/ActivityTabs.tsx` (new), `FuelingPage.tsx`, `SchedulePage.tsx`, `CompetitionPage.tsx`, `SessionRow.tsx`, `FuelingTodayCard.tsx`
+  - `src/features/nutrition/NutritionPage.tsx`, `shared.tsx` (link paths only)
+  - `src/features/settings/AppearanceSettings.tsx`
+  - `docs/overhaul/ARTWORK_MAP.md`, this file
+- **Checks run:**
+  - `npm run lint`: clean.
+  - `npm run typecheck`: clean.
+  - `vitest run src/styles src/data`: 61 passed. These are the theme and contrast tests, settings, and backup.
+  - `npm run build`: clean, with the existing large-chunk warning.
+  - Playwright on the built app (no data seeded):
+    - 8 routes × 8 combinations (Floral/Alpine × light/dark × Visual/Data) at 390 px: no horizontal overflow, no page or console errors, correct `data-palette`, `data-art`, `data-mode` and `data-view`.
+    - Pre-paint with the app JS blocked, for both a stored Alpine/dark/Data setting and a fresh install.
+    - Redirects, the profile button, and the legacy theme picker.
+    - 820 px Visual and 1280 px Data.
+  - Visual review of the screenshots.
+  - Full regression not run (reserved for 10).
+- **Not verified / known issues:**
+  - Not checked on a real phone, or with seeded journal or activity data.
+  - Meal Review lives on `/scan`, so it currently has no view switch; 03 restores it there.
+  - At 360 px the Today greeting wraps to two lines.
+  - The 594-px-wide band crops look soft on very wide screens.
+  - The Alpine SVG pack (`src/ui/art/alpine.tsx`) is now unused; it is kept, not deleted.
+  - The Today mocks are still local only, pending the owner's confirmation about the "Jessica" greeting. *(Resolved: see the owner decisions below.)*
+- **Owner review:** technical implementation accepted; visual review pending. Do not start 02 until the visual review is approved.
+- **Owner decisions (accepted):**
+  - Explicitly chosen legacy themes are preserved.
+  - Floral is the new default.
+  - The two-line greeting at 360 px is fine.
+  - The Floral dark SVG artwork fallback stays for now.
+  - The Meal Review view switch is deferred to 03.
+  - Artwork softness on wide screens is deferred to 10.
+- **Today references:** the committed copies (`… (generic greeting).png`) replace "Good Morning, Jessica" with "Good Morning"; nothing else is altered. The originals are not committed.

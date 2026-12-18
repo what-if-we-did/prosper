@@ -18,7 +18,7 @@ export const VIEW_KEY = 'prosper.view'
  * before the database is read.
  *
  * `ready` is false until the stored settings have loaded: applying the defaults
- * first would flash Botanical over the theme the pre-paint script already set.
+ * first would flash the default theme over the one the pre-paint script already set.
  */
 export function useAppearance(appearance: Appearance, themeId: ThemeId, view: ViewMode, ready = true): void {
   useEffect(() => {
@@ -31,6 +31,7 @@ export function useAppearance(appearance: Appearance, themeId: ThemeId, view: Vi
       else root.dataset.theme = appearance
       const mode = appearance === 'dark' || (appearance === 'system' && media.matches) ? 'dark' : 'light'
       for (const [k, v] of Object.entries(allThemeVariables(theme, mode))) root.style.setProperty(k, v)
+      root.dataset.mode = mode // resolved light/dark, for mode-specific artwork
       root.dataset.palette = theme.id
       root.dataset.art = theme.style.art
       root.dataset.view = view

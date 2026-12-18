@@ -41,11 +41,11 @@ export function FuelingTodayCard() {
       )}
       {tip && <p className="note">{tip.rule.title}: see Fueling for details and sources.</p>}
       <p className="row">
-        <Link className="btn btn--secondary" to="/nutrition/fueling">
+        <Link className="btn btn--secondary" to="/activity">
           Open Fueling
         </Link>
         {todays.length === 0 && (
-          <Link className="btn btn--ghost" to={`/nutrition/fueling/schedule?new=1&day=${today}`}>
+          <Link className="btn btn--ghost" to={`/activity/schedule?new=1&day=${today}`}>
             Add session
           </Link>
         )}

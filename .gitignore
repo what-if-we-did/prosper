@@ -33,8 +33,29 @@ dev-dist
 *.pem
 exports/
 *.prosper-export.json
-reference/
+reference/*
 *.zip
+# Exception: owner-approved design mock images only (original PNGs, unmodified).
+# Listed by archive folder; all other reference material stays ignored.
+# Kept outside public/ so they never enter the build. See docs/overhaul/ARTWORK_MAP.md.
+!reference/Theme_1_Journal/
+!reference/Theme_1_Fueling/
+!reference/Alpine_Competition_Fueling_Plan/
+!reference/Theme_1_Supporting/
+!reference/Theme_1_MealReview/
+!reference/Theme_1_Nutrition/
+!reference/Theme_1_Insights/
+!reference/Theme_1_Today/
+reference/*/*
+!reference/Theme_1_Journal/*.png
+!reference/Theme_1_Fueling/*.png
+!reference/Alpine_Competition_Fueling_Plan/*.png
+!reference/Theme_1_Supporting/*.png
+!reference/Theme_1_MealReview/*.png
+!reference/Theme_1_Nutrition/*.png
+!reference/Theme_1_Insights/*.png
+# Today: only the edited copies with a generic greeting; the originals (named greeting) stay local.
+!reference/Theme_1_Today/*(generic greeting).png
 
 # Model binaries are fetched by tools/fetch-model.mjs, never committed
 public/models/
