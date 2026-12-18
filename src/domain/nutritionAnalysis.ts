@@ -272,3 +272,25 @@ export function monthOf(date: string): { from: string; to: string } {
   const mm = String(m).padStart(2, '0')
   return { from: `${y}-${mm}-01`, to: `${y}-${mm}-${String(last).padStart(2, '0')}` }
 }
+
+/** The range of `days` local days ending on `end` (inclusive). */
+export function rangeEnding(end: string, days: number): { from: string; to: string } {
+  return { from: shiftLocalDate(end, -(Math.max(1, Math.round(days)) - 1)), to: end }
+}
+
+/** The equally long range immediately before [from, to] (for comparisons). */
+export function previousRange(from: string, to: string): { from: string; to: string } {
+  const len = datesBetween(from, to).length
+  return { from: shiftLocalDate(from, -len), to: shiftLocalDate(from, -1) }
+}
+
+/**
+ * Compare a nutrient's average between two periods. Averages are over days
+ * with data only; the change is null unless both periods have data (a gap is
+ * never compared with zero). Describes records, not intake.
+ */
+export function compareStat(current: PeriodStat, previous: PeriodStat): { current: number | null; previous: number | null; change: number | null } {
+  const change = current.average !== null && previous.average !== null && previous.average > 0 ? (current.average - previous.average) / previous.average : null
+  return { current: current.average, previous: previous.average, change }
+}
+

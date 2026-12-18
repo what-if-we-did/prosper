@@ -263,7 +263,7 @@ export function SevenDayTrend({ today }: { today: string }) {
       <DailyChart k={k} points={chartPoints(period, k, today)} system={measurement} />
       <p className="note">
         Logged on {period.loggedDays} of 7 days; {nutrientLabel(k).toLowerCase()} recorded on {st.daysWithData}
-        {st.partialDays ? `, partly on ${st.partialDays}` : ''}. <Link to="/nutrition?view=week">Trends in Nutrition →</Link>
+        {st.partialDays ? `, partly on ${st.partialDays}` : ''}. <Link to="/nutrition/trends">Trends in Nutrition →</Link>
       </p>
     </section>
   )

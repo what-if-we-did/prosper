@@ -2700,3 +2700,224 @@ legend {
 .timeline__card .meal-group {
   min-width: 0;
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+ * Overhaul 05 — Nutrition (Visual overview, Data sub-tabs).
+ * ══════════════════════════════════════════════════════════════════════ */
+.nutri .daynav {
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.nutri .daynav__date input {
+  border: 0;
+  background: transparent;
+  text-align: center;
+  font-weight: 600;
+}
+.nutri .day-heading {
+  margin: 0;
+}
+.fuel__grid {
+  display: grid;
+  gap: var(--space-4);
+}
+@media (min-width: 560px) {
+  .fuel__grid {
+    grid-template-columns: minmax(150px, 0.8fr) minmax(0, 1.6fr);
+    align-items: center;
+  }
+}
+.fuel__energy {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  aspect-ratio: 1;
+  max-width: 190px;
+  width: 100%;
+  justify-self: center;
+  border: 10px solid color-mix(in srgb, var(--metric-energy) 55%, var(--color-surface-alt));
+  border-radius: 50%;
+  padding: var(--space-3);
+  text-align: center;
+}
+.fuel__energy-label {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+}
+.fuel__energy-value {
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.fuel__energy .muted {
+  font-size: 0.75rem;
+}
+.fuel__macros,
+.metrics {
+  display: grid;
+  gap: var(--space-3);
+}
+.metrics {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.metric {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.metric__label {
+  font-weight: 600;
+}
+.metric__value {
+  font-variant-numeric: tabular-nums;
+}
+.metric--big .metric__value {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.metric__ref {
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+}
+.nutri__pair {
+  display: grid;
+  gap: var(--space-4);
+}
+@media (min-width: 640px) {
+  .nutri__pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+.nutri__tile--fluids {
+  background: linear-gradient(180deg, var(--color-surface) 55%, color-mix(in srgb, var(--metric-fluids) 16%, var(--color-surface)));
+}
+.nutri__tile--fluids .card__title svg {
+  color: var(--metric-fluids);
+}
+.nutri__tile--fiber {
+  background: linear-gradient(180deg, var(--color-surface) 55%, color-mix(in srgb, var(--metric-protein) 16%, var(--color-surface)));
+}
+.spot {
+  display: grid;
+  gap: var(--space-2);
+}
+.spot__tile {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: inherit;
+  text-decoration: none;
+}
+.nutri__links {
+  margin: 0;
+}
+.contrib-grid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+.micro-tools,
+.trend-tools {
+  display: grid;
+  gap: var(--space-3);
+}
+.micro-tools .field,
+.trend-tools .field {
+  margin: 0;
+}
+.micro-tools__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.micro-tools__sort {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.trend-tools__more select {
+  min-height: 36px;
+}
+.chart__hit {
+  cursor: pointer;
+}
+.chart__hit:hover {
+  fill: color-mix(in srgb, var(--color-primary) 10%, transparent);
+}
+.trend-sum .stats {
+  margin-top: var(--space-2);
+}
+.sources {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sources__row {
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.sources__rank {
+  color: var(--color-text-muted);
+  font-weight: 700;
+  text-align: right;
+}
+.sources__main {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.sources__main .entry__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sources__bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--color-surface-alt);
+  overflow: hidden;
+}
+.sources__bar span {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+}
+.sources__amount {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+/* Data: compact rows and two columns on wide screens. */
+.nutri--data .nrow summary {
+  padding-block: 6px;
+}
+@media (min-width: 1100px) {
+  :root[data-view='data'] .page.nutri--data {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  :root[data-view='data'] .nutri--data > header,
+  :root[data-view='data'] .nutri--data > .subtabs,
+  :root[data-view='data'] .nutri--data > .chips,
+  :root[data-view='data'] .nutri--data > .daynav,
+  :root[data-view='data'] .nutri--data > .day-heading,
+  :root[data-view='data'] .nutri--data > .micro-tools,
+  :root[data-view='data'] .nutri--data > .trend-tools {
+    grid-column: 1 / -1;
+  }
+}

@@ -7,15 +7,15 @@ All design audits approved; no implementation performed by this kit.
 | 01-design-foundation | Approved — merged to main (d1120b4), deployed (Pages run 50214089351 succeeded) |
 | 02-today | Approved — merged to main (09c7873), deployed (Pages run 50215163844 succeeded) |
 | 03-scan-meal-review | Approved — merged to main (ade6a42), deployed (Pages run 50216636995 succeeded) |
-| 04-journal | Complete — awaiting owner review |
-| 05-nutrition | Not started |
+| 04-journal | Visually approved — merged to main (0d7274e), deployed (Pages run 50218583706 succeeded); owner stress testing and real-device testing ongoing |
+| 05-nutrition | Complete — awaiting owner review |
 | 06-insights | Not started |
 | 07-activity-fueling | Not started |
 | 08-competition | Not started |
 | 09-settings-supporting | Not started |
 | 10-release-readiness | Not started |
 
-Next: 05-nutrition (after owner approves 04).
+Next: 06-insights (after owner approves 05). Outstanding: owner stress testing of 04 (several days) and real-device testing of 01–05; neither is complete.
 
 For each phase record commit (if authorized), changed files, checks actually run/results, blockers, owner review and next phase. Do not mark approved until owner confirms.
 
@@ -166,5 +166,39 @@ Checks run:
   - New entry on a past day defaulted to `…T12:00` that day.
   - Opening a favorite and a saved meal wrote no entries; Log meal then wrote 2, and templates were unchanged.
   - Selecting a calendar day with a session showed it.
+- Not checked on physical devices.
+
+## 05-nutrition
+Changed:
+- `src/features/nutrition/NutritionPage.tsx` (rewritten: shell, Visual and Data overviews).
+- New: `NutritionTabs.tsx` (Macros, Micros, Trends, Food sources); `NutrientRows.tsx` (rows moved unchanged apart from `valueFor`).
+- `period.ts` (`valueFor`: day total or average over days with data); `shared.tsx` (`DailyChart` optional `onPick` drill-through).
+- `src/domain/nutritionAnalysis.ts` (`rangeEnding`, `previousRange`, `compareStat`) and its tests.
+- `src/features/today/TodayParts.tsx` (trend link to `/nutrition/trends`); `src/app/App.tsx` (four routes); `src/styles/global.css` (Overhaul 05 section).
+
+What it does:
+- **Sub-tabs.** Overview · Macros · Micros · Trends · Food sources, in both views. Day/week/month and date stay in the address across tabs. Nutrient detail, report/export and sources pages are unchanged and linked from every overview.
+- **Visual overview.**
+  - Recorded energy (decorative ring, no target).
+  - Protein, carbs and fat, hydration and fiber, each with a meter only where a verified, applicable reference exists. Fat and energy show "No applicable reference".
+  - A focus-nutrient spotlight, top foods by energy with shares of the recorded total, and coach ideas (today) or a link to Insights.
+  - A references card (profile context, how-to-read) plus links.
+- **Data overview.** Record coverage, recorded totals or daily averages with references, macro distribution (existing completeness rule), focus rows, a 7-day trend and references.
+- **Macros.** Distribution, macro/fluid rows with averages, references and expandable contributors, plus top-3 contributors each for energy/protein/carbs/fat.
+- **Micros.** Search, filter (all/vitamins/minerals/focus, with reference, with data) and sort (group/name/% of reference/coverage). Rows expand to coverage, range, chart, contributors, the UL note and detail links.
+- **Trends.** 7/30/90 days ending on a chosen date, or a custom range; nutrient chips plus other nutrients; the reference line where applicable; average over days with data, range, previous equal period and change (only when both periods have data). Unlogged days show as dots and unknown values as flat lines, never zero and never connected. Bars and a day-by-day table open the Journal day.
+- **Food sources.** Ranked contributors (existing `topContributors`) with amount, share of the recorded total, entries, days and a Journal link. Entries without a value are disclosed as excluded.
+
+Not implemented from the mocks (unsupported): calorie targets ("of 2,200 kcal"), macro goals, "Intake vs target" and "Nutrients on track" adequacy labels, and food photos.
+
+Checks run:
+- `tsc -b`, `npm run lint` and `npm run build`: all clean.
+- `vitest src/domain src/data`: 396 passed, including new tests for month/year range boundaries, previous periods, averages over days with data, no comparison against gaps, unknown kept unknown, and contributor totals equal to the period total.
+- Playwright with 41 days of seeded data (gaps, partial values, micros): Overview in both themes × light/dark × both views, all Data tabs at 390 px, plus 1280 px. 20 views showed no overflow and 0 console errors. The run also confirmed:
+  - Trends 30-day: average 955 kcal over 26 data days, previous period 11 data days, change shown.
+  - A bar opens `/journal?date=`.
+  - Micros search, filter and %-sort work.
+  - Iron sources sum to 100% and the excluded entries are disclosed.
+  - Week averages are labelled with their references.
 - Not checked on physical devices.
 

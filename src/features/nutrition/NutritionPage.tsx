@@ -1,15 +1,60 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useSettings } from '../../data/useSettings'
 import { referenceFor } from '../../domain/dri/references'
+import type { JournalEntry } from '../../domain/journal'
 import type { MeasurementSystem } from '../../domain/measurement'
-import { coverage, isPartial, macroShare, MACRO_VIEW, MINERAL_VIEW, overallCoverage, topContributors, VITAMIN_VIEW, type PeriodNutrition, type TrackedKey } from '../../domain/nutritionAnalysis'
+import { macroShare, topContributors, type PeriodNutrition, type TrackedKey } from '../../domain/nutritionAnalysis'
 import { nutrientLabel } from '../../domain/nutritionReport'
 import type { Profile } from '../../domain/profile'
-import { DailyChart, MacroShare, Meter, PeriodNav, ReferenceContext, ReferenceText, TallyAmount } from './shared'
-import { chartPoints, fmt, focusKeys, noReferenceReason, percentText, useEntries, usePeriod, usePeriodParams } from './period'
-import type { JournalEntry } from '../../domain/journal'
-import { useState } from 'react'
-import { athleticEnabled } from '../../domain/athletic/guidance'
+import { themeById } from '../../styles/themes'
+import { ArtBanner } from '../../ui/art'
+import { DropIcon, LeafIcon, UtensilsIcon } from '../../ui/icons'
+import { SubTabs } from '../../ui/SubTabs'
+import { CoachTodayCard } from '../coach/CoachTodayCard'
+import { SevenDayTrend } from '../today/TodayParts'
+import { Completeness, NutrientSection } from './NutrientRows'
+import { fmt, focusKeys, percentText, useEntries, usePeriod, usePeriodParams, valueFor } from './period'
+import { MacroShare, Meter, PeriodNav, ReferenceContext, TallyAmount } from './shared'
+
+type PP = ReturnType<typeof usePeriodParams>
+
+/** Header and sub-tabs shared by every Nutrition tab; the period travels with the tabs. */
+export function NutritionShell({ pp, children }: { pp: Pick<PP, 'query'>; children: ReactNode }) {
+  const q = pp.query ? `?${pp.query}` : ''
+  return (
+    <>
+      <header>
+        <h1 className="page__title">Nutrition</h1>
+        <p className="page__subtitle">What you’ve recorded, next to applicable reference values.</p>
+      </header>
+      <SubTabs
+        label="Nutrition sections"
+        tabs={[
+          { to: `/nutrition${q}`, label: 'Overview', end: true },
+          { to: `/nutrition/macros${q}`, label: 'Macros' },
+          { to: `/nutrition/micros${q}`, label: 'Micros' },
+          { to: `/nutrition/trends${q}`, label: 'Trends' },
+          { to: `/nutrition/sources${q}`, label: 'Food sources' },
+        ]}
+      />
+      {children}
+    </>
+  )
+}
+
+/** Links to the deeper material from every overview. */
+function MoreLinks({ pp }: { pp: PP }) {
+  const to = pp.range.to <= pp.today ? pp.range.to : pp.today
+  return (
+    <p className="row nutri__links">
+      <Link className="btn btn--secondary" to={`/nutrition/micros${pp.query ? `?${pp.query}` : ''}`}>All nutrients</Link>
+      <Link className="btn btn--secondary" to={`/nutrition/report?from=${pp.range.from}&to=${to}`}>Report and export</Link>
+      <Link className="btn btn--ghost" to="/settings/sources">Science &amp; sources</Link>
+      <Link className="btn btn--ghost" to="/settings">Nutrients of interest</Link>
+    </p>
+  )
+}
 
 export function NutritionPage() {
   const settings = useSettings()
@@ -17,196 +62,141 @@ export function NutritionPage() {
   const pp = usePeriodParams()
   const period = usePeriod(pp.range.from, pp.range.to)
   const entries = useEntries(pp.range.from, pp.range.to)
-  const system = settings.measurement
-  const focus = focusKeys(profile)
-  const sections: [string, TrackedKey[]][] = [
-    ['Energy and macronutrients', MACRO_VIEW.filter((k) => !focus.includes(k))],
-    ['Hydration', focus.includes('fluids') ? [] : ['fluids']],
-    ['Vitamins', VITAMIN_VIEW.filter((k) => !focus.includes(k))],
-    ['Minerals and choline', MINERAL_VIEW.filter((k) => !focus.includes(k))],
-  ]
-
+  const data = settings.view === 'data'
   return (
-    <div className="page">
-      <header>
-        <h1 className="page__title">Nutrition</h1>
-        <p className="page__subtitle">What you've recorded, next to reference values.</p>
-      </header>
-      <p className="row">
-        <Link className="btn btn--secondary" to="/nutrition/insights">
-          Insights and ideas
-        </Link>
-        {athleticEnabled(profile) && (
-          <Link className="btn btn--secondary" to="/activity">
-            Fueling: activity, timeline and competition mode
-          </Link>
-        )}
-      </p>
-      <PeriodNav p={pp} />
-      {!period || !entries ? null : (
+    <div className={data ? 'page nutri nutri--data' : 'page nutri'}>
+      <NutritionShell pp={pp}>
+        <PeriodNav p={pp} />
+        {period && entries && (data ? <DataOverview pp={pp} period={period} entries={entries} profile={profile} system={settings.measurement} /> : <VisualOverview pp={pp} period={period} entries={entries} profile={profile} system={settings.measurement} art={themeById(settings.theme).style.art} />)}
+      </NutritionShell>
+    </div>
+  )
+}
+
+interface OverviewProps {
+  pp: PP
+  period: PeriodNutrition
+  entries: JournalEntry[]
+  profile: Profile | null
+  system: MeasurementSystem
+}
+
+/** One recorded value with its applicable reference (meter only when a verified reference applies). */
+function Metric({ k, period, isDay, profile, system, big = false }: { k: TrackedKey; period: PeriodNutrition; isDay: boolean; profile: Profile | null; system: MeasurementSystem; big?: boolean }) {
+  const r = referenceFor(k, profile)
+  const { amount, partial, shown } = valueFor(period, k, isDay)
+  const label = nutrientLabel(k)
+  return (
+    <div className={big ? 'metric metric--big' : 'metric'}>
+      <span className="metric__label">{label}{!isDay && amount !== null && <span className="muted"> · avg</span>}</span>
+      <span className="metric__value"><TallyAmount t={shown} system={system} average={amount} /></span>
+      {r.status === 'available' ? (
         <>
-          <Completeness period={period} view={pp.view} today={pp.today} />
-          <ReferenceContext profile={profile} />
-          {pp.view === 'day' && period.loggedDays > 0 && (
-            <section className="card" aria-labelledby="split">
-              <h2 className="card__title" id="split">Energy split</h2>
-              <MacroShare share={macroShare(entries)} profile={profile} />
-            </section>
-          )}
-          {focus.length > 0 && <NutrientSection title="Your focus" keys={focus} period={period} entries={entries} profile={profile} system={system} view={pp.view} query={pp.query} today={pp.today} />}
-          {sections.map(([title, keys]) => (keys.length ? <NutrientSection key={title} title={title} keys={keys} period={period} entries={entries} profile={profile} system={system} view={pp.view} query={pp.query} today={pp.today} /> : null))}
-          <p className="row">
-            <Link className="btn btn--secondary" to={`/nutrition/report?from=${pp.range.from}&to=${pp.range.to <= pp.today ? pp.range.to : pp.today}`}>
-              Report and export
-            </Link>
-            <Link className="btn btn--ghost" to="/settings">
-              Nutrients of interest
-            </Link>
-          </p>
+          <Meter amount={amount} partial={partial} reference={r.reference} label={label} />
+          {amount !== null && <span className="metric__ref">{percentText(amount, partial, r.reference)} · {fmt(k, r.reference.value, system)}</span>}
         </>
+      ) : (
+        <span className="metric__ref">No applicable reference</span>
       )}
     </div>
   )
 }
 
-function Completeness({ period, view, today }: { period: PeriodNutrition; view: string; today: string }) {
-  const past = period.days.filter((d) => d.date <= today).length
-  const micro = overallCoverage([...VITAMIN_VIEW, ...MINERAL_VIEW].map((k) => period.stats[k]))
-  const core = overallCoverage((['energy', 'protein', 'carbohydrate', 'fat'] as TrackedKey[]).map((k) => period.stats[k]))
-  const entries = period.days.reduce((a, d) => a + d.entryCount, 0)
+const SPOT_EXCLUDE: TrackedKey[] = ['energy', 'protein', 'carbohydrate', 'fat', 'fiber', 'fluids']
+
+function VisualOverview({ pp, period, entries, profile, system, art }: OverviewProps & { art: Parameters<typeof ArtBanner>[0]['art'] }) {
+  const isDay = pp.view === 'day'
+  const logged = entries.length > 0
+  const spot = focusKeys(profile).filter((k) => !SPOT_EXCLUDE.includes(k)).slice(0, 3)
+  const foods = topContributors(entries, 'energy', 4)
+  const energyTotal = period.stats.energy.total
+  const m = { period, isDay, profile, system }
   return (
-    <section className="card" aria-labelledby="completeness">
-      <h2 className="card__title" id="completeness">Your record</h2>
-      {entries === 0 ? (
-        <p>Nothing logged {view === 'day' ? 'on this day' : `in this ${view}`}. Nothing is counted as zero.</p>
-      ) : (
-        <div className="stats">
-          {view !== 'day' && (
-            <div className="stat">
-              <div className="stat__label">Days logged</div>
-              <div className="stat__value">
-                {period.loggedDays} of {past}
-              </div>
-            </div>
-          )}
-          <div className="stat">
-            <div className="stat__label">Entries</div>
-            <div className="stat__value">{entries}</div>
+    <>
+      {!logged && <p className="empty">Nothing logged {isDay ? 'on this day' : `in this ${pp.view}`}. Nothing is counted as zero.</p>}
+      <section className="card fuel" aria-labelledby="fuel-title">
+        <h2 className="card__title card__title--icon" id="fuel-title"><LeafIcon /> {isDay ? 'Recorded fuel' : 'Daily average'}</h2>
+        <div className="fuel__grid">
+          <div className="fuel__energy">
+            <span className="fuel__energy-label">Energy</span>
+            <span className="fuel__energy-value"><TallyAmount t={valueFor(period, 'energy', isDay).shown} system={system} average={valueFor(period, 'energy', isDay).amount} /></span>
+            <span className="muted">{isDay ? 'recorded' : `per logged day · ${period.stats.energy.daysWithData} of ${period.loggedDays} days with data`}</span>
           </div>
-          <div className="stat">
-            <div className="stat__label">Energy &amp; macro data</div>
-            <div className="stat__value">{core === null ? '—' : `${Math.round(core * 100)}%`}</div>
-          </div>
-          <div className="stat">
-            <div className="stat__label">Vitamin &amp; mineral data</div>
-            <div className="stat__value">{micro === null ? '—' : `${Math.round(micro * 100)}%`}</div>
+          <div className="fuel__macros">
+            {(['protein', 'carbohydrate', 'fat'] as TrackedKey[]).map((k) => <Metric key={k} k={k} {...m} />)}
           </div>
         </div>
+      </section>
+      <div className="nutri__pair">
+        <section className="card nutri__tile nutri__tile--fluids" aria-label="Hydration">
+          <h2 className="card__title card__title--icon"><DropIcon /> Hydration</h2>
+          <Metric k="fluids" {...m} big />
+        </section>
+        <section className="card nutri__tile nutri__tile--fiber" aria-label="Fiber">
+          <h2 className="card__title card__title--icon"><LeafIcon /> Fiber</h2>
+          <Metric k="fiber" {...m} big />
+        </section>
+      </div>
+      <div className="nutri__pair">
+        <section className="card" aria-labelledby="spot-title">
+          <h2 className="card__title" id="spot-title">Your nutrient spotlight</h2>
+          {spot.length ? (
+            <div className="spot">{spot.map((k) => <Link key={k} className="spot__tile" to={`/nutrition/n/${k}${pp.query ? `?${pp.query}` : ''}`}><Metric k={k} {...m} /></Link>)}</div>
+          ) : (
+            <p className="note">Choose nutrients of interest in <Link to="/settings">Settings</Link> to see them here.</p>
+          )}
+        </section>
+        <section className="card" aria-labelledby="foods-title">
+          <h2 className="card__title card__title--icon" id="foods-title"><UtensilsIcon /> Top foods by energy</h2>
+          {foods.length ? (
+            <ol className="contrib">
+              {foods.map((c) => (
+                <li key={c.name}>
+                  <span>{c.name}{c.count > 1 ? ` ×${c.count}` : ''}</span>
+                  <span>{fmt('energy', c.amount, system)}{energyTotal ? <span className="muted"> · {Math.round((c.amount / energyTotal) * 100)}%</span> : null}</span>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="note">No recorded energy values yet.</p>
+          )}
+          <Link className="note" to={`/nutrition/sources${pp.query ? `?${pp.query}` : ''}`}>All food sources →</Link>
+        </section>
+      </div>
+      {isDay && pp.date === pp.today ? <CoachTodayCard /> : (
+        <section className="card"><h2 className="card__title">Ideas and observations</h2><p className="note">Food ideas and patterns from what you’ve recorded, with their sources.</p><Link className="btn btn--secondary" to="/nutrition/insights">Open Insights</Link></section>
       )}
-      {entries > 0 && <p className="note">Share of logged entries that include each nutrient. It describes your records, not what you actually ate or absorbed.{view !== 'day' && ' Averages use logged days only.'}</p>}
-    </section>
+      <ArtBanner art={art} title="References and sources" titleId="nutri-refs">
+        <ReferenceContext profile={profile} />
+        <MoreLinks pp={pp} />
+      </ArtBanner>
+    </>
   )
 }
 
-interface SectionProps {
-  title: string
-  keys: TrackedKey[]
-  period: PeriodNutrition
-  entries: JournalEntry[]
-  profile: Profile | null
-  system: MeasurementSystem
-  view: string
-  query: string
-  today: string
-}
-
-function NutrientSection({ title, keys, ...rest }: SectionProps) {
-  const id = `sec-${title.replace(/\W+/g, '-').toLowerCase()}`
+function DataOverview({ pp, period, entries, profile, system }: OverviewProps) {
+  const isDay = pp.view === 'day'
+  const focus = focusKeys(profile)
+  const m = { period, isDay, profile, system }
   return (
-    <section className="card" aria-labelledby={id}>
-      <h2 className="card__title" id={id}>
-        {title}
-      </h2>
-      <ul className="nlist">
-        {keys.map((k) => (
-          <NutrientRow key={k} k={k} {...rest} />
-        ))}
-      </ul>
-    </section>
-  )
-}
-
-function NutrientRow({ k, period, entries, profile, system, view, query, today }: Omit<SectionProps, 'title' | 'keys'> & { k: TrackedKey }) {
-  const [open, setOpen] = useState(false)
-  const r = referenceFor(k, profile)
-  const stat = period.stats[k]
-  const isDay = view === 'day'
-  const t = isDay ? period.days[0].tallies[k] : null
-  const amount = isDay ? t!.amount : stat.average
-  const partial = isDay ? isPartial(t!) : stat.partialDays > 0
-  const shown = { key: k, amount, withData: isDay ? t!.withData : stat.withData, relevant: isDay ? t!.relevant : stat.relevant, estimated: isDay ? t!.estimated : stat.estimated }
-  const label = nutrientLabel(k)
-  const cov = coverage(isDay ? t! : { ...stat, key: k, amount: stat.total, missingFoods: [] })
-  const ul = r.status === 'available' && r.reference.ul?.comparable ? r.reference.ul : null
-  const aboveUl = isDay && ul && amount !== null && amount > ul.value
-  const contributors = open ? topContributors(entries, k, 5) : []
-  const missing = isDay ? t!.missingFoods : []
-  return (
-    <li className="nrow">
-      <details onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
-        <summary>
-          <span className="nrow__name">{label}</span>
-          <span className="nrow__amount">
-            {!isDay && amount !== null && <span className="muted">avg </span>}
-            <TallyAmount t={shown} system={system} average={amount} />
-          </span>
-          <span className="nrow__ref">
-            <ReferenceText r={r} system={system} k={k} />
-            {r.status === 'available' && amount !== null && <span className="muted"> · {percentText(amount, partial, r.reference)}</span>}
-          </span>
-          {r.status === 'available' && <Meter amount={amount} partial={partial} reference={r.reference} label={label} />}
-        </summary>
-        <div className="nrow__detail">
-          {r.status !== 'available' && <p className="note">{noReferenceReason(k, r)}</p>}
-          {!isDay && (
-            <>
-              <p className="note">
-                {stat.daysWithData} of {period.loggedDays} logged days have data
-                {stat.min !== null && stat.max !== null && stat.daysWithData > 1 ? ` · range ${fmt(k, stat.min, system)} – ${fmt(k, stat.max, system)}` : ''}
-                {stat.partialDays > 0 ? ` · ${stat.partialDays} with incomplete data` : ''}.
-              </p>
-              {open && <DailyChart k={k} points={chartPoints(period, k, today)} reference={r.status === 'available' ? r.reference : undefined} system={system} />}
-            </>
-          )}
-          <p className="note">
-            {cov === null ? 'No logged entries are expected to contain this.' : `Data for ${shown.withData} of ${shown.relevant} entries (${Math.round(cov * 100)}%).`}
-            {(isDay ? t!.otherForm : stat.otherForm) > 0 && ` ${isDay ? t!.otherForm : stat.otherForm} not counted: the source may use another chemical form.`}
-          </p>
-          {aboveUl && (
-            <p className="note">
-              Recorded intake is above the Tolerable Upper Intake Level ({fmt(k, ul!.value, system)}) on this day. ULs describe usual intake over time; a single day is not a medical finding.
-            </p>
-          )}
-          {contributors.length > 0 && (
-            <>
-              <h3 className="nrow__h">Top contributors</h3>
-              <ol className="contrib">
-                {contributors.map((c) => (
-                  <li key={c.name}>
-                    <span>
-                      {c.name}
-                      {c.count > 1 ? ` ×${c.count}` : ''}
-                    </span>
-                    <span>{fmt(k, c.amount, system)}</span>
-                  </li>
-                ))}
-              </ol>
-            </>
-          )}
-          {missing.length > 0 && <p className="note">Without this value: {missing.slice(0, 6).join(', ')}{missing.length > 6 ? '…' : ''}</p>}
-          <Link to={`/nutrition/n/${k}${query ? `?${query}` : ''}`}>About this reference · {label} details →</Link>
+    <>
+      <Completeness period={period} view={pp.view} today={pp.today} />
+      <section className="card" aria-label="Recorded totals">
+        <h2 className="card__title">{isDay ? 'Recorded totals' : 'Daily averages (logged days with data)'}</h2>
+        <div className="metrics">
+          {(['energy', 'protein', 'carbohydrate', 'fat', 'fiber', 'fluids'] as TrackedKey[]).map((k) => <Metric key={k} k={k} {...m} />)}
         </div>
-      </details>
-    </li>
+      </section>
+      <section className="card" aria-labelledby="split">
+        <h2 className="card__title" id="split">Macro distribution</h2>
+        <MacroShare share={entries.length ? macroShare(entries) : null} profile={profile} />
+      </section>
+      {focus.length > 0 && <NutrientSection title="Your focus" keys={focus} period={period} entries={entries} profile={profile} system={system} view={pp.view} query={pp.query} today={pp.today} />}
+      <SevenDayTrend today={pp.range.to <= pp.today ? pp.range.to : pp.today} />
+      <section className="card">
+        <ReferenceContext profile={profile} />
+        <MoreLinks pp={pp} />
+      </section>
+    </>
   )
 }
