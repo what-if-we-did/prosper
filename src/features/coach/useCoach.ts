@@ -5,8 +5,8 @@ import { listLinks, listOverrides, listPlanned, listPlans } from '../../data/ath
 import { listFavorites, listTemplates } from '../../data/savedRepository'
 import { getDatabase } from '../../data/db'
 import { useSettings } from '../../data/useSettings'
-import { addDays, expandOccurrences } from '../../domain/athletic/schedule'
-import { associationMap } from '../../domain/athletic/timeline'
+import { addDays, expandOccurrences, type Occurrence } from '../../domain/athletic/schedule'
+import { associationMap, type Association, type PlannedItem } from '../../domain/athletic/timeline'
 import { buildCoaching, type CoachResult } from '../../domain/coach/coach'
 import {
   candidateFromEntry,
@@ -22,7 +22,7 @@ import {
 import { DEFAULT_COACH_PREFS, EMPTY_HISTORY, parseCoachHistory, parseCoachPrefs } from '../../domain/coach/preferences'
 import type { JournalEntry } from '../../domain/journal'
 import { recentDistinct } from '../../domain/recent'
-import { foodKey } from '../../domain/saved'
+import { foodKey, type Favorite, type MealTemplate } from '../../domain/saved'
 import { toLocalDate } from '../../lib/dates'
 import { loadGenericFoods } from '../../services/nutrition/localNutritionDb'
 import { useNow } from '../fueling/useFueling'
@@ -61,6 +61,14 @@ export interface CoachData {
   loadingCatalogue: boolean
   today: string
   now: number
+  /** Inputs the Insights tabs reuse (read-only). */
+  candidates: FoodCandidate[]
+  categoryOf: (e: JournalEntry) => string | undefined
+  occurrences: Occurrence[]
+  associations: Map<string, Association[]>
+  planned: PlannedItem[]
+  favorites: Favorite[]
+  templates: MealTemplate[]
 }
 
 /** Everything the coach needs, read locally; nothing leaves the device. */
@@ -115,7 +123,20 @@ export function useCoach(): CoachData | undefined {
       candidates,
       categoryOf,
     })
-    return { result, entries: data.entries, loadingCatalogue: prefs.enabled && !generic, today, now }
+    return {
+      result,
+      entries: data.entries,
+      loadingCatalogue: prefs.enabled && !generic,
+      today,
+      now,
+      candidates,
+      categoryOf,
+      occurrences: data.occurrences,
+      associations: data.associations,
+      planned: data.planned,
+      favorites: data.favorites,
+      templates: data.templates,
+    }
     // prefs/history are derived from settings on each render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, generic, now, today, settings.profile, settings.coach, settings.coachHistory])

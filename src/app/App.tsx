@@ -17,6 +17,7 @@ import { SchedulePage } from '../features/fueling/SchedulePage'
 import { CompetitionPage } from '../features/fueling/CompetitionPage'
 import { CompetitionsPage } from '../features/fueling/ActivityTabs'
 import { InsightsPage } from '../features/coach/InsightsPage'
+import { InsightsGoals, InsightsPatterns, InsightsPlan } from '../features/coach/InsightsTabs'
 import { CoachSettings } from '../features/coach/CoachSettings'
 
 /**
@@ -53,6 +54,9 @@ export function App() {
           <Route path="/settings/sources" element={<SourcesPage />} />
           <Route path="/settings/guidance" element={<CoachSettings />} />
           <Route path="/nutrition/insights" element={<InsightsPage />} />
+          <Route path="/nutrition/insights/patterns" element={<InsightsPatterns />} />
+          <Route path="/nutrition/insights/goals" element={<InsightsGoals />} />
+          <Route path="/nutrition/insights/plan" element={<InsightsPlan />} />
           <Route path="*" element={<Navigate to="/today" replace />} />
         </Route>
       </Routes>

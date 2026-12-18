@@ -8,14 +8,14 @@ All design audits approved; no implementation performed by this kit.
 | 02-today | Approved — merged to main (09c7873), deployed (Pages run 50215163844 succeeded) |
 | 03-scan-meal-review | Approved — merged to main (ade6a42), deployed (Pages run 50216636995 succeeded) |
 | 04-journal | Visually approved — merged to main (0d7274e), deployed (Pages run 50218583706 succeeded); owner stress testing and real-device testing ongoing |
-| 05-nutrition | Complete — awaiting owner review |
-| 06-insights | Not started |
+| 05-nutrition | Visually approved — merged to main (a53601e), deployed (Pages run 50219914683 succeeded); owner stress testing and real-device testing ongoing |
+| 06-insights | Complete — awaiting owner review |
 | 07-activity-fueling | Not started |
 | 08-competition | Not started |
 | 09-settings-supporting | Not started |
 | 10-release-readiness | Not started |
 
-Next: 06-insights (after owner approves 05). Outstanding: owner stress testing of 04 (several days) and real-device testing of 01–05; neither is complete.
+Next: 07-activity-fueling (after owner approves 06). Outstanding: owner stress testing of 04–05 and real-device testing of 01–06; neither is complete.
 
 For each phase record commit (if authorized), changed files, checks actually run/results, blockers, owner review and next phase. Do not mark approved until owner confirms.
 
@@ -200,5 +200,49 @@ Checks run:
   - Micros search, filter and %-sort work.
   - Iron sources sum to 100% and the excluded entries are disclosed.
   - Week averages are labelled with their references.
+- Not checked on physical devices.
+
+## 06-insights
+Changed:
+- `src/features/coach/InsightsPage.tsx` rewritten as Insights → Today (Visual and Data).
+- New: `InsightsTabs.tsx` (Patterns, Goals, Plan); `InsightsParts.tsx` (shell and sub-tabs, guidance states, icons, food cards, Science & sources, not-enough-data); `CoachControls.tsx` (guidance toggles, interests, pinned nutrients, athletic toggle, hidden/set-aside, shared with Settings → Guidance).
+- `CoachSettings.tsx` now reuses `CoachControls` (same controls and behaviour).
+- `useCoach.ts` exposes the inputs it already loads (candidates, categories, schedule, planned, saved) for reuse.
+- `src/domain/coach/insights.ts`: pure selections (`ideasOf`, `todayFocus`, `foodHighlights`, `recordCalendar`, `coverageOf`, `upcomingSessions`, `loosePlanned`). It adds no rules, values or thresholds.
+- `src/data/coachRepository.ts` (`unhideTopic`); `src/data/savedRepository.ts` (`toggleNutrientOfInterest`, which changes only that list of an existing profile).
+- `src/app/App.tsx` (three routes under `/nutrition/insights/`); `src/styles/global.css` (Overhaul 06 section).
+- Tests in `coach.test.ts` (domain and data).
+
+What it does:
+- **Today.** The focus and up to three tiles are the coach's own first suggestions. With none applicable there is no focus and no padding.
+  - Visual has a banner, icon tiles that open the full suggestion (why, action, guidance, sources, limitations, Not now / Hide), food idea cards, today's actual session and its first 1G item, a link to Plan and Science & sources.
+  - Data has compact focus with recording coverage, the three suggestion cards, more ideas collapsed, activity, not-enough-data reasons, set-aside, and sources expanded.
+- **Patterns.** A four-week calendar of recorded food, recorded drinks and scheduled sessions (taps open the Journal day), with coverage. It also shows variety, frequently recorded foods, meal timing (with entry counts by meal), drink recording and recording around sessions, each with its existing sufficiency check and reason.
+  - Nutrient observations are the existing age-gated pattern suggestions, with an explicit note when numerical comparisons are off (under 19, no age, unsupported situation).
+  - Data uses a compact observation table.
+- **Goals.** Interests (profile goals or own choice), pinned nutrients, guidance on/off, Today count, pause/resume, athletic ideas, and hidden topics (restored one at a time) plus dismissed ideas. There are no targets, scores or streaks.
+- **Plan.**
+  - Actual scheduled sessions in the next 7 days, with their planned items tagged "Planned" and the first before-session 1G item (expandable in Data).
+  - Session suggestions from the coach.
+  - Portable ideas: the existing `portable` ranking, screened for restrictions, only with athletic coaching and an upcoming session.
+  - Other planned meals, saved meals and favorites, familiar foods, and food inspiration.
+  - Says plainly that plans aren't entries. Logging stays in Journal → Saved and Activity.
+- Disabled guidance shows a turn-on card (Goals still works); paused shows a Resume note. Nothing is recorded as "shown" from Insights (unchanged).
+
+Not implemented from the mocks (unsupported or deferred): calorie/macro "Today's Plan" targets, nutrient "Consistent/Increasing" trend labels, fluid amounts ("Aim for 80 oz"), "In season" produce (no reliable source), food photography (category icons instead), a day picker for future days (no future insights), and the "Support energy, performance and recovery" fixed copy.
+
+Checks run:
+- `tsc -b`, `npm run lint` and `npm run build`: all clean.
+- `vitest src/domain src/data`: 403 passed. New tests cover:
+  - Focus and tiles follow coach order (max 3, no patterns), and nothing is invented when guidance is off.
+  - Teen and unknown-age profiles get no numerical comparison.
+  - Food ideas respect dairy restrictions and never repeat.
+  - The record calendar treats water as a drink, not food, and leaves out cancelled sessions.
+  - Upcoming sessions are actual ones, with plans kept separate.
+  - Pin/unpin persistence (no profile → no change) and unhiding one topic.
+- Playwright, seeded with 30 days (gaps), a recurring schedule, a competition, planned items, favorites and dairy restrictions:
+  - All four tabs in Floral/Alpine × light/dark × Visual/Data at 390 px, plus 1280 px: no overflow and 0 console errors.
+  - Functional: tile opens its card; Not now → Set aside → Restore; pin persists after reload; pause/resume; disabled and re-enabled; calendar tap opens the Journal day; no dairy in any idea.
+  - Empty, teen, no-age and disabled states reviewed.
 - Not checked on physical devices.
 

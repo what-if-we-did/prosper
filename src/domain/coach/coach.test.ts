@@ -11,6 +11,7 @@ import { coachAudience } from './applicability'
 import { buildCoaching, type CoachInput, type CoachResult, type Suggestion } from './coach'
 import { buildPool, candidateFromFavorite, candidateFromGeneric, candidateFromTemplate, eligibleGeneric, familiarity, rankFoods, type FoodCandidate, type GenericFoodData } from './foods'
 import { nutrientPattern } from './observations'
+import { coverageOf, foodHighlights, ideasOf, loosePlanned, recordCalendar, todayFocus, upcomingSessions } from './insights'
 import { DEFAULT_COACH_PREFS, dismiss, EMPTY_HISTORY, effectiveInterests, markShown, parseCoachHistory, parseCoachPrefs, pause, resume, type CoachHistory, type CoachPrefs } from './preferences'
 import { restrictionsFor, screenFood } from './restrictions'
 import { COACH_RULES, COACH_SUPPRESSED, HEURISTICS, resolveEvidence } from './rules'
@@ -555,5 +556,59 @@ describe('no restrictive, diagnostic or scoring language', () => {
         expect(s.guidance.some((x) => x.rule.id === 'all-energy-availability')).toBe(false)
       }
     }
+  })
+})
+
+// ---------- Insights tabs (overhaul 06) ----------
+
+describe('Insights selections', () => {
+  it('Today takes focus and at most three tiles in the coach order, never patterns', () => {
+    const r = coach({ profile: { ...adult, nutrientsOfInterest: ['calcium', 'iron', 'fiber', 'protein'] }, entries: calciumWeek(300) })
+    const { focus, tiles } = todayFocus(r)
+    expect(tiles.length).toBeLessThanOrEqual(3)
+    expect(tiles).toEqual(ideasOf(r).slice(0, 3))
+    expect(focus).toBe(ideasOf(r)[0])
+    expect(tiles.some((s) => s.kind === 'pattern' || s.insightsOnly)).toBe(false)
+  })
+
+  it('does not invent a focus when guidance is off or nothing applies', () => {
+    expect(todayFocus(coach({ prefs: { enabled: false } }))).toEqual({ focus: undefined, tiles: [] })
+    const quiet = coach({ profile: null, prefs: { interests: [] }, catalogue: false })
+    expect(todayFocus(quiet).tiles.every((s) => quiet.suggestions.includes(s))).toBe(true)
+  })
+
+  it('keeps age safeguards: no numerical reference comparison for a teen or unknown age', () => {
+    for (const p of [{ ...teenAthlete, nutrientsOfInterest: ['calcium' as const] }, { ...EMPTY_PROFILE, nutrientsOfInterest: ['calcium' as const] }]) {
+      const r = coach({ profile: p, entries: calciumWeek(300) })
+      expect(r.audience.numeric).toBe(false)
+      expect(byRule(r, 'nutrient-pattern')).toBeUndefined()
+      for (const s of r.suggestions) expect(s.observation).not.toMatch(/\d+ mg|RDA|AI\b/)
+    }
+  })
+
+  it('food highlights respect dietary restrictions and never repeat a food', () => {
+    const r = coach({ profile: { ...adult, restrictions: ['dairy', 'milk'], nutrientsOfInterest: ['calcium'] }, entries: calciumWeek(300) })
+    const picks = foodHighlights(ideasOf(r), 6)
+    expect(picks.some((p) => p.food.food.category === 'Dairy' || /milk|yogurt/i.test(p.food.food.name))).toBe(false)
+    expect(new Set(picks.map((p) => p.food.food.key)).size).toBe(picks.length)
+  })
+
+  it('record calendar describes recording only: water counts as a drink, not a food entry; cancelled sessions are left out', () => {
+    const entries = [entry('Oats', dateOf(-1), 8, { energy: verified(300) }), water(dateOf(-1), 9), water(dateOf(-2), 9)]
+    const occ = expandOccurrences([plan({ date: dateOf(-2), recurrence: undefined })], [{ key: `p1|${dateOf(-2)}`, planId: 'p1', date: dateOf(-2), status: 'cancelled', updatedAt: '' }], dateOf(-3), TODAY)
+    const days = recordCalendar(entries, occ, dateOf(-2), TODAY)
+    expect(days.map((d) => [d.entries, d.drink, d.sessions])).toEqual([[0, true, 0], [1, true, 0], [0, false, 0]])
+    expect(coverageOf(days)).toEqual({ recorded: 1, total: 3 })
+  })
+
+  it('upcoming sessions are actual scheduled ones; planned items stay plans', () => {
+    const plans = [plan({ id: 'a', time: '08:00', durationMin: 60 }), plan({ id: 'b', time: '17:00' }), plan({ id: 'c', date: dateOf(2), time: '10:00' })]
+    const occ = expandOccurrences(plans, [], TODAY, dateOf(7))
+    const snack: PlannedItem = { id: 's', label: 'Banana', kind: 'snack', date: TODAY, anchor: { occurrenceKey: `b|${TODAY}`, relation: 'before', minutes: 60 }, createdAt: '', updatedAt: '' }
+    const loose: PlannedItem = { id: 'l', label: 'Pasta', kind: 'meal', date: dateOf(1), time: '18:00', createdAt: '', updatedAt: '' }
+    const up = upcomingSessions(occ, [snack, loose], at(12), at(0, 0, 25))
+    expect(up.map((u) => u.occurrence.planId)).toEqual(['b', 'c'])
+    expect(up[0].planned.map((p) => [p.item.id, p.at])).toEqual([['s', at(16)]])
+    expect(loosePlanned([snack, loose], occ, TODAY).map((p) => p.item.id)).toEqual(['l'])
   })
 })

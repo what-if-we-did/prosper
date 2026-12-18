@@ -1,6 +1,7 @@
 import { draftToEntry, type EntryDraft } from '../domain/entryDraft'
 import type { JournalEntry, MealOccasion } from '../domain/journal'
 import { parseProfile, type Profile } from '../domain/profile'
+import type { NutrientKey } from '../domain/nutrients'
 import {
   applyPortion,
   correctionKey,
@@ -134,6 +135,21 @@ export async function saveProfile(p: Profile): Promise<void> {
   await saveSetting('profile', clean)
   // Training context when logging follows athlete mode (1E): hidden unless the user is an athlete.
   await saveSetting('showActivityContext', clean.athleteMode)
+}
+
+/**
+ * Pin or unpin a nutrient of interest (Insights → Goals). Changes only that
+ * list of an existing profile; returns false when there is no profile yet.
+ */
+export async function toggleNutrientOfInterest(key: NutrientKey): Promise<boolean> {
+  const db = getDatabase()
+  return db.transaction('rw', db.settings, async () => {
+    const p = parseProfile((await db.settings.get('profile'))?.value)
+    if (!p) return false
+    const list = p.nutrientsOfInterest.includes(key) ? p.nutrientsOfInterest.filter((k) => k !== key) : [...p.nutrientsOfInterest, key]
+    await saveSetting('profile', parseProfile({ ...p, nutrientsOfInterest: list, updatedAt: new Date().toISOString() })!)
+    return true
+  })
 }
 
 /** Remove the profile only; journal, favorites and preferences stay. */
