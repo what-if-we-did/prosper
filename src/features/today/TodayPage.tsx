@@ -15,6 +15,7 @@ import { useTodayActivity } from '../fueling/useTodayActivity'
 import { sessionTitle, timeText } from '../fueling/useFueling'
 import { CoachTodayCard } from '../coach/CoachTodayCard'
 import { MacroShare } from '../nutrition/shared'
+import { TodayRoutines } from '../supplements/Routines'
 import { GlanceCard, MealsSummary, NutrientHighlights, QuickActions, SevenDayTrend } from './TodayParts'
 
 function greeting(): string {
@@ -66,6 +67,7 @@ export function TodayPage() {
 
       <UnfinishedMeal />
       <QuickActions />
+      <TodayRoutines />
 
       {data ? (
         <>

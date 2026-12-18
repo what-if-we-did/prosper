@@ -18,6 +18,7 @@ import {
   saveRoutine,
   saveSupplementProduct,
   skipRoutine,
+  unskipRoutine,
   updateSupplementEntry,
 } from './supplementRepository'
 import { deleteEntryUndoable, undoDelete } from './undo'
@@ -108,6 +109,25 @@ describe('supplement routines', () => {
     // An intentional further serving is allowed.
     expect((await confirmRoutine(r.id, D, { another: true, amount: 1 })).status).toBe('logged')
     expect(await listEntriesForDate(D)).toHaveLength(2)
+  })
+
+  it('paused routines are not offered; undo skip; an adjusted amount scales the label', async () => {
+    const key = await saveSupplementProduct({ name: 'Mag + D', origin: 'manual', facts: facts() })
+    const r = await saveRoutine({ productKey: key, name: '', amount: 2, active: true })
+    const paused = await saveRoutine({ ...r, active: false })
+    expect(paused.id).toBe(r.id)
+    expect(paused.createdAt).toBe(r.createdAt)
+    expect(routineStates([paused], [], [], D)).toHaveLength(0)
+    const resumed = await saveRoutine({ ...paused, active: true })
+    await skipRoutine(r.id, D)
+    await unskipRoutine(r.id, D)
+    expect(routineStates([resumed], [], await listSkips(D), D)[0].status).toBe('pending')
+    const res = await confirmRoutine(r.id, D, { amount: 1 }) // half the 2-tablet serving
+    expect(res.status).toBe('logged')
+    if (res.status !== 'logged') return
+    expect(res.entry.serving.quantity).toBe(1)
+    expect(res.entry.supplement?.routineId).toBe(r.id)
+    expect(res.entry.nutrients.magnesium).toMatchObject({ status: 'verified', amount: 125 })
   })
 
   it('skip is per day and cleared by a later confirmation; weekdays limit offers', async () => {

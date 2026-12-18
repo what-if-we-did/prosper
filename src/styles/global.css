@@ -3926,3 +3926,24 @@ button.ins-food {
   flex: 0 0 auto;
   flex-wrap: nowrap;
 }
+.routine > svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: 0 0 auto;
+  color: var(--color-primary);
+}
+.routine--skipped .supp-list__text,
+.routine--skipped > svg {
+  opacity: 0.7;
+}
+.routine__adjust {
+  flex: 1 1 100%;
+  align-items: end;
+}
+.routine__adjust .field {
+  flex: 0 1 7rem;
+}
+.routine__error {
+  flex: 1 1 100%;
+  margin: 0;
+}

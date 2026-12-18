@@ -6,6 +6,7 @@ import { formatSupplementAmount } from '../../domain/supplement'
 import { useConfirm } from '../../ui/useConfirm'
 import { SettingsSubpage } from '../settings/SettingsPage'
 import { blankDraft, draftFromProduct } from './draft'
+import { RoutineSettings } from './Routines'
 import { SupplementForm } from './SupplementForm'
 
 const ORIGIN: Record<StoredSupplementProduct['origin'], string> = { 'label-scan': 'From a label scan', barcode: 'Found by barcode', manual: 'Entered by hand' }
@@ -27,7 +28,7 @@ export function SupplementSettings() {
   }
 
   return (
-    <SettingsSubpage title="Supplements" subtitle="Saved supplements for quick logging.">
+    <SettingsSubpage title="Supplements" subtitle="Saved supplements for quick logging, and optional routines.">
       <section className="card" aria-labelledby="supp-products">
         <div className="card__head">
           <h2 className="card__title" id="supp-products">My supplements</h2>
@@ -64,6 +65,8 @@ export function SupplementSettings() {
         )}
         <p className="note">Editing a saved supplement changes future logging only; entries already in your journal keep the label they were logged with.</p>
       </section>
+
+      <RoutineSettings />
 
       <section className="card" aria-labelledby="supp-about">
         <h2 className="card__title" id="supp-about">About supplement records</h2>

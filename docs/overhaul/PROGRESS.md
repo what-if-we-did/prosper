@@ -14,9 +14,9 @@ All design audits approved; no implementation performed by this kit.
 | 08-competition | Complete — merged to main (38c1933), deployed (Pages run 50233587796 succeeded); awaiting owner review |
 | 09-settings-supporting | Complete — merged to main (072e89c), deployed (Pages run 50234510863 succeeded); awaiting owner review |
 | 10-release-readiness | Automated validation complete — merged to main (bf73416), deployed (Pages run 50235393963 succeeded); owner stress testing and physical-device testing outstanding |
-| 11-supplements | In progress — 11A, 11B complete (see below) |
+| 11-supplements | In progress — 11A–11C complete (see below) |
 
-Next: Assignment 11C (routines on Today).
+Next: Assignment 11D (breakdowns, reports, UL comparisons).
 
 For each phase record commit (if authorized), changed files, checks actually run/results, blockers, owner review and next phase. Do not mark approved until owner confirms.
 
@@ -433,3 +433,9 @@ Release-blocker check from 01–10: PROGRESS lists no open confirmed bugs (BUG-0
 - Barcode: `lookupSupplementBarcode` finds a saved supplement first (by key or stored barcode), reports a barcode saved as food, and otherwise follows the existing product-lookup consent (Look up once / Always / Scan label) to ask Open Food Facts for **name and brand only** (`fields=product_name,brands`); amounts always come from the label; the lookup saves nothing. A barcode already held by a saved food keeps its food record and the supplement gets its own `sup-…` key.
 - Files: `domain/supplementFactsParser{,.test}.ts`, `features/supplements/{SupplementScanPage,SupplementLog}.tsx`, `features/scan/{ScanPage.tsx,useScanner.ts}`, `services/nutrition/localNutritionDb{,.test}.ts`, `data/supplementRepository.ts`, `app/{App,AppShell}.tsx`.
 - Checks: `tsc -b`, lint clean; `vitest src/domain src/data src/services src/features` 488 passed (parser 4 tests on **synthetic** text; supplement barcode lookup 4 tests: saved first with no request, food barcode kept, consent off/ask/once and name-and-brand field list, not-found/offline/error). `npm run build` clean. Playwright (preview, fake camera, 390 px): a **synthetic** rendered Supplement Facts image chosen from the gallery was read by the real OCR (3 rows, serving, forms), reviewed and logged; the saved supplement appeared in the quick list; typed barcode → consent card → Scan label. Only console message: Tesseract's own "Estimating resolution" log line. Not done: real-label photos, physical-device camera.
+
+### 11C — routines on Today
+- Settings → Supplements → **Routines**: create (saved supplement, usual amount, optional time, days), edit, pause/resume, delete (themed confirm; logged entries kept). No reminders, notifications, streaks or adherence scores.
+- Today (both views): a **Supplements** card appears only when a routine applies today, listing each with Log (usual amount), Adjust (amount, then Log), Skip / Undo skip; once logged it shows the time and amount with Undo (undoable delete) and Another (a deliberate extra serving with its own amount). Nothing is logged automatically. A routine confirmation uses the deterministic id `routine-<id>-<date>`, so a double tap or a confirm on two screens logs once; Another uses a fresh id.
+- Files: `features/supplements/{Routines,SupplementSettings}.tsx`, `features/today/TodayPage.tsx`, `styles/global.css`, `data/supplement.test.ts`.
+- Checks: `tsc -b`, lint clean; `vitest src/data src/domain src/features` passed (new routine test: pause/resume keeps id, undo skip, adjusted amount scales label values; existing: double confirm logs once, skip per day, weekdays, delete-then-confirm, failed-transaction rollback). Playwright (preview, 390 px): routine created in Settings; Today Log double-click → one entry; Another (2) → two entries; Undo ×2 → pending; Skip → Undo skip — 0 console errors.
