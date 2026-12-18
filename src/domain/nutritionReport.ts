@@ -9,6 +9,8 @@ import { referenceFor, populationLabel, DRI_DATASET, type ReferenceKey } from '.
 import { TRACKED, entryValue, type PeriodNutrition, type TrackedKey } from './nutritionAnalysis'
 import type { Profile } from './profile'
 import { ACTIVITY_LABELS } from './profile'
+import { countIngredient, formatSupplementAmount, NOT_COUNTED_TEXT } from './supplement'
+import { upperLimitDays } from './supplementUL'
 
 const ML_PER_FL_OZ = 29.5735295625
 
@@ -67,12 +69,14 @@ export function reportCsv(period: PeriodNutrition, entries: readonly JournalEntr
     lines.push(row(['Activity', profile.activity ? ACTIVITY_LABELS[profile.activity] : '']))
   }
   lines.push(row(['Reference dataset', `US Dietary Reference Intakes (National Academies), Prosper dataset ${DRI_DATASET.version}`]))
-  lines.push(row(['Notes', 'Recorded intake only. Blank = not known (never zero). Averages are over logged days with data; unlogged days are excluded. Reference values are population planning references, not individual requirements or a diagnosis.']))
+  lines.push(row(['Notes', 'Recorded intake only. Blank = not known (never zero). Averages are over logged days with data; unlogged days are excluded. Reference values are population planning references, not individual requirements or a diagnosis. Supplement amounts are as printed on labels (not verified by Prosper); %DV is a labelling reference, not a personal target. Upper-limit columns count days whose recorded amount within the limit’s scope was above the UL; a day above a UL is not a medical finding.']))
   lines.push('')
   lines.push(row(['Summary']))
-  lines.push(row(['Nutrient', 'Unit', 'Average per logged day', 'Days with data', 'Days with incomplete data', 'Lowest day', 'Highest day', 'Total recorded', 'Label/product share', 'Estimated share', 'Entries with data', 'Entries without data', 'Entries in another form', 'Reference type', 'Reference value', 'Upper limit (food-comparable)']))
+  lines.push(row(['Nutrient', 'Unit', 'Average per logged day', 'Days with data', 'Days with incomplete data', 'Lowest day', 'Highest day', 'Total recorded', 'Label/product share', 'Estimated share', 'Entries with data', 'Entries without data', 'Entries in another form', 'Reference type', 'Reference value', 'Upper limit (food-comparable)', 'From food and drinks (total)', 'From supplements (total)', 'Days with a supplement amount', 'Upper limit (UL)', 'UL applies to', 'Days compared with UL', 'Days above UL']))
+  const own = entries.filter((e) => e.localDate >= period.from && e.localDate <= period.to).sort((a, b) => a.consumedAt.localeCompare(b.consumedAt))
   for (const k of TRACKED) {
     const s = period.stats[k]
+    const ulDays = k === 'fluids' ? null : upperLimitDays(k as ReferenceKey, own, profile)
     const r = referenceFor(k as ReferenceKey, profile)
     const ref = r.status === 'available' ? r.reference : null
     const conv = (v: number | null) => (v === null ? null : toDisplay(k, v, opts.system))
@@ -95,6 +99,13 @@ export function reportCsv(period: PeriodNutrition, entries: readonly JournalEntr
         ref ? ref.type : r.status === 'suppressed' ? 'Not shown (profile incomplete)' : 'None',
         ref ? num(toDisplay(k, ref.value, opts.system)) : '',
         ref?.ul?.comparable ? num(toDisplay(k, ref.ul.value, opts.system)) : '',
+        s.total === null ? '' : num(s.food),
+        s.total === null ? '' : num(s.supplement),
+        s.supplementDays,
+        ulDays ? num(ulDays.ul.value) : '',
+        ulDays ? (ulDays.scope === 'total' ? 'total intake' : `supplements (${ulDays.ul.appliesTo})`) : '',
+        ulDays ? ulDays.compared : '',
+        ulDays ? ulDays.above : '',
       ]),
     )
   }
@@ -110,9 +121,8 @@ export function reportCsv(period: PeriodNutrition, entries: readonly JournalEntr
     lines.push(row([d.date, d.entryCount, ...TRACKED.map((k) => num(d.tallies[k].amount === null ? null : toDisplay(k, d.tallies[k].amount!, opts.system))), partial.join('; ')]))
   }
   lines.push('')
-  lines.push(row(['Food and beverage entries']))
+  lines.push(row(['Food, beverage and supplement entries']))
   lines.push(row(['Date', 'Time', 'Food or drink', 'Kind', 'Serving', 'Source', 'Values', ...TRACKED.map((k) => `${nutrientLabel(k)} (${displayUnit(k, opts.system)})`)]))
-  const own = entries.filter((e) => e.localDate >= period.from && e.localDate <= period.to).sort((a, b) => a.consumedAt.localeCompare(b.consumedAt))
   for (const e of own) {
     const t = new Date(e.consumedAt)
     const time = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`
@@ -124,6 +134,28 @@ export function reportCsv(period: PeriodNutrition, entries: readonly JournalEntr
       return num(toDisplay(k, v.amount, opts.system))
     })
     lines.push(row([e.localDate, time, e.food.name, e.kind, e.serving.description ?? `${e.serving.quantity} ${e.serving.unit}`, sourceLabel(e), [...certs].join(' + '), ...vals]))
+  }
+  const supps = own.filter((e) => e.kind === 'supplement' && e.supplement)
+  if (supps.length) {
+    lines.push('')
+    lines.push(row(['Supplement labels (as printed, per label serving)']))
+    lines.push(row(['Date', 'Time', 'Supplement', 'Brand', 'Amount taken', 'Label serving', 'Ingredient', 'Amount', 'Unit', 'Form', 'Folic acid (mcg)', '%DV (as printed)', 'Added to totals']))
+    for (const e of supps) {
+      const f = e.supplement!.facts
+      const t = new Date(e.consumedAt)
+      const time = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`
+      const unit = f.servingSize.unit
+      for (const i of f.ingredients) {
+        const c = countIngredient(i)
+        lines.push(
+          row([
+            e.localDate, time, e.food.name, e.food.brand ?? '', formatSupplementAmount(e.serving.quantity, unit), formatSupplementAmount(f.servingSize.amount, unit),
+            i.name, num(i.amount), i.unit ?? '', i.form ?? '', num(i.folicAcidMcg), num(i.dailyValuePercent),
+            c.counted ? (c.method === 'converted' ? `yes (converted: ${c.conversion?.text ?? "FDA factor"})` : 'yes (as printed)') : `no — ${NOT_COUNTED_TEXT[c.reason]}`,
+          ]),
+        )
+      }
+    }
   }
   return lines.join('\r\n') + '\r\n'
 }

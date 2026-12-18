@@ -1,3 +1,4 @@
+import { upperLimitContext } from '../../domain/supplementUL'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { referenceFor } from '../../domain/dri/references'
@@ -119,6 +120,16 @@ function NutrientRow({ k, period, entries, profile, system, view, query, today }
             {cov === null ? 'No logged entries are expected to contain this.' : `Data for ${shown.withData} of ${shown.relevant} entries (${Math.round(cov * 100)}%).`}
             {(isDay ? t!.otherForm : stat.otherForm) > 0 && ` ${isDay ? t!.otherForm : stat.otherForm} not counted: the source may use another chemical form.`}
           </p>
+          {(isDay ? t!.supplement : stat.supplement) > 0 && (
+            <p className="note">
+              {isDay ? '' : 'Period totals: '}from food and drinks {(isDay ? t!.food : stat.food) > 0 ? fmt(k, Math.round((isDay ? t!.food : stat.food) * 100) / 100, system) : 'none recorded'} · from supplements {fmt(k, Math.round((isDay ? t!.supplement : stat.supplement) * 100) / 100, system)}
+              {isDay ? '' : ` (supplements on ${stat.supplementDays} of ${period.loggedDays} logged days)`}.
+            </p>
+          )}
+          {open && isDay && !ul && k !== 'fluids' && t!.supplement > 0 && (() => {
+            const c = upperLimitContext(k, entries.filter((e) => e.localDate === period.from), profile)
+            return c.status === 'compared' && c.above ? <p className="note">Recorded {c.scope === 'supplement' ? 'supplement amount within the scope of the upper limit' : 'intake'} is above the UL for ages {c.ul.band.replace('-', '–')} ({fmt(k, c.ul.value, system)}) on this day. See details.</p> : null
+          })()}
           {aboveUl && (
             <p className="note">
               Recorded intake is above the Tolerable Upper Intake Level ({fmt(k, ul!.value, system)}) on this day. ULs describe usual intake over time; a single day is not a medical finding.

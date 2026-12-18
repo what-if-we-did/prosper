@@ -200,6 +200,51 @@ export function referenceFor(key: ReferenceKey, p: Profile | null | undefined): 
   }
 }
 
+/** A UL for one age band: the same for females and males in the DRI tables. */
+export interface BandUpperLimit extends UpperLimit {
+  key: ReferenceKey
+  unit: string
+  band: string
+  verification: Verification
+  sources: Source[]
+}
+
+export type UpperLimitResult =
+  | { status: 'available'; ul: BandUpperLimit }
+  | { status: 'none' }
+  | { status: 'suppressed'; reason: 'no-age' | 'unsupported-age' | 'pending-verification'; message: string }
+
+/**
+ * The UL for a profile's age band, without the intake reference (ULs don't
+ * differ by sex, so sex isn't needed). No age → nothing; under 9 → nothing; a
+ * UL not verified (or pending for that band) → nothing.
+ */
+export function upperLimitFor(key: ReferenceKey, p: Profile | null | undefined): UpperLimitResult {
+  const raw = RAW[key]
+  if (!raw?.ul) return { status: 'none' }
+  const prof = referenceProfile(p)
+  if (prof.status === 'no-age') return { status: 'suppressed', reason: 'no-age', message: 'Add your age in your profile to see upper-limit context.' }
+  if (prof.status === 'unsupported-age') return { status: 'suppressed', reason: 'unsupported-age', message: `Upper-limit context covers ages ${MIN_SUPPORTED_AGE} and older.` }
+  const mv = MANIFEST.nutrients[key]?.ul
+  if (!mv || mv.status !== 'verified' || mv.pendingBands?.includes(prof.band))
+    return { status: 'suppressed', reason: 'pending-verification', message: 'This upper limit has not been verified against the published tables, so it is not compared.' }
+  const i = BANDS.findIndex((b) => b.id === prof.band)
+  return {
+    status: 'available',
+    ul: {
+      key,
+      value: raw.ul.values[i],
+      unit: unitOf(key),
+      band: prof.band,
+      comparable: raw.ul.comparable,
+      appliesTo: raw.ul.appliesTo,
+      ...(raw.ul.note ? { note: raw.ul.note } : {}),
+      verification: verification(mv),
+      sources: raw.sources.map(source),
+    },
+  }
+}
+
 export interface Amdr {
   protein: [number, number]
   carbohydrate: [number, number]

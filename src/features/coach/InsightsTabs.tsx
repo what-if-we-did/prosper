@@ -6,7 +6,8 @@ import { addDays, SESSION_TYPE_LABELS } from '../../domain/athletic/schedule'
 import { PLANNED_KIND_LABELS } from '../../domain/athletic/timeline'
 import { buildPool, rankFoods } from '../../domain/coach/foods'
 import { coverageOf, foodHighlights, ideasOf, loosePlanned, recordCalendar, upcomingSessions, type RecordDay } from '../../domain/coach/insights'
-import { hydrationRecording, timingObservation, trainingRecording, varietyObservation } from '../../domain/coach/observations'
+import { hydrationRecording, supplementObservation, timingObservation, trainingRecording, varietyObservation } from '../../domain/coach/observations'
+import { nutrientLabel } from '../../domain/nutritionReport'
 import { heuristic } from '../../domain/coach/rules'
 import { athleticCoaching, DEFAULT_COACH_PREFS, parseCoachPrefs } from '../../domain/coach/preferences'
 import type { MealOccasion } from '../../domain/journal'
@@ -14,7 +15,7 @@ import type { MeasurementSystem } from '../../domain/measurement'
 import { formatDay } from '../../lib/dates'
 import { themeById } from '../../styles/themes'
 import { ArtBanner } from '../../ui/art'
-import { ActivityIcon, BookmarkIcon, CheckIcon, ChartIcon, DropIcon, HeartIcon, LeafIcon, SunIcon, UtensilsIcon } from '../../ui/icons'
+import { ActivityIcon, BookmarkIcon, CheckIcon, ChartIcon, DropIcon, HeartIcon, LeafIcon, PillIcon, SunIcon, UtensilsIcon } from '../../ui/icons'
 import { amountText } from '../fueling/format'
 import { AboutGuidance } from '../fueling/GuidanceList'
 import { sessionTitle, timeText, useFueling } from '../fueling/useFueling'
@@ -27,7 +28,7 @@ const CAL_DAYS = 28
 const OCCASIONS: MealOccasion[] = ['breakfast', 'lunch', 'dinner', 'snack', 'other']
 const OCCASION_LABELS: Record<MealOccasion, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snacks', other: 'Other' }
 const clock = (min: number) => new Date(2000, 0, 1, Math.floor(min / 60), min % 60).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
-const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`
+const plural = (n: number, w: string, many = `${w}s`) => `${n} ${n === 1 ? w : many}`
 
 // ───────────────────────────── Patterns ─────────────────────────────
 
@@ -48,6 +49,7 @@ function Patterns({ coach, data, system }: { coach: CoachData; data: boolean; sy
   const variety = varietyObservation(entries, today, coach.categoryOf)
   const timing = timingObservation(entries, today)
   const hyd = hydrationRecording(entries, today)
+  const supp = supplementObservation(entries, today)
   const prefs = parseCoachPrefs(settings.coach) ?? DEFAULT_COACH_PREFS
   const training = athleticCoaching(prefs, settings.profile) ? trainingRecording(coach.occurrences, entries, coach.associations, today, coach.now) : null
   const patterns = r.suggestions.filter((s) => s.kind === 'pattern')
@@ -130,6 +132,27 @@ function Patterns({ coach, data, system }: { coach: CoachData; data: boolean; sy
         )}
       </section>
 
+      {supp.status === 'ok' && (
+        <section className="card ins-obs" aria-labelledby="pat-supp">
+          <h2 className="card__title card__title--icon" id="pat-supp">
+            <PillIcon /> Supplements recorded
+          </h2>
+          <p>
+            Recorded on <strong>{supp.value.supplementDays}</strong> of {plural(supp.value.loggedDays, 'recorded day')} in the last 7 days <span className="muted">({plural(supp.value.distinct, 'different supplement')}, {plural(supp.value.entries, 'entry', 'entries')})</span>
+          </p>
+          {supp.value.nutrients.length > 0 && (
+            <ul className="note ins-supp">
+              {supp.value.nutrients.map((n) => (
+                <li key={n.key}>
+                  <strong>{nutrientLabel(n.key)}</strong>: from a supplement on {plural(n.supplementDays, 'day')}, from food on {plural(n.foodDays, 'day')}{n.bothDays ? `, both on ${plural(n.bothDays, 'day')}` : ''}.
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="note">Describes what was recorded. Amounts are as printed on labels; see each nutrient for totals by source and upper-limit context.</p>
+        </section>
+      )}
+
       {training && (
         <section className="card ins-obs" aria-labelledby="pat-train">
           <h2 className="card__title card__title--icon" id="pat-train">
@@ -195,6 +218,17 @@ function Patterns({ coach, data, system }: { coach: CoachData; data: boolean; sy
             <ObsRow label="Entries by meal" r={timing} value={(v) => OCCASIONS.filter((o) => v.occasions[o]).map((o) => `${OCCASION_LABELS[o]} ${v.occasions[o]}`).join(' · ') || 'No meal labels'} />
             <ObsRow label={`Days with a drink recorded (${heuristic('hydration-window')} days)`} r={hyd} value={(v) => `${v.daysWithDrinks} of ${v.loggedDays}`} />
             {training && <ObsRow label="Sessions with food recorded after" r={training} value={(v) => `${v.withFoodAfter} of ${v.sessions}`} />}
+            {supp.status === 'ok' && (
+              <>
+                <ObsRow label="Days with a supplement recorded (7 days)" r={supp} value={(v) => `${v.supplementDays} of ${v.loggedDays} · ${plural(v.distinct, 'different supplement')}`} />
+                {supp.value.nutrients.map((n) => (
+                  <tr key={n.key}>
+                    <th scope="row">{nutrientLabel(n.key)}: supplement / food / both</th>
+                    <td>{n.supplementDays} / {n.foodDays} / {n.bothDays} days</td>
+                  </tr>
+                ))}
+              </>
+            )}
           </tbody>
         </table>
         <p className="note">Recording, not intake: none of these describe how much was eaten or drunk, fueling or recovery.</p>

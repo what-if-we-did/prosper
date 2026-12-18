@@ -180,6 +180,33 @@ Sources: FDA *Dietary Supplement Labeling Guide*, Chapter IV (`fda-supplement-la
 - **History.** Entries keep the label they were logged with; editing or deleting a saved product never changes past entries.
 - **No recommendations.** Prosper does not recommend supplements, products, doses or combinations, and makes no safety, effectiveness or athletic-eligibility claims. Labels are manufacturer statements that Prosper does not verify.
 
+### Upper-limit context with supplements (11D)
+
+Code: `domain/supplementUL.ts` (`upperLimitContext`, `upperLimitDays`), `domain/dri/references.ts` (`upperLimitFor`); tests: `domain/supplementUL.test.ts`. UL values and their scope (`appliesTo`) are the NASEM DRI summary-table values and footnotes already verified in 1F.1 (`verification.json`); for this assignment each stored scope was checked against the footnote text quoted in that verification evidence (not re-fetched: NCBI returns a captcha to automated requests) rather than assumed, and each was consistent. A UL is compared only when its verification record is `verified` for the person's band.
+
+| UL | NASEM scope (summary-table footnote) | What Prosper compares |
+|---|---|---|
+| Vitamin C, D, B6, choline, calcium, iron, phosphorus, zinc, selenium, copper, manganese, iodine | Total intake from food, water and supplements | Recorded food + drinks + supplements for the day |
+| Magnesium | Pharmacological agents only, not food and water | Supplement magnesium (elemental, as declared); food never included |
+| Vitamin A | Preformed vitamin A only | Supplement rows in a stated preformed form (retinol, retinyl esters); carotenoid rows add nothing; mixed or unstated forms are not counted. Preformed vitamin A in food can't be separated from RAE, so any food with vitamin A makes the amount a minimum |
+| Vitamin E | Any form of supplemental α-tocopherol; synthetic forms from supplements and fortified foods | Stated natural forms (d-/RRR-α-tocopherol and esters): mg as printed or IU × 0.67. Synthetic (dl-/all-rac) and unstated forms are **not compared** (see outstanding verification) |
+| Niacin | Synthetic forms from supplements, fortified foods or both | All supplement niacin; fortified-food niacin can't be separated, so food with niacin makes the amount a minimum |
+| Folate | Synthetic forms (folic acid) from supplements, fortified foods or both | Printed folic acid (the parenthetical on current labels, or an older label's folic acid mcg), or a folic-acid row's DFE ÷ 1.7 (FDA factor, marked converted). Methylfolate and other forms are not compared; fortified-food folic acid can't be separated |
+
+Rules:
+- **Never zero for missing.** A row that can't be placed in scope makes the amount "at least"; "above the UL" is said only when that minimum exceeds the UL. With nothing countable the comparison is withheld with the reason.
+- **Per day.** ULs are daily values: each day is compared on its own; weeks and months show how many logged days were compared and how many were above.
+- **Wording is factual**: "recorded … is above the UL for ages X–Y (value)", the UL's scope and verification, and "ULs describe usual intake over time … not a medical finding; no dosing advice". Never "unsafe", "toxic", "too much" or any suggestion to change a dose.
+- **Ages.** No age or an age under 9 → no comparison (never assumed adult). The DRI band comes from age alone (18 → 14–18, 19 → 19–30). Sex isn't needed: ULs are the same for females and males.
+- **Under-19 exception (owner decision 11-1, 2026-12-18, provisional).** NASEM publishes ULs for ages 9–13 and 14–18 (same summary tables, source `nasem-tables`), and Prosper shows upper-limit context for those bands. This exception covers upper-limit context only: the adult-only rule for numeric intake guidance in Fueling and coach ideas (ATHLETIC_SCIENCE.md, COACHING_SCIENCE.md) is unchanged, and no adolescent receives adult values. Tested per age group (8, 9, 13, 14, 18, 19).
+- **Reports and Insights.** The CSV adds food and supplement totals, days with a supplement amount, the UL, its scope, days compared and days above, and a section listing every supplement row as printed with whether and how it was added. Insights' "Supplements recorded" card states on how many recorded days each nutrient came from a supplement, from food and both; supplements are excluded from food variety, meal timing, "food recorded after sessions" and calendar food counts.
+
+**Outstanding verification (owner):**
+1. **Vitamin E, synthetic forms.** FDA 2019 states 1 mg of label claim = 2 mg all-rac-α-tocopherol, while NASEM's UL is expressed as mg of any form of α-tocopherol. Whether a dl-α label amount should be doubled for the UL comparison needs confirming against the NASEM vitamin E report or the ODS fact sheet before synthetic forms are compared.
+2. **Niacinamide.** The niacin UL is applied to all supplement niacin (nicotinic acid and nicotinamide), following the summary-table footnote; the ODS fact sheet discussion of nicotinamide should be checked.
+3. **Folate forms other than folic acid** (L-methylfolate, folinic acid): not compared, pending a source that states whether the UL covers them.
+4. **ODS fact sheets** (ods.od.nih.gov returns HTTP 403 to automated fetches) and **real Supplement Facts label photos** for parser fixtures: not yet supplied (`reference/Supplements/` absent). All parser fixtures are synthetic; none is real-label validation.
+
 ## Known scientific limitations
 
 - DRIs are population planning references for healthy people; individual needs vary. Short-term intake below an RDA/AI is not inadequacy; a single day above a UL is not toxicity.

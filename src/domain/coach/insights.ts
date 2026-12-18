@@ -57,7 +57,7 @@ export function recordCalendar(entries: readonly JournalEntry[], occurrences: re
   for (const e of entries) {
     const r = at.get(e.localDate)
     if (!r) continue
-    if (!isWater(e)) r.entries++
+    if (!isWater(e) && e.kind !== 'supplement') r.entries++
     if (entryValue(e, 'fluids').status === 'known') r.drink = true
   }
   for (const o of occurrences) {

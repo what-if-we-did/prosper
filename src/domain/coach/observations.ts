@@ -20,6 +20,8 @@ import { heuristic } from './rules'
 export type Sufficiency = { ok: true } | { ok: false; reason: string }
 
 const isWater = (e: JournalEntry) => e.food.name === 'Water' && e.food.identification.method === 'manual'
+/** Food and drink records (supplements are not foods: never in variety, timing or food-after-session observations). */
+const isFoodRecord = (e: JournalEntry) => !isWater(e) && e.kind !== 'supplement'
 
 /** Nutrients for which food ideas make sense (never sodium, sugars or other "limit" nutrients). */
 export const SUGGESTIBLE: NutrientKey[] = ['protein', 'carbohydrate', 'fiber', 'potassium', 'calcium', 'iron', 'magnesium', 'zinc', 'vitaminD', 'vitaminC', 'vitaminB12', 'folate', 'vitaminA', 'vitaminK', 'vitaminE', 'phosphorus', 'riboflavin', 'thiamin', 'vitaminB6', 'niacin', 'choline', 'selenium', 'copper', 'manganese']
@@ -74,7 +76,7 @@ export interface VarietyObservation {
 export function varietyObservation(entries: readonly JournalEntry[], today: string, categoryOf: (e: JournalEntry) => string | undefined): { status: 'ok'; value: VarietyObservation } | { status: 'insufficient'; reason: string } {
   const days = heuristic('variety-window')
   const from = shiftLocalDate(today, -(days - 1))
-  const own = entries.filter((e) => e.localDate >= from && e.localDate <= today && !isWater(e))
+  const own = entries.filter((e) => e.localDate >= from && e.localDate <= today && isFoodRecord(e))
   const loggedDays = new Set(own.map((e) => e.localDate)).size
   if (loggedDays < heuristic('variety-min-logged-days')) return { status: 'insufficient', reason: `Needs at least ${heuristic('variety-min-logged-days')} recorded days in the last ${days} (you have ${loggedDays}).` }
   const counts = new Map<string, { name: string; count: number }>()
@@ -125,7 +127,7 @@ export function timingObservation(entries: readonly JournalEntry[], today: strin
   const days = heuristic('variety-window')
   const from = shiftLocalDate(today, -(days - 1))
   // Today is still in progress, so its "last entry" isn't known yet.
-  const own = entries.filter((e) => e.localDate >= from && e.localDate < today && !isWater(e))
+  const own = entries.filter((e) => e.localDate >= from && e.localDate < today && isFoodRecord(e))
   const byDay = new Map<string, number[]>()
   for (const e of own) (byDay.get(e.localDate) ?? byDay.set(e.localDate, []).get(e.localDate)!).push(minutesOf(e.consumedAt))
   if (byDay.size < heuristic('variety-min-logged-days')) return { status: 'insufficient', reason: `Needs at least ${heuristic('variety-min-logged-days')} recorded days before today in the last ${days} (you have ${byDay.size}).` }
@@ -161,6 +163,52 @@ export function trainingRecording(occurrences: readonly Occurrence[], entries: r
   const from = shiftLocalDate(today, -(heuristic('training-window') - 1))
   const past = occurrences.filter((o) => isTrainingSession(o) && o.date >= from && o.end + 2 * 3_600_000 <= now)
   if (past.length < heuristic('training-min-sessions')) return { status: 'insufficient', reason: `Needs at least ${heuristic('training-min-sessions')} past sessions in the last ${heuristic('training-window')} days (you have ${past.length}).` }
-  const withFoodAfter = past.filter((o) => !windowIntake(o, 'after', entries, associations).nothingRecorded).length
+  const foodAndDrink = entries.filter((e) => e.kind !== 'supplement')
+  const withFoodAfter = past.filter((o) => !windowIntake(o, 'after', foodAndDrink, associations).nothingRecorded).length
   return { status: 'ok', value: { sessions: past.length, withFoodAfter } }
+}
+
+export interface SupplementObservation {
+  from: string
+  to: string
+  loggedDays: number
+  supplementDays: number
+  entries: number
+  distinct: number
+  /** Per nutrient with a supplement amount: on how many recorded days it came from a supplement, from food, and both. */
+  nutrients: { key: NutrientKey; supplementDays: number; foodDays: number; bothDays: number }[]
+}
+
+/**
+ * Supplements recorded in the last 7 days (Assignment 11D). Descriptive only:
+ * which nutrients came from supplements and from food on how many recorded
+ * days. No adequacy, safety or effectiveness statements, and no suggestions.
+ */
+export function supplementObservation(entries: readonly JournalEntry[], today: string): { status: 'ok'; value: SupplementObservation } | { status: 'insufficient'; reason: string } {
+  const from = shiftLocalDate(today, -6)
+  const own = entries.filter((e) => e.localDate >= from && e.localDate <= today)
+  const supps = own.filter((e) => e.kind === 'supplement')
+  if (!supps.length) return { status: 'insufficient', reason: 'No supplements recorded in the last 7 days.' }
+  const days = (pred: (e: JournalEntry) => boolean) => new Set(own.filter(pred).map((e) => e.localDate))
+  const keys = new Set<NutrientKey>()
+  for (const e of supps) for (const [k, v] of Object.entries(e.nutrients)) if (v && v.status !== 'unknown' && v.amount > 0) keys.add(k as NutrientKey)
+  const nutrients = [...keys].map((key) => {
+    const has = (e: JournalEntry) => { const v = entryValue(e, key); return v.status === 'known' && v.amount > 0 }
+    const s = days((e) => e.kind === 'supplement' && has(e))
+    const f = days((e) => e.kind !== 'supplement' && has(e))
+    return { key, supplementDays: s.size, foodDays: f.size, bothDays: [...s].filter((d) => f.has(d)).length }
+  })
+  nutrients.sort((a, b) => b.supplementDays - a.supplementDays || b.bothDays - a.bothDays || a.key.localeCompare(b.key))
+  return {
+    status: 'ok',
+    value: {
+      from,
+      to: today,
+      loggedDays: new Set(own.map((e) => e.localDate)).size,
+      supplementDays: new Set(supps.map((e) => e.localDate)).size,
+      entries: supps.length,
+      distinct: new Set(supps.map((e) => e.food.name.trim().toLowerCase())).size,
+      nutrients: nutrients.slice(0, 6),
+    },
+  }
 }

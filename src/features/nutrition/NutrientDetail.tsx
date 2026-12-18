@@ -9,6 +9,7 @@ import { NUTRIENT_FORMS } from '../../domain/nutrients'
 import { isPartial, TRACKED, topContributors, type TrackedKey } from '../../domain/nutritionAnalysis'
 import { nutrientLabel } from '../../domain/nutritionReport'
 import { DailyChart, Meter, PeriodNav, TallyAmount } from './shared'
+import { SourceSplit, UpperLimitCard } from './SupplementParts'
 import { chartPoints, fmt, noReferenceReason, percentText, useEntries, usePeriod, usePeriodParams } from './period'
 
 const UL_SCOPE = {
@@ -73,18 +74,23 @@ export function NutrientDetail() {
                     {(isDay ? t.otherForm : s.otherForm) > 0 && ' Some values were left out because their source may use another chemical form.'}
                   </p>
                   {isDay && t.missingFoods.length > 0 && <p className="note">Logged without this value: {t.missingFoods.join(', ')}.</p>}
+                  <SourceSplit k={k} food={isDay ? t.food : s.food} supplement={isDay ? t.supplement : s.supplement} system={system} data={settings.view === 'data'} days={isDay ? undefined : { supplement: s.supplementDays, logged: period.loggedDays }} />
                 </>
               )
             })()}
             {!isDay && <DailyChart k={k} points={chartPoints(period, k, pp.today)} reference={r.status === 'available' ? r.reference : undefined} system={system} />}
           </section>
 
+          {(REFERENCE_KEYS as string[]).includes(k) && (
+            <UpperLimitCard k={k} label={label} entries={entries.filter((e) => e.localDate >= pp.range.from && e.localDate <= pp.range.to)} profile={profile} system={system} day={isDay} />
+          )}
+
           <section className="card" aria-labelledby="contrib">
-            <h2 className="card__title" id="contrib">Top contributing foods</h2>
+            <h2 className="card__title" id="contrib">Top contributors</h2>
             {(() => {
               const c = topContributors(entries, k, 8)
               return c.length === 0 ? (
-                <p className="note">No logged food has a recorded amount in this period.</p>
+                <p className="note">No logged food, drink or supplement has a recorded amount in this period.</p>
               ) : (
                 <ol className="contrib">
                   {c.map((x) => (
