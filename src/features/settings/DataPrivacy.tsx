@@ -1,0 +1,260 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
+import { deleteAthleticData } from '../../data/athleticRepository'
+import { createBackup, deleteAllData, isStoragePersisted, markBackedUp, parseBackup, requestPersistentStorage, restoreBackup, type BackupData } from '../../data/backup'
+import { countEntries } from '../../data/journalRepository'
+import { clearCorrections } from '../../data/savedRepository'
+import { saveSetting } from '../../data/settingsRepository'
+import { useSettings } from '../../data/useSettings'
+import { formatDay, toLocalDate } from '../../lib/dates'
+import { useConfirm } from '../../ui/useConfirm'
+import { SettingsSubpage } from './SettingsPage'
+
+/** Settings → Data & Privacy: local storage, backup and restore, lookups and deletion (overhaul 09). */
+export function DataPrivacyPage() {
+  const settings = useSettings()
+  const count = useLiveQuery(countEntries, [], 0)
+  const [persisted, setPersisted] = useState<boolean | null>(null)
+  const [confirmUi, confirm] = useConfirm()
+  const [notice, setNotice] = useState<string | null>(null)
+  useEffect(() => {
+    isStoragePersisted().then(setPersisted)
+  }, [])
+
+  const fileInput = useRef<HTMLInputElement>(null)
+  const [restore, setRestore] = useState<{ kind: 'ready'; data: BackupData; exportedAt?: string } | { kind: 'error' | 'done'; message: string } | null>(null)
+
+  async function backUp() {
+    try {
+      const blob = await createBackup()
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `prosper-backup-${toLocalDate()}.json`
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+      await markBackedUp()
+      setNotice('Backup file created. Keep it somewhere safe: it isn’t encrypted.')
+    } catch {
+      setNotice('The backup couldn’t be created. Nothing was changed; try again.')
+    }
+  }
+
+  async function pickFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    if (file.size > 50e6) return setRestore({ kind: 'error', message: 'That file is too large to be a Prosper backup.' })
+    const parsed = parseBackup(await file.text())
+    setRestore(parsed.ok ? { kind: 'ready', data: parsed.data, exportedAt: parsed.exportedAt } : { kind: 'error', message: parsed.error })
+  }
+
+  async function apply(mode: 'merge' | 'replace') {
+    if (restore?.kind !== 'ready') return
+    if (
+      mode === 'replace' &&
+      !(await confirm({
+        title: 'Replace data on this device?',
+        body: <p>Your journal, saved products, favorites, saved meals, schedule and preferences on this device are replaced by the backup. Consider backing up first.</p>,
+        action: 'Replace with backup',
+        danger: true,
+      }))
+    )
+      return
+    try {
+      const r = await restoreBackup(restore.data, mode)
+      setRestore({ kind: 'done', message: `Restored ${r.added} entries${r.skipped ? `, skipped ${r.skipped} already here` : ''}.` })
+    } catch {
+      setRestore({ kind: 'error', message: 'Restore failed. Nothing was changed.' })
+    }
+  }
+
+  const d = restore?.kind === 'ready' ? restore.data : null
+
+  return (
+    <SettingsSubpage title="Data & Privacy" subtitle="Everything you log stays on this device. No account, no server.">
+      <section className="card form" aria-labelledby="dp-storage">
+        <h2 className="card__title" id="dp-storage">
+          On this device
+        </h2>
+        <ul className="capabilities">
+          <li>
+            <span>Journal entries</span>
+            <strong>{count}</strong>
+          </li>
+          <li>
+            <span>Last backup</span>
+            <strong>{settings.lastBackupAt ? formatDay(toLocalDate(settings.lastBackupAt)) : 'Never'}</strong>
+          </li>
+          <li>
+            <span>Protected from automatic cleanup</span>
+            <strong>{persisted === null ? 'Unknown' : persisted ? 'Yes' : 'No'}</strong>
+          </li>
+        </ul>
+        <p className="note">
+          Data lives in this browser’s storage. Clearing site data, uninstalling, or the browser freeing space can remove it, and it isn’t shared between browsers or devices. A recent backup is the only copy
+          Prosper can’t lose. Camera images are never uploaded or kept.
+        </p>
+        {persisted === false && (
+          <p className="row">
+            <button type="button" className="btn btn--secondary" onClick={() => requestPersistentStorage().then(setPersisted)}>
+              Keep my data
+            </button>
+          </p>
+        )}
+      </section>
+
+      <section className="card form" aria-labelledby="dp-backup">
+        <h2 className="card__title" id="dp-backup">
+          Backup and restore
+        </h2>
+        <p className="note" style={{ marginTop: 0 }}>
+          Backups contain your private food and health records, favorites, saved meals, schedule, competitions, preferences and your profile if you entered one. Backup files are not encrypted.
+        </p>
+        <div className="row">
+          <button type="button" className="btn" onClick={backUp}>
+            Back up data
+          </button>
+          <button type="button" className="btn btn--secondary" onClick={() => fileInput.current?.click()}>
+            Restore from file
+          </button>
+          <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={pickFile} aria-label="Backup file" />
+        </div>
+        {notice && (
+          <p className="note" role="status">
+            {notice}
+          </p>
+        )}
+        {restore?.kind === 'error' && (
+          <p className="note model__error" role="alert">
+            {restore.message}
+          </p>
+        )}
+        {restore?.kind === 'done' && (
+          <p className="note" role="status">
+            {restore.message}
+          </p>
+        )}
+        {d && restore?.kind === 'ready' && (
+          <div className="card restore-preview" role="group" aria-label="Backup contents">
+            <p style={{ marginTop: 0 }}>
+              <strong>Backup{restore.exportedAt ? ` from ${formatDay(toLocalDate(restore.exportedAt))}` : ''}</strong>
+            </p>
+            <ul className="capabilities">
+              <li>
+                <span>Journal entries</span>
+                <strong>{d.journalEntries.length}</strong>
+              </li>
+              <li>
+                <span>Saved products</span>
+                <strong>{d.products.length}</strong>
+              </li>
+              <li>
+                <span>Favorites and saved meals</span>
+                <strong>
+                  {d.favorites.length} · {d.mealTemplates.length}
+                </strong>
+              </li>
+              <li>
+                <span>Sessions and competitions</span>
+                <strong>
+                  {d.activityPlans.length} · {d.competitions.length}
+                </strong>
+              </li>
+              <li>
+                <span>Planned items</span>
+                <strong>{d.plannedFueling.length}</strong>
+              </li>
+            </ul>
+            <p className="note">Merge adds what’s new and skips what’s already here. Replace swaps this device’s data for the backup. If a restore fails, nothing is changed.</p>
+            <div className="row">
+              <button type="button" className="btn" onClick={() => apply('merge')}>
+                Merge
+              </button>
+              <button type="button" className="btn btn--danger" onClick={() => apply('replace')}>
+                Replace…
+              </button>
+              <button type="button" className="btn btn--ghost" onClick={() => setRestore(null)}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
+
+      <section className="card form" aria-labelledby="dp-lookup">
+        <h2 className="card__title" id="dp-lookup">
+          Barcode lookups
+        </h2>
+        <label className="field">
+          Product lookups (Open Food Facts)
+          <select value={settings.productLookup} onChange={(e) => saveSetting('productLookup', e.target.value as typeof settings.productLookup)}>
+            <option value="ask">Ask each time</option>
+            <option value="allowed">Always look up</option>
+            <option value="off">Never</option>
+          </select>
+        </label>
+        <p className="note" style={{ marginTop: 0 }}>
+          Only the barcode number is sent, and only when allowed. Results are saved on this device.
+        </p>
+      </section>
+
+      <section className="card form" aria-labelledby="dp-delete">
+        <h2 className="card__title" id="dp-delete">
+          Reset and delete
+        </h2>
+        <div className="settings-actions">
+          <button
+            type="button"
+            className="btn btn--ghost"
+            onClick={async () => {
+              if (await confirm({ title: 'Forget recognition corrections?', body: <p>Suggestions go back to the models’ own order. Your journal is not affected.</p>, action: 'Forget corrections' })) await clearCorrections()
+            }}
+          >
+            Forget recognition corrections
+          </button>
+          <button
+            type="button"
+            className="btn btn--ghost"
+            onClick={async () => {
+              if (
+                await confirm({
+                  title: 'Delete activity schedule?',
+                  body: <p>Sessions, competitions, planned meals and session links are deleted. Your food journal is not affected.</p>,
+                  action: 'Delete schedule',
+                  danger: true,
+                })
+              )
+                await deleteAthleticData()
+            }}
+          >
+            Delete activity schedule
+          </button>
+          <button
+            type="button"
+            className="btn btn--danger"
+            onClick={async () => {
+              if (
+                await confirm({
+                  title: 'Delete all data?',
+                  body: (
+                    <>
+                      <p>Every journal entry, saved product, favorite, saved meal, activity session, your profile and all settings on this device are deleted. This cannot be undone.</p>
+                      <p className="note">Back up first if you might want them later.</p>
+                    </>
+                  ),
+                  action: 'Delete everything',
+                  danger: true,
+                })
+              )
+                await deleteAllData()
+            }}
+          >
+            Delete all data
+          </button>
+        </div>
+      </section>
+      {confirmUi}
+    </SettingsSubpage>
+  )
+}

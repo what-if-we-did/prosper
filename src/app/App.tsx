@@ -14,6 +14,9 @@ import { NutrientDetail } from '../features/nutrition/NutrientDetail'
 import { NutritionReport } from '../features/nutrition/NutritionReport'
 import { FuelingPage } from '../features/fueling/FuelingPage'
 import { SchedulePage } from '../features/fueling/SchedulePage'
+import { ProfilePage } from '../features/settings/ProfileSettings'
+import { RecognitionPage } from '../features/settings/RecognitionSettings'
+import { DataPrivacyPage } from '../features/settings/DataPrivacy'
 import { CompetitionPage, CompetitionsPage } from '../features/fueling/CompetitionPage'
 import { InsightsPage } from '../features/coach/InsightsPage'
 import { InsightsGoals, InsightsPatterns, InsightsPlan } from '../features/coach/InsightsTabs'
@@ -50,6 +53,9 @@ export function App() {
           <Route path="/nutrition/fueling/schedule" element={<Moved to="/activity/schedule" />} />
           <Route path="/nutrition/fueling/competition/:id" element={<MovedCompetition />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/settings/profile" element={<ProfilePage />} />
+          <Route path="/settings/recognition" element={<RecognitionPage />} />
+          <Route path="/settings/data" element={<DataPrivacyPage />} />
           <Route path="/settings/sources" element={<SourcesPage />} />
           <Route path="/settings/guidance" element={<CoachSettings />} />
           <Route path="/nutrition/insights" element={<InsightsPage />} />

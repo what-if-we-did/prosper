@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { useConfirm } from '../../ui/useConfirm'
 import { clearCoachHistory } from '../../data/coachRepository'
 import { useSettings } from '../../data/useSettings'
 import { NUTRIENTS } from '../../domain/nutrients'
@@ -7,6 +8,7 @@ import { AthleticToggle, GuidanceToggles, InterestChips, SetAside } from './Coac
 /** Settings → Nutrition Guidance. */
 export function CoachSettings() {
   const settings = useSettings()
+  const [confirmUi, confirm] = useConfirm()
 
   return (
     <div className="page">
@@ -44,7 +46,9 @@ export function CoachSettings() {
           <button
             type="button"
             className="btn btn--ghost"
-            onClick={() => window.confirm('Clear guidance history (dismissed ideas, pauses and what was shown)? Your journal and preferences stay.') && void clearCoachHistory()}
+            onClick={async () => {
+              if (await confirm({ title: 'Clear guidance history?', body: <p>Dismissed ideas, pauses and what was shown are forgotten. Your journal and preferences stay.</p>, action: 'Clear history' })) await clearCoachHistory()
+            }}
           >
             Clear guidance history
           </button>
@@ -54,6 +58,7 @@ export function CoachSettings() {
       <p className="note">
         How suggestions are chosen and what supports them: <Link to="/nutrition/insights">Insights</Link> · <Link to="/settings/sources">Science &amp; Data Sources</Link>
       </p>
+      {confirmUi}
     </div>
   )
 }

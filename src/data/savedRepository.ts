@@ -1,6 +1,6 @@
 import { draftToEntry, type EntryDraft } from '../domain/entryDraft'
 import type { JournalEntry, MealOccasion } from '../domain/journal'
-import { parseProfile, type Profile } from '../domain/profile'
+import { applyProfileEdits, parseProfile, type Profile } from '../domain/profile'
 import type { NutrientKey } from '../domain/nutrients'
 import {
   applyPortion,
@@ -131,13 +131,24 @@ export const clearCorrections = () => getDatabase().corrections.clear()
 
 // ---------- personal profile ----------
 
-export async function saveProfile(p: Profile): Promise<void> {
-  const clean = parseProfile({ ...p, updatedAt: new Date().toISOString() })!
-  const before = parseProfile((await getDatabase().settings.get('profile'))?.value)
-  await saveSetting('profile', clean)
-  // Training context when logging follows athlete mode (1E), but only when athlete mode
-  // changes: other profile edits never overwrite the user's own logging setting.
-  if (!before || before.athleteMode !== clean.athleteMode) await saveSetting('showActivityContext', clean.athleteMode)
+/**
+ * Save the personal profile. Profile and the logging preference that follows
+ * athlete mode are written in one transaction (BUG-06). With `base` (the
+ * profile the form started from), only the fields the user changed are applied
+ * over the latest stored profile (BUG-07), so edits made elsewhere meanwhile
+ * are kept. Other preferences are never touched.
+ */
+export async function saveProfile(p: Profile, base?: Profile | null): Promise<void> {
+  const db = getDatabase()
+  await db.transaction('rw', db.settings, async () => {
+    const before = parseProfile((await db.settings.get('profile'))?.value)
+    const merged = base && before ? applyProfileEdits(before, base, p) : p
+    const clean = parseProfile({ ...merged, updatedAt: new Date().toISOString() })!
+    await db.settings.put({ key: 'profile', value: clean })
+    // Training context when logging follows athlete mode (1E), but only when athlete mode
+    // changes: other profile edits never overwrite the user's own logging setting.
+    if (!before || before.athleteMode !== clean.athleteMode) await db.settings.put({ key: 'showActivityContext', value: clean.athleteMode })
+  })
 }
 
 /**

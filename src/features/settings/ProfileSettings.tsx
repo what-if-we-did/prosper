@@ -1,6 +1,10 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import { clearProfile, saveProfile } from '../../data/savedRepository'
-import { useSettings } from '../../data/useSettings'
+import { useLoadedSettings } from '../../data/useSettings'
+import { loadSettings } from '../../data/settingsRepository'
+import { useConfirm } from '../../ui/useConfirm'
+import { SettingsSubpage } from './SettingsPage'
 import { NUTRIENTS } from '../../domain/nutrients'
 import {
   ACTIVITY_KIND_LABELS,
@@ -31,41 +35,75 @@ const round1 = (n: number) => Math.round(n * 10) / 10
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
 
 /**
- * Settings → Personal Profile. Everything is optional and stays on this
- * device. Prosper doesn't calculate targets or requirements from it yet.
+ * Settings → Personal profile (own page, overhaul 09). Everything is optional
+ * and stays on this device. Prosper doesn't calculate targets from it.
+ *
+ * BUG-07: the form starts only once stored settings have loaded (never from
+ * the empty defaults while loading), keeps its own snapshot so a changed
+ * stored timestamp never discards unsaved edits, and saves only the fields
+ * the user changed over the latest stored profile.
  */
-export function ProfileSettings() {
-  const settings = useSettings()
-  const stored = settings.profile
-  const us = settings.measurement === 'us'
-  const [open, setOpen] = useState(false)
+export function ProfilePage() {
+  const settings = useLoadedSettings()
+  return (
+    <SettingsSubpage title="Personal profile" subtitle="Optional, and only on this device. Prosper does not set calorie or weight targets.">
+      {settings ? <ProfileEditor stored={settings.profile} us={settings.measurement === 'us'} /> : <p className="note">Loading your profile…</p>}
+    </SettingsSubpage>
+  )
+}
+
+function ProfileEditor({ stored, us }: { stored: Profile | null; us: boolean }) {
+  const navigate = useNavigate()
+  const { hash } = useLocation()
+  // Snapshot taken once, after loading; replaced only after this form saves or clears.
+  const [session, setSession] = useState(() => ({ key: 0, base: stored, us }))
+  const [status, setStatus] = useState<string | null>(null)
+  const [confirmUi, confirm] = useConfirm()
+  useEffect(() => {
+    if (hash === '#athletic') document.getElementById('athletic')?.scrollIntoView()
+  }, [hash])
+  const restart = async (message: string) => {
+    const latest = (await loadSettings()).profile
+    setSession((x) => ({ key: x.key + 1, base: latest, us: x.us }))
+    setStatus(message)
+  }
   return (
     <section className="card form" aria-labelledby="profile-title">
-      <h2 className="card__title" id="profile-title">Personal Profile</h2>
-      <p className="note" style={{ marginTop: 0 }}>
-        Optional, and only on this device. {stored ? (stored.name ? `Saved for ${stored.name}.` : 'Saved.') : 'Nothing entered yet.'} Prosper does not set calorie or weight targets.
-      </p>
-      {open ? (
-        <ProfileForm key={stored?.updatedAt ?? 'new'} initial={stored ?? EMPTY_PROFILE} us={us} onDone={() => setOpen(false)} />
-      ) : (
-        <div className="row">
-          <button type="button" className="btn btn--secondary" onClick={() => setOpen(true)}>
-            {stored ? 'Edit profile' : 'Set up profile'}
-          </button>
-          {stored && (
-            <button type="button" className="btn btn--ghost" onClick={() => window.confirm('Clear your personal profile? Your journal, favorites and saved meals are kept.') && void clearProfile()}>
-              Clear profile
-            </button>
-          )}
-        </div>
+      <h2 className="card__title" id="profile-title">
+        {session.base ? (session.base.name ? `Profile for ${session.base.name}` : 'Your profile') : 'Set up your profile'}
+      </h2>
+      {status && (
+        <p className="note" role="status">
+          {status}
+        </p>
       )}
+      <ProfileForm key={session.key} initial={session.base ?? EMPTY_PROFILE} base={session.base} us={session.us} onSaved={() => void restart('Profile saved.')} onCancel={() => navigate('/settings')} onEdit={() => setStatus(null)} />
+      {session.base && (
+        <p className="row">
+          <button
+            type="button"
+            className="btn btn--ghost"
+            onClick={async () => {
+              if (!(await confirm({ title: 'Clear your profile?', body: <p>Your profile details are removed. Your journal, favorites, saved meals, schedule and other preferences are kept.</p>, action: 'Clear profile', danger: true }))) return
+              await clearProfile()
+              await restart('Profile cleared.')
+            }}
+          >
+            Clear profile
+          </button>
+        </p>
+      )}
+      {confirmUi}
     </section>
   )
 }
 
-function ProfileForm({ initial, us, onDone }: { initial: Profile; us: boolean; onDone: () => void }) {
+function ProfileForm({ initial, base, us, onSaved, onCancel, onEdit }: { initial: Profile; base: Profile | null; us: boolean; onSaved: () => void; onCancel: () => void; onEdit: () => void }) {
   const [p, setP] = useState<Profile>(initial)
-  const set = (patch: Partial<Profile>) => setP((x) => ({ ...x, ...patch }))
+  const set = (patch: Partial<Profile>) => {
+    onEdit()
+    setP((x) => ({ ...x, ...patch }))
+  }
   const [age, setAge] = useState(initial.ageYears?.toString() ?? '')
   const [feet, setFeet] = useState(initial.heightCm && us ? String(Math.floor(initial.heightCm / CM_PER_IN / 12)) : '')
   const [inches, setInches] = useState(initial.heightCm && us ? String(round1((initial.heightCm / CM_PER_IN) % 12)) : '')
@@ -103,8 +141,9 @@ function ProfileForm({ initial, us, onDone }: { initial: Profile; us: boolean; o
       return
     }
     setSaving(true)
-    saveProfile(next)
-      .then(onDone)
+    // The form's own starting point limits the save to what was changed here (BUG-07).
+    saveProfile(next, base ? { ...initial, sports: initial.sports ?? [] } : null)
+      .then(onSaved)
       .catch((err: unknown) => {
         setSaveError(`Your profile wasn't saved (${err instanceof Error ? err.message : 'storage error'}). Your entries are still in the form: try Save again. If it keeps failing, check that the browser isn't in private mode and has storage space.`)
       })
@@ -169,6 +208,8 @@ function ProfileForm({ initial, us, onDone }: { initial: Profile; us: boolean; o
           ))}
         </select>
       </label>
+      <h3 className="card__title" id="athletic">Exercise and athletic fueling</h3>
+      <p className="note" style={{ marginTop: 0 }}>Two separate switches. Turning athlete mode off keeps exercise context, your sports and everything else.</p>
       <label className="check">
         <input type="checkbox" checked={p.athleteMode} onChange={(e) => set({ athleteMode: e.target.checked, ...(!e.target.checked && p.athleteMode ? { exerciseContext: true } : {}) })} />
         Competitive athlete mode — show optional training context when logging
@@ -178,7 +219,7 @@ function ProfileForm({ initial, us, onDone }: { initial: Profile; us: boolean; o
         Exercise nutrition context — show Fueling (schedule, timeline, guidance around activity){p.athleteMode ? ' (on with athlete mode)' : ''}
       </label>
       {(p.exerciseContext || p.athleteMode) && (
-        <fieldset className="field">
+        <fieldset className="field" id="athletic-details">
           <legend>Your activity (optional)</legend>
           <label className="field">
             How you'd describe it
@@ -254,7 +295,7 @@ function ProfileForm({ initial, us, onDone }: { initial: Profile; us: boolean; o
       )}
       <div className="row">
         <button type="submit" className="btn" disabled={saving}>{saving ? 'Saving…' : 'Save profile'}</button>
-        <button type="button" className="btn btn--ghost" onClick={onDone}>Cancel</button>
+        <button type="button" className="btn btn--ghost" onClick={onCancel}>Cancel</button>
       </div>
     </form>
   )

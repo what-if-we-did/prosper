@@ -167,3 +167,24 @@ export const splitList = (text: string) => strings(text.split(/[,;\n]/), 30)
 
 export const CM_PER_IN = 2.54
 export const KG_PER_LB = 0.45359237
+
+/**
+ * Apply a profile form's edits over the latest stored profile (BUG-07):
+ * only fields that differ between the form's starting point (`base`) and what
+ * was submitted (`edited`) are taken from the form; every other field keeps
+ * its latest stored value, so a change made elsewhere while the form was open
+ * (a nutrient pinned in Insights, another tab) is not overwritten.
+ */
+export function applyProfileEdits(current: Profile, base: Profile, edited: Profile): Profile {
+  const out: Record<string, unknown> = { ...current }
+  const keys = new Set([...Object.keys(base), ...Object.keys(edited)])
+  keys.delete('updatedAt')
+  for (const k of keys) {
+    const b = (base as unknown as Record<string, unknown>)[k]
+    const e = (edited as unknown as Record<string, unknown>)[k]
+    if (JSON.stringify(b) === JSON.stringify(e)) continue
+    if (e === undefined) delete out[k]
+    else out[k] = e
+  }
+  return out as unknown as Profile
+}

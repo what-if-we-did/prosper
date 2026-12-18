@@ -3724,3 +3724,81 @@ button.ins-food {
 .comp--data .comp__tile {
   padding: var(--space-2);
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+ * Overhaul 09 — Settings landing, detail pages and themed confirmations.
+ * ══════════════════════════════════════════════════════════════════════ */
+.setchoice {
+  display: grid;
+  gap: var(--space-1);
+}
+.setchoice__label {
+  font-weight: 600;
+}
+.setchoice .segmented {
+  flex-wrap: wrap;
+}
+.setlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.setlist li + li {
+  border-top: 1px solid var(--color-border);
+}
+.setrow {
+  display: grid;
+  grid-template-columns: 32px 1fr 20px;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-2) 0;
+  color: var(--color-text);
+  text-decoration: none;
+}
+.setrow:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.setrow__icon svg {
+  width: 26px;
+  height: 26px;
+  color: var(--color-primary);
+}
+.setrow__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.setrow__text .muted {
+  font-size: 0.85rem;
+}
+.setrow__chev svg {
+  width: 18px;
+  height: 18px;
+  color: var(--color-text-muted);
+}
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.restore-preview {
+  margin: 0;
+}
+.confirm__body p {
+  margin-top: 0;
+}
+.settings--data .setrow {
+  min-height: 44px;
+}
+.settings--data .setrow__text .muted {
+  font-size: 0.8rem;
+}
+.sources__kinds {
+  margin: var(--space-2) 0 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: var(--space-1);
+}

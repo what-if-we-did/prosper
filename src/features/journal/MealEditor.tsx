@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useConfirm } from '../../ui/useConfirm'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { discardMealDraft, loadMealDraft, mealForEditing, saveMeal } from '../../data/mealRepository'
@@ -32,6 +33,7 @@ export function MealEditor({ mealId, onDone }: { mealId: string; onDone: () => v
 /** A meal started on Scan and not yet saved: resume or discard it. */
 export function UnfinishedMeal() {
   const draft = useLiveQuery(() => loadMealDraft(), [])
+  const [confirmUi, confirm] = useConfirm()
   if (!draft || !draft.items.length) return null
   const n = draft.items.length
   return (
@@ -39,10 +41,13 @@ export function UnfinishedMeal() {
       <span>Unfinished meal · {n} {n === 1 ? 'item' : 'items'}</span>
       <span className="row" style={{ flexWrap: 'nowrap' }}>
         <Link className="btn btn--secondary" to="/scan/review">Resume</Link>
-        <button type="button" className="btn btn--ghost" onClick={() => window.confirm('Discard this unfinished meal?') && void discardMealDraft()}>
+        <button type="button" className="btn btn--ghost" onClick={async () => {
+          if (await confirm({ title: 'Discard this unfinished meal?', body: <p>The items collected so far are removed. Nothing in your journal changes.</p>, action: 'Discard meal', danger: true })) await discardMealDraft()
+        }}>
           Discard
         </button>
       </span>
+      {confirmUi}
     </div>
   )
 }

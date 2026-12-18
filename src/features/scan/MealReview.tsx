@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { useConfirm } from '../../ui/useConfirm'
 import { Link } from 'react-router'
 import { addFavoriteFromDraft, saveTemplate } from '../../data/savedRepository'
 import { useSettings } from '../../data/useSettings'
@@ -206,6 +207,7 @@ export function MealReview({
     </p>
   )
 
+  const [confirmUi, confirm] = useConfirm()
   const actions = (
     <div className="mr__actions">
       <button type="button" className="btn mr__log" onClick={save} disabled={busy || !count}>
@@ -218,8 +220,8 @@ export function MealReview({
         </>
       )}
       {onKeep && <button type="button" className="btn btn--ghost" onClick={onKeep} disabled={saving}>Finish later</button>}
-      <button type="button" className="btn btn--ghost" disabled={saving} onClick={() => {
-        if (!count || window.confirm(meal.editing ? 'Discard your changes to this meal?' : 'Discard this meal? Nothing has been saved.')) onDiscard()
+      <button type="button" className="btn btn--ghost" disabled={saving} onClick={async () => {
+        if (!count || (await confirm(meal.editing ? { title: 'Discard your changes?', body: <p>The meal stays as it was saved.</p>, action: 'Discard changes' } : { title: 'Discard this meal?', body: <p>Nothing has been saved yet; the items collected are removed.</p>, action: 'Discard meal', danger: true }))) onDiscard()
       }}>
         {meal.editing ? 'Cancel' : 'Discard'}
       </button>
@@ -341,6 +343,7 @@ export function MealReview({
         </section>
       )}
       {actions}
+      {confirmUi}
       {onScanMore && <p className="note mr__foot">Meals you save appear in <Link to="/journal">Journal</Link> → Saved.</p>}
     </div>
   )

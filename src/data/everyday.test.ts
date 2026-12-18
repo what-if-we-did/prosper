@@ -279,3 +279,46 @@ describe('profile save regression (athlete mode off)', () => {
     expect(s.showActivityContext).toBe(true) // unrelated edit: user's choice kept
   })
 })
+
+describe('profile consistency (BUG-06, BUG-07)', () => {
+  it('a stale form only applies its own edits over the latest stored profile', async () => {
+    await saveProfile({ ...EMPTY_PROFILE, name: 'Sam', ageYears: 30, nutrientsOfInterest: ['iron'] })
+    const opened = (await loadSettings()).profile!
+    // Meanwhile a nutrient is pinned elsewhere (Insights) and the profile timestamp changes.
+    await saveProfile({ ...opened, nutrientsOfInterest: ['iron', 'calcium'] })
+    // The form, opened before that, changes only the name and age.
+    await saveProfile({ ...opened, name: 'Sammy', ageYears: undefined }, opened)
+    const p = (await loadSettings()).profile!
+    expect(p.name).toBe('Sammy')
+    expect(p.ageYears).toBeUndefined()
+    expect(p.nutrientsOfInterest).toEqual(['iron', 'calcium'])
+  })
+
+  it('turning athlete mode off keeps personal information, exercise context and other preferences', async () => {
+    await saveSetting('measurement', 'metric')
+    await saveSetting('loggingMode', 'multiple')
+    await saveProfile({ ...EMPTY_PROFILE, name: 'Riley', ageYears: 16, weightKg: 60, athleteMode: true, sports: ['Wrestling'], restrictions: ['peanuts'] })
+    const base = (await loadSettings()).profile!
+    await saveProfile({ ...base, athleteMode: false, exerciseContext: true }, base)
+    const s = await loadSettings()
+    expect(s.profile).toMatchObject({ name: 'Riley', ageYears: 16, weightKg: 60, athleteMode: false, exerciseContext: true, sports: ['Wrestling'], restrictions: ['peanuts'] })
+    expect([s.measurement, s.loggingMode]).toEqual(['metric', 'multiple'])
+  })
+
+  it('profile and its linked logging preference are written together or not at all', async () => {
+    await saveProfile({ ...EMPTY_PROFILE, name: 'Sam', athleteMode: false })
+    await saveSetting('showActivityContext', false)
+    const db = getDatabase()
+    const orig = db.settings.put.bind(db.settings)
+    let calls = 0
+    db.settings.put = ((row: { key: string; value: unknown }) => (++calls === 2 ? Promise.reject(new Error('disk')) : orig(row))) as unknown as typeof db.settings.put
+    try {
+      await expect(saveProfile({ ...(await loadSettings()).profile!, athleteMode: true, name: 'Changed' })).rejects.toThrow('disk')
+    } finally {
+      db.settings.put = orig
+    }
+    const s = await loadSettings()
+    expect(s.profile).toMatchObject({ name: 'Sam', athleteMode: false })
+    expect(s.showActivityContext).toBe(false)
+  })
+})

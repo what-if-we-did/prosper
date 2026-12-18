@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useConfirm } from '../../ui/useConfirm'
 import { useState } from 'react'
 import { listEntriesBetween } from '../../data/journalRepository'
 import { deleteTemplate, listFavorites, listTemplates, removeFavorite } from '../../data/savedRepository'
@@ -19,6 +20,7 @@ const TAB_LABEL: Record<Tab, string> = { favorites: 'Favorites', meals: 'Saved m
  */
 export function QuickLog({ onPick, sections = false }: { onPick: (e: JournalEntry) => void; /** Journal → Saved: every list as its own section instead of tabs. */ sections?: boolean }) {
   const today = toLocalDate()
+  const [confirmUi, confirm] = useConfirm()
   const favorites = useLiveQuery(listFavorites, [])
   const templates = useLiveQuery(listTemplates, [])
   const recent = useLiveQuery(async () => recentDistinct(await listEntriesBetween(shiftLocalDate(today, -30), today)), [today])
@@ -67,7 +69,9 @@ export function QuickLog({ onPick, sections = false }: { onPick: (e: JournalEntr
                   Edit
                 </button>
                 <button type="button" className="btn btn--ghost" aria-label={`Delete saved meal ${t.name}`}
-                  onClick={() => window.confirm(`Delete the saved meal “${t.name}”? Meals already logged stay in your journal.`) && void deleteTemplate(t.id)}>
+                  onClick={async () => {
+                    if (await confirm({ title: `Delete “${t.name}”?`, body: <p>The saved meal is removed. Meals already logged stay in your journal.</p>, action: 'Delete saved meal', danger: true })) await deleteTemplate(t.id)
+                  }}>
                   ✕
                 </button>
               </li>
@@ -110,6 +114,7 @@ export function QuickLog({ onPick, sections = false }: { onPick: (e: JournalEntr
       {tabs.length === 1 && <h2 className="card__title" style={{ margin: 0 }}>{TAB_LABEL[tab]}</h2>}
 
       {panel(tab)}
+      {confirmUi}
     </section>
   )
 }

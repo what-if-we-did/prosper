@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useConfirm } from '../../ui/useConfirm'
 import { useState, type ReactNode } from 'react'
 import { clearLink, deletePlanned, isPlannedLogged, setLink } from '../../data/athleticRepository'
 import { useSettings } from '../../data/useSettings'
@@ -36,6 +37,7 @@ function useLoggedPlans(planned: readonly PlannedItem[]) {
  */
 export function TimelineCard({ data, range, title = 'Fueling timeline', action }: { data: FuelingData; range?: { from: number; to: number }; title?: string; action?: ReactNode }) {
   const { measurement: system, view } = useSettings()
+  const [confirmUi, confirm] = useConfirm()
   const visual = view !== 'data'
   const r = range ?? data.range
   const { items, untimed } = buildTimeline(r, data.entries, data.occurrences, data.associations, data.planned)
@@ -74,7 +76,9 @@ export function TimelineCard({ data, range, title = 'Fueling timeline', action }
             <button type="button" className="linkish" onClick={() => setSheet({ mode: 'edit', p })}>
               Edit
             </button>
-            <button type="button" className="linkish" aria-label={`Remove plan ${p.label}`} onClick={() => window.confirm(`Remove the plan “${p.label}”? Journal entries are not affected.`) && void deletePlanned(p.id)}>
+            <button type="button" className="linkish" aria-label={`Remove plan ${p.label}`} onClick={async () => {
+                if (await confirm({ title: `Remove “${p.label}”?`, body: <p>The plan is removed. Journal entries are not affected.</p>, action: 'Remove plan' })) await deletePlanned(p.id)
+              }}>
               Remove
             </button>
           </span>
@@ -149,6 +153,7 @@ export function TimelineCard({ data, range, title = 'Fueling timeline', action }
         {sheet?.mode === 'edit' && <PlannedForm key={sheet.p.id} date={sheet.p.date} sessions={sessionsFor(sheet.p)} initial={sheet.p} onDone={() => setSheet(null)} />}
         {sheet?.mode === 'entry' && <EntryForm key={sheet.e.id} mode="edit" prior={sheet.e} initial={draftFromEntry(sheet.e)} showActivity={false} onSaved={() => setSheet(null)} onCancel={() => setSheet(null)} />}
       </Sheet>
+      {confirmUi}
     </section>
   )
 }
