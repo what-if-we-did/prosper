@@ -77,6 +77,29 @@ export function setItemQuantity(meal: MealDraft, key: string, quantity: number):
   })
 }
 
+/**
+ * Whole-meal portion change: every item's own quantity is multiplied by
+ * `factor`, so nutrients rescale through each item's existing portion logic and
+ * individual edits keep their proportions. A portion Prosper suggested stays
+ * marked as suggested (scaling a guess does not make it measured).
+ */
+export function scaleMeal(meal: MealDraft, factor: number): MealDraft {
+  if (!(factor > 0) || factor === 1 || !Number.isFinite(factor)) return meal
+  return touch({
+    ...meal,
+    items: meal.items.map((i) => ({ ...i, draft: { ...i.draft, quantity: Math.round(i.draft.quantity * factor * 10000) / 10000 } })),
+  })
+}
+
+/** One step up or down an item's own amount (grams in tens, servings in halves or quarters). */
+export function stepQuantity(d: EntryDraft, dir: 1 | -1): number {
+  const q = d.quantity
+  const metric = d.portion.type === 'g' || (d.portion.type === 'unit' && (d.portion.unit === 'g' || d.portion.unit === 'ml'))
+  const small = !metric && (dir > 0 ? q < 1 : q <= 1)
+  const next = Math.round((q + dir * (metric ? 10 : small ? 0.25 : 0.5)) * 100) / 100
+  return next > 0 ? next : q
+}
+
 function touch(meal: MealDraft): MealDraft {
   return { ...meal, updatedAt: new Date().toISOString() }
 }

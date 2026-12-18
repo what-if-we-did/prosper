@@ -63,7 +63,12 @@ export interface Scanner {
   clearResults(): void
 }
 
-export function useScanner(): Scanner {
+/**
+ * `active` false releases the camera (stream stopped, sampling ends) while the
+ * page shows a task that doesn't need it — plate analysis or a confirmation
+ * form — and restarts it when the task closes. Results and loaded models stay.
+ */
+export function useScanner(active = true): Scanner {
   const services = getServices()
   const [cameraState, setCameraState] = useState<CameraState>('starting')
   const [stream, setStream] = useState<MediaStream | null>(null)
@@ -198,7 +203,7 @@ export function useScanner(): Scanner {
     let current: CameraSession | null = null
 
     async function start() {
-      if (document.visibilityState !== 'visible') return
+      if (!active || document.visibilityState !== 'visible') return
       setCameraState('starting')
       try {
         const s = await services.camera.start({ facing: 'environment', idealWidth: 1280 })
@@ -228,14 +233,15 @@ export function useScanner(): Scanner {
       } else if (!current) start()
     }
 
-    start()
+    if (active) start()
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
       cancelled = true
       document.removeEventListener('visibilitychange', onVisibility)
       stop()
+      setCameraState('stopped')
     }
-  }, [services.camera, attempt])
+  }, [services.camera, attempt, active])
 
   // Sampling loop.
   useEffect(() => {
