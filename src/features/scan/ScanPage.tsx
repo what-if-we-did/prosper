@@ -7,7 +7,8 @@ import { MealTray, PlateReview } from './MealBuilder'
 import { keepMealPhoto } from './mealPhoto'
 import { analysePlate, loadPhoto, releasePhoto, type PlatePhoto } from './plateAnalysis'
 import { useMealDraft } from './useMealDraft'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
+import { safeReturn, withReturn } from '../../lib/returnTo'
 import { saveSetting } from '../../data/settingsRepository'
 import { useSettings } from '../../data/useSettings'
 import { draftFromReference, type EntryDraft } from '../../domain/entryDraft'
@@ -44,6 +45,7 @@ const HINT_TEXT: Record<Hint, string> = {
 export function ScanPage() {
   const settings = useSettings()
   const navigate = useNavigate()
+  const from = safeReturn(useSearchParams()[0].get('from'))
   const [draft, setDraft] = useState<{ key: number; initial: EntryDraft } | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
   /** Barcode with no product data: a label scan creates the product on this device. */
@@ -231,7 +233,7 @@ export function ScanPage() {
       )}
 
       {meal.meal && meal.meal.items.length > 0 && !plate && (
-        <MealTray meal={meal.meal} onReview={() => navigate('/scan/review')} />
+        <MealTray meal={meal.meal} onReview={() => navigate(withReturn('/scan/review', from))} />
       )}
 
       {duplicate && !draft && (
@@ -255,7 +257,17 @@ export function ScanPage() {
         )
       )}
 
-      {saved && !draft && <p className="note scan__saved" role="status">{saved}</p>}
+      {saved && !draft && (
+        <p className="note scan__saved" role="status">
+          {saved}
+          {from && (
+            <>
+              {' '}
+              <Link to={from}>Back</Link>
+            </>
+          )}
+        </p>
+      )}
 
       {plate ? (
         <PlateReview

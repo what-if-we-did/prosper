@@ -271,4 +271,42 @@ describe('audit fixes', () => {
     expect(await logPlannedMeal(p.id, meal)).toBe('already')
     expect(await countEntries()).toBe(1)
   })
+
+  it('deleting a competition removes its events, overrides, links and plans, and keeps journal and unrelated plans', async () => {
+    const { e, p, c, ev } = await seed()
+    const db = getDatabase()
+    const eventEntry = await addEntry({ ...food(), consumedAt: new Date(2026, 11, 19, 9, 30).toISOString() })
+    await setLink(eventEntry.id, occurrenceKey(ev.id, '2026-12-19'))
+    await updateOccurrence(ev.id, '2026-12-19', { status: 'completed' })
+    const unrelated = await savePlanned({ label: 'Practice snack', kind: 'snack', date: '2026-12-14', anchor: { occurrenceKey: occurrenceKey(p.id, '2026-12-14'), relation: 'before', minutes: 30 } })
+    // An ordinary plan the user anchored to a competition event: kept, only the anchor goes.
+    const crossAnchored = await savePlanned({ label: 'Family dinner', kind: 'meal', date: '2026-12-19', anchor: { occurrenceKey: occurrenceKey(ev.id, '2026-12-19'), relation: 'after', minutes: 120 } })
+    await logPlannedEntry((await db.plannedFueling.where('competitionId').equals(c.id).first())!.id, { ...food(), consumedAt: new Date(2026, 11, 19, 10).toISOString() })
+    const entriesBefore = await countEntries()
+    await deleteCompetition(c.id)
+    expect(await db.competitions.count()).toBe(0)
+    expect((await listPlans()).map((x) => x.id)).toEqual([p.id])
+    expect((await listOverrides()).every((o) => o.planId === p.id)).toBe(true)
+    expect((await listLinks()).map((l) => l.entryId)).toEqual([e.id])
+    const planned = new Map((await listPlanned()).map((x) => [x.id, x]))
+    expect([...planned.keys()].sort()).toEqual([unrelated.id, crossAnchored.id].sort())
+    expect(planned.get(unrelated.id)!.anchor).toBeDefined()
+    expect(planned.get(crossAnchored.id)!.anchor).toBeUndefined()
+    expect(await countEntries()).toBe(entriesBefore)
+  })
+
+  it('a failed competition deletion changes nothing', async () => {
+    const { c } = await seed()
+    const db = getDatabase()
+    const counts = async () => Promise.all((['competitions', 'activityPlans', 'activityOverrides', 'entryLinks', 'plannedFueling', 'journalEntries'] as const).map((t) => db[t].count()))
+    const before = await counts()
+    const orig = db.competitions.delete.bind(db.competitions)
+    db.competitions.delete = (() => Promise.reject(new Error('disk'))) as unknown as typeof db.competitions.delete
+    try {
+      await expect(deleteCompetition(c.id)).rejects.toThrow('disk')
+    } finally {
+      db.competitions.delete = orig
+    }
+    expect(await counts()).toEqual(before)
+  })
 })

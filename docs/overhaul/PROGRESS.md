@@ -10,8 +10,8 @@ All design audits approved; no implementation performed by this kit.
 | 04-journal | Visually approved — merged to main (0d7274e), deployed (Pages run 50218583706 succeeded); owner stress testing and real-device testing ongoing |
 | 05-nutrition | Visually approved — merged to main (a53601e), deployed (Pages run 50219914683 succeeded); owner stress testing and real-device testing ongoing |
 | 06-insights | Provisionally approved — merged to main (c0533fe), deployed (Pages run 50222769961 succeeded); owner stress testing and real-device testing ongoing |
-| 07-activity-fueling | Complete — awaiting owner review |
-| 08-competition | Not started |
+| 07-activity-fueling | Complete — merged and deployed; owner stress testing ongoing |
+| 08-competition | Complete — see section; awaiting owner review |
 | 09-settings-supporting | Not started |
 | 10-release-readiness | Not started |
 
@@ -316,3 +316,38 @@ Completed (verified against code, each with a regression test in `src/data/athle
 Checks: `vitest src/data` 67 passed; `tsc -b` clean.
 
 Remaining: none of the four listed items. An orphaned plan now shows as untimed on its date; the owner may prefer it to keep the derived time (not changed).
+
+
+## Audit fixes — Phase A (BUG-01, BUG-04)
+- **BUG-01:** `logPlannedMeal` now runs one primary transaction over `plannedFueling`, `journalEntries` and `mealDrafts` only (journal rows plus the plan's logged state). Remembered portions are written after it commits. `saveMeal` is split into `writeMealRows` (transactional part) plus a post-commit `rememberPortions`; meal editing behaviour is unchanged.
+- **BUG-04:** the regression test now uses a single undoable three-item meal deletion, re-creates one entry with the same id and newer data, and checks Undo restores only the two missing ones. A failed undo stays retryable (and gets a fresh 10 s window), but never replaces a newer pending undo.
+- Tests (`src/data/athletic.test.ts`): primary-failure rollback (no entries, plan not logged), portion-memory failure cannot fail a planned meal log, retryable failed undo, older failed undo vs newer pending undo.
+- Changed: `src/data/mealRepository.ts`, `src/data/athleticRepository.ts`, `src/data/undo.ts`, `src/data/athletic.test.ts`.
+
+## 08-competition
+Changed:
+- `CompetitionPage.tsx` rewritten: landing (`CompetitionsPage`, moved here from `ActivityTabs.tsx`) and day detail, both with Visual and Data layouts.
+- New `domain/athletic/competition.ts` (+ tests): phase (upcoming/current/past), grouping, all competition days, day choice, events on a day, intervals between active events, the day's competition plans.
+- `athleticRepository.ts`: `deleteCompetition` is one transaction (BUG-08); plan removal shared through `removePlans`.
+- `SessionRow.tsx`: −30/−15/+15/+30 shifts (custom time via Move, as before).
+- `FuelingPage.tsx`: `DataIntake` (now with optional energy) and `AboutFueling` exported; `#fueling-guide` scrolls to the guide.
+- New `lib/returnTo.ts` (+ tests): validated `?from=` so Scan and Meal Review return to the competition day after logging. `ScanPage.tsx`, `MealReviewPage.tsx`, `QuickFuel.tsx` use it.
+- `ActivityTabs.tsx` (short list ordered current/upcoming first, link to all), `App.tsx` (import), `ui/icons.tsx` (trophy, calendar), `global.css` (Overhaul 08 section).
+
+What it does:
+- **Landing.** Visual: banner with New competition, then Happening now / Upcoming / Past cards (event counts), with empty states. Data: one table (name, sport, dates, days, events, status).
+- **Day detail.** Day selector (‹ › plus "Day N of M · date", `?day=` in the address so return navigation keeps the day). Visual: banner, four tiles (next event, day N of M, planned items with logged count, fluids recorded or "Nothing recorded"), competition timeline, events with statuses, intervals, overlap warnings and quick shifts, session context guidance. Data: schedule table (start, est., duration, interval since previous, status), recorded energy/carbohydrate/protein/fluids with per-event phases, timeline, events, guidance, and an all-days record table (actual records only; "Nothing recorded" ≠ nothing eaten).
+- Quick log (food, water, favorites, saved meals) only on the day itself; other days say why. Notes shown. Themed delete confirmation that states the journal is kept.
+- **14-day limitation confirmed and fixed:** the detail page stopped at 14 days while the editor and backups allow any range. Every day is now reachable.
+- **Event-time changes:** anchored plans follow the event (existing association behaviour); plans with their own clock time are never moved. Stated on the page. Verified in the browser (anchored 9:30 → 9:45, own-time 1:00 PM unchanged).
+- **BUG-08:** competition, its events, their overrides and manual links, its plans, and stale anchors of other plans are removed in one transaction. Journal entries, other sessions and other plans are kept.
+
+Not implemented from the mocks (out of scope or unsupported): weight/weigh-in, readiness/"Ready" status, fueling-goal percentage and calorie/protein/water targets, performance scores, match results/opponents/scores, checklist, meet prep, travel, food photos and fixed phase slogans.
+
+Checks run:
+- `tsc -b`, `npm run lint`, `npm run build`: clean (existing large-chunk warning only).
+- `npm test`: 29 files, 460 tests passed (new: competition helpers, return path, BUG-01/04/08 tests).
+- Playwright (preview build), seeded with a 3-day competition (estimated, overlapping and cancelled-free events, an anchored and an own-time plan), a 21-day competition and a past one: landing and detail in Floral/Alpine × light/dark × Visual/Data at 390 px, plus Data landing at 1280 px. One overflow (day selector) found and fixed; then no overflow and 0 console errors. Functional: all 21 days selectable; +15 shift moves only the anchored plan; quick water updates the fluids tile; delete via themed sheet keeps the journal entry and the unrelated competitions.
+- Not checked: physical devices; detailed visual review (owner).
+
+Audit status: BUG-01, BUG-04, BUG-08 resolved. BUG-06, BUG-07 → Assignment 09. BUG-09 deferred (no measured performance problem).

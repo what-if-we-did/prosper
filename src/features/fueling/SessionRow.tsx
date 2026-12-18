@@ -66,12 +66,12 @@ export function SessionRow({ o, editLink = true, shiftButtons = false }: { o: Oc
         </button>
         {shiftButtons && o.status === 'scheduled' && (
           <>
-            <button type="button" className="btn btn--ghost" onClick={() => shift(-15)} aria-label="15 minutes earlier">
-              −15
-            </button>
-            <button type="button" className="btn btn--ghost" onClick={() => shift(15)} aria-label="15 minutes later">
-              +15
-            </button>
+            {[-30, -15, 15, 30].map((m) => (
+              <button key={m} type="button" className="btn btn--ghost" onClick={() => shift(m)} aria-label={`${Math.abs(m)} minutes ${m < 0 ? 'earlier' : 'later'}`}>
+                {m < 0 ? '−' : '+'}
+                {Math.abs(m)}
+              </button>
+            ))}
           </>
         )}
         {editLink && (

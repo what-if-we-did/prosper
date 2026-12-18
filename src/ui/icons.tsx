@@ -167,3 +167,17 @@ export const ScaleIcon = () => (
     <path d="M12 11v3" />
   </svg>
 )
+
+export const TrophyIcon = () => (
+  <svg {...base}>
+    <path d="M8 4h8v5a4 4 0 0 1-8 0z" />
+    <path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4" />
+  </svg>
+)
+
+export const CalendarIcon = () => (
+  <svg {...base}>
+    <rect x="4" y="5" width="16" height="15" rx="2" />
+    <path d="M4 10h16M9 3v4M15 3v4" />
+  </svg>
+)

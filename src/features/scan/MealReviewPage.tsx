@@ -1,4 +1,5 @@
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
+import { safeReturn, withReturn } from '../../lib/returnTo'
 import { mealPhotoFor } from './mealPhoto'
 import { MealReview } from './MealReview'
 import { useMealDraft } from './useMealDraft'
@@ -13,6 +14,10 @@ export function MealReviewPage() {
   const draft = useMealDraft()
   const navigate = useNavigate()
   const meal = draft.meal
+  // Back to where logging started (e.g. a competition day), otherwise Today.
+  const from = safeReturn(useSearchParams()[0].get('from'))
+  const done = from ?? '/'
+  const scan = withReturn('/scan', from)
 
   return (
     <div className="page meal-review">
@@ -25,8 +30,8 @@ export function MealReviewPage() {
           <h2 className="card__title">No meal in progress</h2>
           <p className="note">Scan or add foods in Meal mode and they collect here for review.</p>
           <div className="row">
-            <Link className="btn" to="/scan">Scan</Link>
-            <Link className="btn btn--ghost" to="/">Today</Link>
+            <Link className="btn" to={scan}>Scan</Link>
+            <Link className="btn btn--ghost" to={done}>{from ? 'Back' : 'Today'}</Link>
           </div>
         </section>
       ) : (
@@ -36,14 +41,14 @@ export function MealReviewPage() {
           photo={mealPhotoFor(meal.id)}
           reusable={!meal.editing}
           onSave={async () => {
-            if (await draft.save()) navigate('/')
+            if (await draft.save()) navigate(done)
           }}
           onDiscard={() => {
             void draft.discard()
-            navigate('/scan')
+            navigate(scan)
           }}
-          onKeep={() => navigate('/')}
-          onScanMore={() => navigate('/scan')}
+          onKeep={() => navigate(done)}
+          onScanMore={() => navigate(scan)}
         />
       )}
     </div>
