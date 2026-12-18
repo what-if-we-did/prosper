@@ -2357,3 +2357,346 @@ legend {
     justify-items: start;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+ * Overhaul 04 — Journal (Entries timeline, calendar, saved).
+ * ══════════════════════════════════════════════════════════════════════ */
+.journal__daynav {
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.journal__daynav .daynav__date input {
+  border: 0;
+  background: transparent;
+  text-align: center;
+  font-weight: 600;
+}
+.journal__new {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.journal__new svg {
+  width: 18px;
+  height: 18px;
+}
+.journal__search .field {
+  margin: 0;
+}
+.search-results {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.search-results__row {
+  display: grid;
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-2) 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+/* Visual day: a vertical timeline of expandable groups. */
+.timeline {
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0 0 0 26px;
+  list-style: none;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  top: 24px;
+  bottom: 24px;
+  left: 9px;
+  width: 2px;
+  background: color-mix(in srgb, var(--color-primary) 30%, var(--color-border));
+}
+.timeline__item {
+  position: relative;
+}
+.timeline__item::before {
+  content: '';
+  position: absolute;
+  top: 26px;
+  left: -22px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+.timeline__card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.timeline__card > summary,
+.timeline__card--static {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  list-style: none;
+  cursor: pointer;
+}
+.timeline__card--static {
+  cursor: default;
+}
+.timeline__card--notes {
+  align-items: flex-start;
+}
+.timeline__card > summary::-webkit-details-marker {
+  display: none;
+}
+.timeline__card > summary::after {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin: 0 4px 4px;
+  border-right: 2px solid var(--color-text-muted);
+  border-bottom: 2px solid var(--color-text-muted);
+  transform: rotate(45deg);
+  transition: transform 0.15s;
+}
+.timeline__card[open] > summary::after {
+  transform: rotate(225deg);
+  margin-bottom: -4px;
+}
+.timeline__card > .entries,
+.timeline__card > .card,
+.timeline__card > .note,
+.timeline__card > .empty {
+  margin: 0 var(--space-3) var(--space-3);
+}
+.timeline__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+}
+.timeline__icon--fluids {
+  background: var(--metric-fluids);
+}
+.timeline__icon svg {
+  width: 22px;
+  height: 22px;
+}
+.timeline__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.timeline__title {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+:root[data-art='alpine'] .timeline__title {
+  font-family: inherit;
+}
+.timeline__names {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.timeline__note {
+  font-style: italic;
+  font-size: 0.92rem;
+}
+.timeline__value {
+  flex: none;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.takeaway__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+.takeaway__list li {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+.takeaway__list svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--color-primary);
+}
+/* Calendar. */
+.cal {
+  display: grid;
+  gap: var(--space-3);
+}
+.cal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cal__head .btn--ghost {
+  min-width: 44px;
+  font-size: 1.3rem;
+}
+.cal__title {
+  margin: 0;
+}
+.cal__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.cal__dow {
+  padding: 2px 0;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+}
+.cal__cell {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 4px;
+  min-height: 52px;
+  padding: 6px 2px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-surface-alt) 60%, transparent);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+.cal__cell--blank {
+  background: none;
+  cursor: default;
+}
+.cal__cell--future {
+  color: var(--color-text-muted);
+}
+.cal__cell--today {
+  border-color: var(--color-primary);
+}
+.cal__cell--on {
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+}
+.cal__num {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.cal__marks {
+  display: flex;
+  gap: 3px;
+  min-height: 7px;
+}
+.cal__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+.cal__dot--activity {
+  border-radius: 1px;
+  transform: rotate(45deg);
+  background: var(--color-accent);
+}
+.cal__cell--on .cal__dot {
+  background: var(--color-primary-contrast);
+}
+.cal__counts {
+  display: grid;
+  gap: 1px;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.cal__count--activity {
+  color: var(--color-estimated);
+}
+.cal__cell--on .cal__count--activity {
+  color: inherit;
+}
+.journal--data .cal__cell {
+  min-height: 46px;
+  border-radius: 6px;
+}
+.cal__legend {
+  margin: 0;
+}
+.cal__sessions {
+  margin: 0 0 var(--space-2);
+  padding-left: 1.2em;
+}
+/* Saved. */
+.saved__grid {
+  display: grid;
+  gap: var(--space-4);
+}
+@media (min-width: 900px) {
+  .saved__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+.journal--data .saved__grid {
+  gap: var(--space-3);
+}
+.journal--data .quick__pick {
+  min-height: 40px;
+}
+@media (min-width: 1100px) {
+  :root[data-view='data'] .journal--data:not(.saved) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  :root[data-view='data'] .journal--data > header,
+  :root[data-view='data'] .journal--data > .subtabs,
+  :root[data-view='data'] .journal--data > .daynav,
+  :root[data-view='data'] .journal--data > .journal__search {
+    grid-column: 1 / -1;
+  }
+}
+.timeline {
+  grid-template-columns: minmax(0, 1fr);
+}
+.timeline__item,
+.timeline__card {
+  min-width: 0;
+}
+.timeline__card .row {
+  flex-wrap: wrap;
+}
+.timeline__card .entry--meal {
+  padding-inline: var(--space-2);
+}
+.timeline__card .entries {
+  grid-template-columns: minmax(0, 1fr);
+}
+.timeline__card .entry--meal,
+.timeline__card .meal-group {
+  min-width: 0;
+}

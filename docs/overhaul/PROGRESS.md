@@ -6,8 +6,8 @@ All design audits approved; no implementation performed by this kit.
 | 00-preparation | Approved |
 | 01-design-foundation | Approved — merged to main (d1120b4), deployed (Pages run 50214089351 succeeded) |
 | 02-today | Approved — merged to main (09c7873), deployed (Pages run 50215163844 succeeded) |
-| 03-scan-meal-review | Complete — awaiting owner review |
-| 04-journal | Not started |
+| 03-scan-meal-review | Approved — merged to main (ade6a42), deployed (Pages run 50216636995 succeeded) |
+| 04-journal | Complete — awaiting owner review |
 | 05-nutrition | Not started |
 | 06-insights | Not started |
 | 07-activity-fueling | Not started |
@@ -15,7 +15,7 @@ All design audits approved; no implementation performed by this kit.
 | 09-settings-supporting | Not started |
 | 10-release-readiness | Not started |
 
-Next: 04-journal (after owner approves 03).
+Next: 05-nutrition (after owner approves 04).
 
 For each phase record commit (if authorized), changed files, checks actually run/results, blockers, owner review and next phase. Do not mark approved until owner confirms.
 
@@ -136,4 +136,35 @@ Checks run: `tsc -b` clean; `npm run lint` clean; `npm run build` clean; `vitest
 - A double-tapped Log wrote 4 entries, cleared the draft and returned to Today.
 - Camera live tracks were 1 → 0 (manual form) → 1 (cancel) → 0 (review route).
 Not exercised: plate analysis end-to-end (models not downloaded in this environment) and physical devices. After logging, the review returns to Today because the origin before Scan isn't tracked.
+
+## 04-journal
+Changed:
+- `src/features/journal/JournalPage.tsx` (Entries, rewritten).
+- New: `JournalParts.tsx`, `JournalCalendar.tsx`, `JournalSaved.tsx`, `NutrientCoverage.tsx` (shared with Meal Review).
+- `DayEntries.tsx` (filter, openMeals); `src/ui/EntryList.tsx` (openMeals).
+- `src/features/today/TodayParts.tsx` (LogSheet exported, optional `consumedAt`); `QuickLog.tsx` (`sections` layout).
+- `src/features/scan/MealReview.tsx` (uses NutrientCoverage).
+- `src/data/journalRepository.ts` (`searchEntries`, read-only) and its test.
+- `src/app/App.tsx` (`/journal/calendar`, `/journal/saved`); `src/styles/global.css` (Overhaul 04 section).
+
+What it does:
+- **Entries.** A date pill (prev/next, picker, Today) and historical search across all entries (name or note, newest 50; a result opens its day). The New entry sheet reuses the shared entry form, favorites, saved meals and recent foods; on a past day it defaults to midday that day.
+  - Visual: illustrated banner, a timeline of expandable occasion groups, a hydration row and a notes row. Each group reuses `DayEntries`, so edit, delete/undo, re-log and save-as-meal are unchanged. The hydration total comes from `summarize`, so each drink counts once. A factual "Day takeaway" lists counts, the time span, recorded energy/protein/fluids and incomplete totals.
+  - Data: recorded totals and MacroShare (only when complete), a chronological list and a nutrient coverage table.
+- **Calendar.** Month navigation in the address (`?month=`, `?day=`). Indicators come only from actual journal entries (meal groups or entries) and from schedule occurrences that are not cancelled and not rest; they show only when exercise context is on. Visual uses dots and diamonds; Data uses counts. The selected-day panel opens that day or the Schedule.
+- **Saved.** Favorites, saved meals (log via Meal Review, edit, delete) and recent foods. Picking a food opens the entry form, so nothing is logged until it is confirmed.
+
+Not implemented from the mocks (deferred or unsupported): Energy/Mood/Reflection rows, Trends/Notes tabs (trends live in Nutrition and Insights), meal photos, % bars against targets and evaluative summaries.
+
+Checks run:
+- `tsc -b`, `npm run lint` and `npm run build`: all clean.
+- `vitest src/data`: 59 passed, including a new historical-search test.
+- Playwright with seeded data: Entries, Calendar and Saved × Floral/Alpine × light/dark × Visual/Data at 390 px, plus 1280 px. All 30 views show no overflow and 0 console errors. The run also confirmed:
+  - Delete then undo: 11 → 10 → 11 entries.
+  - An edit was saved with the count unchanged.
+  - Search "oatmeal" opened `?date=` for that day; the previous-day button moved back one day.
+  - New entry on a past day defaulted to `…T12:00` that day.
+  - Opening a favorite and a saved meal wrote no entries; Log meal then wrote 2, and templates were unchanged.
+  - Selecting a calendar day with a session showed it.
+- Not checked on physical devices.
 

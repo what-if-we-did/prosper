@@ -62,6 +62,22 @@ export async function listEntriesBetween(fromDate: string, toDate: string): Prom
   return rows.reverse()
 }
 
+/**
+ * Historical search: entries whose food name, brand or note contains the text
+ * (case-insensitive), newest first. Reads only; nothing is changed.
+ */
+export async function searchEntries(text: string, limit = 50): Promise<JournalEntry[]> {
+  const q = text.trim().toLocaleLowerCase()
+  if (q.length < 2) return []
+  const hit = (v: string | undefined) => !!v && v.toLocaleLowerCase().includes(q)
+  return getDatabase()
+    .journalEntries.orderBy('consumedAt')
+    .reverse()
+    .filter((e) => hit(e.food.name) || hit(e.food.brand) || hit(e.notes))
+    .limit(limit)
+    .toArray()
+}
+
 export async function countEntries(): Promise<number> {
   return getDatabase().journalEntries.count()
 }

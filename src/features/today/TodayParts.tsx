@@ -57,16 +57,22 @@ export function QuickActions() {
 }
 
 /** Search or type a food (search, manual), or pick a favorite, saved meal or recent food. Nothing logs without confirmation. */
-function LogSheet({ onDone }: { onDone: () => void }) {
+/**
+ * New entry: the shared entry form plus favorites, saved meals and recent
+ * foods. `consumedAt` sets the time for a past day (Journal); nothing is
+ * logged until the form is confirmed.
+ */
+export function LogSheet({ onDone, consumedAt }: { onDone: () => void; consumedAt?: string }) {
   const settings = useSettings()
   const [form, setForm] = useState<{ key: number; entry?: JournalEntry }>({ key: 0 })
+  const at = consumedAt ? { consumedAt } : {}
   return (
     <div className="sheet__stack">
       <EntryForm
         key={form.key}
         mode="new"
         prior={form.entry}
-        initial={form.entry ? relogDraft(form.entry) : draftFromReference('', undefined, { system: settings.measurement })}
+        initial={form.entry ? { ...relogDraft(form.entry), ...at } : draftFromReference('', undefined, { system: settings.measurement, ...at })}
         showActivity={settings.showActivityContext}
         onSaved={onDone}
         onCancel={onDone}

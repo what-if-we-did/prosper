@@ -17,7 +17,7 @@ const TAB_LABEL: Record<Tab, string> = { favorites: 'Favorites', meals: 'Saved m
  * logged foods. Every pick opens the entry form or a meal review — nothing is
  * logged without confirmation.
  */
-export function QuickLog({ onPick }: { onPick: (e: JournalEntry) => void }) {
+export function QuickLog({ onPick, sections = false }: { onPick: (e: JournalEntry) => void; /** Journal → Saved: every list as its own section instead of tabs. */ sections?: boolean }) {
   const today = toLocalDate()
   const favorites = useLiveQuery(listFavorites, [])
   const templates = useLiveQuery(listTemplates, [])
@@ -32,20 +32,8 @@ export function QuickLog({ onPick }: { onPick: (e: JournalEntry) => void }) {
   if (!tabs.length) return null
   const tab = chosen && has[chosen] ? chosen : tabs[0]
 
-  return (
-    <section className="card quick" aria-label="Quick log">
-      {tabs.length > 1 && (
-        <div className="chips" role="tablist" aria-label="Quick log">
-          {tabs.map((t) => (
-            <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? 'chip chip--on' : 'chip'} onClick={() => setChosen(t)}>
-              {TAB_LABEL[t]}
-            </button>
-          ))}
-        </div>
-      )}
-      {tabs.length === 1 && <h2 className="card__title" style={{ margin: 0 }}>{TAB_LABEL[tab]}</h2>}
-
-      {tab === 'favorites' && (
+  const panel = (t: Tab) =>
+    t === 'favorites' ? (
         <ul className="quick__list">
           {favorites.map((f) => (
             <li key={f.id} className="quick__row">
@@ -58,9 +46,7 @@ export function QuickLog({ onPick }: { onPick: (e: JournalEntry) => void }) {
             </li>
           ))}
         </ul>
-      )}
-
-      {tab === 'meals' &&
+    ) : t === 'meals' ? (
         (logging ? (
           <RelogMeal
             key={logging.id}
@@ -87,9 +73,8 @@ export function QuickLog({ onPick }: { onPick: (e: JournalEntry) => void }) {
               </li>
             ))}
           </ul>
-        ))}
-
-      {tab === 'recent' && (
+        ))
+    ) : (
         <div className="chips" role="group" aria-label="Log again">
           {recent.map((e) => (
             <button key={e.id} type="button" className="chip" onClick={() => onPick(e)}>
@@ -97,7 +82,34 @@ export function QuickLog({ onPick }: { onPick: (e: JournalEntry) => void }) {
             </button>
           ))}
         </div>
+    )
+
+  if (sections)
+    return (
+      <>
+        {tabs.map((t) => (
+          <section key={t} className="card quick saved__section" aria-label={TAB_LABEL[t]}>
+            <h2 className="card__title" style={{ margin: 0 }}>{TAB_LABEL[t]}</h2>
+            {panel(t)}
+          </section>
+        ))}
+      </>
+    )
+
+  return (
+    <section className="card quick" aria-label="Quick log">
+      {tabs.length > 1 && (
+        <div className="chips" role="tablist" aria-label="Quick log">
+          {tabs.map((t) => (
+            <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? 'chip chip--on' : 'chip'} onClick={() => setChosen(t)}>
+              {TAB_LABEL[t]}
+            </button>
+          ))}
+        </div>
       )}
+      {tabs.length === 1 && <h2 className="card__title" style={{ margin: 0 }}>{TAB_LABEL[tab]}</h2>}
+
+      {panel(tab)}
     </section>
   )
 }

@@ -1,5 +1,7 @@
 import { HashRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router'
 import { JournalPage } from '../features/journal/JournalPage'
+import { JournalCalendar } from '../features/journal/JournalCalendar'
+import { JournalSaved } from '../features/journal/JournalSaved'
 import { ScanPage } from '../features/scan/ScanPage'
 import { MealReviewPage } from '../features/scan/MealReviewPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
@@ -29,6 +31,8 @@ export function App() {
           <Route path="/scan" element={<ScanPage />} />
           <Route path="/scan/review" element={<MealReviewPage />} />
           <Route path="/journal" element={<JournalPage />} />
+          <Route path="/journal/calendar" element={<JournalCalendar />} />
+          <Route path="/journal/saved" element={<JournalSaved />} />
           <Route path="/nutrition" element={<NutritionPage />} />
           <Route path="/nutrition/n/:key" element={<NutrientDetail />} />
           <Route path="/nutrition/report" element={<NutritionReport />} />
