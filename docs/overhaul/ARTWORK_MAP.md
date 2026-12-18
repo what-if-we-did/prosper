@@ -5,11 +5,11 @@ Repository location: `reference/<archive name>/` at the repo root, with each arc
 
 | Area | Archive | Path (repository-relative) | Status |
 |---|---|---|---|
-| Today | Theme_1_Today.zip | `reference/Theme_1_Today/` — Floral Wellness Dashboard at Sunrise-1.png; Today#U2019s Nutrition Dashboard-2.png (apostrophe may be decoded) | Not yet provided |
-| Meal Review | Theme_1_MealReview.zip | `reference/Theme_1_MealReview/` — Floral Meal Review Dashboard-1.png; Alpine Meal Review Dashboard-2.png | Not yet provided |
+| Today | Theme_1_Today.zip | `reference/Theme_1_Today/Floral Wellness Dashboard at Sunrise-1.png`; `reference/Theme_1_Today/Today#U2019s Nutrition Dashboard-2.png` | Local only (git-ignored): greets a named user ("Jessica"); awaiting owner confirmation that the name is a placeholder |
+| Meal Review | Theme_1_MealReview.zip | `reference/Theme_1_MealReview/Floral Meal Review Dashboard-1.png`; `reference/Theme_1_MealReview/Alpine Meal Review Dashboard-2.png` | Committed |
 | Journal | Theme_1_Journal(1).zip | `reference/Theme_1_Journal/Botanical Wellness Journal Dashboard-1.png`; `reference/Theme_1_Journal/Alpine Journal App Dashboard-2.png` | Committed |
-| Nutrition | Theme_1_Nutrition.zip | `reference/Theme_1_Nutrition/` — Watercolor Nutrition Wellness App Screen-1.png; Alpine Nutrition Dashboard-2.png | Not yet provided |
-| Insights | Theme_1_Insights.zip | `reference/Theme_1_Insights/` — Floral Watercolor Nutrition Insights-1.png; Alpine Insights Dashboard-2.png | Not yet provided |
+| Nutrition | Theme_1_Nutrition.zip | `reference/Theme_1_Nutrition/Watercolor Nutrition Wellness App Screen-1.png`; `reference/Theme_1_Nutrition/Alpine Nutrition Dashboard-2.png` | Committed |
+| Insights | Theme_1_Insights.zip | `reference/Theme_1_Insights/Floral Watercolor Nutrition Insights-1.png`; `reference/Theme_1_Insights/Alpine Insights Dashboard-2.png` | Committed |
 | Fueling | Theme_1_Fueling.zip | `reference/Theme_1_Fueling/Fueling Plan_ Train, Recover, Thrive-1.png`; `reference/Theme_1_Fueling/Fueling Plan Nature App Dashboard-2.png` | Committed |
 | Competition | Alpine Competition Fueling Plan.zip | `reference/Alpine_Competition_Fueling_Plan/Alpine Competition Fueling Plan.png`; `reference/Alpine_Competition_Fueling_Plan/Botanical Wrestling Fuel Planner.png` | Committed |
 | Settings / additional competition | Theme_1_Supporting.zip | `reference/Theme_1_Supporting/Floral and Alpine Settings Themes.png`; `reference/Theme_1_Supporting/Floral Wrestling Competition Dashboard-1.png`; `reference/Theme_1_Supporting/Botanical Wrestling Competition Dashboard-3.png`; `reference/Theme_1_Supporting/Floral Competition Dashboard Overview-2.png`; `reference/Theme_1_Supporting/Elegant Competition Analytics Dashboard-4.png` | Committed |

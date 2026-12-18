@@ -36,5 +36,5 @@ For each phase record commit (if authorized), changed files, checks actually run
   - Artwork is vector, not raster.
 - **Changed files:** `CLAUDE.md` (new), `docs/overhaul/PROGRESS.md`.
 - **Checks run:** none. These are documentation-only changes; no code was touched.
-- **Blockers:** 01 waits for the Today, Meal Review, Nutrition and Insights archives. When each arrives, extract it to `reference/<archive>/`, add its `.gitignore` exception, update `ARTWORK_MAP.md`, then start 01.
+- **Remaining archives (received later, same procedure):** the nested `Prosper_Remaining_Mocks.zip` matched the four separate uploads byte for byte. Meal Review, Nutrition and Insights were committed: 6 original PNGs, with placeholder data only and the same C2PA generator and signing record. The 2 Today PNGs stay local and git-ignored because both show the greeting "Good Morning, Jessica". The owner must confirm the name is a placeholder before they are committed; they are used locally as the reference for 01.
 - **Owner review:** approved. Owner will add the original mock references to the repository; `ARTWORK_MAP.md` gets their repository-relative paths once they're available.
