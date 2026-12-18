@@ -25,7 +25,8 @@ For each phase record commit (if authorized), changed files, checks actually run
 - **Instructions:** there was no `CLAUDE.md`, so one was created with the permanent rules from `CLAUDE.overhaul.md` and links to the existing conventions in `docs/HANDOFF.md`, `docs/ARCHITECTURE.md` and the science docs, which were left as they are. `CLAUDE.overhaul.md` was kept unchanged; `CLAUDE.md` supersedes it.
 - **Test commands:** `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`. Last recorded baseline (HANDOFF 1I-A): 422 tests passed; lint, typecheck and build clean, apart from the existing large-chunk warning for the food catalogue. Not re-run in this phase.
 - **Design system paths (all exist):** `src/styles/themes.ts`, `src/styles/tokens.css`, `src/styles/global.css`, `src/app/useAppearance.ts`, `src/ui/art/` (`floral.tsx`, `alpine.tsx`, `index.tsx`).
-- **Local reference location:** `reference/` at the repo root. It is git-ignored and not deployed; per-image paths are in `ARTWORK_MAP.md`. Journal, Fueling, Competition and Supporting are extracted there. Today, Meal Review, Nutrition and Insights have not been provided yet.
+- **Reference location:** `reference/<archive>/` at the repo root; per-image paths are in `ARTWORK_MAP.md`. The 11 original PNGs from Journal, Fueling, Alpine Competition Fueling Plan and Supporting are committed unmodified, with owner approval. `.gitignore` was narrowed to re-include only those folders' `*.png`; ZIPs, secrets, exports and other reference material stay ignored. Not deployed: the folder is outside `public/` and the build.
+- **Privacy check:** all 11 images were viewed. They show placeholder data only (for example, opponents "R. Carter" and "M. Hayes", and invented weights and records), with no real personal information. Each embedded C2PA manifest holds only generator, signing-certificate and timestamp data.
 - **Known issues carried in (from HANDOFF 1I-A and REQUIREMENTS):**
   - Meal Review and Competition were not browser-checked in 1I-A.
   - Legacy Botanical, Golden Hour and Open Air are still in the theme selector. The design system says to hide them, with the mapping Botanical/Golden Hour → Floral and Open Air → Alpine.
@@ -35,5 +36,5 @@ For each phase record commit (if authorized), changed files, checks actually run
   - Artwork is vector, not raster.
 - **Changed files:** `CLAUDE.md` (new), `docs/overhaul/PROGRESS.md`.
 - **Checks run:** none. These are documentation-only changes; no code was touched.
-- **Blockers:** the Today, Meal Review, Nutrition and Insights archives are still missing. The mock images exist only in this session's working copy, because `reference/` is git-ignored.
+- **Blockers:** 01 waits for the Today, Meal Review, Nutrition and Insights archives. When each arrives, extract it to `reference/<archive>/`, add its `.gitignore` exception, update `ARTWORK_MAP.md`, then start 01.
 - **Owner review:** approved. Owner will add the original mock references to the repository; `ARTWORK_MAP.md` gets their repository-relative paths once they're available.
