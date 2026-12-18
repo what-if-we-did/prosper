@@ -10,7 +10,7 @@ import type { EntryLink, PlannedItem } from '../domain/athletic/timeline'
 import { JOURNAL_SCHEMA_VERSION, type JournalEntry, type NewJournalEntry } from '../domain/journal'
 import type { MealDraft } from '../domain/meal'
 import { toLocalDate } from '../lib/dates'
-import { saveMeal } from './mealRepository'
+import { writeMealRows } from './mealRepository'
 import { rememberPortions } from './savedRepository'
 
 const now = () => new Date().toISOString()
@@ -150,16 +150,19 @@ export async function logPlannedEntry(plannedId: string, entry: NewJournalEntry)
 /** Log a planned saved meal (already confirmed in Meal Review). The meal id is fixed per plan, so it is saved once. */
 export async function logPlannedMeal(plannedId: string, meal: MealDraft): Promise<'logged' | 'already' | 'missing'> {
   const db = getDatabase()
-  // One transaction: the meal's entries and the plan's logged state are written together or not at all.
-  return db.transaction('rw', [db.plannedFueling, db.journalEntries, db.mealDrafts, db.portionMemory], async () => {
+  // Primary transaction: the meal's entries and the plan's logged state are written together or not at all.
+  // Remembered portions are secondary and are written only after it has committed.
+  const result = await db.transaction('rw', [db.plannedFueling, db.journalEntries, db.mealDrafts], async () => {
     const p = await db.plannedFueling.get(plannedId)
-    if (!p) return 'missing' as const
-    if (await isPlannedLogged(p)) return 'already' as const
+    if (!p) return { status: 'missing' as const, rows: [] }
+    if (await isPlannedLogged(p)) return { status: 'already' as const, rows: [] }
     const mealId = plannedEntryId(plannedId)
-    await saveMeal({ ...meal, id: mealId })
+    const rows = await writeMealRows({ ...meal, id: mealId })
     await db.plannedFueling.update(plannedId, { logged: { mealId, at: now() }, updatedAt: now() })
-    return 'logged' as const
+    return { status: 'logged' as const, rows }
   })
+  if (result.rows.length) await rememberPortions(result.rows)
+  return result.status
 }
 
 export const deletePlanned = (id: string) => getDatabase().plannedFueling.delete(id)

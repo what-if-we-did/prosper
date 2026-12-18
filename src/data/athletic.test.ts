@@ -7,7 +7,8 @@ import { BACKUP_VERSION, createBackup, parseBackup, restoreBackup } from './back
 import { getDatabase, ProsperDatabase, setDatabase } from './db'
 import { addEntry, countEntries, deleteEntry } from './journalRepository'
 import { newMeal } from '../domain/meal'
-import { deleteEntryUndoable, undoDelete } from './undo'
+import { deleteEntryUndoable, deleteMealUndoable, subscribeUndo, undoDelete, type Deleted } from './undo'
+import { saveMeal } from './mealRepository'
 import { relogDraft } from '../domain/saved'
 
 let n = 0
@@ -184,17 +185,90 @@ describe('audit fixes', () => {
     expect(await countEntries()).toBe(1)
   })
 
-  it('undo restores only missing entries and never overwrites newer ones', async () => {
-    const a = await addEntry(food())
-    const b = await addEntry({ ...food(), food: { ...food().food, name: 'Toast' } })
-    await deleteMealUndoableIds([a.id, b.id])
-    await getDatabase().journalEntries.put({ ...a, food: { ...a.food, name: 'Newer' } })
-    expect(await undoDelete()).toBe(1)
-    expect((await getDatabase().journalEntries.get(a.id))!.food.name).toBe('Newer')
+  it('undo of a multi-entry meal deletion restores missing entries and keeps a newer re-created one', async () => {
+    const at = new Date(2026, 11, 14, 12).toISOString()
+    const meal = { ...newMeal('lunch', at, 'lunch'), items: ['Bagel', 'Toast', 'Juice'].map((name, i) => ({ key: `k${i}`, draft: relogDraft({ ...food(), id: `x${i}`, food: { ...food().food, name } } as never), addedAt: at })) }
+    const rows = await saveMeal(meal)
+    expect(rows).toHaveLength(3)
+    expect(await deleteMealUndoable('lunch')).toBe(3)
+    expect(await countEntries()).toBe(0)
+    // One deleted entry is re-created with the same id and newer information.
+    const newer = { ...rows[0], food: { ...rows[0].food, name: 'Newer bagel' }, updatedAt: new Date(2027, 0, 1).toISOString() }
+    await getDatabase().journalEntries.put(newer)
+    expect(await undoDelete()).toBe(2)
+    expect((await getDatabase().journalEntries.get(rows[0].id))!.food.name).toBe('Newer bagel')
+    expect((await getDatabase().journalEntries.toArray()).map((e) => e.food.name).sort()).toEqual(['Juice', 'Newer bagel', 'Toast'])
+  })
+
+  it('a failed undo stays retryable', async () => {
+    const at = new Date(2026, 11, 14, 12).toISOString()
+    const meal = { ...newMeal('m2', at, 'lunch'), items: ['A', 'B'].map((name, i) => ({ key: `r${i}`, draft: relogDraft({ ...food(), food: { ...food().food, name } } as never), addedAt: at })) }
+    await saveMeal(meal)
+    await deleteMealUndoable('m2')
+    const db = getDatabase()
+    const orig = db.journalEntries.bulkAdd.bind(db.journalEntries)
+    db.journalEntries.bulkAdd = (() => Promise.reject(new Error('disk'))) as unknown as typeof db.journalEntries.bulkAdd
+    try {
+      await expect(undoDelete()).rejects.toThrow('disk')
+    } finally {
+      db.journalEntries.bulkAdd = orig
+    }
+    expect(await countEntries()).toBe(0)
+    expect(await undoDelete()).toBe(2)
     expect(await countEntries()).toBe(2)
   })
-})
 
-async function deleteMealUndoableIds(ids: string[]) {
-  for (const id of ids) await deleteEntryUndoable(id)
-}
+  it('an older failed undo never replaces a newer pending undo', async () => {
+    const a = await addEntry(food())
+    const b = await addEntry({ ...food(), food: { ...food().food, name: 'Toast' } })
+    await deleteEntryUndoable(a.id)
+    const db = getDatabase()
+    let pending: Deleted | null = null
+    const unsub = subscribeUndo((d) => (pending = d))
+    const origTx = db.transaction.bind(db)
+    db.transaction = (async () => {
+      // A newer delete completes while the older undo is in progress, then the older undo fails.
+      await deleteEntryUndoable(b.id)
+      throw new Error('disk')
+    }) as unknown as typeof db.transaction
+    try {
+      await expect(undoDelete()).rejects.toThrow('disk')
+    } finally {
+      db.transaction = origTx
+    }
+    expect((pending as Deleted | null)?.entries.map((e) => e.id)).toEqual([b.id])
+    expect(await undoDelete()).toBe(1)
+    // Only the newer deletion (b) is restored; the older one (a) was dropped, never resurrected over it.
+    expect((await db.journalEntries.toArray()).map((e) => e.id)).toEqual([b.id])
+    unsub()
+  })
+
+  it('planned meal: rollback when the primary write fails, success when only portion memory fails', async () => {
+    const db = getDatabase()
+    const p = await savePlanned({ label: 'Pasta dinner', kind: 'meal', date: '2026-12-14' })
+    const at = new Date(2026, 11, 14, 19).toISOString()
+    const meal = { ...newMeal('m3', at, 'dinner'), items: [{ key: 'i1', draft: relogDraft({ ...food() } as never), addedAt: at }] }
+    // Primary failure: the plan update fails after the entries were written; nothing is kept.
+    const origUpdate = db.plannedFueling.update.bind(db.plannedFueling)
+    db.plannedFueling.update = (() => Promise.reject(new Error('plan write'))) as unknown as typeof db.plannedFueling.update
+    try {
+      await expect(logPlannedMeal(p.id, meal)).rejects.toThrow('plan write')
+    } finally {
+      db.plannedFueling.update = origUpdate
+    }
+    expect(await countEntries()).toBe(0)
+    expect((await listPlanned())[0].logged).toBeUndefined()
+    // Secondary failure: portion memory cannot be written, but the meal log stands.
+    const origPortions = db.portionMemory.bulkPut.bind(db.portionMemory)
+    db.portionMemory.bulkPut = (() => Promise.reject(new Error('quota'))) as unknown as typeof db.portionMemory.bulkPut
+    try {
+      expect(await logPlannedMeal(p.id, meal)).toBe('logged')
+    } finally {
+      db.portionMemory.bulkPut = origPortions
+    }
+    expect(await countEntries()).toBe(1)
+    expect(await isPlannedLogged((await listPlanned())[0])).toBe(true)
+    expect(await logPlannedMeal(p.id, meal)).toBe('already')
+    expect(await countEntries()).toBe(1)
+  })
+})

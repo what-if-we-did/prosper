@@ -60,9 +60,14 @@ export async function undoDelete(): Promise<number> {
       return missing.length
     })
   } catch (err) {
-    // Keep the deleted entries so Undo can be tried again.
-    last = d
-    emit()
+    // Keep the deleted entries so Undo can be tried again, unless a newer
+    // delete has become the pending undo meanwhile: that one is never replaced.
+    if (!last) {
+      last = d
+      clearTimeout(timer)
+      timer = setTimeout(dismissUndo, UNDO_MS)
+      emit()
+    }
     throw err
   }
 }
