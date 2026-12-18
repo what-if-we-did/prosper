@@ -58,8 +58,22 @@ NIH ODS fact sheets (per nutrient, health-professional versions), the NASEM DRI 
 3. **11C:** routines with confirm-to-log on Today.
 4. **11D:** upper-limit context, Nutrition, report and Insights observations, and source verification.
 
-## Decisions needed from the owner before starting
-1. Should under-19 users see numeric upper-limit comparisons for supplements? The current rule shows numeric comparisons to adults only.
-2. A separate supplement product table, or a `kind` on the existing products table?
-3. Should barcode lookup (Open Food Facts) be offered for supplements? Coverage is sparse, and the consent setting would apply.
-4. Can you provide ODS fact-sheet PDFs and sample label photos for verification and parser fixtures?
+## Owner decisions (recorded 2026-12-18)
+1. **Under-19 upper-limit comparisons: yes, for now (provisional).** Numeric supplement upper-limit context is shown for ages covered by the DRI tables, which publish ULs for children and adolescents. This is a deliberate exception to the existing rule that numeric comparisons are for adults 19+. The exception covers supplement UL context only; food-intake comparisons and coach ideas keep the adult-only rule. Before release, 11D must document this exception in `docs/NUTRITION_SCIENCE.md` with its sources and test it per age group. The owner may revisit it.
+2. **Product storage: one products table with a `kind` field (`'food' | 'supplement'`).** Chosen as the most efficient and user-friendly option:
+   - one search, barcode and saved-product path;
+   - one backup table (old backups default to `food`);
+   - no duplicate code.
+
+   The interface still keeps them apart: supplement products appear only in supplement entry and the Settings supplement list, and food search never shows supplements.
+3. **Barcode lookup (Open Food Facts) for supplements: yes.** It follows the existing consent setting (ask / always / never) and sends only the barcode number. When a lookup finds nothing, or finds incomplete data, the app falls back to the label scan or manual entry, and the result is never treated as verified.
+4. **Verification and fixture materials: placeholder below; the owner will supply them.**
+
+## Owner-supplied materials (placeholder — to be completed by the owner)
+| Material | Purpose | Status |
+|---|---|---|
+| NIH ODS fact-sheet PDFs (health-professional versions) for the nutrients in scope | Verify RDAs/AIs, ULs, UL scope (`appliesTo`) and form conversion factors in the source registry | _To be added_ |
+| Supplement Facts label photos (multivitamin, single nutrient, gummy, mineral with stated form, label with "Other ingredients") | Parser fixtures and OCR testing | _To be added_ |
+| Additional references (e.g. NASEM report sections, 21 CFR 101.36) | Parser rules and labelling conventions | _To be added_ |
+
+Location when supplied: `reference/Supplements/` (re-include it in `.gitignore` like the other reference folders). Remove personal information from the photos before committing them.
