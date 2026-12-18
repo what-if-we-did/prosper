@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { listSupplementProducts, logSupplement } from '../../data/supplementRepository'
 import { deleteEntryUndoable } from '../../data/undo'
 import { formatSupplementAmount } from '../../domain/supplement'
@@ -12,7 +13,7 @@ import { SupplementForm } from './SupplementForm'
  * Log a supplement: saved supplements first (one tap logs the usual amount,
  * with Undo), then a new one by label scan or by hand.
  */
-export function SupplementLog({ onDone, consumedAt, initial }: { onDone: () => void; consumedAt?: string; initial?: SupplementDraft }) {
+export function SupplementLog({ onDone, consumedAt, initial, scanLink = true }: { onDone: () => void; consumedAt?: string; initial?: SupplementDraft; scanLink?: boolean }) {
   const products = useLiveQuery(listSupplementProducts, [])
   const [form, setForm] = useState<{ key: number; draft: SupplementDraft } | null>(initial ? { key: 0, draft: initial } : null)
   const [busy, setBusy] = useState<string | null>(null)
@@ -88,6 +89,7 @@ export function SupplementLog({ onDone, consumedAt, initial }: { onDone: () => v
       </section>
       {error && <p className="note model__error" role="alert">{error}</p>}
       <div className="row">
+        {scanLink && <Link className="btn btn--secondary" to="/scan/supplement">Scan Supplement Facts</Link>}
         <button type="button" className="btn btn--secondary" onClick={() => setForm({ key: Date.now(), draft: blankDraft(consumedAt) })}>Enter by hand</button>
       </div>
       {Object.keys(logged).length > 0 && <button type="button" className="btn btn--ghost" onClick={onDone}>Done</button>}

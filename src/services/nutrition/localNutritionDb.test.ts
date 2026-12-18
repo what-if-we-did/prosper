@@ -2,7 +2,8 @@ import 'fake-indexeddb/auto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ProsperDatabase, setDatabase } from '../../data/db'
 import { saveSetting } from '../../data/settingsRepository'
-import { localNutritionDb, resetRateLimit } from './localNutritionDb'
+import { saveSupplementProduct } from '../../data/supplementRepository'
+import { localNutritionDb, lookupSupplementBarcode, resetRateLimit } from './localNutritionDb'
 
 // Trimmed Open Food Facts v2 response (fields Prosper requests).
 const OFF_BODY = {
@@ -150,5 +151,52 @@ describe('food search', () => {
     const milk = await localNutritionDb.genericForLabel!('milk')
     expect(milk?.reference.basis).toBe('per-100ml')
     expect(milk?.reference.provenance.sourceVersion).toBe('SR Legacy (2018)')
+  })
+})
+
+describe('supplement barcode lookup (11B)', () => {
+  const facts = { servingSize: { amount: 1, unit: 'tablet' as const }, ingredients: [{ name: 'Zinc', amount: 15, unit: 'mg' as const, nutrient: 'zinc' as const }] }
+
+  it('finds a saved supplement first, with no network request', async () => {
+    const key = await saveSupplementProduct({ name: 'Zinc', facts, origin: 'label-scan', barcode: '0123456789012' })
+    expect(key).toBe('0123456789012')
+    expect(await lookupSupplementBarcode('0123456789012')).toEqual({ status: 'saved', key })
+    expect(await localNutritionDb.lookupBarcode('0123456789012', { allowNetwork: true })).toMatchObject({ status: 'supplement', key })
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('keeps a food saved under the same barcode and gives the supplement its own key', async () => {
+    await saveSetting('productLookup', 'allowed')
+    fetchMock.mockResolvedValue(new Response(JSON.stringify(OFF_BODY), { status: 200 }))
+    await localNutritionDb.lookupBarcode('3017624010701', { allowNetwork: true })
+    expect(await lookupSupplementBarcode('3017624010701')).toEqual({ status: 'saved-as-food', name: 'Nutella' })
+    const key = await saveSupplementProduct({ name: 'Zinc', facts, origin: 'barcode', barcode: '3017624010701' })
+    expect(key).toMatch(/^sup-/)
+    expect(await lookupSupplementBarcode('3017624010701')).toEqual({ status: 'saved', key })
+    expect((await localNutritionDb.lookupBarcode('3017624010701')).status).toBe('found')
+  })
+
+  it('follows the consent setting and asks only for name and brand', async () => {
+    expect(await lookupSupplementBarcode('5000000000001')).toEqual({ status: 'needs-consent' })
+    await saveSetting('productLookup', 'off')
+    expect(await lookupSupplementBarcode('5000000000001', { consentOnce: true })).toEqual({ status: 'needs-consent' })
+    expect(fetchMock).not.toHaveBeenCalled()
+    await saveSetting('productLookup', 'ask')
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ status: 1, product: { product_name: 'Daily Multi', brands: 'Acme, Other' } }), { status: 200 }))
+    expect(await lookupSupplementBarcode('5000000000001', { consentOnce: true })).toEqual({ status: 'found', name: 'Daily Multi', brand: 'Acme' })
+    expect(fetchMock.mock.calls[0][0]).toMatch(/fields=product_name,brands$/)
+    expect(await lookupSupplementBarcode('5000000000001')).toEqual({ status: 'needs-consent' }) // nothing saved
+  })
+
+  it('reports not found, offline and errors without saving', async () => {
+    await saveSetting('productLookup', 'allowed')
+    fetchMock.mockResolvedValueOnce(new Response('{}', { status: 404 }))
+    expect((await lookupSupplementBarcode('5000000000002')).status).toBe('not-found')
+    resetRateLimit()
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    expect((await lookupSupplementBarcode('5000000000002')).status).toBe('offline')
+    resetRateLimit()
+    fetchMock.mockResolvedValueOnce(new Response('', { status: 500 }))
+    expect((await lookupSupplementBarcode('5000000000002')).status).toBe('error')
   })
 })

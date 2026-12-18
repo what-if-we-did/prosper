@@ -192,6 +192,7 @@ export function ScanPage() {
             {on ? 'Label' : 'Food & barcode'}
           </button>
         ))}
+        <Link className="chip" to={withReturn('/scan/supplement', from)}>Supplement</Link>
       </div>
 
       <div className="chips scan__modes" role="radiogroup" aria-label="Logging">
@@ -325,7 +326,7 @@ export function ScanPage() {
 }
 
 /** Manual barcode entry: digits only, check digit validated before any lookup. */
-function BarcodeEntry({ onSubmit, onCancel }: { onSubmit: (gtin: string) => void; onCancel: () => void }) {
+export function BarcodeEntry({ onSubmit, onCancel }: { onSubmit: (gtin: string) => void; onCancel: () => void }) {
   const [text, setText] = useState('')
   const [invalid, setInvalid] = useState(false)
   return (
@@ -363,7 +364,7 @@ function BarcodeEntry({ onSubmit, onCancel }: { onSubmit: (gtin: string) => void
   )
 }
 
-function Viewfinder({ scanner }: { scanner: Scanner }) {
+export function Viewfinder({ scanner, hints }: { scanner: Scanner; hints?: Partial<Record<Hint, string>> }) {
   const video = useRef<HTMLVideoElement>(null)
   useEffect(() => {
     const v = video.current
@@ -378,7 +379,7 @@ function Viewfinder({ scanner }: { scanner: Scanner }) {
       <video ref={video} muted playsInline autoPlay aria-label="Camera preview" />
       {scanner.cameraState === 'live' && <div className={`reticle${scanner.analysing ? ' reticle--busy' : ''}`} aria-hidden />}
       {scanner.cameraState === 'live' && !scanner.paused && (
-        <p className="viewfinder__hint" role="status">{HINT_TEXT[scanner.hint]}</p>
+        <p className="viewfinder__hint" role="status">{hints?.[scanner.hint] ?? HINT_TEXT[scanner.hint]}</p>
       )}
       {scanner.cameraState !== 'live' && <CameraMessage scanner={scanner} />}
     </div>

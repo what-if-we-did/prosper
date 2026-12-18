@@ -32,7 +32,8 @@ export function AppShell() {
   useEffect(() => subscribeUpdates(setUpdate), [])
   // Never offered over the camera: a scan in progress is left alone. The camera is
   // task-focused, so the header (view switch, profile) is not shown there either.
-  const onScan = useLocation().pathname === '/scan'
+  const path = useLocation().pathname
+  const onScan = path === '/scan' || path === '/scan/supplement'
   return (
     <div className="shell">
       <ArtTop art={art} />

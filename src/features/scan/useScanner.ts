@@ -68,7 +68,13 @@ export interface Scanner {
  * page shows a task that doesn't need it — plate analysis or a confirmation
  * form — and restarts it when the task closes. Results and loaded models stay.
  */
-export function useScanner(active = true): Scanner {
+export function useScanner(active = true, options: { /** Label mode: decide whether OCR text is worth showing (default: ≥ 4 Nutrition Facts values). */ acceptLabel?: (text: string) => boolean; /** Outside label mode, look only for barcodes (no food recognition). */ barcodeOnly?: boolean } = {}): Scanner {
+  const acceptRef = useRef(options.acceptLabel)
+  const barcodeOnlyRef = useRef(Boolean(options.barcodeOnly))
+  useEffect(() => {
+    acceptRef.current = options.acceptLabel
+    barcodeOnlyRef.current = Boolean(options.barcodeOnly)
+  }, [options.acceptLabel, options.barcodeOnly])
   const services = getServices()
   const [cameraState, setCameraState] = useState<CameraState>('starting')
   const [stream, setStream] = useState<MediaStream | null>(null)
@@ -183,7 +189,8 @@ export function useScanner(active = true): Scanner {
         const parsed = parseNutritionLabel(text)
         setOcrState('idle')
         if (!labelModeRef.current) return
-        if (manual || labelValueCount(parsed) >= LABEL_MIN_VALUES) {
+        const accepted = acceptRef.current ? acceptRef.current(text) : labelValueCount(parsed) >= LABEL_MIN_VALUES
+        if (manual || accepted) {
           navigator.vibrate?.(30)
           setLabel({ parsed, text })
           setPaused(true)
@@ -304,6 +311,7 @@ export function useScanner(active = true): Scanner {
 
         if (
           ready &&
+          !barcodeOnlyRef.current &&
           L.stillTicks >= 2 &&
           sceneChanged &&
           brightness >= 25 &&
@@ -338,7 +346,7 @@ export function useScanner(active = true): Scanner {
         acceptBarcode(found, true)
         return
       }
-      if (recognitionRef.current.state === 'ready') {
+      if (recognitionRef.current.state === 'ready' && !barcodeOnlyRef.current) {
         setPaused(true)
         const square = await toImageData(image, FOOD_SAMPLE, true)
         if (square) await runRecognition(square, true)

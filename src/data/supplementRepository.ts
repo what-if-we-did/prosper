@@ -148,7 +148,10 @@ export async function saveSupplementProduct(i: SupplementProductInput): Promise<
   if (problem) throw new Error(`Label details invalid (${problem}).`)
   if (!i.name.trim()) throw new Error('Add the product name.')
   if (i.barcode !== undefined && !/^\d{8,14}$/.test(i.barcode)) throw new Error('Invalid barcode.')
-  const key = i.key ?? i.barcode ?? `sup-${newId()}`
+  const db = getDatabase()
+  // A barcode already saved as a food keeps its food record; the supplement gets its own key.
+  const barcodeFree = i.barcode !== undefined && !(await db.products.get(i.barcode).then((p) => p && !isSupplementProduct(p)))
+  const key = i.key ?? (barcodeFree ? i.barcode! : `sup-${newId()}`)
   const product: StoredSupplementProduct = {
     kind: 'supplement',
     gtin: key,
@@ -160,7 +163,6 @@ export async function saveSupplementProduct(i: SupplementProductInput): Promise<
     ...(i.usualAmount && i.usualAmount > 0 ? { usualAmount: i.usualAmount } : {}),
     savedAt: new Date().toISOString(),
   }
-  const db = getDatabase()
   await db.transaction('rw', db.products, db.supplementRoutines, async () => {
     // Moving a product to its barcode key keeps its routines pointing at it.
     if (i.key && i.key !== key) {

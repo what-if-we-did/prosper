@@ -22,6 +22,7 @@ import { InsightsPage } from '../features/coach/InsightsPage'
 import { InsightsGoals, InsightsPatterns, InsightsPlan } from '../features/coach/InsightsTabs'
 import { CoachSettings } from '../features/coach/CoachSettings'
 import { SupplementSettings } from '../features/supplements/SupplementSettings'
+import { SupplementScanPage } from '../features/supplements/SupplementScanPage'
 
 /**
  * Hash routing works unchanged on GitHub Pages (no server rewrites),
@@ -35,6 +36,7 @@ export function App() {
           <Route path="/today" element={<TodayPage />} />
           <Route path="/scan" element={<ScanPage />} />
           <Route path="/scan/review" element={<MealReviewPage />} />
+          <Route path="/scan/supplement" element={<SupplementScanPage />} />
           <Route path="/journal" element={<JournalPage />} />
           <Route path="/journal/calendar" element={<JournalCalendar />} />
           <Route path="/journal/saved" element={<JournalSaved />} />

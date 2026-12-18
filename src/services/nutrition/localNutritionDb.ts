@@ -223,6 +223,48 @@ export const localNutritionDb: NutritionDatabaseService = {
   },
 }
 
+export type SupplementLookup =
+  | { status: 'saved'; key: string }
+  | { status: 'found'; name: string; brand?: string }
+  | { status: 'saved-as-food'; name: string }
+  | Extract<BarcodeLookup, { status: 'not-found' | 'needs-consent' | 'offline' | 'rate-limited' | 'error' }>
+
+/**
+ * Barcode lookup for supplements (Assignment 11B). A supplement saved on this
+ * device is found first. Otherwise, following the same consent setting as food
+ * lookups, Open Food Facts is asked for the product name and brand only (just
+ * the barcode number is sent). Nutrient amounts always come from the label the
+ * person scans or types; nothing is saved by the lookup.
+ */
+export async function lookupSupplementBarcode(gtin: string, options: { consentOnce?: boolean } = {}): Promise<SupplementLookup> {
+  const db = getDatabase()
+  const cached = await db.products.get(gtin)
+  if (cached && !isFoodProduct(cached)) return { status: 'saved', key: cached.gtin }
+  const byBarcode = (await db.products.where('kind').equals('supplement').toArray()).find((p) => !isFoodProduct(p) && p.barcode === gtin)
+  if (byBarcode) return { status: 'saved', key: byBarcode.gtin }
+  if (cached) return { status: 'saved-as-food', name: cached.name }
+  const consent = (await loadSettings()).productLookup
+  if (consent === 'off' || (consent === 'ask' && !options.consentOnce)) return { status: 'needs-consent' }
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return { status: 'offline' }
+  const wait = rateLimitWait()
+  if (wait > 0) return { status: 'rate-limited', retryInMs: wait }
+  recent.push(Date.now())
+  let res: Response
+  try {
+    res = await fetch(`${OFF_ENDPOINT}${encodeURIComponent(gtin)}.json?fields=product_name,brands`, { credentials: 'omit', referrerPolicy: 'no-referrer' })
+  } catch {
+    return { status: 'offline' }
+  }
+  if (res.status === 404) return { status: 'not-found' }
+  if (res.status === 429) return { status: 'rate-limited', retryInMs: WINDOW_MS }
+  if (!res.ok) return { status: 'error', message: `Open Food Facts returned HTTP ${res.status}` }
+  const body = (await res.json().catch(() => null)) as { status?: number; product?: { product_name?: string; brands?: string } } | null
+  const name = body?.product?.product_name?.trim()
+  if (!body || body.status !== 1 || !name) return { status: 'not-found' }
+  const brand = body.product?.brands?.split(',')[0]?.trim()
+  return { status: 'found', name: name.slice(0, 200), ...(brand ? { brand: brand.slice(0, 100) } : {}) }
+}
+
 /** A previous journal entry as a search result (re-logged through its own reference or totals). */
 function historyRecord(e: JournalEntry): FoodRecord {
   return {
