@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import css from './tokens.css?raw'
-import { THEMES, TOKEN_NAMES, allThemeVariables, styleVariables, themeById, themeVariables } from './themes'
+import { DEFAULT_THEME, LEGACY_THEME_MAP, SELECTABLE_THEMES, THEMES, TOKEN_NAMES, allThemeVariables, styleVariables, themeById, themeVariables } from './themes'
 
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
@@ -19,7 +19,7 @@ describe('themes', () => {
         expect(Object.keys(t[mode]).sort(), `${t.id} ${mode}`).toEqual([...TOKEN_NAMES].sort())
         expect(Object.keys(themeVariables(t, mode))).toHaveLength(TOKEN_NAMES.length)
       }
-    expect(themeById('nope').id).toBe('botanical')
+    expect(themeById('nope').id).toBe('floral')
   })
 
   it('give every theme a complete style and keep the three 1E themes unchanged in shape', () => {
@@ -59,12 +59,22 @@ describe('themes', () => {
         }
   })
 
-  it('keep Botanical identical to the static fallback in tokens.css (the approved look)', () => {
+  it('keep the default theme (Floral) identical to the static fallback in tokens.css', () => {
     const block = (sel: string) => css.slice(css.indexOf(sel), css.indexOf('}', css.indexOf(sel)))
-    const botanical = themeById('botanical')
-    for (const [mode, sel] of [['light', ':root {'], ['dark', ":root[data-theme='dark'] {"]] as const) {
+    const def = themeById(DEFAULT_THEME)
+    expect(def.id).toBe('floral')
+    for (const [mode, sel] of [['light', ':root {'], ['dark', ":root[data-theme='dark'] {"], ['dark', ":root:not([data-theme='light']) {"]] as const) {
       const b = block(sel)
-      for (const k of TOKEN_NAMES) expect(b, `${mode} --color-${k}`).toContain(`--color-${k}: ${botanical[mode][k]};`)
+      for (const k of TOKEN_NAMES) expect(b, `${mode} --color-${k}`).toContain(`--color-${k}: ${def[mode][k]};`)
+    }
+  })
+
+  it('offer only Floral and Alpine in the picker and map retired themes safely (01)', () => {
+    expect(SELECTABLE_THEMES.map((t) => t.id)).toEqual(['floral', 'alpine'])
+    for (const [legacy, current] of Object.entries(LEGACY_THEME_MAP)) {
+      expect(themeById(legacy).legacy, legacy).toBe(true)
+      expect(themeById(legacy).id, 'legacy theme still applies').toBe(legacy)
+      expect(SELECTABLE_THEMES.some((t) => t.id === current)).toBe(true)
     }
   })
 })

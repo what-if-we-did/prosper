@@ -77,3 +77,35 @@ export const OliveIcon = () => (
     <path d="M12.5 9c1-3 3.5-5 7-5.5-.5 3-3 5-6 5.5" />
   </svg>
 )
+
+/* Overhaul 01: navigation and header icons. */
+export const HomeIcon = () => (
+  <svg {...base}>
+    <path d="M4 11.5 12 5l8 6.5" />
+    <path d="M6 10v9h4.5v-5h3v5H18v-9" />
+  </svg>
+)
+
+export const AppleIcon = () => (
+  <svg {...base}>
+    <path d="M12 8c-1.6-1.2-3.4-1.4-4.8-.6C5 8.6 4.6 11.6 5.6 14.4 6.6 17.4 8.6 20 10.4 20c.8 0 1-.4 1.6-.4s.8.4 1.6.4c1.8 0 3.8-2.6 4.8-5.6 1-2.8.6-5.8-1.6-7-1.4-.8-3.2-.6-4.8.6z" />
+    <path d="M12 8c0-2 1-3.5 3-4" />
+  </svg>
+)
+
+export const ActivityIcon = () => (
+  <svg {...base}>
+    <circle cx="14.5" cy="4.5" r="1.8" />
+    <path d="M9 21l2.5-5.5L14 17v4" />
+    <path d="M11.5 15.5 12.8 10l-3.3 1.2L8 14" />
+    <path d="M12.8 10l2.4 2.4H18" />
+  </svg>
+)
+
+export const ProfileIcon = () => (
+  <svg {...base}>
+    <circle cx="12" cy="12" r="9.5" />
+    <circle cx="12" cy="10" r="3.2" />
+    <path d="M6.2 18.6c1.2-2.3 3.3-3.6 5.8-3.6s4.6 1.3 5.8 3.6" />
+  </svg>
+)

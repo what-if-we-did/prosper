@@ -12,8 +12,8 @@
  * tokens.css and are shared. Theme, appearance (system / light / dark) and
  * view (visual / data) are chosen independently.
  *
- * tokens.css carries Botanical as the static fallback used before scripts
- * run; a test keeps the two in step.
+ * tokens.css carries the default theme (Floral) as the static fallback used
+ * before scripts run; a test keeps the two in step.
  */
 
 export const TOKEN_NAMES = [
@@ -74,6 +74,12 @@ export interface ThemeDefinition {
   light: Palette
   dark: Palette
   style: ThemeStyle
+  /**
+   * Retired from the theme picker in the overhaul (01). Still applied for anyone
+   * who chose it, and still restored from backups; the picker lists it only
+   * while it is the current choice. See LEGACY_THEME_MAP.
+   */
+  legacy?: boolean
 }
 
 const SERIF = "'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif"
@@ -162,6 +168,7 @@ const botanical: ThemeDefinition = {
     'decor-5': '#e5e8df',
   },
   style: CLASSIC_STYLE,
+  legacy: true,
 }
 
 const goldenHour: ThemeDefinition = {
@@ -237,6 +244,7 @@ const goldenHour: ThemeDefinition = {
     'decor-5': '#efe6d8',
   },
   style: CLASSIC_STYLE,
+  legacy: true,
 }
 
 const openAir: ThemeDefinition = {
@@ -312,6 +320,7 @@ const openAir: ThemeDefinition = {
     'decor-5': '#e3eaee',
   },
   style: CLASSIC_STYLE,
+  legacy: true,
 }
 
 /**
@@ -321,30 +330,30 @@ const openAir: ThemeDefinition = {
 const floral: ThemeDefinition = {
   id: 'floral',
   name: 'Floral',
-  description: 'Parchment, watercolour blossoms, dusty rose and sage',
+  description: 'Parchment, watercolour blossoms, olive, dusty rose and gold',
   light: {
-    bg: '#f7f0e6',
+    bg: '#f8f0e6',
     surface: '#fffaf3',
-    'surface-alt': '#f3e5df',
-    'surface-info': '#e6ecea',
+    'surface-alt': '#f3e7de',
+    'surface-info': '#e8ece3',
     border: '#eadccf',
     'input-bg': '#fffdf9',
     text: '#2f2326',
     'text-muted': '#655458',
     'text-faint': '#94848a',
-    primary: '#8a4457',
+    primary: '#56632f', // olive: controls, selection, primary actions
     'primary-contrast': '#ffffff',
-    accent: '#c99f58',
+    accent: '#c9a45e', // antique gold
     'accent-text': '#2c2110',
-    slate: '#5f6c3c',
+    slate: '#8a4457', // dusty rose
     estimated: '#835f1d',
-    badge: '#f2e4e0',
+    badge: '#f2e6df',
     'badge-text': '#5d494e',
     danger: '#a03b32',
     success: '#56672f',
     warning: '#835f1d',
     error: '#a03b32',
-    focus: '#c99f58',
+    focus: '#b0687b',
     'nav-bg': 'rgb(255 250 243 / 94%)',
     'nav-active': '#8a4457',
     'chart-1': '#b0687b',
@@ -356,39 +365,40 @@ const floral: ThemeDefinition = {
     'decor-4': '#d9c7cc',
     'decor-5': '#d9b566',
   },
+  // Botanical twilight: deep green charcoal (not burgundy), ivory text, sage controls, muted flowers.
   dark: {
-    bg: '#1d1618',
-    surface: '#271e21',
-    'surface-alt': '#33262a',
-    'surface-info': '#222a29',
-    border: '#3d2f33',
-    'input-bg': '#170f12',
-    text: '#f2e8e7',
-    'text-muted': '#c4b0b4',
-    'text-faint': '#927f83',
-    primary: '#e7a8b6',
-    'primary-contrast': '#2a1217',
-    accent: '#dcb873',
-    'accent-text': '#211808',
-    slate: '#b7c48e',
-    estimated: '#e1c27f',
-    badge: '#3a2b2f',
-    'badge-text': '#ddccce',
-    danger: '#ee9282',
-    success: '#b7c98b',
-    warning: '#e1c27f',
-    error: '#ee9282',
-    focus: '#dcb873',
-    'nav-bg': 'rgb(39 30 33 / 94%)',
-    'nav-active': '#e7a8b6',
-    'chart-1': '#e7a8b6',
-    'chart-2': '#b7c48e',
-    'chart-3': '#dcb873',
-    'decor-1': '#7d4c58',
-    'decor-2': '#a86d7d',
-    'decor-3': '#56643f',
-    'decor-4': '#3a2d36',
-    'decor-5': '#a8884a',
+    bg: '#171e19',
+    surface: '#222c24',
+    'surface-alt': '#2d392e',
+    'surface-info': '#24302f',
+    border: '#39463b',
+    'input-bg': '#131914',
+    text: '#f0e9dd',
+    'text-muted': '#b5bdb0',
+    'text-faint': '#8a9486',
+    primary: '#a8bc91',
+    'primary-contrast': '#18200f',
+    accent: '#c9ac73',
+    'accent-text': '#221a08',
+    slate: '#c18f98',
+    estimated: '#d9bd7e',
+    badge: '#2d392e',
+    'badge-text': '#d0d6c9',
+    danger: '#e39382',
+    success: '#a8c98b',
+    warning: '#d9bd7e',
+    error: '#e39382',
+    focus: '#c9ac73',
+    'nav-bg': 'rgb(34 44 36 / 94%)',
+    'nav-active': '#c18f98',
+    'chart-1': '#c18f98',
+    'chart-2': '#a8bc91',
+    'chart-3': '#c9ac73',
+    'decor-1': '#6e4a55',
+    'decor-2': '#8f6672',
+    'decor-3': '#5a7049',
+    'decor-4': '#2c372e',
+    'decor-5': '#a38b58',
   },
   style: {
     headingFont: `'Playfair Display', ${SERIF}`,
@@ -443,34 +453,35 @@ const alpine: ThemeDefinition = {
     'decor-4': '#5c8878',
     'decor-5': '#ffffff',
   },
+  // Blue hour: midnight slate, evergreen, cool ivory.
   dark: {
-    bg: '#11181c',
-    surface: '#182228',
-    'surface-alt': '#1d2c29',
-    'surface-info': '#1b2832',
-    border: '#27353c',
-    'input-bg': '#0d1316',
-    text: '#e3ebec',
-    'text-muted': '#a3b4b9',
-    'text-faint': '#738489',
-    primary: '#8cc4a5',
-    'primary-contrast': '#0f1c15',
-    accent: '#7cc0bb',
-    'accent-text': '#0c1a19',
-    slate: '#9db8cf',
+    bg: '#10191f',
+    surface: '#1b2830',
+    'surface-alt': '#24363b',
+    'surface-info': '#1f2f3a',
+    border: '#35464e',
+    'input-bg': '#0c1418',
+    text: '#e5ecec',
+    'text-muted': '#a8bac1',
+    'text-faint': '#7a8d94',
+    primary: '#8bbca0',
+    'primary-contrast': '#0e1c15',
+    accent: '#78b9b5',
+    'accent-text': '#0b1a19',
+    slate: '#91afc7',
     estimated: '#d6c27e',
-    badge: '#22313a',
-    'badge-text': '#c1cfd5',
+    badge: '#24363b',
+    'badge-text': '#c3d1d6',
     danger: '#e58b77',
     success: '#93c9a8',
     warning: '#d6c27e',
     error: '#e58b77',
-    focus: '#7cc0bb',
-    'nav-bg': 'rgb(24 34 40 / 94%)',
-    'nav-active': '#8cc4a5',
-    'chart-1': '#8cc4a5',
-    'chart-2': '#7cc0bb',
-    'chart-3': '#9db8cf',
+    focus: '#78b9b5',
+    'nav-bg': 'rgb(27 40 48 / 94%)',
+    'nav-active': '#8bbca0',
+    'chart-1': '#8bbca0',
+    'chart-2': '#78b9b5',
+    'chart-3': '#91afc7',
     'decor-1': '#2a3a46',
     'decor-2': '#3b5266',
     'decor-3': '#0f1d18',
@@ -488,10 +499,24 @@ const alpine: ThemeDefinition = {
 }
 
 export const THEMES: ThemeDefinition[] = [botanical, goldenHour, openAir, floral, alpine]
-export const DEFAULT_THEME: ThemeId = 'botanical'
+/** Default for new installations (overhaul 01). Existing explicit choices are kept. */
+export const DEFAULT_THEME: ThemeId = 'floral'
+
+/** Themes offered in the picker. Legacy themes are added only while they are the current choice. */
+export const SELECTABLE_THEMES: ThemeDefinition[] = THEMES.filter((t) => !t.legacy)
+
+/**
+ * Closest current theme for each retired one. Documented for a future safe
+ * migration; nothing is switched automatically (an explicit choice is kept).
+ */
+export const LEGACY_THEME_MAP: Record<'botanical' | 'golden-hour' | 'open-air', 'floral' | 'alpine'> = {
+  botanical: 'floral',
+  'golden-hour': 'floral',
+  'open-air': 'alpine',
+}
 
 export function themeById(id: string | null | undefined): ThemeDefinition {
-  return THEMES.find((t) => t.id === id) ?? botanical
+  return THEMES.find((t) => t.id === id) ?? floral
 }
 
 export const isThemeId = (v: unknown): v is ThemeId => THEMES.some((t) => t.id === v)

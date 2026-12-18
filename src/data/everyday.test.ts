@@ -172,7 +172,7 @@ describe('profile, hydration and theme settings', () => {
   })
 
   it('keeps theme and appearance independent and persisted', async () => {
-    expect((await loadSettings()).theme).toBe('botanical')
+    expect((await loadSettings()).theme).toBe('floral') // overhaul 01: Floral for new installations
     await saveSetting('theme', 'open-air')
     await saveSetting('appearance', 'dark')
     await saveSetting('appearance', 'light')

@@ -75,7 +75,7 @@ export function SessionRow({ o, editLink = true, shiftButtons = false }: { o: Oc
           </>
         )}
         {editLink && (
-          <Link className="btn btn--ghost" to={`/nutrition/fueling/schedule?edit=${encodeURIComponent(o.planId)}&date=${o.originalDate}`}>
+          <Link className="btn btn--ghost" to={`/activity/schedule?edit=${encodeURIComponent(o.planId)}&date=${o.originalDate}`}>
             Edit
           </Link>
         )}

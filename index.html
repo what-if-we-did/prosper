@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Prosper — nourish your potential. A camera-first, private food journal." />
-    <meta name="theme-color" content="#f6f3e9" />
+    <meta name="theme-color" content="#f8f0e6" />
     <script>
       // Apply the saved appearance, theme (colours, type, radii, art) and view before first paint
       // (mirrors the IndexedDB settings; see src/app/useAppearance.ts).
@@ -16,9 +16,11 @@
         var dark = a === 'dark' || (a !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
         var v = t && t[dark ? 'dark' : 'light']
         if (v) for (var k in v) if (/^--(color|font|heading|radius|shadow)-[a-z0-9-]+$/.test(k)) r.style.setProperty(k, v[k])
+        r.dataset.mode = dark ? 'dark' : 'light'
         var m = JSON.parse(localStorage.getItem('prosper.themeMeta') || 'null')
-        if (m && /^[a-z-]+$/.test(m.palette)) r.dataset.palette = m.palette
-        if (m && /^[a-z-]+$/.test(m.art)) r.dataset.art = m.art
+        // New installations start in Floral (the default theme, also the static CSS fallback).
+        r.dataset.palette = m && /^[a-z-]+$/.test(m.palette) ? m.palette : 'floral'
+        r.dataset.art = m && /^[a-z-]+$/.test(m.art) ? m.art : 'floral'
         r.dataset.view = localStorage.getItem('prosper.view') === 'data' ? 'data' : 'visual'
         if (v && v['--color-bg']) document.querySelector('meta[name="theme-color"]').setAttribute('content', v['--color-bg'])
       } catch (e) {}

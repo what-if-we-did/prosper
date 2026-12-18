@@ -70,7 +70,7 @@ export function ReferenceContext({ profile }: { profile: Profile | null | undefi
           {athlete && (
             <p className="note">
               Training can raise needs for energy, carbohydrate, protein, fluids and some minerals above these general-population references. Published sports guidance around your sessions is in{' '}
-              <Link to="/nutrition/fueling">Fueling</Link>; it never changes the reference values here.
+              <Link to="/activity">Fueling</Link>; it never changes the reference values here.
             </p>
           )}
         </>

@@ -1,53 +1,53 @@
 /*
  * Prosper design tokens.
- * Light: warm ivory, muted olive, soft sage. Dark: deep charcoal-green with
- * muted botanical accents. Supporting accents: soft gold and slate blue.
+ * Static fallback = the default theme, Floral (overhaul 01): parchment, olive,
+ * dusty rose and antique gold; dark is botanical twilight (green charcoal).
  * Components use only the semantic --color-* tokens below.
  *
  * 1E: colour values are defined per theme in themes.ts and applied at
- * runtime; the Botanical values here are the fallback for the first paint
+ * runtime; the default theme's values here are the fallback for the first paint
  * (kept identical by a test). Spacing, radii and type are shared by all themes.
  */
 :root {
   color-scheme: light;
-  --color-bg: #f6f3e9;
-  --color-surface: #fcfaf4;
-  --color-surface-alt: #e6ebdc; /* soft sage */
-  --color-surface-info: #e3e8ec; /* slate tint */
-  --color-border: #e2ddcd;
-  --color-input-bg: #ffffff;
-  --color-text: #262b22;
-  --color-text-muted: #5b6253;
-  --color-text-faint: #868c7e;
-  --color-primary: #56613a; /* muted olive */
+  --color-bg: #f8f0e6;
+  --color-surface: #fffaf3;
+  --color-surface-alt: #f3e7de; /* soft blush */
+  --color-surface-info: #e8ece3; /* sage tint */
+  --color-border: #eadccf;
+  --color-input-bg: #fffdf9;
+  --color-text: #2f2326;
+  --color-text-muted: #655458;
+  --color-text-faint: #94848a;
+  --color-primary: #56632f; /* muted olive */
   --color-primary-contrast: #ffffff;
-  --color-accent: #c9a24c; /* soft gold */
-  --color-accent-text: #2a2412;
-  --color-slate: #4f6577; /* slate blue */
-  --color-estimated: #7f6420;
-  --color-badge: #ece7d8;
-  --color-badge-text: #4d5446;
-  --color-danger: #9a3f2c;
-  --color-success: #4d6b33;
-  --color-warning: #7f6420;
-  --color-error: #9a3f2c;
-  --color-nav-active: #56613a;
-  --color-chart-1: #56613a;
-  --color-chart-2: #c9a24c;
-  --color-chart-3: #4f6577;
-  --color-focus: #c9a24c;
-  --color-nav-bg: rgb(252 250 244 / 94%);
-  --color-decor-1: #c8d2b4;
-  --color-decor-2: #9aab78;
-  --color-decor-3: #56613a;
-  --color-decor-4: #c9a24c;
-  --color-decor-5: #ffffff;
+  --color-accent: #c9a45e; /* antique gold */
+  --color-accent-text: #2c2110;
+  --color-slate: #8a4457; /* dusty rose */
+  --color-estimated: #835f1d;
+  --color-badge: #f2e6df;
+  --color-badge-text: #5d494e;
+  --color-danger: #a03b32;
+  --color-success: #56672f;
+  --color-warning: #835f1d;
+  --color-error: #a03b32;
+  --color-nav-active: #8a4457;
+  --color-chart-1: #b0687b;
+  --color-chart-2: #7f8f55;
+  --color-chart-3: #c99f58;
+  --color-focus: #b0687b;
+  --color-nav-bg: rgb(255 250 243 / 94%);
+  --color-decor-1: #f0c3c9;
+  --color-decor-2: #cf8797;
+  --color-decor-3: #97a66f;
+  --color-decor-4: #d9c7cc;
+  --color-decor-5: #d9b566;
   --color-scrim: rgb(20 24 20 / 55%);
-  --shadow-card: 0 1px 2px rgb(38 43 34 / 6%), 0 4px 14px rgb(38 43 34 / 4%);
+  --shadow-card: 0 1px 2px rgb(110 60 72 / 6%), 0 8px 24px rgb(130 80 90 / 8%);
 
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 22px;
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -57,7 +57,7 @@
 
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   /* Understated serif for headings (Floral bundles Playfair Display; see global.css). */
-  --font-heading: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif;
+  --font-heading: 'Playfair Display', 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif;
   --heading-weight: 600;
   --heading-tracking: 0.005em;
   /* 1I-A: per-theme typography, radii and shadows come from themes.ts (styleVariables). */
@@ -68,76 +68,76 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --color-bg: #151b17;
-  --color-surface: #1c241f;
-  --color-surface-alt: #243029;
-  --color-surface-info: #212b33;
-  --color-border: #2c3831;
-  --color-input-bg: #111612;
-  --color-text: #e5e8df;
-  --color-text-muted: #a7b0a1;
-  --color-text-faint: #7a8476;
-  --color-primary: #a3b582;
-  --color-primary-contrast: #141b12;
-  --color-accent: #d3b46c;
-  --color-accent-text: #1d1a10;
-  --color-slate: #93abbf;
-  --color-estimated: #d8bd78;
-  --color-badge: #2a352e;
-  --color-badge-text: #c3cbbd;
-  --color-danger: #d77c66;
-  --color-success: #9cc27f;
-  --color-warning: #d8bd78;
-  --color-error: #d77c66;
-  --color-nav-active: #a3b582;
-  --color-chart-1: #a3b582;
-  --color-chart-2: #d3b46c;
-  --color-chart-3: #93abbf;
-  --color-focus: #d3b46c;
-  --color-nav-bg: rgb(28 36 31 / 94%);
-  --color-decor-1: #2f3b31;
-  --color-decor-2: #4a5a44;
-  --color-decor-3: #a3b582;
-  --color-decor-4: #d3b46c;
-  --color-decor-5: #e5e8df;
+  --color-bg: #171e19;
+  --color-surface: #222c24;
+  --color-surface-alt: #2d392e;
+  --color-surface-info: #24302f;
+  --color-border: #39463b;
+  --color-input-bg: #131914;
+  --color-text: #f0e9dd;
+  --color-text-muted: #b5bdb0;
+  --color-text-faint: #8a9486;
+  --color-primary: #a8bc91;
+  --color-primary-contrast: #18200f;
+  --color-accent: #c9ac73;
+  --color-accent-text: #221a08;
+  --color-slate: #c18f98;
+  --color-estimated: #d9bd7e;
+  --color-badge: #2d392e;
+  --color-badge-text: #d0d6c9;
+  --color-danger: #e39382;
+  --color-success: #a8c98b;
+  --color-warning: #d9bd7e;
+  --color-error: #e39382;
+  --color-nav-active: #c18f98;
+  --color-chart-1: #c18f98;
+  --color-chart-2: #a8bc91;
+  --color-chart-3: #c9ac73;
+  --color-focus: #c9ac73;
+  --color-nav-bg: rgb(34 44 36 / 94%);
+  --color-decor-1: #6e4a55;
+  --color-decor-2: #8f6672;
+  --color-decor-3: #5a7049;
+  --color-decor-4: #2c372e;
+  --color-decor-5: #a38b58;
   --shadow-card: none;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --color-bg: #151b17;
-    --color-surface: #1c241f;
-    --color-surface-alt: #243029;
-    --color-surface-info: #212b33;
-    --color-border: #2c3831;
-    --color-input-bg: #111612;
-    --color-text: #e5e8df;
-    --color-text-muted: #a7b0a1;
-    --color-text-faint: #7a8476;
-    --color-primary: #a3b582;
-    --color-primary-contrast: #141b12;
-    --color-accent: #d3b46c;
-    --color-accent-text: #1d1a10;
-    --color-slate: #93abbf;
-    --color-estimated: #d8bd78;
-    --color-badge: #2a352e;
-    --color-badge-text: #c3cbbd;
-    --color-danger: #d77c66;
-    --color-success: #9cc27f;
-    --color-warning: #d8bd78;
-    --color-error: #d77c66;
-    --color-nav-active: #a3b582;
-    --color-chart-1: #a3b582;
-    --color-chart-2: #d3b46c;
-    --color-chart-3: #93abbf;
-    --color-focus: #d3b46c;
-    --color-nav-bg: rgb(28 36 31 / 94%);
-    --color-decor-1: #2f3b31;
-    --color-decor-2: #4a5a44;
-    --color-decor-3: #a3b582;
-    --color-decor-4: #d3b46c;
-    --color-decor-5: #e5e8df;
+    --color-bg: #171e19;
+    --color-surface: #222c24;
+    --color-surface-alt: #2d392e;
+    --color-surface-info: #24302f;
+    --color-border: #39463b;
+    --color-input-bg: #131914;
+    --color-text: #f0e9dd;
+    --color-text-muted: #b5bdb0;
+    --color-text-faint: #8a9486;
+    --color-primary: #a8bc91;
+    --color-primary-contrast: #18200f;
+    --color-accent: #c9ac73;
+    --color-accent-text: #221a08;
+    --color-slate: #c18f98;
+    --color-estimated: #d9bd7e;
+    --color-badge: #2d392e;
+    --color-badge-text: #d0d6c9;
+    --color-danger: #e39382;
+    --color-success: #a8c98b;
+    --color-warning: #d9bd7e;
+    --color-error: #e39382;
+    --color-nav-active: #c18f98;
+    --color-chart-1: #c18f98;
+    --color-chart-2: #a8bc91;
+    --color-chart-3: #c9ac73;
+    --color-focus: #c9ac73;
+    --color-nav-bg: rgb(34 44 36 / 94%);
+    --color-decor-1: #6e4a55;
+    --color-decor-2: #8f6672;
+    --color-decor-3: #5a7049;
+    --color-decor-4: #2c372e;
+    --color-decor-5: #a38b58;
     --shadow-card: none;
   }
 }

@@ -15,3 +15,16 @@ Repository location: `reference/<archive name>/` at the repo root, with each arc
 | Settings / additional competition | Theme_1_Supporting.zip | `reference/Theme_1_Supporting/Floral and Alpine Settings Themes.png`; `reference/Theme_1_Supporting/Floral Wrestling Competition Dashboard-1.png`; `reference/Theme_1_Supporting/Botanical Wrestling Competition Dashboard-3.png`; `reference/Theme_1_Supporting/Floral Competition Dashboard Overview-2.png`; `reference/Theme_1_Supporting/Elegant Competition Analytics Dashboard-4.png` | Committed |
 
 No dedicated dark or active camera mock in these archives. Adapt approved design system. Use competition supplementary images as visual references only; approved scope overrides any extra mock content.
+
+## Runtime artwork derived from these references (01)
+
+Only these optimised crops enter the app (`src/assets/art/`, WebP, about 64 KB in total, precached for offline use). Each is a decorative landscape or flower region with no text, data or controls. The reference PNGs themselves are never bundled.
+
+| Asset | Source (repository-relative) | Region (x0,y0,x1,y1 px) | Used for |
+|---|---|---|---|
+| `floral-band.webp` | `reference/Theme_1_Supporting/Floral and Alpine Settings Themes.png` | 0,1076,594,1168 | Floral light: header band, art banners, theme preview |
+| `floral-meadow.webp` | `reference/Theme_1_Insights/Floral Watercolor Nutrition Insights-1.png` | 0,1306,1024,1380 | Floral light: page foot |
+| `alpine-band.webp` | `reference/Theme_1_Supporting/Floral and Alpine Settings Themes.png` | 608,1072,1199,1168 | Alpine light: header band, page foot, banners, preview |
+| `alpine-dusk.webp` | `reference/Alpine_Competition_Fueling_Plan/Alpine Competition Fueling Plan.png` | 0,1241,1024,1362 | Alpine dark (blue hour): header band, page foot, banners, preview |
+
+Floral dark has no mock. It uses the existing hand-drawn SVG scenes (`src/ui/art/floral.tsx`), tinted by the botanical-twilight decor tokens. Later phases add contextual crops the same way: a clean region, cropped and optimised, recorded in this table.

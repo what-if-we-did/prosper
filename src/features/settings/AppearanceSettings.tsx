@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { saveSetting } from '../../data/settingsRepository'
 import { useSettings } from '../../data/useSettings'
 import { MAX_HYDRATION_SHORTCUTS, formatVolume, hydrationShortcuts, mlToFluidInput, parseShortcut, fluidUnitLabel } from '../../domain/measurement'
-import { THEMES } from '../../styles/themes'
+import { SELECTABLE_THEMES, themeById } from '../../styles/themes'
 import { ArtThumb } from '../../ui/art'
 import { ViewToggle } from '../../ui/ViewToggle'
 
@@ -23,6 +23,9 @@ function useDark(appearance: string): boolean {
 export function AppearanceSettings() {
   const settings = useSettings()
   const mode = useDark(settings.appearance) ? 'dark' : 'light'
+  // Retired themes (overhaul 01) stay listed only while chosen; picking another removes them from the list.
+  const current = themeById(settings.theme)
+  const themes = current.legacy ? [...SELECTABLE_THEMES, current] : SELECTABLE_THEMES
   return (
     <section className="card form" aria-labelledby="look-title">
       <h2 className="card__title" id="look-title">Appearance</h2>
@@ -48,7 +51,7 @@ export function AppearanceSettings() {
         ))}
       </div>
       <div className="themes" role="radiogroup" aria-label="Theme">
-        {THEMES.map((t) => {
+        {themes.map((t) => {
           const p = t[mode]
           const style = {
             '--swatch-bg': p.bg,
@@ -66,7 +69,7 @@ export function AppearanceSettings() {
                 ))}
               </span>
               <span className="theme__name">{t.name}{settings.theme === t.id ? ' ✓' : ''}</span>
-              <span className="theme__desc">{t.description}</span>
+              <span className="theme__desc">{t.legacy ? `Retired: ${t.description}. Choose Floral or Alpine for the new look.` : t.description}</span>
             </button>
           )
         })}
