@@ -1,0 +1,264 @@
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { addEntry } from '../../data/journalRepository'
+import { useSettings } from '../../data/useSettings'
+import { referenceFor } from '../../domain/dri/references'
+import { draftFromReference, occasionFor } from '../../domain/entryDraft'
+import type { JournalEntry, MealOccasion } from '../../domain/journal'
+import { buildWaterEntry } from '../../domain/manualEntry'
+import { fluidUnitLabel, formatVolume, hydrationShortcuts, mlToFluidInput, parseShortcut } from '../../domain/measurement'
+import { nutrientLabel } from '../../domain/nutritionReport'
+import { analyzeDay, type TrackedKey } from '../../domain/nutritionAnalysis'
+import { relogDraft } from '../../domain/saved'
+import type { DaySummary } from '../../domain/summary'
+import { formatTime, shiftLocalDate } from '../../lib/dates'
+import { CameraIcon, ChartIcon, CheckIcon, DropIcon, PlusIcon, UtensilsIcon } from '../../ui/icons'
+import { Sheet } from '../../ui/Sheet'
+import { TotalText } from '../../ui/ValueText'
+import { EntryForm } from '../journal/EntryForm'
+import { DailyChart, Meter, TallyAmount } from '../nutrition/shared'
+import { chartPoints, focusKeys, percentText, usePeriod } from '../nutrition/period'
+import { QuickLog } from './QuickLog'
+
+type SheetKind = 'log' | 'water' | null
+
+/** Log Food · Scan · Water · Insights, with the logging and water sheets. */
+export function QuickActions() {
+  const [sheet, setSheet] = useState<SheetKind>(null)
+  const close = () => setSheet(null)
+  return (
+    <>
+      <nav className="quick-actions" aria-label="Quick actions">
+        <button type="button" className="qa qa--log" onClick={() => setSheet('log')} aria-haspopup="dialog">
+          <UtensilsIcon />
+          <span>Log food</span>
+        </button>
+        <Link className="qa qa--scan" to="/scan">
+          <CameraIcon />
+          <span>Scan</span>
+        </Link>
+        <button type="button" className="qa qa--water" onClick={() => setSheet('water')} aria-haspopup="dialog">
+          <DropIcon />
+          <span>Water</span>
+        </button>
+        <Link className="qa qa--insights" to="/nutrition/insights">
+          <ChartIcon />
+          <span>Insights</span>
+        </Link>
+      </nav>
+      <Sheet open={sheet === 'log'} title="Log food or drink" onClose={close}>
+        <LogSheet onDone={close} />
+      </Sheet>
+      <Sheet open={sheet === 'water'} title="Add water" onClose={close}>
+        <WaterSheet onDone={close} />
+      </Sheet>
+    </>
+  )
+}
+
+/** Search or type a food (search, manual), or pick a favorite, saved meal or recent food. Nothing logs without confirmation. */
+function LogSheet({ onDone }: { onDone: () => void }) {
+  const settings = useSettings()
+  const [form, setForm] = useState<{ key: number; entry?: JournalEntry }>({ key: 0 })
+  return (
+    <div className="sheet__stack">
+      <EntryForm
+        key={form.key}
+        mode="new"
+        prior={form.entry}
+        initial={form.entry ? relogDraft(form.entry) : draftFromReference('', undefined, { system: settings.measurement })}
+        showActivity={settings.showActivityContext}
+        onSaved={onDone}
+        onCancel={onDone}
+      />
+      <QuickLog onPick={(entry) => setForm({ key: Date.now(), entry })} />
+    </div>
+  )
+}
+
+/** Shared hydration shortcuts plus a custom amount, in the user's units, stored in mL. */
+function WaterSheet({ onDone }: { onDone: () => void }) {
+  const settings = useSettings()
+  const system = settings.measurement
+  const [text, setText] = useState('')
+  const [error, setError] = useState(false)
+  const add = async (ml: number) => {
+    await addEntry(buildWaterEntry(ml))
+    onDone()
+  }
+  return (
+    <div className="sheet__stack">
+      <div className="row" role="group" aria-label="Water shortcuts">
+        {hydrationShortcuts(settings).map((ml) => (
+          <button key={ml} type="button" className="btn btn--gold" onClick={() => void add(ml)}>
+            + {formatVolume(ml, system).text}
+          </button>
+        ))}
+      </div>
+      <form
+        className="row"
+        style={{ flexWrap: 'nowrap' }}
+        onSubmit={(e) => {
+          e.preventDefault()
+          const ml = parseShortcut(text, system)
+          setError(ml === null)
+          if (ml !== null) void add(ml)
+        }}
+      >
+        <input inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} placeholder={system === 'us' ? 'e.g. 12' : 'e.g. 330'} aria-label={`Other amount in ${fluidUnitLabel(system)}`} />
+        <span className="note" style={{ margin: 0, alignSelf: 'center' }}>{fluidUnitLabel(system)}</span>
+        <button type="submit" className="btn btn--secondary">Add</button>
+      </form>
+      {error && <p className="note model__error" role="alert">Enter an amount between {mlToFluidInput(10, system)} and {mlToFluidInput(3000, system)} {fluidUnitLabel(system)}.</p>}
+      <p className="note">Shortcuts are shared with Settings → Logging.</p>
+    </div>
+  )
+}
+
+/** At a glance: actual fluids and protein (no targets), plus factual context lines. */
+export function GlanceCard({ summary, activity }: { summary: DaySummary; activity: string | null }) {
+  const settings = useSettings()
+  const focus = focusKeys(settings.profile).slice(0, 3)
+  return (
+    <section className="card glance" aria-labelledby="glance-title">
+      <div className="glance__rings">
+        <Ring kind="fluids" label="Fluids">
+          <TotalText total={summary.fluidMl} unit="mL" convert={(ml) => formatVolume(ml, settings.measurement)} />
+        </Ring>
+        <Ring kind="protein" label="Protein">
+          <TotalText total={summary.nutrients.protein} unit="g" />
+        </Ring>
+      </div>
+      <div className="glance__context">
+        <h2 className="card__title" id="glance-title">
+          Today at a glance
+        </h2>
+        <ul className="glance__list">
+          <li>{summary.entryCount ? `${summary.entryCount} ${summary.entryCount === 1 ? 'entry' : 'entries'} logged` : 'Nothing logged yet'}</li>
+          {activity && <li>{activity}</li>}
+        </ul>
+        {focus.length > 0 && <p className="glance__focus">Your focus: {focus.map(nutrientLabel).join(' · ')}</p>}
+        <Link className="note" to="/nutrition">
+          All nutrients →
+        </Link>
+      </div>
+    </section>
+  )
+}
+
+/** A decorative ring framing a recorded amount: it never shows progress toward a target. */
+function Ring({ kind, label, children }: { kind: string; label: string; children: React.ReactNode }) {
+  return (
+    <div className={`ring ring--${kind}`}>
+      <span className="ring__icon" aria-hidden="true">{kind === 'fluids' ? <DropIcon /> : <UtensilsIcon />}</span>
+      <span className="ring__value">{children}</span>
+      <span className="ring__label">{label}</span>
+    </div>
+  )
+}
+
+const OCCASIONS: MealOccasion[] = ['breakfast', 'lunch', 'dinner', 'snack', 'other']
+const OCCASION_LABEL: Record<MealOccasion, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snacks', other: 'Other' }
+
+/** Today's logged meals grouped by occasion (only what was recorded; no empty or invented meals). */
+export function MealsSummary({ entries, onAdd }: { entries: JournalEntry[]; onAdd?: () => void }) {
+  const { measurement } = useSettings()
+  const groups = OCCASIONS.map((o) => ({ o, list: entries.filter((e) => (e.occasion ?? occasionFor(e.consumedAt)) === o) })).filter((g) => g.list.length)
+  if (!groups.length) return <p className="empty">Nothing logged yet today. Every entry helps you understand what fuels you.</p>
+  return (
+    <ul className="meals">
+      {groups.map(({ o, list }) => {
+        const names = list.map((e) => e.food.name)
+        const energy = analyzeDay('', list).tallies.energy
+        return (
+          <li key={o} className="meals__row">
+            <span className="meals__check" aria-hidden="true"><CheckIcon /></span>
+            <span className="meals__text">
+              <strong>{OCCASION_LABEL[o]}</strong>
+              <span className="muted">{names.slice(0, 3).join(', ')}{names.length > 3 ? ` +${names.length - 3}` : ''}</span>
+            </span>
+            <span className="meals__meta muted">
+              {formatTime(list[0].consumedAt)}
+              {energy.amount !== null && <> · <TallyAmount t={{ ...energy, key: 'energy' }} system={measurement} /></>}
+            </span>
+          </li>
+        )
+      })}
+      {onAdd && (
+        <li>
+          <button type="button" className="btn btn--ghost meals__add" onClick={onAdd}>
+            <PlusIcon /> Log something else
+          </button>
+        </li>
+      )}
+    </ul>
+  )
+}
+
+/** Data view: recorded amounts for the profile's nutrients of interest, with reference meters where one applies. */
+export function NutrientHighlights({ entries }: { entries: JournalEntry[] }) {
+  const { profile, measurement } = useSettings()
+  const keys = focusKeys(profile).slice(0, 4)
+  const day = analyzeDay('', entries)
+  return (
+    <section className="card" aria-labelledby="hl-title">
+      <h2 className="card__title" id="hl-title">Nutrient highlights</h2>
+      {keys.length === 0 ? (
+        <p className="note">
+          Choose nutrients of interest in <Link to="/settings">Settings → Personal Profile</Link> to see them here. <Link to="/nutrition">All nutrients →</Link>
+        </p>
+      ) : (
+        <ul className="hl">
+          {keys.map((k) => {
+            const t = day.tallies[k]
+            const partial = t.amount !== null && t.withData < t.relevant
+            const r = referenceFor(k, profile)
+            const label = nutrientLabel(k)
+            return (
+              <li key={k} className="hl__row">
+                <Link to={`/nutrition/n/${k}`} className="hl__name">{label}</Link>
+                <span className="hl__amount"><TallyAmount t={{ ...t, key: k }} system={measurement} /></span>
+                {r.status === 'available' && (
+                  <>
+                    <Meter amount={t.amount} partial={partial} reference={r.reference} label={label} />
+                    <span className="hl__pct muted">{percentText(t.amount, partial, r.reference)}</span>
+                  </>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+const TREND_KEYS: TrackedKey[] = ['energy', 'protein', 'fluids', 'fiber']
+
+/** Data view: the last seven days of recorded totals (gaps stay gaps), selectable nutrient, with coverage. */
+export function SevenDayTrend({ today }: { today: string }) {
+  const { measurement } = useSettings()
+  const [k, setK] = useState<TrackedKey>('energy')
+  const period = usePeriod(shiftLocalDate(today, -6), today)
+  if (!period) return null
+  const st = period.stats[k]
+  return (
+    <section className="card" aria-labelledby="trend-title">
+      <div className="card__head">
+        <h2 className="card__title" id="trend-title">Last 7 days</h2>
+        <div className="chips" role="radiogroup" aria-label="Nutrient">
+          {TREND_KEYS.map((t) => (
+            <button key={t} type="button" role="radio" aria-checked={k === t} className={k === t ? 'chip chip--on' : 'chip'} onClick={() => setK(t)}>
+              {nutrientLabel(t)}
+            </button>
+          ))}
+        </div>
+      </div>
+      <DailyChart k={k} points={chartPoints(period, k, today)} system={measurement} />
+      <p className="note">
+        Logged on {period.loggedDays} of 7 days; {nutrientLabel(k).toLowerCase()} recorded on {st.daysWithData}
+        {st.partialDays ? `, partly on ${st.partialDays}` : ''}. <Link to="/nutrition?view=week">Trends in Nutrition →</Link>
+      </p>
+    </section>
+  )
+}

@@ -1,92 +1,110 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useState } from 'react'
 import { Link } from 'react-router'
-import { addEntry, listEntriesForDate } from '../../data/journalRepository'
+import { listEntriesForDate } from '../../data/journalRepository'
 import { useSettings } from '../../data/useSettings'
-import { draftFromReference } from '../../domain/entryDraft'
-import type { JournalEntry } from '../../domain/journal'
-import { buildWaterEntry } from '../../domain/manualEntry'
-import { formatVolume, hydrationShortcuts } from '../../domain/measurement'
+import { macroShare } from '../../domain/nutritionAnalysis'
 import { summarize } from '../../domain/summary'
 import { formatDay, toLocalDate } from '../../lib/dates'
+import { ArtBanner } from '../../ui/art'
 import { DaySummaryCard } from '../../ui/DaySummaryCard'
+import { themeById } from '../../styles/themes'
 import { DayEntries } from '../journal/DayEntries'
-import { relogDraft } from '../../domain/saved'
-import { EntryForm } from '../journal/EntryForm'
 import { UnfinishedMeal } from '../journal/MealEditor'
-import { QuickLog } from './QuickLog'
 import { FuelingTodayCard } from '../fueling/FuelingTodayCard'
+import { useTodayActivity } from '../fueling/useTodayActivity'
+import { sessionTitle, timeText } from '../fueling/useFueling'
 import { CoachTodayCard } from '../coach/CoachTodayCard'
+import { MacroShare } from '../nutrition/shared'
+import { GlanceCard, MealsSummary, NutrientHighlights, QuickActions, SevenDayTrend } from './TodayParts'
 
-function greeting(name?: string): string {
+function greeting(): string {
   const h = new Date().getHours()
-  const g = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
-  return name ? `${g}, ${name}` : g
+  return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
 }
 
+const EMPTY = 'Nothing logged yet today. Every entry helps you understand what fuels you.'
+
+/**
+ * Today (overhaul 02). Visual: illustrated greeting, quick actions, an
+ * at-a-glance card, meals timeline, activity, ideas and the coach banner.
+ * Data: the same records as compact totals, macro split, nutrient highlights,
+ * a seven-day trend and lists. Everything shown is what was recorded or
+ * scheduled; no targets, budgets or invented meals.
+ */
 export function TodayPage() {
   const today = toLocalDate()
   const settings = useSettings()
   const entries = useLiveQuery(() => listEntriesForDate(today), [today])
-  // One form at a time: a new entry, or a re-log of a favorite or recent food.
-  const [form, setForm] = useState<{ key: number; entry?: JournalEntry } | null>(null)
-  const open = (entry?: JournalEntry) => setForm({ key: Date.now(), entry })
-  const close = () => setForm(null)
+  const activity = useTodayActivity()
+  const list = entries ?? []
+  const summary = summarize(list)
+  const data = settings.view === 'data'
+  const name = settings.profile?.name?.trim()
+  const activityLine = !activity
+    ? null
+    : activity.next && activity.sessions.includes(activity.next)
+      ? `${sessionTitle(activity.next)} · ${timeText(activity.next.start)}`
+      : activity.restDay
+        ? 'Rest day'
+        : activity.sessions.length
+          ? `${activity.sessions.length} ${activity.sessions.length === 1 ? 'session' : 'sessions'} today`
+          : 'No activity scheduled'
 
   return (
-    <div className="page">
+    <div className={data ? 'page today today--data' : 'page today'}>
       <header>
-        <h1 className="page__title">{greeting(settings.profile?.name)}</h1>
+        <h1 className="page__title today__greeting">
+          {greeting()}
+          {name && (
+            <>
+              ,<span className="today__name"> {name}</span>
+            </>
+          )}
+        </h1>
         <p className="page__subtitle">{formatDay(today)}</p>
       </header>
 
       <UnfinishedMeal />
+      <QuickActions />
 
-      {/* 1I-A: logging actions first, so logging and scanning stay one tap away in every theme and view. */}
-      <div className="today-actions">
-        <div className="row">
-          <button type="button" className="btn" onClick={() => (form ? close() : open())} aria-expanded={Boolean(form)}>
-            {form ? 'Close' : 'Log food or drink'}
-          </button>
-          <Link className="btn btn--secondary" to="/scan">
-            Scan
-          </Link>
-        </div>
-        <div className="row" role="group" aria-label="Add water">
-          {hydrationShortcuts(settings).map((ml) => (
-            <button key={ml} type="button" className="btn btn--gold" onClick={() => void addEntry(buildWaterEntry(ml))}>
-              + {formatVolume(ml, settings.measurement).text} water
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {form && (
-        <section className="card" aria-label="New entry">
-          <EntryForm
-            key={form.key}
-            mode="new"
-            prior={form.entry}
-            initial={form.entry ? relogDraft(form.entry) : draftFromReference('', undefined, { system: settings.measurement })}
-            showActivity={settings.showActivityContext}
-            onSaved={close}
-            onCancel={close}
-          />
-        </section>
+      {data ? (
+        <>
+          <DaySummaryCard summary={summary} system={settings.measurement} link="/nutrition" />
+          <section className="card" aria-labelledby="macro-title">
+            <h2 className="card__title" id="macro-title">Macronutrient split</h2>
+            <MacroShare share={list.length ? macroShare(list) : null} profile={settings.profile} />
+          </section>
+          <NutrientHighlights entries={list} />
+          <SevenDayTrend today={today} />
+          <section className="card" aria-labelledby="today-entries">
+            <h2 id="today-entries" className="card__title">Today's meals</h2>
+            <DayEntries date={today} empty={EMPTY} />
+          </section>
+          <FuelingTodayCard />
+          <CoachTodayCard />
+        </>
+      ) : (
+        <>
+          <GlanceCard summary={summary} activity={activityLine} />
+          <CoachTodayCard />
+          <div className="today__pair">
+            <section className="card" aria-labelledby="today-meals">
+              <h2 id="today-meals" className="card__title">Today's meals</h2>
+              <MealsSummary entries={list} />
+              {list.length > 0 && (
+                <details className="disclose">
+                  <summary>Edit entries</summary>
+                  <DayEntries date={today} empty={EMPTY} />
+                </details>
+              )}
+            </section>
+            <FuelingTodayCard />
+          </div>
+          <ArtBanner art={themeById(settings.theme).style.art} title="Your nutrition coach" titleId="coach-banner" action={<Link className="btn" to="/nutrition/insights">View insights</Link>}>
+            <p className="note">Ideas, patterns and plans drawn only from what you've recorded.</p>
+          </ArtBanner>
+        </>
       )}
-
-      <DaySummaryCard summary={summarize(entries ?? [])} system={settings.measurement} link="/nutrition" />
-
-      <FuelingTodayCard />
-
-      {!form && <QuickLog onPick={open} />}
-
-      <CoachTodayCard />
-
-      <section aria-labelledby="today-entries">
-        <h2 id="today-entries" className="card__title">Today's journal</h2>
-        <DayEntries date={today} empty="Nothing logged yet today. Every entry helps you understand what fuels you." />
-      </section>
     </div>
   )
 }
