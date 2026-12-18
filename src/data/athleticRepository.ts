@@ -10,7 +10,7 @@ import type { EntryLink, PlannedItem } from '../domain/athletic/timeline'
 import { JOURNAL_SCHEMA_VERSION, type JournalEntry, type NewJournalEntry } from '../domain/journal'
 import type { MealDraft } from '../domain/meal'
 import { toLocalDate } from '../lib/dates'
-import { saveMeal } from './mealRepository'
+import { writeMealRows } from './mealRepository'
 import { rememberPortions } from './savedRepository'
 
 const now = () => new Date().toISOString()
@@ -33,16 +33,26 @@ export async function savePlan(input: Omit<ActivityPlan, 'id' | 'createdAt' | 'u
 /** Remove a plan with its overrides and associations. Journal entries are kept. */
 export async function deletePlan(id: string): Promise<void> {
   const db = getDatabase()
-  await db.transaction('rw', [db.activityPlans, db.activityOverrides, db.entryLinks, db.plannedFueling], async () => {
-    // Plans anchored to this session's occurrences keep their food and date; only the obsolete anchor goes.
-    const anchored = (await db.plannedFueling.toArray()).filter((p) => p.anchor?.occurrenceKey.startsWith(`${id}|`))
-    await db.plannedFueling.bulkPut(anchored.map(({ anchor: _a, ...p }) => ({ ...p, updatedAt: now() })))
-    const keys = await db.activityOverrides.where('planId').equals(id).primaryKeys()
-    await db.activityOverrides.bulkDelete(keys)
-    const links = (await db.entryLinks.toArray()).filter((l) => l.occurrenceKey?.startsWith(`${id}|`))
-    await db.entryLinks.bulkDelete(links.map((l) => l.entryId))
-    await db.activityPlans.delete(id)
-  })
+  await db.transaction('rw', [db.activityPlans, db.activityOverrides, db.entryLinks, db.plannedFueling], () => removePlans([id]))
+}
+
+/**
+ * Remove plans with their overrides, manual associations and stale plan anchors.
+ * Must run inside a transaction over activityPlans, activityOverrides,
+ * entryLinks and plannedFueling. Journal entries are never touched.
+ */
+async function removePlans(ids: string[]): Promise<void> {
+  if (!ids.length) return
+  const db = getDatabase()
+  const owned = (key: string | null | undefined) => Boolean(key && ids.some((id) => key.startsWith(`${id}|`)))
+  // Plans anchored to these sessions keep their food and date; only the obsolete anchor goes.
+  const anchored = (await db.plannedFueling.toArray()).filter((p) => owned(p.anchor?.occurrenceKey))
+  await db.plannedFueling.bulkPut(anchored.map(({ anchor: _a, ...p }) => ({ ...p, updatedAt: now() })))
+  const keys = await db.activityOverrides.where('planId').anyOf(ids).primaryKeys()
+  await db.activityOverrides.bulkDelete(keys)
+  const links = (await db.entryLinks.toArray()).filter((l) => owned(l.occurrenceKey))
+  await db.entryLinks.bulkDelete(links.map((l) => l.entryId))
+  await db.activityPlans.bulkDelete(ids)
 }
 
 /** Change one occurrence (done, cancelled, moved, actual duration…). */
@@ -90,13 +100,17 @@ export async function saveCompetition(input: Omit<Competition, 'id' | 'createdAt
   return c
 }
 
-/** Delete a competition, its events and its planned items. Journal entries are kept. */
+/**
+ * Delete a competition, its events (with their overrides and manual
+ * associations) and its competition-specific planned items, all in one
+ * transaction. Journal entries, other sessions and other planned items are
+ * kept (a plan elsewhere anchored to a deleted event only loses that anchor).
+ */
 export async function deleteCompetition(id: string): Promise<void> {
   const db = getDatabase()
-  const plans = await db.activityPlans.where('competitionId').equals(id).primaryKeys()
-  for (const p of plans) await deletePlan(p)
-  await db.transaction('rw', [db.competitions, db.plannedFueling], async () => {
+  await db.transaction('rw', [db.competitions, db.activityPlans, db.activityOverrides, db.entryLinks, db.plannedFueling], async () => {
     await db.plannedFueling.where('competitionId').equals(id).delete()
+    await removePlans(await db.activityPlans.where('competitionId').equals(id).primaryKeys())
     await db.competitions.delete(id)
   })
 }
@@ -150,16 +164,19 @@ export async function logPlannedEntry(plannedId: string, entry: NewJournalEntry)
 /** Log a planned saved meal (already confirmed in Meal Review). The meal id is fixed per plan, so it is saved once. */
 export async function logPlannedMeal(plannedId: string, meal: MealDraft): Promise<'logged' | 'already' | 'missing'> {
   const db = getDatabase()
-  // One transaction: the meal's entries and the plan's logged state are written together or not at all.
-  return db.transaction('rw', [db.plannedFueling, db.journalEntries, db.mealDrafts, db.portionMemory], async () => {
+  // Primary transaction: the meal's entries and the plan's logged state are written together or not at all.
+  // Remembered portions are secondary and are written only after it has committed.
+  const result = await db.transaction('rw', [db.plannedFueling, db.journalEntries, db.mealDrafts], async () => {
     const p = await db.plannedFueling.get(plannedId)
-    if (!p) return 'missing' as const
-    if (await isPlannedLogged(p)) return 'already' as const
+    if (!p) return { status: 'missing' as const, rows: [] }
+    if (await isPlannedLogged(p)) return { status: 'already' as const, rows: [] }
     const mealId = plannedEntryId(plannedId)
-    await saveMeal({ ...meal, id: mealId })
+    const rows = await writeMealRows({ ...meal, id: mealId })
     await db.plannedFueling.update(plannedId, { logged: { mealId, at: now() }, updatedAt: now() })
-    return 'logged' as const
+    return { status: 'logged' as const, rows }
   })
+  if (result.rows.length) await rememberPortions(result.rows)
+  return result.status
 }
 
 export const deletePlanned = (id: string) => getDatabase().plannedFueling.delete(id)

@@ -32,29 +32,38 @@ export async function discardMealDraft(): Promise<void> {
  */
 export async function saveMeal(meal: MealDraft): Promise<JournalEntry[]> {
   const db = getDatabase()
-  const rows = await db.transaction('rw', db.journalEntries, db.mealDrafts, async () => {
-    const now = new Date().toISOString()
-    const existing = await db.journalEntries.where('meal.id').equals(meal.id).toArray()
-    const byId = new Map(existing.map((e) => [e.id, e]))
-    const rows: JournalEntry[] = mealEntries(meal).map((e) => {
-      const prev = byId.get(e.id)
-      return {
-        ...e,
-        schemaVersion: JOURNAL_SCHEMA_VERSION,
-        localDate: toLocalDate(e.consumedAt),
-        createdAt: prev?.createdAt ?? now,
-        updatedAt: now,
-      }
-    })
-    const keep = new Set(rows.map((r) => r.id))
-    await db.journalEntries.bulkDelete(existing.filter((e) => !keep.has(e.id)).map((e) => e.id))
-    await db.journalEntries.bulkPut(rows)
-    // Only clear the draft this save came from (not one started meanwhile).
-    const current = await db.mealDrafts.get(SLOT)
-    if (current?.id === meal.id) await db.mealDrafts.delete(SLOT)
-    return rows
-  })
+  const rows = await db.transaction('rw', db.journalEntries, db.mealDrafts, () => writeMealRows(meal))
+  // Secondary convenience data, written after the journal transaction has committed.
   await rememberPortions(rows)
+  return rows
+}
+
+/**
+ * The journal part of `saveMeal`. Must run inside a transaction that includes
+ * `journalEntries` and `mealDrafts` (and nothing nonessential such as portion
+ * memory), so callers can combine it with their own primary writes.
+ */
+export async function writeMealRows(meal: MealDraft): Promise<JournalEntry[]> {
+  const db = getDatabase()
+  const now = new Date().toISOString()
+  const existing = await db.journalEntries.where('meal.id').equals(meal.id).toArray()
+  const byId = new Map(existing.map((e) => [e.id, e]))
+  const rows: JournalEntry[] = mealEntries(meal).map((e) => {
+    const prev = byId.get(e.id)
+    return {
+      ...e,
+      schemaVersion: JOURNAL_SCHEMA_VERSION,
+      localDate: toLocalDate(e.consumedAt),
+      createdAt: prev?.createdAt ?? now,
+      updatedAt: now,
+    }
+  })
+  const keep = new Set(rows.map((r) => r.id))
+  await db.journalEntries.bulkDelete(existing.filter((e) => !keep.has(e.id)).map((e) => e.id))
+  await db.journalEntries.bulkPut(rows)
+  // Only clear the draft this save came from (not one started meanwhile).
+  const current = await db.mealDrafts.get(SLOT)
+  if (current?.id === meal.id) await db.mealDrafts.delete(SLOT)
   return rows
 }
 

@@ -2,6 +2,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router'
 import { listCompetitions } from '../../data/athleticRepository'
 import { SubTabs } from '../../ui/SubTabs'
+import { groupCompetitions } from '../../domain/athletic/competition'
+import { toLocalDate } from '../../lib/dates'
 
 /** Activity sub-navigation (overhaul 01): Fueling is the default tab. */
 export function ActivityTabs() {
@@ -17,10 +19,12 @@ export function ActivityTabs() {
   )
 }
 
-/** Competitions list and "New competition" (moved unchanged from the Fueling page, which still shows it). */
+/** Short competitions list and "New competition" (shown on the Fueling page). */
 export function CompetitionsCard({ limit }: { limit?: number }) {
   const competitions = useLiveQuery(listCompetitions, [])
-  const shown = competitions && limit ? competitions.slice(0, limit) : competitions
+  // Current and upcoming first (soonest first), then the most recent past ones.
+  const ordered = competitions && (({ current, upcoming, past }) => [...current, ...upcoming, ...past])(groupCompetitions(competitions, toLocalDate()))
+  const shown = ordered && limit ? ordered.slice(0, limit) : ordered
   return (
     <section className="card" aria-labelledby="comp-title">
       <h2 className="card__title" id="comp-title">Competition mode</h2>
@@ -42,24 +46,10 @@ export function CompetitionsCard({ limit }: { limit?: number }) {
         <Link className="btn btn--secondary" to="/activity/competition/new">
           New competition
         </Link>
+        <Link className="btn btn--ghost" to="/activity/competition">
+          All competitions
+        </Link>
       </p>
     </section>
-  )
-}
-
-/**
- * Activity → Competition landing (01: the existing list, under its own tab).
- * The full upcoming / current / past landing is Assignment 08.
- */
-export function CompetitionsPage() {
-  return (
-    <div className="page">
-      <header>
-        <h1 className="page__title">Competition</h1>
-        <p className="page__subtitle">Tournaments, meets, games and races, with a plan around each event.</p>
-      </header>
-      <ActivityTabs />
-      <CompetitionsCard />
-    </div>
   )
 }

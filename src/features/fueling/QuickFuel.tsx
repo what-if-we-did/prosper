@@ -9,9 +9,10 @@ import { formatVolume, hydrationShortcuts } from '../../domain/measurement'
 import { relogDraft } from '../../domain/saved'
 import { EntryForm } from '../journal/EntryForm'
 import { QuickLog } from '../today/QuickLog'
+import { withReturn } from '../../lib/returnTo'
 
 /** Log food, water, favorites and saved meals without leaving Fueling (same confirm-first flow as Today). */
-export function QuickFuel() {
+export function QuickFuel({ from }: { from?: string } = {}) {
   const settings = useSettings()
   const [form, setForm] = useState<{ key: number; entry?: JournalEntry } | null>(null)
   const open = (entry?: JournalEntry) => setForm({ key: Date.now(), entry })
@@ -23,7 +24,7 @@ export function QuickFuel() {
         <button type="button" className="btn" onClick={() => (form ? close() : open())} aria-expanded={Boolean(form)}>
           {form ? 'Close' : 'Log food or drink'}
         </button>
-        <Link className="btn btn--secondary" to="/scan">
+        <Link className="btn btn--secondary" to={withReturn('/scan', from)}>
           Scan
         </Link>
       </div>

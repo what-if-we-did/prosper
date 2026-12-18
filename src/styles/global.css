@@ -3621,3 +3621,106 @@ button.ins-food {
     font-size: 0.78rem;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+ * Overhaul 08 — Competition (landing, day detail, Visual/Data).
+ * ══════════════════════════════════════════════════════════════════════ */
+.comp__daynav .daynav__date {
+  min-width: 0;
+}
+.comp__daynav select {
+  min-height: 44px;
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 12px);
+  padding: 0 var(--space-3);
+}
+.comp__daynav .btn:disabled {
+  opacity: 0.45;
+}
+.comp__tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+@media (min-width: 640px) {
+  .comp__tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.comp__tile {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  text-align: center;
+  padding: var(--space-3) var(--space-2);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg, 16px);
+  box-shadow: var(--shadow-card, none);
+  min-width: 0;
+}
+.comp__tile svg {
+  width: 24px;
+  height: 24px;
+  color: var(--color-primary);
+}
+.comp__tile-label {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+.comp__tile strong {
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+.comp__tile .muted {
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+.comp__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.comp__item {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-3);
+  min-height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 12px);
+  background: color-mix(in srgb, var(--color-surface-alt) 60%, var(--color-surface));
+  color: var(--color-text);
+  text-decoration: none;
+}
+.comp__item:hover,
+.comp__item:focus-visible {
+  border-color: var(--color-primary);
+}
+.comp__notes {
+  white-space: pre-wrap;
+  margin: 0;
+}
+.linklike {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--color-link, var(--color-primary));
+  text-decoration: underline;
+  cursor: pointer;
+  text-align: left;
+}
+.comp--data .comp__tile {
+  padding: var(--space-2);
+}

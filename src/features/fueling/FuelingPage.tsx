@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import { ActivityTabs, CompetitionsCard } from './ActivityTabs'
 import { useSettings } from '../../data/useSettings'
 import { dayActivity, type DayActivity } from '../../domain/athletic/activityDay'
@@ -38,6 +38,12 @@ export function FuelingPage() {
   const period = usePeriod(date, date)
   const now = useNow()
   const [planning, setPlanning] = useState(false)
+  // Links from Competition open the guide directly (#fueling-guide).
+  const { hash } = useLocation()
+  const ready = Boolean(data)
+  useEffect(() => {
+    if (ready && hash === '#fueling-guide') document.getElementById('fueling-guide')?.scrollIntoView()
+  }, [ready, hash])
   const go = (d: string) => setParams(d === today ? {} : { date: d }, { replace: true })
   const visual = settings.view !== 'data'
   const enabled = athleticEnabled(profile)
@@ -300,10 +306,12 @@ function DataSessions({ day, date }: { day: DayActivity; date: string }) {
 
 const PHASES: Relation[] = ['before', 'during', 'after']
 
-/** Data: recorded carbohydrate, protein and fluids for the day, and per session phase. */
-function DataIntake({ data, date, training, system, period }: { data: FuelingData; date: string; training: Occurrence[]; system: MeasurementSystem; period: NonNullable<ReturnType<typeof usePeriod>> }) {
-  const d = period.days[0]
-  const keys = ['carbohydrate', 'protein', 'fluids'] as const
+const INTAKE_LABELS = { energy: 'Energy', carbohydrate: 'Carbohydrate', protein: 'Protein', fluids: 'Fluids' } as const
+type IntakeKey = keyof typeof INTAKE_LABELS
+
+/** Data: recorded intake for the day (carbohydrate, protein and fluids by default), and per session phase. */
+export function DataIntake({ data, date, training, system, period, keys = ['carbohydrate', 'protein', 'fluids'] }: { data: FuelingData; date: string; training: Occurrence[]; system: MeasurementSystem; period: NonNullable<ReturnType<typeof usePeriod>>; keys?: readonly IntakeKey[] }) {
+  const d = period.days.find((x) => x.date === date) ?? period.days[0]
   const missing = keys.map((k) => d.tallies[k]).filter((t) => t.withData < t.relevant).length
   return (
     <section className="card" aria-labelledby="fuel-intake">
@@ -313,7 +321,7 @@ function DataIntake({ data, date, training, system, period }: { data: FuelingDat
       <div className="metrics">
         {keys.map((k) => (
           <div key={k} className="metric">
-            <span className="metric__label">{k === 'fluids' ? 'Fluids' : k === 'carbohydrate' ? 'Carbohydrate' : 'Protein'}</span>
+            <span className="metric__label">{INTAKE_LABELS[k]}</span>
             <span className="metric__value">
               <TallyAmount t={d.tallies[k]} system={system} />
             </span>
@@ -378,7 +386,7 @@ function DataIntake({ data, date, training, system, period }: { data: FuelingDat
   )
 }
 
-function AboutFueling({ profile, open }: { profile: Profile | null; open: boolean }) {
+export function AboutFueling({ profile, open }: { profile: Profile | null; open: boolean }) {
   const population = athleticPopulation(profile)
   return (
     <section className="card" aria-labelledby="about-title">
