@@ -1,6 +1,6 @@
 # Assignment 11 — Supplements & nutrient tracking: implementation plan
 
-**Status:** plan awaiting owner approval. Nothing is implemented. Start only after owner stress testing and physical-device testing of 01–10 confirm the app is stable.
+**Status:** owner decisions recorded (see "Owner decisions"); verification materials pending. Nothing is implemented. Start only after owner stress testing and physical-device testing of 01–10 confirm the app is stable.
 
 ## Existing infrastructure to reuse (checked in code)
 - **Label OCR:** `services/ocr` (Tesseract, offline) and `domain/labelParser.ts` (Nutrition Facts). Barcode lookup and saved products: `services/barcode`, `services/nutrition`, `db.products`.
