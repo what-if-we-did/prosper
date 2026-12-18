@@ -14,7 +14,7 @@ All design audits approved; no implementation performed by this kit.
 | 08-competition | Complete — merged to main (38c1933), deployed (Pages run 50233587796 succeeded); awaiting owner review |
 | 09-settings-supporting | Complete — merged to main (072e89c), deployed (Pages run 50234510863 succeeded); awaiting owner review |
 | 10-release-readiness | Automated validation complete — merged to main (bf73416), deployed (Pages run 50235393963 succeeded); owner stress testing and physical-device testing outstanding |
-| 11-supplements | Complete — 11A–11D (owner verification items outstanding) (see below) |
+| 11-supplements | Complete — 11A–11D merged to main (87a02dc), deployed (Pages run 50332631738: build and deploy succeeded); owner verification items outstanding (see below) |
 
 Next: owner review of Assignment 11 and the outstanding verification items.
 
