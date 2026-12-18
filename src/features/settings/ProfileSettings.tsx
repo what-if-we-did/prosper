@@ -170,7 +170,7 @@ function ProfileForm({ initial, us, onDone }: { initial: Profile; us: boolean; o
         </select>
       </label>
       <label className="check">
-        <input type="checkbox" checked={p.athleteMode} onChange={(e) => set({ athleteMode: e.target.checked })} />
+        <input type="checkbox" checked={p.athleteMode} onChange={(e) => set({ athleteMode: e.target.checked, ...(!e.target.checked && p.athleteMode ? { exerciseContext: true } : {}) })} />
         Competitive athlete mode — show optional training context when logging
       </label>
       <label className="check">
