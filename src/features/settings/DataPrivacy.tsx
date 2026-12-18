@@ -193,7 +193,7 @@ export function DataPrivacyPage() {
           Barcode lookups
         </h2>
         <label className="field">
-          Product lookups (Open Food Facts)
+          Product lookups (Open Food Facts; NIH label database for supplements)
           <select value={settings.productLookup} onChange={(e) => saveSetting('productLookup', e.target.value as typeof settings.productLookup)}>
             <option value="ask">Ask each time</option>
             <option value="allowed">Always look up</option>
@@ -201,7 +201,7 @@ export function DataPrivacyPage() {
           </select>
         </label>
         <p className="note" style={{ marginTop: 0 }}>
-          Only the barcode number is sent, and only when allowed. Results are saved on this device.
+          Only the barcode number is sent, and only when allowed. Food results are saved on this device. Supplement lookups save nothing until you confirm the label; a supplement name search sends only the words you type. Set to Never to keep every lookup off.
         </p>
       </section>
 

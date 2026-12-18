@@ -3,6 +3,8 @@ import type { SupplementInput } from '../../data/supplementRepository'
 import type { JournalEntry } from '../../domain/journal'
 import type { NutrientKey } from '../../domain/nutrients'
 import { isLabelUnit, matchNutrient, type LabelUnit, type SupplementFacts, type SupplementIngredient, type SupplementSource, type SupplementUnit } from '../../domain/supplement'
+import type { LabelRead } from '../../domain/supplementCapture'
+import { DSLD_NAME, type DsldCandidate } from '../../services/nutrition/dsld'
 import { newId } from '../../lib/id'
 
 /** One printed row while editing: numbers stay text until saved, blank = not stated. */
@@ -19,6 +21,8 @@ export interface RowDraft {
   folicAcid: string
   /** Printed as "less than" the amount (an upper bound, never added to totals). */
   lessThan: boolean
+  /** Scanned row to check against the label before saving (why). Cleared when confirmed or edited. */
+  check?: string
 }
 
 export interface SupplementDraft {
@@ -38,6 +42,10 @@ export interface SupplementDraft {
   notes: string
   /** A label scan couldn't read the serving size: it must be entered from the label before saving. */
   servingUnread?: boolean
+  /** Two label photos read different serving sizes (shown with servingUnread). */
+  servingConflict?: boolean
+  /** Amounts were prefilled from a label database (which one): the person must confirm them against their label. */
+  confirmLabel?: string
 }
 
 const txt = (n: number | undefined) => (n === undefined ? '' : String(n))
@@ -74,6 +82,33 @@ export function draftFromFacts(facts: SupplementFacts, extra: Partial<Supplement
     notes: '',
     ...extra,
   }
+}
+
+/** A draft from scanned label rows, with the rows to check flagged. */
+export function draftFromRead(read: LabelRead, extra: Partial<SupplementDraft> = {}): SupplementDraft {
+  const d = draftFromFacts(read.facts, {
+    source: 'label-scan',
+    ...(read.servingRead ? {} : { servingAmount: '', taken: '', servingUnread: true, ...(read.servingConflict ? { servingConflict: true } : {}) }),
+    ...extra,
+  })
+  return { ...d, rows: d.rows.map((r, i) => (read.checks[i] ? { ...r, check: read.checks[i] } : r)) }
+}
+
+/**
+ * A draft prefilled from a DSLD label the person chose. Rows the converter
+ * couldn't use cleanly are flagged, and the whole label must be confirmed
+ * against the product before saving.
+ */
+export function draftFromDsld(c: DsldCandidate, extra: Partial<SupplementDraft> = {}): SupplementDraft {
+  const d = draftFromRead({ facts: c.facts, servingRead: c.servingRead, servingConflict: false, titled: true, checks: c.checks, captures: 1 }, {
+    name: c.name,
+    brand: c.brand ?? '',
+    source: extra.barcode ? 'barcode' : 'manual',
+    confirmLabel: `${DSLD_NAME}, label ${c.id}${c.entryDate ? ` (entered ${c.entryDate})` : ''}`,
+    notes: `Amounts prefilled from the ${DSLD_NAME} (label ${c.id}) and checked against my label.`,
+    ...extra,
+  })
+  return d
 }
 
 export const blankDraft = (consumedAt?: string): SupplementDraft => ({

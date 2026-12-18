@@ -1,8 +1,10 @@
 /**
- * EAN-13 / EAN-8 / UPC-A scanline decoder and encoder, with GTIN helpers.
+ * EAN-13 / EAN-8 / UPC-A / UPC-E scanline decoder and encoder, with GTIN helpers.
  *
  * Ported to TypeScript from NutriLens `packages/barcode/src/index.js`.
- * Changes: TypeScript types, UPC-E expansion and GTIN-13 normalisation added.
+ * Changes: TypeScript types, UPC-E expansion and GTIN-13 normalisation added;
+ * UPC-E decoding, adaptive thresholds, line averaging, column scans and a
+ * half-resolution pass (Prosper, supplement scanning reliability).
  *
  * Copyright (c) 2026 Thejus Dutt
  *
@@ -36,6 +38,14 @@ const PARITY = ['AAAAAA', 'AABABB', 'AABBAB', 'AABBBA', 'ABAABB', 'ABBAAB', 'ABB
 
 const START_END = '101'
 const MIDDLE = '01010'
+/** UPC-E end guard (6 modules). */
+const UPCE_END = '010101'
+/**
+ * UPC-E parity for number system 0, indexed by the check digit (A = odd /
+ * set A, B = even / set B). Number system 1 uses the inverse.
+ */
+const UPCE_PARITY = ['BBBAAA', 'BBABAA', 'BBAABA', 'BBAAAB', 'BABBAA', 'BAABBA', 'BAAABB', 'BABABA', 'BABAAB', 'BAABAB']
+const invertParity = (p: string) => p.replace(/[AB]/g, (c) => (c === 'A' ? 'B' : 'A'))
 
 const widthsOf = (bits: string): number[] => {
   const out: number[] = []
@@ -54,7 +64,7 @@ const widthsOf = (bits: string): number[] => {
 const WIDTHS_A = SET_A.map(widthsOf) // identical to set C by construction
 const WIDTHS_B = SET_B.map(widthsOf)
 
-export type LinearFormat = 'EAN-13' | 'EAN-8' | 'UPC-A'
+export type LinearFormat = 'EAN-13' | 'EAN-8' | 'UPC-A' | 'UPC-E'
 
 export interface RgbaImage {
   data: Uint8ClampedArray | Uint8Array
@@ -133,6 +143,15 @@ export function encode(code: string): string {
   )
 }
 
+/** Encode an 8-digit UPC-E (number system 0 or 1, six digits, check digit) to modules. Tests and fixtures. */
+export function encodeUpcE(code: string): string {
+  if (!expandUpcE(code)) throw new Error(`invalid UPC-E: ${code}`)
+  const ns = Number(code[0])
+  const check = Number(code[7])
+  const parity = ns === 0 ? UPCE_PARITY[check] : invertParity(UPCE_PARITY[check])
+  return START_END + [...code.slice(1, 7)].map((x, i) => (parity[i] === 'A' ? SET_A[Number(x)] : SET_B[Number(x)])).join('') + UPCE_END
+}
+
 /**
  * Mean squared difference between measured run widths and a symbol pattern,
  * both normalised to modules. Infinity when any single run is wildly off.
@@ -169,8 +188,12 @@ function matchDigit(counters: number[], widths: number[][]): number | null {
 
 const isGuard = (counters: number[], expected: number[]) => variance(counters, expected) < MAX_VARIANCE
 
-/** Run-length encode one luminance row using a per-row midpoint threshold. */
-function rowRuns(luma: ArrayLike<number>, width: number): { runs: number[]; firstDark: boolean } | null {
+/**
+ * Run-length encode one luminance line. The default threshold is the line's
+ * midpoint; `adaptive` uses a local moving average instead, so uneven light,
+ * shadows and glare across a curved pack don't swallow bars.
+ */
+function rowRuns(luma: ArrayLike<number>, width: number, adaptive = false): { runs: number[]; firstDark: boolean } | null {
   let min = 255
   let max = 0
   for (let i = 0; i < width; i++) {
@@ -179,17 +202,32 @@ function rowRuns(luma: ArrayLike<number>, width: number): { runs: number[]; firs
     if (v > max) max = v
   }
   if (max - min < 40) return null
-  const threshold = (min + max) / 2
+  const mid = (min + max) / 2
+  let local: Float32Array | null = null
+  if (adaptive) {
+    const half = Math.max(8, Math.round(width / 24))
+    const margin = (max - min) * 0.06
+    const prefix = new Float64Array(width + 1)
+    for (let i = 0; i < width; i++) prefix[i + 1] = prefix[i] + luma[i]
+    local = new Float32Array(width)
+    for (let i = 0; i < width; i++) {
+      const a = Math.max(0, i - half)
+      const b = Math.min(width, i + half + 1)
+      // A small margin below the local mean keeps sensor noise in the quiet zones from becoming bars.
+      local[i] = (prefix[b] - prefix[a]) / (b - a) - margin
+    }
+  }
+  const dark = (i: number) => luma[i] < (local ? local[i] : mid)
   const runs: number[] = []
-  const firstDark = luma[0] < threshold
-  let dark = firstDark
+  const firstDark = dark(0)
+  let cur = firstDark
   let len = 0
   for (let i = 0; i < width; i++) {
-    const isDark = luma[i] < threshold
-    if (isDark === dark) len++
+    const isDark = dark(i)
+    if (isDark === cur) len++
     else {
       runs.push(len)
-      dark = isDark
+      cur = isDark
       len = 1
     }
   }
@@ -203,8 +241,8 @@ export interface DecodedCode {
 }
 
 /** Decode one row of luminance values (0–255). */
-export function decodeRow(luma: ArrayLike<number>, width: number): DecodedCode | null {
-  const rle = rowRuns(luma, width)
+export function decodeRow(luma: ArrayLike<number>, width: number, adaptive = false): DecodedCode | null {
+  const rle = rowRuns(luma, width, adaptive)
   if (!rle) return null
   const { runs, firstDark } = rle
   for (const reversed of [false, true]) {
@@ -216,6 +254,22 @@ export function decodeRow(luma: ArrayLike<number>, width: number): DecodedCode |
     }
   }
   return null
+}
+
+function rightHalf13(runs: number[], q: number, left: number[], parity: string[]): DecodedCode | null {
+  const right: number[] = []
+  for (let k = 0; k < 6; k++) {
+    const counters = runs.slice(q + k * 4, q + k * 4 + 4)
+    if (counters.length < 4) return null
+    const d = matchDigit(counters, WIDTHS_A)
+    if (d == null) return null
+    right.push(d)
+  }
+  const firstDigit = PARITY.indexOf(parity.join(''))
+  if (firstDigit < 0) return null
+  const code = `${firstDigit}${left.join('')}${right.join('')}`
+  if (!isValidBarcode(code)) return null
+  return { code, format: code.startsWith('0') ? 'UPC-A' : 'EAN-13' }
 }
 
 function tryDecodeAt(runs: number[], i: number): DecodedCode | null {
@@ -242,20 +296,24 @@ function tryDecodeAt(runs: number[], i: number): DecodedCode | null {
   }
 
   if (left.length === 6 && isGuard(runs.slice(p, p + 5), [1, 1, 1, 1, 1])) {
-    const q = p + 5
-    const right: number[] = []
-    for (let k = 0; k < 6; k++) {
-      const counters = runs.slice(q + k * 4, q + k * 4 + 4)
-      if (counters.length < 4) return null
-      const d = matchDigit(counters, WIDTHS_A)
-      if (d == null) return null
-      right.push(d)
+    const found = rightHalf13(runs, p + 5, left, parity)
+    if (found) return found
+    // Otherwise it may be a UPC-E, whose end guard starts like a middle guard.
+  }
+
+  // UPC-E: six digits, then the 6-module end guard and a quiet zone.
+  if (left.length === 6) {
+    const unit = runs.slice(i + 3, p).reduce((a, b) => a + b, 0) / 42
+    const quiet = runs[p + 6]
+    if (isGuard(runs.slice(p, p + 6), [1, 1, 1, 1, 1, 1]) && (quiet === undefined || quiet >= unit * 3)) {
+      const pat = parity.join('')
+      const ns = UPCE_PARITY.includes(pat) ? 0 : UPCE_PARITY.includes(invertParity(pat)) ? 1 : -1
+      if (ns >= 0) {
+        const check = (ns === 0 ? UPCE_PARITY : UPCE_PARITY.map(invertParity)).indexOf(pat)
+        const code = `${ns}${left.join('')}${check}`
+        if (expandUpcE(code)) return { code, format: 'UPC-E' }
+      }
     }
-    const firstDigit = PARITY.indexOf(parity.join(''))
-    if (firstDigit < 0) return null
-    const code = `${firstDigit}${left.join('')}${right.join('')}`
-    if (!isValidBarcode(code)) return null
-    return { code, format: code.startsWith('0') ? 'UPC-A' : 'EAN-13' }
   }
 
   if (left.length >= 4 && parity.slice(0, 4).every((x) => x === 'A')) {
@@ -277,32 +335,90 @@ function tryDecodeAt(runs: number[], i: number): DecodedCode | null {
   return null
 }
 
-/** Decode from an RGBA image by sampling scanlines from the vertical centre outwards. */
-export function decodeImage(img: RgbaImage, { rows = 21, band = 0.7 } = {}): (DecodedCode & { row: number }) | null {
+export interface ScanOptions {
+  /** Scanlines to sample, from the centre outwards. */
+  rows?: number
+  /** Fraction of the image (across the scan direction) the scanlines cover. */
+  band?: number
+  /** Also try a locally adaptive threshold on each line. */
+  adaptive?: boolean
+  /** Scan columns instead of rows (a barcode turned 90°). */
+  vertical?: boolean
+  /** Average this many neighbouring pixels along the line (adaptive resolution: 2 halves it). */
+  scale?: number
+}
+
+/**
+ * Luminance along one row (or column), averaged with its neighbours across
+ * the line to reduce sensor noise, and optionally binned along it.
+ */
+function sampleLine(img: RgbaImage, vertical: boolean, index: number, scale: number, out: Float32Array): number {
   const { data, width, height } = img
-  const luma = new Uint8Array(width)
+  const length = vertical ? height : width
+  const across = vertical ? width : height
+  const n = Math.floor(length / scale)
+  const lines = [index - 1, index, index + 1].filter((k) => k >= 0 && k < across)
+  for (let x = 0; x < n; x++) {
+    let sum = 0
+    for (const k of lines) {
+      for (let s = 0; s < scale; s++) {
+        const along = x * scale + s
+        const i = (vertical ? along * width + k : k * width + along) * 4
+        sum += data[i] * 299 + data[i + 1] * 587 + data[i + 2] * 114
+      }
+    }
+    out[x] = sum / (1000 * lines.length * scale)
+  }
+  return n
+}
+
+/** Decode from an RGBA image by sampling scanlines from the centre outwards. */
+export function decodeImage(img: RgbaImage, { rows = 21, band = 0.7, adaptive = false, vertical = false, scale = 1 }: ScanOptions = {}): (DecodedCode & { row: number }) | null {
+  const across = vertical ? img.width : img.height
+  const length = vertical ? img.height : img.width
+  const luma = new Float32Array(Math.ceil(length / scale))
   const half = Math.floor(rows / 2)
-  const spacing = Math.max(1, Math.floor((height * band) / rows))
-  const centre = Math.floor(height / 2)
+  const spacing = Math.max(1, Math.floor((across * band) / rows))
+  const centre = Math.floor(across / 2)
   for (let step = 0; step <= half; step++) {
     for (const dir of step === 0 ? [0] : [-1, 1]) {
       const y = centre + dir * step * spacing
-      if (y < 0 || y >= height) continue
-      const off = y * width * 4
-      for (let x = 0; x < width; x++) {
-        const i = off + x * 4
-        luma[x] = (data[i] * 299 + data[i + 1] * 587 + data[i + 2] * 114) / 1000
-      }
-      const hit = decodeRow(luma, width)
+      if (y < 0 || y >= across) continue
+      const n = sampleLine(img, vertical, y, scale, luma)
+      const hit = decodeRow(luma, n) ?? (adaptive ? decodeRow(luma, n, true) : null)
       if (hit) return { ...hit, row: y }
     }
   }
   return null
 }
 
-/** Render a code as an RGBA image (tests and fixtures). */
-export function toImage(code: string, { moduleWidth = 3, height = 40, quiet = 10 } = {}): RgbaImage {
-  const modules = encode(code)
+/**
+ * Software scan in increasing cost. `live` (camera frames, several a second)
+ * stays cheap: horizontal lines with both thresholds, plus columns when asked
+ * (the caller alternates them between frames). `still` (a photo or the
+ * shutter) also tries columns, wider coverage and a half-resolution pass,
+ * which recovers large, soft or noisy barcodes.
+ */
+export function scanImage(img: RgbaImage, effort: 'live' | 'still' = 'still', { vertical = false } = {}): (DecodedCode & { row: number }) | null {
+  if (effort === 'live') {
+    return decodeImage(img, { rows: 15, band: 0.6, adaptive: true, vertical })
+  }
+  const passes: ScanOptions[] = [
+    { rows: 25, band: 0.8, adaptive: true },
+    { rows: 25, band: 0.8, adaptive: true, vertical: true },
+  ]
+  if (Math.max(img.width, img.height) >= 800) {
+    passes.push({ rows: 15, band: 0.8, adaptive: true, scale: 2 }, { rows: 15, band: 0.8, adaptive: true, vertical: true, scale: 2 })
+  }
+  for (const p of passes) {
+    const hit = decodeImage(img, p)
+    if (hit) return hit
+  }
+  return null
+}
+
+/** Render module strings as an RGBA image (tests and fixtures). */
+export function modulesToImage(modules: string, { moduleWidth = 3, height = 40, quiet = 10 } = {}): RgbaImage {
   const width = (modules.length + quiet * 2) * moduleWidth
   const data = new Uint8ClampedArray(width * height * 4).fill(255)
   for (let x = 0; x < width; x++) {
@@ -316,4 +432,9 @@ export function toImage(code: string, { moduleWidth = 3, height = 40, quiet = 10
     }
   }
   return { data, width, height }
+}
+
+/** Render a code as an RGBA image (tests and fixtures). */
+export function toImage(code: string, options: { moduleWidth?: number; height?: number; quiet?: number } = {}): RgbaImage {
+  return modulesToImage(encode(code), options)
 }

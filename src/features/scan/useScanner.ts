@@ -10,12 +10,13 @@ import {
   type CameraSession,
   type CapturedImage,
   type ImageInput,
+  type OcrLine,
   type RecognitionResult,
   type RecognitionStatus,
 } from '../../services'
 
 export type CameraState = 'starting' | 'live' | 'denied' | 'unavailable' | 'in-use' | 'error' | 'stopped'
-export type Hint = 'aim' | 'steady' | 'analysing' | 'dark' | 'label' | 'reading' | 'closer'
+export type Hint = 'aim' | 'steady' | 'analysing' | 'dark' | 'label' | 'reading' | 'closer' | 'nobarcode'
 export type OcrState = 'idle' | 'loading' | 'reading' | 'error'
 
 /** Sampling cadence. Cheap checks run every tick; inference is gated. */
@@ -24,7 +25,15 @@ const TICK_MS = 250
 const STILL_BELOW = 7
 const SCENE_CHANGED_ABOVE = 16
 const MIN_INFERENCE_GAP_MS = 1500
-const BARCODE_SAMPLE = 960
+/** Live barcode frames: the centre of the frame (what the viewfinder shows) at more detail than before. */
+const BARCODE_SAMPLE = 1280
+const BARCODE_CROP = { w: 1, h: 0.75 }
+/** With a native detector, software decoding of live frames runs at most this often (CPU). */
+const SOFTWARE_FALLBACK_MS = 700
+/** Barcode-only mode: suggest moving closer after this long without a code. */
+const NO_BARCODE_HINT_MS = 7000
+/** Camera request: higher resolution for small barcodes and label print, where the device offers it. */
+const CAMERA_WIDTH = 1920
 const FOOD_SAMPLE = 448
 /** Ignore the same code again for this long after it was dismissed. */
 const BARCODE_REPEAT_MS = 4000
@@ -47,8 +56,13 @@ export interface Scanner {
   paused: boolean
   /** Label mode: read Nutrition Facts with on-device OCR instead of recognising food. */
   labelMode: boolean
-  label: { parsed: ParsedLabel; text: string } | null
+  label: { parsed: ParsedLabel; text: string; lines?: OcrLine[]; glare?: boolean } | null
   ocrState: OcrState
+  /** A photo or shutter capture in barcode-only mode found no barcode. */
+  barcodeMiss: boolean
+  /** Torch and zoom where the device supports them (null = not offered). */
+  torch: { on: boolean; toggle(): void } | null
+  zoom: { level: number; cycle(): void } | null
   setLabelMode(on: boolean): void
   retryCamera(): void
   downloadModel(): void
@@ -68,13 +82,28 @@ export interface Scanner {
  * page shows a task that doesn't need it — plate analysis or a confirmation
  * form — and restarts it when the task closes. Results and loaded models stay.
  */
-export function useScanner(active = true, options: { /** Label mode: decide whether OCR text is worth showing (default: ≥ 4 Nutrition Facts values). */ acceptLabel?: (text: string) => boolean; /** Outside label mode, look only for barcodes (no food recognition). */ barcodeOnly?: boolean } = {}): Scanner {
+export interface ScannerOptions {
+  /** Label mode: decide whether OCR text is worth showing (default: ≥ 4 Nutrition Facts values). */
+  acceptLabel?: (text: string) => boolean
+  /**
+   * Label mode: read with the OCR label profile (crop, more detail, extra
+   * passes when the first is insufficient). `score` rates a reading, `enough`
+   * stops further passes. Without it, label reading is unchanged.
+   */
+  labelProfile?: { score: (text: string) => number; enough: number }
+  /** Outside label mode, look only for barcodes (no food recognition). */
+  barcodeOnly?: boolean
+}
+
+export function useScanner(active = true, options: ScannerOptions = {}): Scanner {
   const acceptRef = useRef(options.acceptLabel)
+  const profileRef = useRef(options.labelProfile)
   const barcodeOnlyRef = useRef(Boolean(options.barcodeOnly))
   useEffect(() => {
     acceptRef.current = options.acceptLabel
+    profileRef.current = options.labelProfile
     barcodeOnlyRef.current = Boolean(options.barcodeOnly)
-  }, [options.acceptLabel, options.barcodeOnly])
+  }, [options.acceptLabel, options.labelProfile, options.barcodeOnly])
   const services = getServices()
   const [cameraState, setCameraState] = useState<CameraState>('starting')
   const [stream, setStream] = useState<MediaStream | null>(null)
@@ -89,6 +118,10 @@ export function useScanner(active = true, options: { /** Label mode: decide whet
   const [labelMode, setLabelModeState] = useState(false)
   const [label, setLabel] = useState<Scanner['label']>(null)
   const [ocrState, setOcrState] = useState<OcrState>('idle')
+  const [barcodeMiss, setBarcodeMiss] = useState(false)
+  const [controls, setControls] = useState<{ torch: boolean; zoom?: { min: number; max: number } }>({ torch: false })
+  const [torchOn, setTorchOn] = useState(false)
+  const [zoomLevel, setZoomLevel] = useState(1)
   const labelModeRef = useRef(false)
 
   const session = useRef<CameraSession | null>(null)
@@ -109,6 +142,9 @@ export function useScanner(active = true, options: { /** Label mode: decide whet
     currentCode: null as string | null,
     ocrThumb: null as Uint8Array | null,
     lastOcrAt: 0,
+    lastSoftwareAt: 0,
+    vertical: false,
+    searchingSince: 0,
   })
 
   const setPaused = useCallback((p: boolean) => {
@@ -185,14 +221,19 @@ export function useScanner(active = true, options: { /** Label mode: decide whet
       setOcrState('reading')
       setHint('reading')
       try {
-        const { text } = await services.ocr.recognize(image)
+        const profile = profileRef.current
+        const { text, lines, glare } = await services.ocr.recognize(
+          image,
+          // Extra passes only for a deliberate capture or a frame that nearly read: live frames stay cheap.
+          profile ? { profile: 'label', score: profile.score, enough: profile.enough, retry: manual } : undefined,
+        )
         const parsed = parseNutritionLabel(text)
         setOcrState('idle')
         if (!labelModeRef.current) return
         const accepted = acceptRef.current ? acceptRef.current(text) : labelValueCount(parsed) >= LABEL_MIN_VALUES
         if (manual || accepted) {
           navigator.vibrate?.(30)
-          setLabel({ parsed, text })
+          setLabel({ parsed, text, ...(lines ? { lines } : {}), ...(glare ? { glare } : {}) })
           setPaused(true)
         } else setHint('closer')
       } catch {
@@ -213,11 +254,15 @@ export function useScanner(active = true, options: { /** Label mode: decide whet
       if (!active || document.visibilityState !== 'visible') return
       setCameraState('starting')
       try {
-        const s = await services.camera.start({ facing: 'environment', idealWidth: 1280 })
+        const s = await services.camera.start({ facing: 'environment', idealWidth: CAMERA_WIDTH })
         if (cancelled) return s.stop()
         current = s
         session.current = s
         setStream(s.stream)
+        setControls(s.controls?.() ?? { torch: false })
+        setTorchOn(false)
+        setZoomLevel(1)
+        loop.current.searchingSince = Date.now()
         setCameraState('live')
       } catch (err) {
         if (cancelled) return
@@ -291,15 +336,27 @@ export function useScanner(active = true, options: { /** Label mode: decide whet
           return
         }
 
-        const frame = s.sampleFrame(BARCODE_SAMPLE)
+        const frame = s.sampleFrame(BARCODE_SAMPLE, { crop: BARCODE_CROP })
         if (frame) {
+          const now = Date.now()
           const native = await (services.barcode as { usesNativeDetector?: () => Promise<boolean> }).usesNativeDetector?.()
-          const found = (await services.barcode.detect(frame).catch(() => [])).find((d) => d.gtin)
+          // Native devices: the software fallback runs on steady frames only, a few times a second at most.
+          const fallback = !native || (L.stillTicks >= 1 && now - L.lastSoftwareAt > SOFTWARE_FALLBACK_MS)
+          if (fallback) {
+            L.lastSoftwareAt = now
+            L.vertical = !L.vertical
+          }
+          const found = (await services.barcode.detect(frame, { effort: 'live', fallback, vertical: L.vertical }).catch(() => [])).find((d) => d.gtin)
           if (found) {
-            acceptBarcode(found, Boolean(native))
+            L.searchingSince = Date.now()
+            acceptBarcode(found, found.decoder === 'native')
             return
           }
-          L.pendingCode = null
+          if (fallback) L.pendingCode = null
+        }
+        if (barcodeOnlyRef.current && L.searchingSince && Date.now() - L.searchingSince > NO_BARCODE_HINT_MS && brightness >= 25) {
+          setHint('nobarcode')
+          return
         }
 
         const ready = recognitionRef.current.state === 'ready' && !L.inflight
@@ -339,11 +396,16 @@ export function useScanner(active = true, options: { /** Label mode: decide whet
         await runOcr(image, true)
         return
       }
-      const frame = await toImageData(image, BARCODE_SAMPLE)
-      const found = frame ? (await services.barcode.detect(frame).catch(() => [])).find((d) => d.gtin) : undefined
+      const found = (await services.barcode.detect(image, { effort: 'still' }).catch(() => [])).find((d) => d.gtin)
       if (found) {
         loop.current.currentCode = null
+        setBarcodeMiss(false)
         acceptBarcode(found, true)
+        return
+      }
+      if (barcodeOnlyRef.current) {
+        setBarcodeMiss(true)
+        setPaused(true)
         return
       }
       if (recognitionRef.current.state === 'ready' && !barcodeOnlyRef.current) {
@@ -368,6 +430,27 @@ export function useScanner(active = true, options: { /** Label mode: decide whet
     labelMode,
     label,
     ocrState,
+    barcodeMiss,
+    torch: controls.torch && cameraState === 'live'
+      ? {
+          on: torchOn,
+          toggle: () => {
+            const next = !torchOn
+            session.current?.setTorch?.(next).then(() => setTorchOn(next), () => {})
+          },
+        }
+      : null,
+    zoom: controls.zoom && controls.zoom.max >= 2 && cameraState === 'live'
+      ? {
+          level: zoomLevel,
+          cycle: () => {
+            // 1× → 2× → (3× where offered) → 1×: brings a small barcode or label print closer without moving.
+            const steps = [1, 2, ...(controls.zoom!.max >= 3 ? [3] : [])].filter((z) => z >= controls.zoom!.min)
+            const next = steps[(steps.indexOf(zoomLevel) + 1) % steps.length] ?? 1
+            session.current?.setZoom?.(next).then(() => setZoomLevel(next), () => {})
+          },
+        }
+      : null,
     setLabelMode: (on: boolean) => {
       labelModeRef.current = on
       setLabelModeState(on)
@@ -375,6 +458,7 @@ export function useScanner(active = true, options: { /** Label mode: decide whet
       setHint(on ? 'label' : 'aim')
       loop.current.ocrThumb = null
       loop.current.stillTicks = 0
+      loop.current.searchingSince = Date.now()
       if (on) {
         setOcrState('loading')
         services.ocr.prepare().then(() => setOcrState('idle'), () => setOcrState('error'))
@@ -403,9 +487,11 @@ export function useScanner(active = true, options: { /** Label mode: decide whet
       L.inferredThumb = null
       L.stillTicks = 0
       L.ocrThumb = null
+      L.searchingSince = Date.now()
       setBarcode(null)
       setFood(null)
       setLabel(null)
+      setBarcodeMiss(false)
       setPaused(false)
     },
   }

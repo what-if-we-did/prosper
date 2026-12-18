@@ -3880,6 +3880,67 @@ button.ins-food {
 .supp-row__status--error {
   color: var(--color-danger);
 }
+.supp-row--check {
+  border-color: var(--color-estimated);
+  box-shadow: inset 3px 0 0 var(--color-estimated);
+}
+.supp-row__check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-2);
+  font-size: 0.875rem;
+}
+.supp-choices {
+  list-style: none;
+  margin: var(--space-2) 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+.supp-choice {
+  width: 100%;
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  text-align: left;
+  height: auto;
+  padding-block: var(--space-2);
+}
+.supp-choice .note {
+  margin: 0;
+}
+.supp-search {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+.viewfinder__tools {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: flex;
+  gap: var(--space-1);
+}
+.viewfinder__tool {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(16 20 16 / 55%);
+  color: #fff;
+  font: inherit;
+  font-size: 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.viewfinder__tool[aria-pressed='true'] {
+  background: rgb(255 255 255 / 88%);
+  color: #101410;
+}
 @media (max-width: 420px) {
   .supp-row__main {
     grid-template-columns: minmax(0, 1fr) 5rem auto;

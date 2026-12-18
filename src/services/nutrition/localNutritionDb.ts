@@ -9,6 +9,7 @@ import { matchScore, normalise } from '../../domain/search'
 import { estimated } from '../../domain/values'
 import type { Availability } from '../types'
 import type { BarcodeLookup, FoodRecord, FoodSearchResult, NutritionDatabaseService } from './NutritionDatabaseService'
+import { dsldByBarcode, dsldSearch, type DsldCandidate, type DsldResult, type DsldSummary } from './dsld'
 import { fromOffProduct, type OffProduct } from './openFoodFacts'
 
 const OFF_ENDPOINT = 'https://world.openfoodfacts.org/api/v2/product/'
@@ -263,6 +264,24 @@ export async function lookupSupplementBarcode(gtin: string, options: { consentOn
   if (!body || body.status !== 1 || !name) return { status: 'not-found' }
   const brand = body.product?.brands?.split(',')[0]?.trim()
   return { status: 'found', name: name.slice(0, 200), ...(brand ? { brand: brand.slice(0, 100) } : {}) }
+}
+
+/**
+ * Supplement label data by barcode from the NIH Dietary Supplement Label
+ * Database, under the same consent setting as other product lookups (only
+ * the barcode number is sent). Saved supplements are found by
+ * `lookupSupplementBarcode` first; this never saves anything.
+ */
+export async function lookupSupplementLabels(gtin: string, options: { consentOnce?: boolean } = {}): Promise<DsldResult<DsldCandidate> | { status: 'needs-consent' }> {
+  const consent = (await loadSettings()).productLookup
+  if (consent === 'off' || (consent === 'ask' && !options.consentOnce)) return { status: 'needs-consent' }
+  return dsldByBarcode(gtin)
+}
+
+/** Supplement brand or product name search in DSLD (when a barcode isn't found). Off when product lookups are set to Never. */
+export async function searchSupplementLabels(text: string): Promise<DsldResult<DsldSummary> | { status: 'needs-consent' }> {
+  if ((await loadSettings()).productLookup === 'off') return { status: 'needs-consent' }
+  return dsldSearch(text)
 }
 
 /** A previous journal entry as a search result (re-logged through its own reference or totals). */

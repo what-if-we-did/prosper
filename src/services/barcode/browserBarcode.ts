@@ -1,7 +1,7 @@
 import { toImageData } from '../image/frames'
 import type { Availability, ImageInput } from '../types'
-import type { BarcodeDetection, BarcodeFormat, BarcodeService } from './BarcodeService'
-import { decodeImage, normalizeGtin } from './ean'
+import type { BarcodeDetection, BarcodeFormat, BarcodeService, DetectOptions } from './BarcodeService'
+import { normalizeGtin, scanImage } from './ean'
 
 interface NativeDetector {
   detect(source: ImageBitmapSource): Promise<Array<{ rawValue: string; format: string }>>
@@ -36,15 +36,21 @@ const FORMAT_MAP: Record<string, BarcodeFormat> = {
   'EAN-13': 'ean_13',
   'EAN-8': 'ean_8',
   'UPC-A': 'upc_a',
+  'UPC-E': 'upc_e',
 }
+
+/** Long side for software decoding: live frames stay moderate; stills keep more detail for small codes. */
+const LIVE_SIDE = 1280
+const STILL_SIDE = 1600
 
 /**
  * Retail barcode decoding: the native BarcodeDetector where it exists
- * (Android Chrome), otherwise the bundled EAN/UPC scanline decoder
- * (iOS, desktop). Only check-digit-valid codes are returned.
+ * (Android Chrome), falling back to the bundled EAN/UPC scanline decoder when
+ * it finds nothing valid or fails, and on its own elsewhere (iOS, desktop).
+ * Only check-digit-valid codes are returned.
  */
 export const browserBarcode: BarcodeService & { usesNativeDetector(): Promise<boolean> } = {
-  descriptor: { id: 'browser-barcode', version: '1', license: 'MIT (decoder ported from NutriLens)', onDevice: true },
+  descriptor: { id: 'browser-barcode', version: '2', license: 'MIT (decoder ported from NutriLens)', onDevice: true },
 
   async availability(): Promise<Availability> {
     return { available: true }
@@ -54,24 +60,30 @@ export const browserBarcode: BarcodeService & { usesNativeDetector(): Promise<bo
     return (await nativeDetector()) !== null
   },
 
-  async detect(image: ImageInput): Promise<BarcodeDetection[]> {
+  async detect(image: ImageInput, options: DetectOptions = {}): Promise<BarcodeDetection[]> {
+    const effort = options.effort ?? 'still'
     const det = await nativeDetector()
     if (det) {
-      const source = 'blob' in image && 'capturedAt' in image ? image.blob : image
-      const found = await det.detect(source as ImageBitmapSource)
-      return found
-        .map((c) => {
-          const format = FORMAT_MAP[c.format] ?? 'other'
-          return { format, rawValue: c.rawValue, gtin: normalizeGtin(c.rawValue, c.format) ?? undefined }
-        })
-        .filter((d) => d.gtin)
+      try {
+        const source = 'blob' in image && 'capturedAt' in image ? image.blob : image
+        const found = (await det.detect(source as ImageBitmapSource))
+          .map((c): BarcodeDetection => {
+            const format = FORMAT_MAP[c.format] ?? 'other'
+            return { format, rawValue: c.rawValue, gtin: normalizeGtin(c.rawValue, c.format) ?? undefined, decoder: 'native' }
+          })
+          .filter((d) => d.gtin)
+        if (found.length) return found
+      } catch {
+        // Fall through to the software decoder.
+      }
+      if (effort === 'live' && options.fallback === false) return []
     }
-    // Software path: sample the central band at a moderate width.
-    const img = await toImageData(image, 960)
+    const img = await toImageData(image, effort === 'live' ? LIVE_SIDE : STILL_SIDE)
     if (!img) return []
-    const hit = decodeImage(img, { rows: 25 })
+    const hit = scanImage(img, effort, { vertical: options.vertical })
     if (!hit) return []
-    const gtin = normalizeGtin(hit.code) ?? undefined
-    return gtin ? [{ format: FORMAT_MAP[hit.format], rawValue: hit.code, gtin }] : []
+    const format = FORMAT_MAP[hit.format]
+    const gtin = normalizeGtin(hit.code, format) ?? undefined
+    return gtin ? [{ format, rawValue: hit.code, gtin, decoder: 'software' }] : []
   },
 }

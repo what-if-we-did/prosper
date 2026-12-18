@@ -15,18 +15,29 @@ function canvas2d(w: number, h: number): CanvasRenderingContext2D {
   return scratch.getContext('2d', { willReadFrequently: true })!
 }
 
+/** A centred region of the frame, as fractions of its width and height. */
+export interface CentreCrop {
+  w: number
+  h: number
+}
+
 /**
  * Draw a source into ImageData, scaled to fit `maxSide`. With `square`,
- * only the centred square is used (what the viewfinder reticle frames).
+ * only the centred square is used (what the viewfinder reticle frames);
+ * with `crop`, only a centred region (kept at full detail before scaling).
  */
-export function drawToImageData(src: Drawable, maxSide: number, square = false): ImageData | null {
+export function drawToImageData(src: Drawable, maxSide: number, square = false, crop?: CentreCrop): ImageData | null {
   const { w, h } = sourceSize(src)
   if (!w || !h) return null
   const side = Math.min(w, h)
-  const sx = square ? (w - side) / 2 : 0
-  const sy = square ? (h - side) / 2 : 0
-  const sw = square ? side : w
-  const sh = square ? side : h
+  let sw = square ? side : w
+  let sh = square ? side : h
+  if (!square && crop) {
+    sw = Math.max(1, Math.round(w * Math.min(1, crop.w)))
+    sh = Math.max(1, Math.round(h * Math.min(1, crop.h)))
+  }
+  const sx = (w - sw) / 2
+  const sy = (h - sh) / 2
   const scale = Math.min(1, maxSide / Math.max(sw, sh))
   const dw = Math.max(1, Math.round(sw * scale))
   const dh = Math.max(1, Math.round(sh * scale))

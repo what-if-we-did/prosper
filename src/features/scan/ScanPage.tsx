@@ -20,7 +20,7 @@ import { NUTRIENTS, type NutrientKey } from '../../domain/nutrients'
 import { roundAmount } from '../../domain/units'
 import { confidenceBand, getServices, type BarcodeLookup, type RecognitionCandidate } from '../../services'
 import { normalizeGtin } from '../../services/barcode/ean'
-import { GalleryIcon, PencilIcon } from '../../ui/icons-scan'
+import { GalleryIcon, PencilIcon, TorchIcon } from '../../ui/icons-scan'
 import { ValueText } from '../../ui/ValueText'
 import { EntryForm } from '../journal/EntryForm'
 import { useScanner, type Hint } from './useScanner'
@@ -35,6 +35,7 @@ const HINT_TEXT: Record<Hint, string> = {
   label: 'Point at the Nutrition Facts',
   reading: 'Reading label…',
   closer: 'Fill the frame with the label',
+  nobarcode: 'No barcode yet — move closer and hold it flat',
 }
 
 /**
@@ -380,6 +381,20 @@ export function Viewfinder({ scanner, hints }: { scanner: Scanner; hints?: Parti
       {scanner.cameraState === 'live' && <div className={`reticle${scanner.analysing ? ' reticle--busy' : ''}`} aria-hidden />}
       {scanner.cameraState === 'live' && !scanner.paused && (
         <p className="viewfinder__hint" role="status">{hints?.[scanner.hint] ?? HINT_TEXT[scanner.hint]}</p>
+      )}
+      {(scanner.torch || scanner.zoom) && (
+        <div className="viewfinder__tools">
+          {scanner.zoom && (
+            <button type="button" className="viewfinder__tool" onClick={scanner.zoom.cycle} aria-label={`Zoom ${scanner.zoom.level}×, change`}>
+              {scanner.zoom.level}×
+            </button>
+          )}
+          {scanner.torch && (
+            <button type="button" className="viewfinder__tool" onClick={scanner.torch.toggle} aria-pressed={scanner.torch.on} aria-label="Torch">
+              <TorchIcon />
+            </button>
+          )}
+        </div>
       )}
       {scanner.cameraState !== 'live' && <CameraMessage scanner={scanner} />}
     </div>

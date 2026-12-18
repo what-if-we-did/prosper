@@ -44,13 +44,20 @@ function RowStatus({ row, factor }: { row: RowDraft; factor: number }) {
 }
 
 function Row({ row, onChange, onRemove, factor, index }: { row: RowDraft; onChange: (r: RowDraft) => void; onRemove: () => void; factor: number; index: number }) {
-  const set = (p: Partial<RowDraft>) => onChange({ ...row, ...p })
+  // Any edit means the person has looked at the row against the label.
+  const set = (p: Partial<RowDraft>) => onChange({ ...row, ...p, check: undefined })
   const auto = matchNutrient(row.name)
   const key = row.nutrient === 'auto' ? auto : row.nutrient || undefined
   const problem = rowProblem(row)
   const label = row.name.trim() || `Ingredient ${index + 1}`
   return (
-    <li className="supp-row">
+    <li className={row.check ? 'supp-row supp-row--check' : 'supp-row'}>
+      {row.check && (
+        <div className="supp-row__check" role="alert">
+          <span>{row.check}. Check it against the label.</span>
+          <button type="button" className="btn btn--secondary" onClick={() => set({})} aria-label={`${label} matches the label`}>Matches label</button>
+        </div>
+      )}
       <div className="supp-row__main">
         <label className="field supp-row__name">
           <span className="visually-hidden">Ingredient {index + 1} name</span>
@@ -145,6 +152,7 @@ export function SupplementForm({
   const [labelOpen, setLabelOpen] = useState(productOnly || mode === 'edit' || !initial.productKey)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [labelChecked, setLabelChecked] = useState(false)
   const set = (p: Partial<SupplementDraft>) => setD((x) => ({ ...x, ...p }))
 
   const facts = useMemo(() => draftToFacts(d), [d])
@@ -154,9 +162,20 @@ export function SupplementForm({
   const addKeys = (Object.keys(adds) as NutrientKey[]).filter((k) => adds[k]?.status !== 'unknown')
   const serving = facts ? formatSupplementAmount(facts.servingSize.amount, facts.servingSize.unit) : null
   const rowsInvalid = d.rows.some((r) => rowProblem(r) !== null)
+  const rowsToCheck = d.rows.filter((r) => r.check).length
 
   const submit = async (ev: FormEvent) => {
     ev.preventDefault()
+    if (d.confirmLabel && !labelChecked) {
+      setLabelOpen(true)
+      setError('These amounts came from a label database. Check them against the label on your product, then tick the box.')
+      return
+    }
+    if (rowsToCheck) {
+      setLabelOpen(true)
+      setError(`Check ${rowsToCheck === 1 ? 'the highlighted row' : `the ${rowsToCheck} highlighted rows`} against the label: correct ${rowsToCheck === 1 ? 'it' : 'them'} or tap “Matches label”.`)
+      return
+    }
     if (!input || rowsInvalid) {
       setError(rowsInvalid ? 'Check the highlighted ingredient rows.' : d.servingUnread && !d.servingAmount.trim() ? 'Enter the serving size printed on the label (it wasn’t read from the scan).' : 'Check the serving size and the amount taken.')
       return
@@ -250,7 +269,7 @@ export function SupplementForm({
             <input inputMode="decimal" value={d.servingsPerContainer} onChange={(e) => set({ servingsPerContainer: e.target.value })} />
           </label>
         </div>
-        {d.servingUnread && <p className={d.servingAmount.trim() ? 'note' : 'note model__error'} role={d.servingAmount.trim() ? undefined : 'alert'}>The serving size wasn’t read from the label. Enter it exactly as printed before saving.</p>}
+        {d.servingUnread && <p className={d.servingAmount.trim() ? 'note' : 'note model__error'} role={d.servingAmount.trim() ? undefined : 'alert'}>{d.servingConflict ? 'Your photos read different serving sizes.' : d.confirmLabel ? 'The database’s serving size couldn’t be used.' : 'The serving size wasn’t read from the label.'} Enter it exactly as printed before saving.</p>}
         <p className="note">Amount per serving, exactly as printed. Leave the amount blank if the label doesn’t give one — it stays unknown, never zero.</p>
         <ol className="supp-rows">
           {d.rows.map((r, i) => (
@@ -301,6 +320,12 @@ export function SupplementForm({
         </label>
       )}
 
+      {d.confirmLabel && (
+        <label className="check">
+          <input type="checkbox" checked={labelChecked} onChange={(e) => setLabelChecked(e.target.checked)} />
+          I’ve checked the serving size and every amount against the label on my product (prefilled from the {d.confirmLabel}; formulations change, and the database can differ).
+        </label>
+      )}
       {error && <p className="note model__error" role="alert">{error}</p>}
       <div className="row">
         <button className="btn" type="submit" disabled={saving || !d.name.trim()}>

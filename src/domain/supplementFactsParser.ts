@@ -23,6 +23,8 @@ export interface ParsedSupplementFacts {
    * placeholder (1 serving) and must be entered from the label before saving.
    */
   servingRead: boolean
+  /** For each ingredient, the index of the text line (split on newlines) it was read from. */
+  rowLines: number[]
 }
 
 const UNIT_WORDS: Array<[RegExp, SupplementUnit]> = [
@@ -40,6 +42,13 @@ const UNIT_WORDS: Array<[RegExp, SupplementUnit]> = [
   [/^(ml|milliliters?|millilitres?)\b/, 'ml'],
   [/^(g|grams?)\b/, 'g'],
 ]
+
+/** A printed serving unit word ("Tablet(s)", "Vegetable Capsules", "Gummies") as a supplement unit, or undefined. */
+export function servingUnitFromWord(raw: string): SupplementUnit | undefined {
+  const word = raw.toLowerCase().replace(/\((s|es|ies)\)/g, '').replace(/\s+/g, ' ').trim()
+  const last = word.split(' ').at(-1) ?? ''
+  return UNIT_WORDS.find(([re]) => re.test(word))?.[1] ?? UNIT_WORDS.find(([re]) => re.test(last))?.[1]
+}
 
 /** Common OCR confusions in amounts and units. */
 function clean(line: string): string {
@@ -143,12 +152,17 @@ function row(line: string): SupplementIngredient | null {
 
 /** Read a Supplement Facts panel from OCR text. Returns null when no serving size or rows were found. */
 export function parseSupplementFacts(text: string): ParsedSupplementFacts | null {
-  const lines = text.split(/\r?\n/).map(clean).filter(Boolean)
+  const numbered = text
+    .split(/\r?\n/)
+    .map((raw, at) => ({ line: clean(raw), at }))
+    .filter((l) => l.line)
+  const lines = numbered.map((l) => l.line)
   const whole = lines.join('\n')
   const titled = /supplement\s+facts/i.test(whole)
   const size = servingSize(whole)
   const per = /servings? per container[:\s]*(?:about\s*)?(\d+(?:\.\d+)?)/i.exec(whole)
   const ingredients: SupplementIngredient[] = []
+  const rowLines: number[] = []
   let other: string | undefined
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]
@@ -159,7 +173,10 @@ export function parseSupplementFacts(text: string): ParsedSupplementFacts | null
     }
     if (SKIP.test(line)) continue
     const r = row(line)
-    if (r) ingredients.push(r)
+    if (r) {
+      ingredients.push(r)
+      rowLines.push(numbered[i].at)
+    }
   }
   if (!size && !ingredients.length) return null
   return {
@@ -172,5 +189,6 @@ export function parseSupplementFacts(text: string): ParsedSupplementFacts | null
     rowCount: ingredients.length,
     titled,
     servingRead: size !== null,
+    rowLines,
   }
 }

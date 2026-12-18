@@ -1,6 +1,6 @@
 import { drawToImageData } from '../image/frames'
 import type { Availability, CapturedImage } from '../types'
-import type { CameraService, CameraSession, CameraStartOptions } from './CameraService'
+import type { CameraControls, CameraService, CameraSession, CameraStartOptions } from './CameraService'
 
 export type CameraFailure = 'permission-denied' | 'unsupported' | 'in-use' | 'error'
 
@@ -20,6 +20,32 @@ function mapError(err: unknown): CameraError {
   return new CameraError('error', (err as Error)?.message ?? 'Camera failed to start')
 }
 
+/** Track capabilities beyond lib.dom's types (Chrome on Android exposes these; Safari and Firefox mostly don't). */
+interface ExtendedCapabilities extends MediaTrackCapabilities {
+  torch?: boolean
+  zoom?: { min: number; max: number; step?: number }
+  focusMode?: string[]
+}
+
+function capabilitiesOf(track: MediaStreamTrack | undefined): ExtendedCapabilities {
+  try {
+    return (track?.getCapabilities?.() ?? {}) as ExtendedCapabilities
+  } catch {
+    return {}
+  }
+}
+
+/** Continuous autofocus where offered: close-up labels and barcodes otherwise stay blurred on some phones. */
+async function preferContinuousFocus(track: MediaStreamTrack | undefined): Promise<void> {
+  const caps = capabilitiesOf(track)
+  if (!track || !caps.focusMode?.includes('continuous')) return
+  try {
+    await track.applyConstraints({ advanced: [{ focusMode: 'continuous' } as MediaTrackConstraintSet] })
+  } catch {
+    // Not every device honours it; the default focus still works.
+  }
+}
+
 class BrowserCameraSession implements CameraSession {
   readonly stream: MediaStream
   private readonly video: HTMLVideoElement
@@ -29,9 +55,31 @@ class BrowserCameraSession implements CameraSession {
     this.video = video
   }
 
-  sampleFrame(maxSide: number, options: { square?: boolean } = {}): ImageData | null {
+  private get track(): MediaStreamTrack | undefined {
+    return this.stream.getVideoTracks()[0]
+  }
+
+  sampleFrame(maxSide: number, options: { square?: boolean; crop?: { w: number; h: number } } = {}): ImageData | null {
     if (this.video.readyState < 2) return null
-    return drawToImageData(this.video, maxSide, options.square)
+    return drawToImageData(this.video, maxSide, options.square, options.crop)
+  }
+
+  controls(): CameraControls {
+    const caps = capabilitiesOf(this.track)
+    const zoom = caps.zoom && caps.zoom.max > caps.zoom.min ? { min: caps.zoom.min, max: caps.zoom.max } : undefined
+    return { torch: caps.torch === true, ...(zoom ? { zoom } : {}) }
+  }
+
+  async setTorch(on: boolean): Promise<void> {
+    if (!this.controls().torch) return
+    await this.track?.applyConstraints({ advanced: [{ torch: on } as MediaTrackConstraintSet] })
+  }
+
+  async setZoom(level: number): Promise<void> {
+    const zoom = this.controls().zoom
+    if (!zoom) return
+    const z = Math.min(zoom.max, Math.max(zoom.min, level))
+    await this.track?.applyConstraints({ advanced: [{ zoom: z } as MediaTrackConstraintSet] })
   }
 
   async captureFrame(): Promise<CapturedImage> {
@@ -89,6 +137,7 @@ export const browserCamera: CameraService = {
     } catch (err) {
       throw mapError(err)
     }
+    await preferContinuousFocus(stream.getVideoTracks()[0])
     const video = document.createElement('video')
     video.muted = true
     video.playsInline = true

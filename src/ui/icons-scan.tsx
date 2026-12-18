@@ -24,3 +24,9 @@ export const PencilIcon = () => (
     <path d="m13.5 6.5 4 4" />
   </svg>
 )
+
+export const TorchIcon = () => (
+  <svg {...base} width={20} height={20}>
+    <path d="M13 3 5.5 13.5H11L10 21l8-11h-5.5z" />
+  </svg>
+)
