@@ -254,11 +254,11 @@ function TrendSummary({ k, cur, prev, logged, prevLogged, len, system }: { k: Tr
       <div className="stats">
         <div className="stat"><div className="stat__label">Average · days with data</div><div className="stat__value">{c.current === null ? '—' : `${cur.partialDays ? '≥ ' : ''}${fmt(k, c.current, system)}`}</div></div>
         <div className="stat"><div className="stat__label">Range</div><div className="stat__value">{cur.min === null || cur.max === null ? '—' : `${fmt(k, cur.min, system)} – ${fmt(k, cur.max, system)}`}</div></div>
-        <div className="stat"><div className="stat__label">Previous {len} days</div><div className="stat__value">{c.previous === null ? '—' : fmt(k, c.previous, system)}</div></div>
-        <div className="stat"><div className="stat__label">Change</div><div className="stat__value">{c.change === null ? '—' : `${c.change > 0 ? '▲ +' : c.change < 0 ? '▼ ' : ''}${Math.round(c.change * 100)}%`}</div></div>
+        <div className="stat"><div className="stat__label">Previous {len} days</div><div className="stat__value">{c.previous === null ? '—' : `${prev.partialDays ? '≥ ' : ''}${fmt(k, c.previous, system)}`}</div></div>
+        <div className="stat"><div className="stat__label">Change</div><div className="stat__value">{c.change === null ? '—' : `${c.change > 0 ? '▲ +' : c.change < 0 ? '▼ ' : ''}${Math.round(c.change * 100)}%`}</div>{c.change !== null && (cur.partialDays || prev.partialDays) ? <div className="stat__label">Partial data · approximate</div> : null}</div>
       </div>
       <p className="note">
-        Logged on {logged} of {len} days; {nutrientLabel(k).toLowerCase()} recorded on {cur.daysWithData}{cur.partialDays ? `, partly on ${cur.partialDays}` : ''}. Previous period: logged on {prevLogged} days, data on {prev.daysWithData}.
+        Logged on {logged} of {len} days; {nutrientLabel(k).toLowerCase()} recorded on {cur.daysWithData}{cur.partialDays ? `, partly on ${cur.partialDays}` : ''}. Previous period: logged on {prevLogged} days, data on {prev.daysWithData}{prev.partialDays ? `, partly on ${prev.partialDays}` : ''}.
         {' '}Averages leave out days without data; a change can reflect what was logged rather than what was eaten.
       </p>
     </div>

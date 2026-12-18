@@ -12,8 +12,8 @@ All design audits approved; no implementation performed by this kit.
 | 06-insights | Provisionally approved — merged to main (c0533fe), deployed (Pages run 50222769961 succeeded); owner stress testing and real-device testing ongoing |
 | 07-activity-fueling | Complete — merged and deployed; owner stress testing ongoing |
 | 08-competition | Complete — merged to main (38c1933), deployed (Pages run 50233587796 succeeded); awaiting owner review |
-| 09-settings-supporting | Complete — see section; awaiting owner review |
-| 10-release-readiness | Not started |
+| 09-settings-supporting | Complete — merged to main (072e89c), deployed (Pages run 50234510863 succeeded); awaiting owner review |
+| 10-release-readiness | Automated validation complete — owner stress testing and physical-device testing outstanding |
 
 Next: 08-competition (after owner approves 07). Outstanding: owner stress testing of 04–06, owner detailed visual review of 07, and real-device testing of 01–07; none is complete.
 
@@ -374,3 +374,40 @@ Checks run:
 Not implemented from the mock: "About & Updates" page with version (removed by requirement), a duplicate Athletic Fueling toggle on the landing (status row links to the profile switch instead: no duplicate toggles).
 
 Audit status: BUG-06, BUG-07 resolved. Outstanding: none confirmed. BUG-09 deferred.
+
+
+## 10-release-readiness
+Changed:
+- `NutritionTabs.tsx`: trend comparison now marks the previous period's average with "≥" when it is partial (as the current one already did), labels a change computed from partial data "Partial data · approximate", and states partial days for both periods.
+- New `src/data/integration.test.ts`: representative data from every feature (profile, preferences, guidance settings, journal, water, favorite, saved meal, meal, recurring and overlapping sessions, override, competition with anchored plan, logged single and meal plans, manual link) → backup → replace on a fresh device gives identical tables; merge adds nothing twice; a failed replace leaves every table unchanged; recorded totals count each entry once (plans and overlapping sessions add nothing).
+
+Full regression (final, this commit): `npm run lint` clean; `npm run typecheck` clean; `npm test` 30 files, 466 passed; `npm run build` clean (existing large-chunk warning for the food catalogue only). CI additionally runs `npm run fetch-model` before build (not run here).
+
+Browser validation (Playwright on the preview build, Chromium, representative backup restored through Data & Privacy → Replace with the themed confirmation):
+- 24 routes (Today, Journal ×3, Nutrition ×8 incl. nutrient detail and report, Insights ×4, Activity ×3 incl. a competition day, Settings ×4, Meal Review) in all 8 theme × appearance × view combinations at 390 px, plus 2 combinations each at 820 px and 1280 px: 288 page loads, combinations confirmed applied, no horizontal overflow, 0 console errors.
+- Old addresses redirect: `/nutrition/fueling`, `/nutrition/fueling/schedule?…` (query kept), `/nutrition/fueling/competition/:id`; unknown → Today.
+- Keyboard: Tab reaches the bottom navigation and Settings rows.
+- Offline: after the service worker was ready, offline reloads of Journal (with entries) and Competition rendered from local data.
+- Trends: missing days drawn as "not logged" dots and logged-but-unknown as flat markers, with partial (hatched/"≥") values; never zero bars.
+- Earlier in this session (08/09): competition shifts and plan anchoring, quick water, competition deletion keeping the journal, profile persistence across athlete-mode changes and reloads, stale-form protection.
+
+Integration workflows — status:
+1. Profile persistence — automated (unit + browser). Owner confirmation on device outstanding.
+2. Food recognition and logging — NOT verified end to end here: no camera or recognition models in this environment. Duplicate prevention, draft persistence, saved meals and favorites are covered by existing unit tests only. Camera release/resume, barcode, label OCR and plate flows need owner/device testing.
+3. Journal and Nutrition — consistency of totals, missing ≠ zero, partial coverage: unit tests plus browser trends check. Insights/Fueling totals share the same analysis code (not separately re-tested in browser).
+4. Activity and Competition — recurring edits, anchors, planned logging, undo, deletion: unit tests; competition flows browser-checked.
+5. Backup and restore — integration tests (round-trip, v3/1A formats, merge, failed replace) and one UI restore.
+6. Navigation — redirects verified; Scan/Meal Review return to the competition day via `?from=` (unit-tested helper; not exercised with a real capture).
+7. PWA/offline — offline reload verified in Chromium; update flow across a real deployment and model download/repair not verified.
+8. Responsive/accessibility — overflow and keyboard reachability checked; existing contrast tests pass. No screen-reader pass; no physical phone/tablet.
+
+Remaining confirmed bugs: none known. BUG-09 (historical search performance) deferred: no measured problem.
+
+Owner stress-testing checklist:
+- On your phone: scan a single food, a barcode, a nutrition label and a whole plate; leave Scan mid-review and return; confirm the camera light turns off during review.
+- Log, edit, delete and undo a multi-item meal; re-log it; check Today, Journal and Nutrition totals agree.
+- Create a 2-day competition with estimated event times; nudge an event ±15/30 and confirm only "relative" plans move; log a planned snack and a planned saved meal; delete the competition and confirm the journal entries remain.
+- Edit the profile, toggle athlete mode off and on, close and reopen the app: details and preferences unchanged.
+- Back up, then restore with Merge on another browser/device; try Replace and confirm the preview counts.
+- Install as an app, go offline (airplane mode), reopen and log water; check Settings → App updates after the next deployment.
+- Try all eight theme/appearance/view combinations on Today, Nutrition and Competition in daylight and at night.
