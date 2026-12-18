@@ -132,9 +132,11 @@ export const clearCorrections = () => getDatabase().corrections.clear()
 
 export async function saveProfile(p: Profile): Promise<void> {
   const clean = parseProfile({ ...p, updatedAt: new Date().toISOString() })!
+  const before = parseProfile((await getDatabase().settings.get('profile'))?.value)
   await saveSetting('profile', clean)
-  // Training context when logging follows athlete mode (1E): hidden unless the user is an athlete.
-  await saveSetting('showActivityContext', clean.athleteMode)
+  // Training context when logging follows athlete mode (1E), but only when athlete mode
+  // changes: other profile edits never overwrite the user's own logging setting.
+  if (!before || before.athleteMode !== clean.athleteMode) await saveSetting('showActivityContext', clean.athleteMode)
 }
 
 /**

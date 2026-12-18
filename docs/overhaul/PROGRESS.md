@@ -294,3 +294,14 @@ Checks run:
   - One Data-timeline layout bug found and fixed.
 - Not checked: detailed visual review across all eight combinations (owner), physical devices.
 
+## Fix — profile after turning off athlete (competition) mode
+- Root causes:
+  - `saveProfile` rewrote the separate `showActivityContext` setting on every profile save.
+  - Unticking athlete mode dropped the exercise context it had implied, hiding the activity fields and Fueling on reload.
+- Fixes:
+  - `showActivityContext` now follows athlete mode only when athlete mode changes.
+  - Unticking athlete mode keeps exercise context on (it can still be turned off explicitly).
+- Changed: `src/data/savedRepository.ts`, `src/features/settings/ProfileSettings.tsx`, plus a regression test in `src/data/everyday.test.ts`.
+- Checks: `everyday.test.ts` 15 passed; `tsc -b` clean.
+- Not reproduced in the browser; the owner should confirm on device.
+

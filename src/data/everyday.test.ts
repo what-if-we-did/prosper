@@ -263,3 +263,19 @@ describe('competitive athlete profile', () => {
     expect(s.showActivityContext).toBe(true)
   })
 })
+
+describe('profile save regression (athlete mode off)', () => {
+  it('keeps the profile and the separate logging setting across saves and reloads', async () => {
+    await saveProfile({ ...EMPTY_PROFILE, ageYears: 30, athleteMode: true, sports: ['Soccer'] })
+    await saveSetting('showActivityContext', true)
+    await saveProfile({ ...EMPTY_PROFILE, ageYears: 30, athleteMode: false, exerciseContext: true, sports: ['Soccer'] })
+    let s = await loadSettings()
+    expect(s.profile).toMatchObject({ ageYears: 30, athleteMode: false, exerciseContext: true, sports: ['Soccer'] })
+    expect(s.showActivityContext).toBe(false) // athlete mode changed: follows it once
+    await saveSetting('showActivityContext', true)
+    await saveProfile({ ...s.profile!, name: 'Sam' })
+    s = await loadSettings()
+    expect(s.profile).toMatchObject({ name: 'Sam', ageYears: 30, exerciseContext: true })
+    expect(s.showActivityContext).toBe(true) // unrelated edit: user's choice kept
+  })
+})
