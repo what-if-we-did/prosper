@@ -13,9 +13,9 @@ All design audits approved; no implementation performed by this kit.
 | 07-activity-fueling | Complete — merged and deployed; owner stress testing ongoing |
 | 08-competition | Complete — merged to main (38c1933), deployed (Pages run 50233587796 succeeded); awaiting owner review |
 | 09-settings-supporting | Complete — merged to main (072e89c), deployed (Pages run 50234510863 succeeded); awaiting owner review |
-| 10-release-readiness | Automated validation complete — owner stress testing and physical-device testing outstanding |
+| 10-release-readiness | Automated validation complete — merged to main (bf73416), deployed (Pages run 50235393963 succeeded); owner stress testing and physical-device testing outstanding |
 
-Next: 08-competition (after owner approves 07). Outstanding: owner stress testing of 04–06, owner detailed visual review of 07, and real-device testing of 01–07; none is complete.
+Next: owner review of 07–10, owner stress testing and physical-device testing. No assignment remains.
 
 For each phase record commit (if authorized), changed files, checks actually run/results, blockers, owner review and next phase. Do not mark approved until owner confirms.
 
