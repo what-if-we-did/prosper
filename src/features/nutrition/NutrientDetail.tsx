@@ -69,7 +69,7 @@ export function NutrientDetail() {
                     {shown.relevant === 0
                       ? 'No logged entries are expected to contain this.'
                       : `Data for ${shown.withData} of ${shown.relevant} entries.`}
-                    {known > 0 && ` ${Math.round((reported / known) * 100)}% from labels or product data, ${Math.round(((known - reported) / known) * 100)}% estimated from typical foods.`}
+                    {known > 0 && ` ${Math.round((reported / known) * 100)}% as reported on labels or by product data, ${Math.round(((known - reported) / known) * 100)}% estimated from typical foods or converted between units.`}
                     {!isDay && ` ${s.daysWithData} of ${period.loggedDays} logged days have data; unlogged days are not counted.`}
                     {(isDay ? t.otherForm : s.otherForm) > 0 && ' Some values were left out because their source may use another chemical form.'}
                   </p>
@@ -216,7 +216,7 @@ function AboutReference({ k, r, profileLabel, entries, weight, view }: { k: Trac
       else estimated++
       if (e.food.identification.method === 'recognition') recognised++
       for (const p of [...e.provenance, ...(e.reference ? [e.reference.provenance] : [])])
-        bySource.add(p.source === 'usda-fdc' ? 'USDA FoodData Central (generic foods)' : p.source === 'open-food-facts' ? 'Open Food Facts (products)' : p.method === 'label-ocr' ? 'scanned labels' : p.source === 'user' ? 'values you entered' : String(p.source))
+        bySource.add(p.source === 'usda-fdc' ? 'USDA FoodData Central (generic foods)' : p.source === 'open-food-facts' ? 'Open Food Facts (products)' : p.method === 'label-ocr' ? (e.kind === 'supplement' ? 'Supplement Facts you scanned and confirmed' : 'scanned labels') : p.source === 'user' ? (e.kind === 'supplement' ? 'supplement labels you entered' : 'values you entered') : String(p.source))
     } else if (v.status === 'other-form') otherForm++
     else missing++
   }
@@ -251,7 +251,7 @@ function AboutReference({ k, r, profileLabel, entries, weight, view }: { k: Trac
       <p className="note">
         {reported + estimated === 0
           ? 'No logged entry has a value for this nutrient.'
-          : `${reported} from labels or product data (label-reported), ${estimated} estimated from typical foods. Sources: ${[...bySource].join(', ')}.`}
+          : `${reported} as reported on labels or by product data (not independently verified), ${estimated} estimated from typical foods or converted between units with FDA factors. Sources: ${[...bySource].join(', ')}.`}
         {recognised > 0 && ` ${recognised} of these foods were identified with AI-assisted photo recognition and confirmed by you; recognition only names the food — its nutrition comes from the food database.`}
       </p>
       {ref && (

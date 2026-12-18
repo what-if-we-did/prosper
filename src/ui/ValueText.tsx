@@ -17,7 +17,7 @@ export function ValueText({ value, unit, convert }: { value: QuantifiedValue | u
   const est = value.status === 'estimated'
   const shown = convert ? convert(value.amount) : { value: value.amount, unit }
   return (
-    <span className={est ? 'value--estimated' : undefined} title={est ? 'Estimated' : 'Verified'}>
+    <span className={est ? 'value--estimated' : undefined} title={est ? 'Estimated or converted' : 'As reported on a label or by product data (not independently verified)'}>
       {est ? '~' : ''}
       {fmt(shown.value)} {shown.unit}
     </span>

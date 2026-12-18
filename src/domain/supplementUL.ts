@@ -27,7 +27,7 @@ import { upperLimitFor, type BandUpperLimit, type ReferenceKey } from './dri/ref
 import type { JournalEntry } from './journal'
 import { entryValue } from './nutritionAnalysis'
 import type { Profile } from './profile'
-import { countIngredient, formClass, NOT_COUNTED_TEXT, servingFactor, type SupplementIngredient } from './supplement'
+import { countIngredient, formClass, isFolicAcidRow, NOT_COUNTED_TEXT, servingFactor, type SupplementIngredient } from './supplement'
 import type { NutrientKey } from './nutrients'
 
 export type UlContext =
@@ -48,7 +48,19 @@ export type UlContext =
   | { status: 'withheld'; reason: string; ul?: BandUpperLimit }
   | { status: 'none' }
 
-type RowPart = { amount: number; converted?: boolean } | { excluded: string } | { unknown: string }
+/**
+ * One printed row within a UL's scope: a known `amount` (per printed serving),
+ * a part `unknown` (with why), and/or a part definitively `excluded` from the
+ * scope (e.g. β-carotene for the preformed vitamin A limit).
+ */
+export interface RowPart {
+  amount?: number
+  converted?: boolean
+  unknown?: string
+  excluded?: string
+}
+
+const ADOLESCENT_BANDS = new Set(['9-13', '14-18'])
 
 /** Keys whose UL scope comes from fortified foods too, which food records don't separate. */
 const FOOD_MAY_CONTRIBUTE: Partial<Record<NutrientKey, string>> = {
@@ -76,23 +88,21 @@ export function scopedRow(key: NutrientKey, ing: SupplementIngredient): RowPart 
       if (form === 'synthetic' || form === 'mixed') return { unknown: 'Synthetic (dl-) vitamin E isn’t compared yet: how its label amount relates to the upper limit is still being verified.' }
       return { unknown: 'Form not stated, so it can’t be compared with the vitamin E limit.' }
     case 'folate': {
-      if (ing.amount === undefined || !ing.unit) return { unknown: NOT_COUNTED_TEXT['no-amount'] }
-      if (ing.folicAcidMcg !== undefined) return { amount: ing.folicAcidMcg }
-      if (form === 'folic-acid') {
-        if (ing.unit === 'mcg') return { amount: ing.amount }
-        if (ing.unit === 'mg') return { amount: ing.amount * 1000 }
-        if (ing.unit === 'mcg DFE') return { amount: ing.amount / 1.7, converted: true }
-        return { unknown: NOT_COUNTED_TEXT.unit }
-      }
+      // Same validation as totals: an amount must be stated, not a compound weight and not a "less than" bound.
+      if (!c.counted && (c.reason === 'no-amount' || c.reason === 'compound' || c.reason === 'upper-bound')) return { unknown: NOT_COUNTED_TEXT[c.reason] }
       if (form === 'other-folate') return { unknown: 'Methylfolate and other folate forms aren’t compared: Prosper’s sources state the folate limit for folic acid.' }
-      return { unknown: 'Folic acid amount not stated, so it can’t be compared with the folate limit.' }
+      // Only folic acid printed as such: the parenthetical on current labels, or a row named "Folic acid" in mcg/mg.
+      // Folic acid is never derived from a DFE amount.
+      const printed = ing.folicAcidMcg !== undefined && Number.isFinite(ing.folicAcidMcg) && ing.folicAcidMcg >= 0 ? ing.folicAcidMcg : undefined
+      if (printed !== undefined && form !== 'mixed') return { amount: printed }
+      if (printed !== undefined) return { amount: printed, unknown: 'Another folate form is listed with folic acid; it isn’t compared, so this is a minimum.' }
+      if (isFolicAcidRow(ing) && form === 'folic-acid' && ing.amount !== undefined && (ing.unit === 'mcg' || ing.unit === 'mg')) return { amount: ing.unit === 'mg' ? ing.amount * 1000 : ing.amount }
+      return { unknown: 'The folic acid amount isn’t printed separately, so it can’t be compared with the folate limit.' }
     }
     default:
       return c.counted ? { amount: c.amount, converted: c.method === 'converted' } : { unknown: NOT_COUNTED_TEXT[c.reason] }
   }
 }
-
-const round = (v: number) => Math.round(v * 100) / 100
 
 /**
  * UL context for one day's entries. `entries` should be one local day:
@@ -104,6 +114,11 @@ export function upperLimitContext(key: ReferenceKey, entries: readonly JournalEn
   if (r.status === 'none') return { status: 'none' }
   if (r.status === 'suppressed') return { status: 'withheld', reason: r.message }
   const ul = r.ul
+  // Owner decision 11-1: for ages 9–18 upper-limit context is a supplement exception only. A day
+  // without a supplement that lists this nutrient gets no comparison (food-only intake is never
+  // compared for adolescents); with one, total-scope ULs still include that day's food.
+  if (ADOLESCENT_BANDS.has(ul.band) && !entries.some((e) => e.kind === 'supplement' && e.supplement?.facts.ingredients.some((i) => i.nutrient === key)))
+    return { status: 'no-supplement', ul }
   const notes = new Set<string>()
   let amount = 0
   let known = false
@@ -118,13 +133,17 @@ export function upperLimitContext(key: ReferenceKey, entries: readonly JournalEn
         amount += v.amount
         known = true
         converted ||= e.kind === 'supplement' && v.certainty === 'estimated'
+        if (v.incomplete) {
+          atLeast = true
+          notes.add(`${e.food.name}: part of what the label lists for this nutrient couldn’t be counted.`)
+        }
       } else {
         atLeast = true
         notes.add(e.kind === 'supplement' ? `${e.food.name}: listed without an amount that can be added.` : 'Some logged foods have no value for this nutrient.')
       }
     }
     if (!known) return atLeast ? { status: 'withheld', reason: 'No logged entry has an amount for this nutrient on this day.', ul } : { status: 'none' }
-    return { status: 'compared', ul, amount: round(amount), scope: 'total', atLeast, above: amount > ul.value, converted, notes: [...notes] }
+    return { status: 'compared', ul, amount, scope: 'total', atLeast, above: amount > ul.value, converted, notes: [...notes] }
   }
 
   let listed = false
@@ -145,14 +164,16 @@ export function upperLimitContext(key: ReferenceKey, entries: readonly JournalEn
       if (ing.nutrient !== key) continue
       listed = true
       const part = scopedRow(key, ing)
-      if ('amount' in part) {
+      if (part.amount !== undefined) {
         amount += part.amount * factor
         known = true
         converted ||= Boolean(part.converted)
-      } else if ('excluded' in part) {
+      }
+      if (part.excluded) {
         notes.add(part.excluded)
         known = true
-      } else {
+      }
+      if (part.unknown) {
         atLeast = true
         notes.add(`${e.food.name}: ${part.unknown}`)
       }
@@ -160,7 +181,7 @@ export function upperLimitContext(key: ReferenceKey, entries: readonly JournalEn
   }
   if (!listed) return { status: 'no-supplement', ul }
   if (!known) return { status: 'withheld', reason: [...notes].join(' '), ul }
-  return { status: 'compared', ul, amount: round(amount), scope: 'supplement', atLeast, above: amount > ul.value, converted, notes: [...notes] }
+  return { status: 'compared', ul, amount, scope: 'supplement', atLeast, above: amount > ul.value, converted, notes: [...notes] }
 }
 
 export interface UlDays {
@@ -185,4 +206,19 @@ export function upperLimitDays(key: ReferenceKey, entries: readonly JournalEntry
     if (c.above) out.above++
   }
   return out
+}
+
+/**
+ * The amount as text with enough decimals that it can't contradict the
+ * comparison: an amount above the UL never displays as equal to or below it,
+ * and one at or below never displays as above. Calculation precision is kept.
+ */
+export function amountAgainstLimit(amount: number, limit: number): string {
+  const above = amount > limit
+  const base = amount >= 100 ? 0 : amount >= 10 ? 1 : 2
+  for (let d = base; d <= 6; d++) {
+    const shown = Math.round(amount * 10 ** d) / 10 ** d
+    if (above ? shown > limit : shown <= limit) return d === 0 ? Math.round(amount).toLocaleString('en-US') : shown.toFixed(d).replace(/0+$/, '').replace(/\.$/, '')
+  }
+  return String(amount)
 }

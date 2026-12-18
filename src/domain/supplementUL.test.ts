@@ -75,9 +75,9 @@ describe('UL scope', () => {
     expect(upperLimitContext('vitaminE', [supp(facts(ing({ name: 'Vitamin E', amount: 1000, unit: 'mg', form: 'dl-alpha tocopheryl acetate' })))], adult)).toMatchObject({ status: 'withheld' })
     expect(upperLimitContext('vitaminE', [supp(facts(ing({ name: 'Vitamin E', amount: 400, unit: 'mg' })))], adult)).toMatchObject({ status: 'withheld' })
   })
-  it('folate: folic acid as printed, or from DFE with FDA factor 1.7; methylfolate not compared', () => {
+  it('folate: printed folic acid only (never derived from DFE); methylfolate not compared', () => {
     expect(upperLimitContext('folate', [supp(facts(ing({ name: 'Folate', amount: 1700, unit: 'mcg DFE', folicAcidMcg: 1000 })), 2)], adult)).toMatchObject({ status: 'compared', amount: 2000, above: true, ul: { value: 1000 } })
-    expect(upperLimitContext('folate', [supp(facts(ing({ name: 'Folate', amount: 680, unit: 'mcg DFE', form: 'folic acid' })))], adult)).toMatchObject({ amount: 400, converted: true, above: false })
+    expect(upperLimitContext('folate', [supp(facts(ing({ name: 'Folate', amount: 680, unit: 'mcg DFE', form: 'folic acid' })))], adult)).toMatchObject({ status: 'withheld' }) // 11E: folic acid isn't derived from DFE
     expect(upperLimitContext('folate', [supp(facts(ing({ name: 'Folic acid', amount: 800, unit: 'mcg' })))], adult)).toMatchObject({ amount: 800 })
     expect(upperLimitContext('folate', [supp(facts(ing({ name: 'Folate', amount: 1360, unit: 'mcg DFE', form: 'L-methylfolate' })))], adult)).toMatchObject({ status: 'withheld' })
   })
@@ -117,8 +117,8 @@ describe('nutrition report with supplements', () => {
     expect(col('Days compared with UL')).toBe('2')
     expect(col('Days above UL')).toBe('1')
     expect(csv).toContain('Supplement labels (as printed, per label serving)')
-    expect(lines.some((l) => l.includes(',Zinc,40,mg,zinc gluconate,,364,yes (as printed)'))).toBe(true)
-    expect(lines.some((l) => l.includes(',Vitamin K,90,mcg,,,,') && l.includes('no — Form not stated'))).toBe(true)
+    expect(lines.some((l) => l.includes(',Zinc,40,mg,amount,zinc gluconate,,364,yes (as printed)'))).toBe(true)
+    expect(lines.some((l) => l.includes(',Vitamin K,90,mcg,amount,,,,') && l.includes('no — Form not stated'))).toBe(true)
   })
 })
 

@@ -18,6 +18,11 @@ export interface ParsedSupplementFacts {
   rowCount: number
   /** True when the "Supplement Facts" title was seen (vs. a Nutrition Facts panel). */
   titled: boolean
+  /**
+   * False when no serving size could be read: `facts.servingSize` is then only a
+   * placeholder (1 serving) and must be entered from the label before saving.
+   */
+  servingRead: boolean
 }
 
 const UNIT_WORDS: Array<[RegExp, SupplementUnit]> = [
@@ -47,19 +52,45 @@ function clean(line: string): string {
     .trim()
 }
 
-const num = (s: string): number | undefined => {
-  const n = Number(s.replace(/½/, '.5'))
-  return Number.isFinite(n) && n >= 0 ? n : undefined
+const FRACTIONS: Record<string, number> = { '½': 1 / 2, '¼': 1 / 4, '¾': 3 / 4, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 1 / 8 }
+const QTY = String.raw`\d+\s+\d+\/\d+|\d+\/\d+|\d*\s?[½¼¾⅓⅔⅛]|\d+(?:\.\d+)?`
+
+/**
+ * A printed serving quantity: "2", "0.5", "1/2", "½", "1½", "1 ½", "1 1/2".
+ * Anything ambiguous is undefined, never guessed: a zero denominator, or a
+ * fraction whose numerator isn't smaller than its denominator ("11/2" could
+ * be 1 1/2 with the space lost, or 5.5).
+ */
+export function servingQuantity(raw: string): number | undefined {
+  const t = raw.trim()
+  let m = /^(\d+)\s+(\d+)\/(\d+)$/.exec(t)
+  if (m) {
+    const [w, n, d] = [Number(m[1]), Number(m[2]), Number(m[3])]
+    return d > 0 && n > 0 && n < d ? w + n / d : undefined
+  }
+  m = /^(\d+)\/(\d+)$/.exec(t)
+  if (m) {
+    const [n, d] = [Number(m[1]), Number(m[2])]
+    return d > 0 && n > 0 && n < d ? n / d : undefined
+  }
+  m = /^(\d*)\s?([½¼¾⅓⅔⅛])$/.exec(t)
+  if (m) return (m[1] ? Number(m[1]) : 0) + FRACTIONS[m[2]]
+  if (/^\d+(?:\.\d+)?$/.test(t)) {
+    const n = Number(t)
+    return Number.isFinite(n) && n > 0 ? n : undefined
+  }
+  return undefined
 }
 
 function servingSize(text: string): SupplementFacts['servingSize'] | null {
-  const m = /serving size[:\s]*([\d.½]+)\s*([a-z ]+)/i.exec(text)
+  const m = new RegExp(String.raw`serving size[:\s]*(${QTY})\s*([a-z][a-z ]*)`, 'i').exec(text)
   if (!m) return null
-  const amount = num(m[1])
+  const amount = servingQuantity(m[1])
   const word = m[2].trim().toLowerCase()
   const unit = UNIT_WORDS.find(([re]) => re.test(word))?.[1]
   if (amount === undefined || amount <= 0 || !unit) return null
-  return { amount, unit }
+  // Rounded to 4 places so thirds stay finite and comparable.
+  return { amount: Math.round(amount * 1e4) / 1e4, unit }
 }
 
 const AMOUNT = /(?<![\w.])(\d+(?:\.\d+)?)\s*(mcg\s*DFE|mcg\s*RAE|mg\s*NE|mcg|mg|g|IU|kcal)\b/i
@@ -77,10 +108,13 @@ const SKIP = /^(supplement facts|nutrition facts|amount per|serving size|serving
 
 function row(line: string): SupplementIngredient | null {
   const calories = /^(calories|energy)\b\s*(\d+(?:\.\d+)?)/i.exec(line)
-  if (calories) return { name: 'Calories', amount: Number(calories[2]), unit: 'kcal', nutrient: 'energy' }
+  if (calories && !/^(calories|energy)\b\s*(<|less than)/i.test(line)) return { name: 'Calories', amount: Number(calories[2]), unit: 'kcal', nutrient: 'energy' }
   const m = AMOUNT.exec(line)
   if (!m || m.index === 0) return null
   let name = line.slice(0, m.index).trim()
+  // "<1 g", "Less than 1 g": an upper bound, kept with its qualifier (never an exact amount).
+  const bound = /(?:<|less than)\s*$/i.exec(name)
+  if (bound) name = name.slice(0, bound.index).trim()
   let form: string | undefined
   const asForm = /\((?:as|from)\s+([^)]+)\)?/i.exec(name)
   if (asForm) {
@@ -103,6 +137,7 @@ function row(line: string): SupplementIngredient | null {
     ...(dv ? { dailyValuePercent: Number(dv[1]) } : {}),
     ...(nutrient ? { nutrient } : {}),
     ...(fa && nutrient === 'folate' ? { folicAcidMcg: Number(fa[1]) } : {}),
+    ...(bound ? { qualifier: 'less-than' as const } : {}),
   }
 }
 
@@ -136,5 +171,6 @@ export function parseSupplementFacts(text: string): ParsedSupplementFacts | null
     },
     rowCount: ingredients.length,
     titled,
+    servingRead: size !== null,
   }
 }

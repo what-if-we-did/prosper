@@ -1,4 +1,4 @@
-import { upperLimitContext } from '../../domain/supplementUL'
+import { amountAgainstLimit, upperLimitContext } from '../../domain/supplementUL'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { referenceFor } from '../../domain/dri/references'
@@ -85,8 +85,6 @@ function NutrientRow({ k, period, entries, profile, system, view, query, today }
   const { amount, partial, shown, stat, tally: t } = valueFor(period, k, isDay)
   const label = nutrientLabel(k)
   const cov = coverage(isDay ? t! : { ...stat, key: k, amount: stat.total, missingFoods: [] })
-  const ul = r.status === 'available' && r.reference.ul?.comparable ? r.reference.ul : null
-  const aboveUl = isDay && ul && amount !== null && amount > ul.value
   const contributors = open ? topContributors(entries, k, 5) : []
   const missing = isDay ? t!.missingFoods : []
   return (
@@ -126,15 +124,16 @@ function NutrientRow({ k, period, entries, profile, system, view, query, today }
               {isDay ? '' : ` (supplements on ${stat.supplementDays} of ${period.loggedDays} logged days)`}.
             </p>
           )}
-          {open && isDay && !ul && k !== 'fluids' && t!.supplement > 0 && (() => {
+          {open && isDay && k !== 'fluids' && (() => {
+            // One rule for every UL note (Assignment 11E): scope, age band and the under-19 supplement-only exception.
             const c = upperLimitContext(k, entries.filter((e) => e.localDate === period.from), profile)
-            return c.status === 'compared' && c.above ? <p className="note">Recorded {c.scope === 'supplement' ? 'supplement amount within the scope of the upper limit' : 'intake'} is above the UL for ages {c.ul.band.replace('-', '–')} ({fmt(k, c.ul.value, system)}) on this day. See details.</p> : null
+            if (c.status !== 'compared' || !c.above) return null
+            return (
+              <p className="note">
+                Recorded {c.scope === 'supplement' ? 'supplement amount within the limit’s scope' : 'intake'} ({c.atLeast ? 'at least ' : ''}{amountAgainstLimit(c.amount, c.ul.value)} {c.ul.unit}) is above the Tolerable Upper Intake Level for ages {c.ul.band.replace('-', '–')} ({fmt(k, c.ul.value, system)}) on this day. ULs describe usual intake over time; a single day is not a medical finding.
+              </p>
+            )
           })()}
-          {aboveUl && (
-            <p className="note">
-              Recorded intake is above the Tolerable Upper Intake Level ({fmt(k, ul!.value, system)}) on this day. ULs describe usual intake over time; a single day is not a medical finding.
-            </p>
-          )}
           {contributors.length > 0 && (
             <>
               <h3 className="nrow__h">Top contributors</h3>

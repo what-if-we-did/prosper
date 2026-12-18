@@ -17,6 +17,8 @@ export interface RowDraft {
   nutrient: NutrientKey | '' | 'auto'
   compound: boolean
   folicAcid: string
+  /** Printed as "less than" the amount (an upper bound, never added to totals). */
+  lessThan: boolean
 }
 
 export interface SupplementDraft {
@@ -34,10 +36,12 @@ export interface SupplementDraft {
   productKey?: string
   routineId?: string
   notes: string
+  /** A label scan couldn't read the serving size: it must be entered from the label before saving. */
+  servingUnread?: boolean
 }
 
 const txt = (n: number | undefined) => (n === undefined ? '' : String(n))
-export const emptyRow = (): RowDraft => ({ id: newId(), name: '', amount: '', unit: 'mg', form: '', dv: '', nutrient: 'auto', compound: false, folicAcid: '' })
+export const emptyRow = (): RowDraft => ({ id: newId(), name: '', amount: '', unit: 'mg', form: '', dv: '', nutrient: 'auto', compound: false, folicAcid: '', lessThan: false })
 
 export function rowFromIngredient(i: SupplementIngredient): RowDraft {
   const auto = matchNutrient(i.name)
@@ -51,6 +55,7 @@ export function rowFromIngredient(i: SupplementIngredient): RowDraft {
     nutrient: i.nutrient === auto ? 'auto' : (i.nutrient ?? ''),
     compound: i.basis === 'compound',
     folicAcid: txt(i.folicAcidMcg),
+    lessThan: i.qualifier === 'less-than',
   }
 }
 
@@ -128,6 +133,7 @@ export function rowToIngredient(r: RowDraft): SupplementIngredient | null {
     ...(nutrient ? { nutrient } : {}),
     ...(r.compound ? { basis: 'compound' as const } : {}),
     ...(nutrient === 'folate' && fa !== undefined && !Number.isNaN(fa) ? { folicAcidMcg: fa } : {}),
+    ...(r.lessThan && amount !== undefined && !Number.isNaN(amount) ? { qualifier: 'less-than' as const } : {}),
   }
 }
 

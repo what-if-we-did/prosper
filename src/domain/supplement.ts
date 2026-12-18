@@ -74,6 +74,11 @@ export interface SupplementIngredient {
   basis?: 'declared' | 'compound'
   /** Folate rows: the folic acid amount printed in parentheses, in mcg. */
   folicAcidMcg?: number
+  /**
+   * `less-than`: printed as an upper bound ("<1 g", "Less than 1 g"). The amount
+   * is the bound, not the content: it is kept as printed and never added to totals.
+   */
+  qualifier?: 'less-than'
 }
 
 export interface SupplementFacts {
@@ -146,8 +151,13 @@ const NAME_MAP: Array<[RegExp, NutrientKey]> = [
  */
 export function matchNutrient(name: string): NutrientKey | undefined {
   const n = name.trim().toLowerCase().replace(/\s+/g, ' ')
-  if (/\b(oxide|citrate|carbonate|glycinate|gluconate|sulfate|chloride|picolinate|bisglycinate|malate|fumarate|aspartate|lactate|phosphate|threonate)\b/.test(n) && !/\(|\bas\b/.test(n)) return undefined
-  if (/carot|cryptoxanthin/.test(n)) return undefined
+  // The part before any "(as …)" / "as …" source: a declared nutrient with its source stays a declaration.
+  const head = n.split(/\(|\bas\b|\bfrom\b/)[0].trim()
+  if (/\b(oxide|citrate|carbonate|glycinate|gluconate|sulfate|chloride|picolinate|bisglycinate|malate|fumarate|aspartate|lactate|phosphate|threonate)\b/.test(head)) return undefined
+  // Retinyl esters named as the row ("Vitamin A palmitate 1 mg") are compound weights, not mcg RAE.
+  if (/^(vitamin a|retinyl|retinol) ?(palmitate|acetate|propionate)\b|^retinyl\b/.test(head)) return undefined
+  // A carotenoid named on its own ("Beta-carotene 3 mg") is a compound weight; "Vitamin A (as beta-carotene)" is a vitamin A declaration.
+  if (/carot|cryptoxanthin|lutein|lycopene|zeaxanthin/.test(head)) return undefined
   for (const [re, key] of NAME_MAP) if (re.test(n)) return key
   return undefined
 }
@@ -213,6 +223,7 @@ export type NotCountedReason =
   | 'form-not-stated' // form needed for this nutrient/unit but not printed
   | 'other-form' // a form Prosper does not record (e.g. vitamin K2)
   | 'unit' // a unit that cannot be read for this nutrient (e.g. IU of a mixed form)
+  | 'upper-bound' // printed as "less than" an amount
 
 export const NOT_COUNTED_TEXT: Record<NotCountedReason, string> = {
   'not-tracked': 'Kept as printed; Prosper doesn’t track this ingredient.',
@@ -221,7 +232,15 @@ export const NOT_COUNTED_TEXT: Record<NotCountedReason, string> = {
   'form-not-stated': 'Form not stated, so it isn’t added to totals.',
   'other-form': 'A form Prosper doesn’t total with food values, so it isn’t added.',
   unit: 'This unit can’t be converted for the form printed, so it isn’t added.',
+  'upper-bound': 'Printed as “less than” this amount: the actual amount isn’t known, so it isn’t added.',
 }
+
+/**
+ * Reasons that leave a nutrient's total incomplete (an unknown amount of the
+ * nutrient itself). `not-tracked` and `other-form` rows are outside the total
+ * by definition (another nutrient, or a form Prosper doesn't record).
+ */
+export const UNKNOWN_CONTRIBUTION: ReadonlySet<NotCountedReason> = new Set(['no-amount', 'compound', 'form-not-stated', 'unit', 'upper-bound'])
 
 export type IngredientCount =
   | { counted: true; key: NutrientKey; amount: number; method: 'as-printed' | 'converted'; conversion?: (typeof CONVERSIONS)[keyof typeof CONVERSIONS] }
@@ -243,6 +262,9 @@ function rescale(amount: number, from: LabelUnit, key: NutrientKey): number | nu
   return (amount * f) / t
 }
 
+/** The row is named folic acid itself ("Folic Acid 400 mcg"), not folate with a folic-acid source. */
+export const isFolicAcidRow = (ing: Pick<SupplementIngredient, 'name'>) => /^folic acid\b/i.test(ing.name.trim())
+
 /**
  * How one printed row (per printed serving) adds to Prosper's totals, in the
  * nutrient's catalogue unit and form. Pure and deterministic.
@@ -252,6 +274,7 @@ export function countIngredient(ing: SupplementIngredient): IngredientCount {
   if (!key) return { counted: false, reason: 'not-tracked' }
   if (ing.amount === undefined || !ing.unit || !Number.isFinite(ing.amount) || ing.amount < 0) return { counted: false, key, reason: 'no-amount' }
   if (ing.basis === 'compound') return { counted: false, key, reason: 'compound' }
+  if (ing.qualifier === 'less-than') return { counted: false, key, reason: 'upper-bound' }
   const unit = ing.unit
   const owner = FORM_UNIT[unit]
   if (owner && owner !== key) return { counted: false, key, reason: 'unit' }
@@ -282,9 +305,11 @@ export function countIngredient(ing: SupplementIngredient): IngredientCount {
       if (unit === 'mcg DFE') return asPrinted(ing.amount)
       // Current format: "Folate 680 mcg DFE (400 mcg folic acid)" — the main amount is DFE when folic acid is given separately.
       if (unit === 'mcg' && ing.folicAcidMcg !== undefined) return asPrinted(ing.amount)
-      // A plain mcg amount is DFE only when the form is unknown on a current label; pre-2016 labels gave folic acid in mcg.
-      // Only a stated folic acid amount is converted (FDA factor 1.7); anything else is ambiguous.
-      if ((unit === 'mcg' || unit === 'mg') && form === 'folic-acid' && ing.folicAcidMcg === undefined) return converted(CONVERSIONS.folicAcid_DFE, rescale(ing.amount, unit, key)!)
+      // A plain mcg/mg amount is read as folic acid only when the row itself is "Folic acid" (the pre-2016
+      // declaration); "Folate (as folic acid) 400 mcg" could be a current DFE amount whose unit was lost, so it
+      // isn't guessed. Folic acid mass → DFE with FDA's factor 1.7.
+      if ((unit === 'mcg' || unit === 'mg') && isFolicAcidRow(ing) && form === 'folic-acid' && ing.folicAcidMcg === undefined)
+        return converted(CONVERSIONS.folicAcid_DFE, rescale(ing.amount, unit, key)!)
       return { counted: false, key, reason: form === 'unknown' ? 'form-not-stated' : 'unit' }
     default:
       if (unit === 'IU') return { counted: false, key, reason: 'unit' }
@@ -337,6 +362,21 @@ export function supplementStatus(e: JournalEntry, key: NutrientKey): 'value' | '
   return rows.some((r) => { const c = countIngredient(r); return !c.counted && c.reason === 'other-form' }) ? 'other-form' : 'unknown'
 }
 
+/**
+ * True when a supplement entry's value for a nutrient is only part of what the
+ * label lists: another row for the same nutrient couldn't be counted (no amount,
+ * compound weight, unstated form, unreadable unit or a "less than" amount). Such
+ * totals are minimums. Rows in a form outside the total (vitamin K2) don't count here.
+ */
+export function supplementIncomplete(e: Pick<JournalEntry, 'supplement'>, key: NutrientKey): boolean {
+  const rows = e.supplement?.facts.ingredients ?? []
+  return rows.some((r) => {
+    if (r.nutrient !== key) return false
+    const c = countIngredient(r)
+    return !c.counted && UNKNOWN_CONTRIBUTION.has(c.reason)
+  })
+}
+
 export const isSupplement = (e: Pick<JournalEntry, 'kind'>) => e.kind === 'supplement'
 
 // ---------- validation (forms and backups) ----------
@@ -363,6 +403,7 @@ export function factsProblem(f: unknown): string | null {
     if (g.nutrient !== undefined && !(typeof g.nutrient === 'string' && g.nutrient in NUTRIENTS)) return `ingredient ${i + 1}: unknown nutrient`
     if (g.basis !== undefined && g.basis !== 'declared' && g.basis !== 'compound') return `ingredient ${i + 1}: invalid basis`
     if (g.folicAcidMcg !== undefined && !isAmount(g.folicAcidMcg)) return `ingredient ${i + 1}: invalid folic acid`
+    if (g.qualifier !== undefined && g.qualifier !== 'less-than') return `ingredient ${i + 1}: invalid qualifier`
   }
   if (o.otherIngredients !== undefined && (typeof o.otherIngredients !== 'string' || o.otherIngredients.length > 2000)) return 'invalid other ingredients'
   return null

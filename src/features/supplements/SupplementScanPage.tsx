@@ -66,7 +66,7 @@ export function SupplementScanPage() {
   const parsed = useMemo(() => (scanner.label ? parseSupplementFacts(scanner.label.text) : null), [scanner.label])
   const fromLabel = () => {
     if (!parsed) return
-    open(draftFromFacts(parsed.facts, { source: 'label-scan', ...(gtin ? { barcode: gtin } : {}), ...(named ? { name: named.name, brand: named.brand ?? '' } : {}) }))
+    open(draftFromFacts(parsed.facts, { source: 'label-scan', ...(parsed.servingRead ? {} : { servingAmount: '', taken: '', servingUnread: true }), ...(gtin ? { barcode: gtin } : {}), ...(named ? { name: named.name, brand: named.brand ?? '' } : {}) }))
   }
   const scanLabelFor = (code: string, name?: { name: string; brand?: string }) => {
     setGtin(code)
@@ -121,10 +121,10 @@ export function SupplementScanPage() {
         parsed && parsed.rowCount > 0 ? (
           <section className="card result" aria-label="Supplement Facts read">
             <p className="result__eyebrow">{parsed.titled ? 'Supplement Facts' : 'Label'} · {parsed.rowCount} {parsed.rowCount === 1 ? 'row' : 'rows'} read</p>
-            <p className="note" style={{ marginTop: 0 }}>Serving {formatSupplementAmount(parsed.facts.servingSize.amount, parsed.facts.servingSize.unit)}{parsed.facts.servingsPerContainer ? ` · ${parsed.facts.servingsPerContainer} per container` : ''}</p>
+            <p className="note" style={{ marginTop: 0 }}>{parsed.servingRead ? `Serving ${formatSupplementAmount(parsed.facts.servingSize.amount, parsed.facts.servingSize.unit)}` : 'Serving size not read — you’ll enter it on the next screen'}{parsed.facts.servingsPerContainer ? ` · ${parsed.facts.servingsPerContainer} per container` : ''}</p>
             <ul className="note supp-read">
               {parsed.facts.ingredients.slice(0, 8).map((i, n) => (
-                <li key={n}>{i.name}{i.amount !== undefined ? ` ${i.amount} ${i.unit}` : ''}{i.form ? ` (${i.form})` : ''}</li>
+                <li key={n}>{i.name}{i.amount !== undefined ? ` ${i.qualifier === 'less-than' ? '< ' : ''}${i.amount} ${i.unit}` : ''}{i.form ? ` (${i.form})` : ''}</li>
               ))}
               {parsed.facts.ingredients.length > 8 && <li>+ {parsed.facts.ingredients.length - 8} more</li>}
             </ul>

@@ -1,7 +1,7 @@
 import type { JournalEntry } from './journal'
 import { NUTRIENT_KEYS, nutrientOf, type NutrientKey } from './nutrients'
-import { supplementStatus } from './supplement'
-import { sumValues, type Total } from './values'
+import { supplementIncomplete, supplementStatus } from './supplement'
+import { sumValues, unknown, type QuantifiedValue, type Total } from './values'
 
 export interface DaySummary {
   entryCount: number
@@ -18,7 +18,14 @@ export function summarize(entries: readonly JournalEntry[]): DaySummary {
   for (const key of NUTRIENT_KEYS) {
     // A supplement counts only for what its label lists: anything else is not on
     // that label (not zero, and not missing data either).
-    nutrients[key] = sumValues(entries.filter((e) => e.kind !== 'supplement' || supplementStatus(e, key) !== 'not-listed').map((e) => nutrientOf(e.nutrients, key)))
+    // A supplement whose label has an uncountable row for this nutrient adds its known part plus an unknown part.
+    const values: (QuantifiedValue | undefined)[] = []
+    for (const e of entries) {
+      if (e.kind === 'supplement' && supplementStatus(e, key) === 'not-listed') continue
+      values.push(nutrientOf(e.nutrients, key))
+      if (e.kind === 'supplement' && supplementIncomplete(e, key)) values.push(unknown('part of the label not countable'))
+    }
+    nutrients[key] = sumValues(values)
   }
   // Hydration only counts entries that declare a fluid contribution; a food
   // without one is not "0 ml", it is simply not part of the hydration total.

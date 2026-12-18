@@ -4,7 +4,7 @@ import type { Profile } from '../../domain/profile'
 import type { ReferenceKey } from '../../domain/dri/references'
 import { INTAKE_TYPE_LABELS, VERIFICATION_LABELS } from '../../domain/dri/references'
 import type { TrackedKey } from '../../domain/nutritionAnalysis'
-import { upperLimitContext, upperLimitDays } from '../../domain/supplementUL'
+import { amountAgainstLimit, upperLimitContext, upperLimitDays } from '../../domain/supplementUL'
 import { fmt } from './period'
 
 /**
@@ -78,7 +78,7 @@ export function UpperLimitCard({ k, label, entries, profile, system, day }: { k:
       {ctx?.status === 'compared' && (
         <>
           <p className="ul-line">
-            {ctx.scope === 'total' ? 'Recorded on this day' : SCOPE_RECORDED[k] ?? 'Recorded from supplements'}: <strong>{ctx.atLeast ? 'at least ' : ''}{fmt(k, ctx.amount, system)}</strong>
+            {ctx.scope === 'total' ? 'Recorded on this day' : SCOPE_RECORDED[k] ?? 'Recorded from supplements'}: <strong>{ctx.atLeast ? 'at least ' : ''}{amountAgainstLimit(ctx.amount, ctx.ul.value)} {ctx.ul.unit}</strong>
             {ctx.converted ? ' (includes amounts converted with FDA factors)' : ''}.{' '}
             {ctx.above ? <span className="ul-line__above">This is above the UL for {bandText(ctx.ul.band)}.</span> : ctx.atLeast ? 'Some amounts could not be included, so this is a minimum.' : 'This is not above the UL.'}
           </p>
@@ -91,7 +91,7 @@ export function UpperLimitCard({ k, label, entries, profile, system, day }: { k:
           )}
         </>
       )}
-      {ctx?.status === 'no-supplement' && <p className="note">No supplement listing {label.toLowerCase()} was logged on this day, so there is nothing within this limit’s scope to compare.</p>}
+      {ctx?.status === 'no-supplement' && <p className="note">{ul && (ul.band === '9-13' || ul.band === '14-18') ? `For ages under 19, upper-limit context is shown only on days with a supplement that lists ${label.toLowerCase()}, and none was logged on this day.` : `No supplement listing ${label.toLowerCase()} was logged on this day, so there is nothing within this limit’s scope to compare.`}</p>}
       {ctx?.status === 'withheld' && <p className="note">Not compared. {ctx.reason}</p>}
       {!day &&
         (days ? (

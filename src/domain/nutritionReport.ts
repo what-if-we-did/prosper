@@ -40,7 +40,8 @@ function sourceLabel(e: JournalEntry): string {
   for (const p of [...e.provenance, ...(e.reference ? [e.reference.provenance] : [])]) {
     if (p.source === 'usda-fdc') s.add('USDA FoodData Central')
     else if (p.source === 'open-food-facts') s.add('Open Food Facts')
-    else if (p.method === 'label-ocr') s.add('Nutrition label (scanned)')
+    else if (p.method === 'label-ocr') s.add(e.kind === 'supplement' ? 'Supplement Facts (scanned, confirmed by user)' : 'Nutrition label (scanned)')
+    else if (p.source === 'user' && e.kind === 'supplement') s.add('Supplement label (entered by user)')
     else if (p.source === 'user') s.add('Entered by user')
     else s.add(String(p.source))
   }
@@ -72,7 +73,7 @@ export function reportCsv(period: PeriodNutrition, entries: readonly JournalEntr
   lines.push(row(['Notes', 'Recorded intake only. Blank = not known (never zero). Averages are over logged days with data; unlogged days are excluded. Reference values are population planning references, not individual requirements or a diagnosis. Supplement amounts are as printed on labels (not verified by Prosper); %DV is a labelling reference, not a personal target. Upper-limit columns count days whose recorded amount within the limit’s scope was above the UL; a day above a UL is not a medical finding.']))
   lines.push('')
   lines.push(row(['Summary']))
-  lines.push(row(['Nutrient', 'Unit', 'Average per logged day', 'Days with data', 'Days with incomplete data', 'Lowest day', 'Highest day', 'Total recorded', 'Label/product share', 'Estimated share', 'Entries with data', 'Entries without data', 'Entries in another form', 'Reference type', 'Reference value', 'Upper limit (food-comparable)', 'From food and drinks (total)', 'From supplements (total)', 'Days with a supplement amount', 'Upper limit (UL)', 'UL applies to', 'Days compared with UL', 'Days above UL']))
+  lines.push(row(['Nutrient', 'Unit', 'Average per logged day', 'Days with data', 'Days with incomplete data', 'Lowest day', 'Highest day', 'Total recorded', 'Label/product share', 'Estimated share', 'Entries with data', 'Entries without data (incl. partial)', 'Entries in another form', 'Reference type', 'Reference value', 'Upper limit (food-comparable)', 'From food and drinks (total)', 'From supplements (total)', 'Days with a supplement amount', 'Upper limit (UL)', 'UL applies to', 'Days compared with UL', 'Days above UL']))
   const own = entries.filter((e) => e.localDate >= period.from && e.localDate <= period.to).sort((a, b) => a.consumedAt.localeCompare(b.consumedAt))
   for (const k of TRACKED) {
     const s = period.stats[k]
@@ -130,7 +131,8 @@ export function reportCsv(period: PeriodNutrition, entries: readonly JournalEntr
     const vals = TRACKED.map((k) => {
       const v = entryValue(e, k)
       if (v.status !== 'known') return ''
-      certs.add(v.certainty === 'reported' ? 'label/product' : 'estimated')
+      certs.add(v.certainty === 'reported' ? 'label/product (as reported)' : e.kind === 'supplement' ? 'converted (FDA factor)' : 'estimated')
+      if (v.incomplete) certs.add(`partial: part of the label isn’t counted for ${nutrientLabel(k)} (minimum)`)
       return num(toDisplay(k, v.amount, opts.system))
     })
     lines.push(row([e.localDate, time, e.food.name, e.kind, e.serving.description ?? `${e.serving.quantity} ${e.serving.unit}`, sourceLabel(e), [...certs].join(' + '), ...vals]))
@@ -139,7 +141,7 @@ export function reportCsv(period: PeriodNutrition, entries: readonly JournalEntr
   if (supps.length) {
     lines.push('')
     lines.push(row(['Supplement labels (as printed, per label serving)']))
-    lines.push(row(['Date', 'Time', 'Supplement', 'Brand', 'Amount taken', 'Label serving', 'Ingredient', 'Amount', 'Unit', 'Form', 'Folic acid (mcg)', '%DV (as printed)', 'Added to totals']))
+    lines.push(row(['Date', 'Time', 'Supplement', 'Brand', 'Amount taken', 'Label serving', 'Ingredient', 'Amount', 'Unit', 'Printed as', 'Form', 'Folic acid (mcg)', '%DV (as printed)', 'Added to totals']))
     for (const e of supps) {
       const f = e.supplement!.facts
       const t = new Date(e.consumedAt)
@@ -150,7 +152,7 @@ export function reportCsv(period: PeriodNutrition, entries: readonly JournalEntr
         lines.push(
           row([
             e.localDate, time, e.food.name, e.food.brand ?? '', formatSupplementAmount(e.serving.quantity, unit), formatSupplementAmount(f.servingSize.amount, unit),
-            i.name, num(i.amount), i.unit ?? '', i.form ?? '', num(i.folicAcidMcg), num(i.dailyValuePercent),
+            i.name, num(i.amount), i.unit ?? '', i.qualifier === 'less-than' ? 'less than (upper bound)' : i.amount === undefined ? 'no amount' : 'amount', i.form ?? '', num(i.folicAcidMcg), num(i.dailyValuePercent),
             c.counted ? (c.method === 'converted' ? `yes (converted: ${c.conversion?.text ?? "FDA factor"})` : 'yes (as printed)') : `no — ${NOT_COUNTED_TEXT[c.reason]}`,
           ]),
         )

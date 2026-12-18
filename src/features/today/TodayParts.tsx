@@ -12,7 +12,7 @@ import { analyzeDay, type TrackedKey } from '../../domain/nutritionAnalysis'
 import { relogDraft } from '../../domain/saved'
 import type { DaySummary } from '../../domain/summary'
 import { formatTime, shiftLocalDate } from '../../lib/dates'
-import { CameraIcon, ChartIcon, CheckIcon, DropIcon, PlusIcon, UtensilsIcon } from '../../ui/icons'
+import { CameraIcon, ChartIcon, CheckIcon, DropIcon, PillIcon, PlusIcon, UtensilsIcon } from '../../ui/icons'
 import { Sheet } from '../../ui/Sheet'
 import { TotalText } from '../../ui/ValueText'
 import { EntryForm } from '../journal/EntryForm'
@@ -189,8 +189,11 @@ const OCCASION_LABEL: Record<MealOccasion, string> = { breakfast: 'Breakfast', l
 /** Today's logged meals grouped by occasion (only what was recorded; no empty or invented meals). */
 export function MealsSummary({ entries, onAdd }: { entries: JournalEntry[]; onAdd?: () => void }) {
   const { measurement } = useSettings()
-  const groups = OCCASIONS.map((o) => ({ o, list: entries.filter((e) => (e.occasion ?? occasionFor(e.consumedAt)) === o) })).filter((g) => g.list.length)
-  if (!groups.length) return <p className="empty">Nothing logged yet today. Every entry helps you understand what fuels you.</p>
+  // Supplements aren't meals or eating occasions: listed on their own row.
+  const foods = entries.filter((e) => e.kind !== 'supplement')
+  const supps = entries.filter((e) => e.kind === 'supplement')
+  const groups = OCCASIONS.map((o) => ({ o, list: foods.filter((e) => (e.occasion ?? occasionFor(e.consumedAt)) === o) })).filter((g) => g.list.length)
+  if (!groups.length && !supps.length) return <p className="empty">Nothing logged yet today. Every entry helps you understand what fuels you.</p>
   return (
     <ul className="meals">
       {groups.map(({ o, list }) => {
@@ -210,6 +213,16 @@ export function MealsSummary({ entries, onAdd }: { entries: JournalEntry[]; onAd
           </li>
         )
       })}
+      {supps.length > 0 && (
+        <li className="meals__row">
+          <span className="meals__check" aria-hidden="true"><PillIcon /></span>
+          <span className="meals__text">
+            <strong>Supplements</strong>
+            <span className="muted">{supps.map((e) => e.food.name).slice(0, 3).join(', ')}{supps.length > 3 ? ` +${supps.length - 3}` : ''}</span>
+          </span>
+          <span className="meals__meta muted">{supps.length} taken</span>
+        </li>
+      )}
       {onAdd && (
         <li>
           <button type="button" className="btn btn--ghost meals__add" onClick={onAdd}>

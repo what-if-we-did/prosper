@@ -18,7 +18,7 @@
 import type { JournalEntry } from './journal'
 import { NUTRIENT_KEYS, type NutrientKey } from './nutrients'
 import type { ReferenceKey } from './dri/references'
-import { supplementStatus } from './supplement'
+import { supplementIncomplete, supplementStatus } from './supplement'
 import { isKnown, type QuantifiedValue } from './values'
 
 /** Local date `days` after `date` (calendar arithmetic, no time zone involved). */
@@ -42,7 +42,7 @@ const FORM_SENSITIVE = new Set<TrackedKey>(['vitaminA', 'folate', 'vitaminE'])
 const UNVERIFIED_FORM_SOURCES = new Set(['open-food-facts'])
 
 export type EntryValue =
-  | { status: 'known'; amount: number; certainty: 'reported' | 'estimated' }
+  | { status: 'known'; amount: number; certainty: 'reported' | 'estimated'; /** Part of the entry's value is unknown (a minimum). */ incomplete?: true }
   | { status: 'unknown' }
   | { status: 'other-form' }
   | { status: 'not-applicable' }
@@ -71,6 +71,10 @@ export function entryValue(e: JournalEntry, key: TrackedKey): EntryValue {
     if (s === 'not-listed') return { status: 'not-applicable' }
     if (s === 'other-form') return { status: 'other-form' }
     if (s === 'unknown') return { status: 'unknown' }
+    if (supplementIncomplete(e, key)) {
+      const known = toEntryValue(v!)
+      return known.status === 'known' ? { ...known, incomplete: true } : known
+    }
   }
   if (!isKnown(v)) return isZeroEnergyDrink(e) && key !== 'energy' ? { status: 'not-applicable' } : { status: 'unknown' }
   if (FORM_SENSITIVE.has(key)) {
@@ -109,11 +113,13 @@ export interface Tally {
   withData: number
   missing: number
   otherForm: number
+  /** Entries (supplements) whose known amount is only part of their value; included in `missing`. */
+  incomplete: number
   /** Entries with missing values, by food name (for "what's missing"). */
   missingFoods: string[]
 }
 
-const emptyTally = (key: TrackedKey): Tally => ({ key, amount: null, reported: 0, estimated: 0, food: 0, supplement: 0, relevant: 0, withData: 0, missing: 0, otherForm: 0, missingFoods: [] })
+const emptyTally = (key: TrackedKey): Tally => ({ key, amount: null, reported: 0, estimated: 0, food: 0, supplement: 0, relevant: 0, withData: 0, missing: 0, otherForm: 0, incomplete: 0, missingFoods: [] })
 
 export function tally(entries: readonly JournalEntry[], key: TrackedKey): Tally {
   const t = emptyTally(key)
@@ -122,7 +128,12 @@ export function tally(entries: readonly JournalEntry[], key: TrackedKey): Tally 
     if (v.status === 'not-applicable') continue
     t.relevant++
     if (v.status === 'known') {
-      t.withData++
+      // A partly known entry adds its known amount but counts as missing data: the total is a minimum.
+      if (v.incomplete) {
+        t.missing++
+        t.incomplete++
+        if (!t.missingFoods.includes(e.food.name)) t.missingFoods.push(e.food.name)
+      } else t.withData++
       t.amount = (t.amount ?? 0) + v.amount
       if (v.certainty === 'reported') t.reported += v.amount
       else t.estimated += v.amount
@@ -230,6 +241,8 @@ export interface PeriodStat {
   withData: number
   missing: number
   otherForm: number
+  /** Supplement entries with only part of their value known (counted in `missing`). */
+  incomplete: number
 }
 
 export interface PeriodNutrition {
@@ -269,6 +282,7 @@ export function analyzePeriod(from: string, to: string, entries: readonly Journa
       withData: ts.reduce((a, t) => a + t.withData, 0),
       missing: ts.reduce((a, t) => a + t.missing, 0),
       otherForm: ts.reduce((a, t) => a + t.otherForm, 0),
+      incomplete: ts.reduce((a, t) => a + t.incomplete, 0),
     }
   }
   return { from, to, days, loggedDays: logged.length, stats }

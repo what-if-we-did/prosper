@@ -99,6 +99,10 @@ function Row({ row, onChange, onRemove, factor, index }: { row: RowDraft; onChan
             </label>
           )}
         </div>
+        <label className="check">
+          <input type="checkbox" checked={row.lessThan} onChange={(e) => set({ lessThan: e.target.checked })} />
+          Printed as “less than” this amount (e.g. “&lt;1 g”)
+        </label>
         {key && (
           <label className="check">
             <input type="checkbox" checked={row.compound} onChange={(e) => set({ compound: e.target.checked })} />
@@ -154,7 +158,7 @@ export function SupplementForm({
   const submit = async (ev: FormEvent) => {
     ev.preventDefault()
     if (!input || rowsInvalid) {
-      setError(rowsInvalid ? 'Check the highlighted ingredient rows.' : 'Check the serving size and the amount taken.')
+      setError(rowsInvalid ? 'Check the highlighted ingredient rows.' : d.servingUnread && !d.servingAmount.trim() ? 'Enter the serving size printed on the label (it wasn’t read from the scan).' : 'Check the serving size and the amount taken.')
       return
     }
     const problem = supplementInputProblem(input)
@@ -246,6 +250,7 @@ export function SupplementForm({
             <input inputMode="decimal" value={d.servingsPerContainer} onChange={(e) => set({ servingsPerContainer: e.target.value })} />
           </label>
         </div>
+        {d.servingUnread && <p className={d.servingAmount.trim() ? 'note' : 'note model__error'} role={d.servingAmount.trim() ? undefined : 'alert'}>The serving size wasn’t read from the label. Enter it exactly as printed before saving.</p>}
         <p className="note">Amount per serving, exactly as printed. Leave the amount blank if the label doesn’t give one — it stays unknown, never zero.</p>
         <ol className="supp-rows">
           {d.rows.map((r, i) => (
