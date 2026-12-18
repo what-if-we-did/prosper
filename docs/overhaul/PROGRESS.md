@@ -4,8 +4,8 @@ All design audits approved; no implementation performed by this kit.
 | Phase | Status |
 |---|---|
 | 00-preparation | Approved |
-| 01-design-foundation | Technical implementation accepted — awaiting owner visual review |
-| 02-today | Not started |
+| 01-design-foundation | Approved — merged to main (d1120b4), deployed (Pages run 50214089351 succeeded) |
+| 02-today | Complete — awaiting owner review |
 | 03-scan-meal-review | Not started |
 | 04-journal | Not started |
 | 05-nutrition | Not started |
@@ -15,7 +15,7 @@ All design audits approved; no implementation performed by this kit.
 | 09-settings-supporting | Not started |
 | 10-release-readiness | Not started |
 
-Next: 02-today (after owner approves 01).
+Next: 03-scan-meal-review (after owner approves 02).
 
 For each phase record commit (if authorized), changed files, checks actually run/results, blockers, owner review and next phase. Do not mark approved until owner confirms.
 
@@ -112,3 +112,12 @@ For each phase record commit (if authorized), changed files, checks actually run
   - The Meal Review view switch is deferred to 03.
   - Artwork softness on wide screens is deferred to 10.
 - **Today references:** the committed copies (`… (generic greeting).png`) replace "Good Morning, Jessica" with "Good Morning"; nothing else is altered. The originals are not committed.
+
+## 02-today
+Changed: `src/features/today/TodayPage.tsx` (rewritten), `src/features/today/TodayParts.tsx` (new: QuickActions, Log/Water sheets, GlanceCard, MealsSummary, NutrientHighlights, SevenDayTrend), `src/features/fueling/useTodayActivity.ts` (new, hook extracted unchanged from FuelingTodayCard), `src/features/fueling/FuelingTodayCard.tsx`, `src/ui/Sheet.tsx` (new modal dialog), `src/ui/icons.tsx`, `src/styles/global.css` (Overhaul 02 section).
+- Visual: greeting, four quick actions (Log food sheet, Scan, Water sheet, Insights), glance card (recorded fluids/protein totals in decorative rings, no targets), coach ideas, logged-occasion meal summary with Edit entries disclosure, today's activity, themed coach banner.
+- Data: recorded totals, macronutrient split, focus-nutrient highlights (meters only where `referenceFor` is available), 7-day trend with coverage note, full entry list, activity, coach ideas; two columns at ≥1100 px.
+- All values come from existing engines (`summarize`, `analyzeDay`, `macroShare`, `usePeriod`, `referenceFor`, `focusKeys`, coach and fueling guidance). No scientific logic changed. Unfinished-meal recovery kept at top.
+Checks run: `tsc -b` clean; `npm run lint` clean; `npm run build` clean; Playwright on `vite preview` with seeded IndexedDB — Floral/Alpine × light/dark × Visual/Data at 390, 820 and 1280 px plus empty day: no horizontal overflow, 0 console errors; water sheet custom amount saved and closed; Escape closes log sheet. Vitest not rerun (no domain/data changes).
+Known limitations: mock food photos not used (no permanent photo storage); trend has no reference line; rings carry no targets by design; not checked on a physical device.
+

@@ -1662,3 +1662,325 @@ legend {
     display: none !important;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+ * Overhaul 02 — Today, plus the Sheet primitive and metric colours.
+ * ══════════════════════════════════════════════════════════════════════ */
+:root {
+  /* Consistent metric colours (DESIGN_SYSTEM): fluids blue/teal, protein sage, energy gold. */
+  --metric-fluids: #4a86a0;
+  --metric-protein: #6f8a4a;
+  --metric-energy: var(--color-accent);
+}
+:root[data-mode='dark'] {
+  --metric-fluids: #86bcd4;
+  --metric-protein: #a8c48b;
+}
+
+/* Sheet: bottom sheet on phones, centred panel on wide screens. */
+.sheet {
+  width: min(100%, 640px);
+  max-width: 100%;
+  max-height: 90dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 -8px 30px rgb(0 0 0 / 18%);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.sheet::backdrop {
+  background: var(--color-scrim, rgb(20 24 20 / 55%));
+}
+.sheet__body {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
+}
+.sheet__head {
+  position: sticky;
+  top: calc(-1 * var(--space-3));
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-4)) 0;
+  padding: var(--space-3) var(--space-4) var(--space-2);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+.sheet__head .card__title {
+  margin: 0;
+}
+.sheet__stack {
+  display: grid;
+  gap: var(--space-4);
+}
+.sheet .card.quick {
+  box-shadow: none;
+}
+@media (min-width: 720px) {
+  .sheet {
+    margin: auto;
+    border-radius: var(--radius-lg);
+  }
+}
+
+/* Quick actions: four illustrated tiles in Visual, solid compact buttons in Data. */
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.qa {
+  --qa-tint: var(--color-surface-alt);
+  --qa-ink: var(--color-primary);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-height: 76px;
+  padding: var(--space-2) var(--space-1);
+  border: 1px solid color-mix(in srgb, var(--qa-ink) 18%, var(--color-border));
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--qa-tint) 70%, var(--color-surface));
+  box-shadow: var(--shadow-card);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+.qa svg {
+  width: 28px;
+  height: 28px;
+  color: var(--qa-ink);
+}
+.qa:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.qa--log { --qa-tint: color-mix(in srgb, var(--color-slate) 22%, var(--color-surface)); --qa-ink: var(--color-slate); }
+.qa--scan { --qa-tint: color-mix(in srgb, var(--color-accent) 30%, var(--color-surface)); --qa-ink: var(--color-estimated); }
+.qa--water { --qa-tint: color-mix(in srgb, var(--metric-fluids) 22%, var(--color-surface)); --qa-ink: var(--metric-fluids); }
+.qa--insights { --qa-tint: color-mix(in srgb, var(--color-decor-4) 60%, var(--color-surface)); --qa-ink: var(--color-primary); }
+:root[data-art='alpine'] .qa {
+  --qa-tint: var(--color-surface-alt);
+  --qa-ink: var(--color-primary);
+}
+:root[data-view='data'] .qa {
+  grid-auto-flow: column;
+  justify-content: center;
+  min-height: 48px;
+  gap: var(--space-2);
+  border-color: transparent;
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+}
+:root[data-view='data'] .qa svg {
+  width: 22px;
+  height: 22px;
+  color: inherit;
+}
+@media (max-width: 480px) {
+  :root[data-view='data'] .qa {
+    grid-auto-flow: row;
+    font-size: 0.8rem;
+    gap: 2px;
+  }
+}
+
+/* Greeting: the name on its own line in Visual, as in the mocks. */
+.today__name {
+  color: var(--color-slate);
+  font-style: italic;
+}
+:root[data-art='alpine'] .today__name {
+  color: var(--color-primary);
+}
+:root:not([data-view='data']) .today__name {
+  display: block;
+}
+
+/* At a glance: framed recorded amounts (decorative rings, never progress) and context. */
+.glance {
+  display: grid;
+  gap: var(--space-3);
+}
+.glance__rings {
+  display: flex;
+  justify-content: space-around;
+  gap: var(--space-3);
+}
+.ring {
+  --ring: var(--metric-fluids);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 118px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 7px solid color-mix(in srgb, var(--ring) 70%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ring) 25%, transparent);
+  text-align: center;
+}
+.ring--protein {
+  --ring: var(--metric-protein);
+}
+.ring__icon svg {
+  width: 20px;
+  height: 20px;
+  color: var(--ring);
+}
+.ring__value {
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight, 600);
+  font-size: 1.25rem;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.ring__label {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+.glance__context .card__title {
+  font-style: italic;
+}
+:root[data-art='alpine'] .glance__context .card__title {
+  font-style: normal;
+}
+.glance__list {
+  margin: 0 0 var(--space-2);
+  padding-left: 1.1em;
+  display: grid;
+  gap: 2px;
+}
+.glance__focus {
+  margin: 0 0 var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-accent) 18%, var(--color-surface));
+  font-size: 0.88rem;
+}
+@media (min-width: 520px) {
+  .glance {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
+}
+
+/* Meals summary (Visual): a checked timeline of logged occasions. */
+.meals {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.meals__row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.meals__check svg {
+  width: 24px;
+  height: 24px;
+  color: var(--color-success);
+}
+.meals__text {
+  display: grid;
+  min-width: 0;
+}
+.meals__text .muted {
+  font-size: 0.88rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meals__meta {
+  font-size: 0.82rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.meals__add {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+.meals__add svg {
+  width: 18px;
+  height: 18px;
+}
+.today__pair {
+  display: grid;
+  gap: inherit;
+}
+@media (min-width: 640px) {
+  .today__pair:has(> :nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+.card__title--icon {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.card__title--icon svg {
+  width: 22px;
+  height: 22px;
+  color: var(--color-primary);
+}
+.fuel-today__next {
+  display: grid;
+}
+
+/* Nutrient highlights and trend (Data). */
+.card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.card__head .card__title {
+  margin: 0;
+}
+.hl {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.hl__row {
+  display: grid;
+  grid-template-columns: minmax(6rem, 1fr) auto;
+  gap: 2px var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.hl__amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.hl__row .meter {
+  grid-column: 1 / -1;
+}
+.hl__pct {
+  grid-column: 1 / -1;
+  font-size: 0.8rem;
+}
+
+/* Data view on wide screens: lists and charts get the full width of their column. */
+@media (min-width: 1100px) {
+  :root[data-view='data'] .today > .quick-actions {
+    grid-column: 1 / -1;
+  }
+}

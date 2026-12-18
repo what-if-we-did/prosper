@@ -109,3 +109,30 @@ export const ProfileIcon = () => (
     <path d="M6.2 18.6c1.2-2.3 3.3-3.6 5.8-3.6s4.6 1.3 5.8 3.6" />
   </svg>
 )
+
+/* Overhaul 02: Today quick actions and lists. */
+export const UtensilsIcon = () => (
+  <svg {...base}>
+    <path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10" />
+    <path d="M17 21V3c-2 1-3 4-3 7v3h3" />
+  </svg>
+)
+
+export const ChartIcon = () => (
+  <svg {...base}>
+    <path d="M5 20V12M10 20V6M15 20v-9M20 20V4" />
+  </svg>
+)
+
+export const CheckIcon = () => (
+  <svg {...base}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="m8 12.5 2.8 2.7L16.5 9.5" />
+  </svg>
+)
+
+export const PlusIcon = () => (
+  <svg {...base}>
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+)
