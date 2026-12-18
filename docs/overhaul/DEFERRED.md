@@ -1,2 +1,4 @@
 # Post-release backlog
 Personal wellness: optional energy/mood check-ins, reflections, notes/tags, separate local wellness model, calendar/trends, exports and settings; no clinical scale claims or automated correlations. Other enhancements: persistent meal photos, travel days, packing/checklists, competition templates, recurring meal plans, grocery generation, seasonal ideas without existing reliable source, advanced saved views, wearable/Whoop integration, workout/performance tracking, extra themes, recipe management, multi-profile/cloud/account features (separate privacy decision). No weight cutting, unsupported recovery scores, punitive nutrition or predictive clinical claims. Do not implement in current overhaul.
+
+From 08–10: competition checklists/templates, results and performance records, travel days; historical search indexing (BUG-09) unless a measured problem appears; screen-reader audit and physical-device matrix (owner).
