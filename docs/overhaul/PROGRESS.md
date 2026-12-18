@@ -305,3 +305,14 @@ Checks run:
 - Checks: `everyday.test.ts` 15 passed; `tsc -b` clean.
 - Not reproduced in the browser; the owner should confirm on device.
 
+
+## Fix — independent audit items
+Completed (verified against code, each with a regression test in `src/data/athletic.test.ts`):
+1. `rememberPortions` (secondary write used by journal, meal and planned logging) no longer fails a successful journal write; errors are logged.
+2. `changeFrom` moves planned-fueling anchors from the change date onward to the new plan. `deletePlan` removes only the stale anchors; the food plans (same date) and journal records are kept, and those plans become untimed.
+3. `undoDelete` restores only entries that are still missing, in a transaction, so newer records with the same id are never overwritten. On failure the deleted entries are kept so Undo can be retried.
+4. `logPlannedMeal` writes the meal entries and the plan's logged state in one transaction, and stays idempotent through the deterministic meal id.
+
+Checks: `vitest src/data` 67 passed; `tsc -b` clean.
+
+Remaining: none of the four listed items. An orphaned plan now shows as untimed on its date; the owner may prefer it to keep the derived time (not changed).

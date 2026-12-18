@@ -50,8 +50,21 @@ export async function undoDelete(): Promise<number> {
   const d = last
   dismissUndo()
   if (!d) return 0
-  await getDatabase().journalEntries.bulkPut(d.entries)
-  return d.entries.length
+  const db = getDatabase()
+  try {
+    // Never overwrite a record written since the delete (same id): only missing entries come back.
+    return await db.transaction('rw', db.journalEntries, async () => {
+      const existing = await db.journalEntries.bulkGet(d.entries.map((e) => e.id))
+      const missing = d.entries.filter((_, i) => !existing[i])
+      await db.journalEntries.bulkAdd(missing)
+      return missing.length
+    })
+  } catch (err) {
+    // Keep the deleted entries so Undo can be tried again.
+    last = d
+    emit()
+    throw err
+  }
 }
 
 export function dismissUndo(): void {

@@ -90,7 +90,8 @@ export const deleteTemplate = (id: string) => getDatabase().mealTemplates.delete
 /** Remember the portions of entries the user just saved (called by the journal and meal repositories). */
 export async function rememberPortions(entries: JournalEntry[]): Promise<void> {
   const rows = entries.map((e) => portionFromEntry(e)).filter((m) => m !== null)
-  if (rows.length) await getDatabase().portionMemory.bulkPut(rows)
+  // Secondary convenience data: a failure here must never make a saved journal write look failed.
+  if (rows.length) await getDatabase().portionMemory.bulkPut(rows).catch((err: unknown) => console.warn('Remembered portions not updated', err))
 }
 
 /** A fresh draft with the portion last used for that food, if any. */
