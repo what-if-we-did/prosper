@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { applyUpdate, subscribeUpdates, type UpdateState } from './appUpdate'
-import { useSettings } from '../data/useSettings'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { DEFAULT_SETTINGS, loadSettings } from '../data/settingsRepository'
 import { useAppearance } from './useAppearance'
 import { UndoBar } from '../ui/UndoBar'
+import { ViewToggle } from '../ui/ViewToggle'
+import { ArtFoot, ArtTop } from '../ui/art'
+import { themeById, type ArtId } from '../styles/themes'
 import { BookIcon, CameraIcon, GearIcon, LeafIcon, SunIcon } from '../ui/icons'
 
 const NAV = [
@@ -15,15 +19,22 @@ const NAV = [
 ]
 
 export function AppShell() {
-  const settings = useSettings()
-  useAppearance(settings.appearance, settings.theme)
+  // undefined until IndexedDB answers: until then the pre-paint script's theme stands (no Botanical flash).
+  const stored = useLiveQuery(loadSettings, [])
+  const settings = stored ?? DEFAULT_SETTINGS
+  useAppearance(settings.appearance, settings.theme, settings.view, stored !== undefined)
+  const art: ArtId = stored ? themeById(settings.theme).style.art : ((document.documentElement.dataset.art as ArtId | undefined) ?? 'none')
   const [update, setUpdate] = useState<UpdateState>('idle')
   useEffect(() => subscribeUpdates(setUpdate), [])
   // Never offered over the camera: a scan in progress is left alone.
   const onScan = useLocation().pathname === '/scan'
   return (
     <div className="shell">
+      <ArtTop art={art} />
       <main className="shell__main">
+        <div className="topbar">
+          <ViewToggle view={stored ? settings.view : document.documentElement.dataset.view === 'data' ? 'data' : 'visual'} />
+        </div>
         {update === 'available' && !onScan && (
           <p className="update" role="status">
             <span>A new version of Prosper is ready.</span>
@@ -33,6 +44,7 @@ export function AppShell() {
           </p>
         )}
         <Outlet />
+        <ArtFoot art={art} />
       </main>
       <UndoBar />
       <nav className="nav" aria-label="Main">

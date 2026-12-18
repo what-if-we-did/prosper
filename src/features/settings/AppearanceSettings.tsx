@@ -3,6 +3,8 @@ import { saveSetting } from '../../data/settingsRepository'
 import { useSettings } from '../../data/useSettings'
 import { MAX_HYDRATION_SHORTCUTS, formatVolume, hydrationShortcuts, mlToFluidInput, parseShortcut, fluidUnitLabel } from '../../domain/measurement'
 import { THEMES } from '../../styles/themes'
+import { ArtThumb } from '../../ui/art'
+import { ViewToggle } from '../../ui/ViewToggle'
 
 const darkQuery = () => window.matchMedia('(prefers-color-scheme: dark)')
 
@@ -17,13 +19,20 @@ function useDark(appearance: string): boolean {
   return appearance === 'dark' || (appearance === 'system' && systemDark)
 }
 
-/** Settings → Appearance: light / dark / system, and the colour theme (independent of each other). */
+/** Settings → Appearance: theme, light / dark / system, and Visual / Data view (all independent of each other). */
 export function AppearanceSettings() {
   const settings = useSettings()
   const mode = useDark(settings.appearance) ? 'dark' : 'light'
   return (
     <section className="card form" aria-labelledby="look-title">
       <h2 className="card__title" id="look-title">Appearance</h2>
+      <div className="field">
+        View
+        <ViewToggle view={settings.view} label="View" />
+        <span className="note" style={{ margin: 0, fontWeight: 400 }}>
+          Visual is spacious and illustrated; Data is compact, with numbers first. Same information, same controls. Also at the top of every screen.
+        </span>
+      </div>
       <div className="row" role="radiogroup" aria-label="Appearance">
         {(['system', 'light', 'dark'] as const).map((a) => (
           <button
@@ -50,6 +59,7 @@ export function AppearanceSettings() {
           } as CSSProperties
           return (
             <button key={t.id} type="button" role="radio" aria-checked={settings.theme === t.id} className="theme" style={style} onClick={() => saveSetting('theme', t.id)}>
+              <ArtThumb theme={t} mode={mode} />
               <span className="theme__swatches" aria-hidden="true">
                 {[p.surface, p.primary, p.accent, p['surface-alt']].map((c, i) => (
                   <span key={i} style={{ background: c }} />

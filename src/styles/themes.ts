@@ -1,10 +1,16 @@
 /**
- * Theme definitions (1E). A theme is a set of semantic colour tokens for a
- * light and a dark appearance; components only use the `--color-*` custom
- * properties, so a new theme is one more entry here — no screen changes.
- * Spacing, radii, typography and layout live in tokens.css and are shared
- * by every theme. Theme and appearance (system / light / dark) are chosen
- * independently.
+ * Theme definitions (1E, extended in 1I-A). A theme is:
+ *   - a set of semantic colour tokens for a light and a dark appearance
+ *     (`--color-*`, including `decor-1..5`, the tints used by decorative art);
+ *   - a style: heading typography, corner radii, card shadows (`--font-heading`,
+ *     `--heading-*`, `--radius-*`, `--shadow-card`);
+ *   - an art pack id (`none`, `floral`, `alpine`) naming the decorative artwork
+ *     drawn behind page headers and at the foot of each page (src/ui/art).
+ * Components only use these custom properties and the `data-art` attribute, so
+ * a new theme (seasonal, minimalist, pink…) is one more entry here, plus an
+ * art pack if it wants one — no screen changes. Spacing and layout live in
+ * tokens.css and are shared. Theme, appearance (system / light / dark) and
+ * view (visual / data) are chosen independently.
  *
  * tokens.css carries Botanical as the static fallback used before scripts
  * run; a test keeps the two in step.
@@ -38,11 +44,28 @@ export const TOKEN_NAMES = [
   'chart-1',
   'chart-2',
   'chart-3',
+  'decor-1', // decorative artwork tints (art packs); never used for text
+  'decor-2',
+  'decor-3',
+  'decor-4',
+  'decor-5',
 ] as const
 
 export type TokenName = (typeof TOKEN_NAMES)[number]
 export type Palette = Record<TokenName, string>
-export type ThemeId = 'botanical' | 'golden-hour' | 'open-air'
+export type ThemeId = 'botanical' | 'golden-hour' | 'open-air' | 'floral' | 'alpine'
+/** Decorative art packs (src/ui/art). `none` draws nothing. */
+export type ArtId = 'none' | 'floral' | 'alpine'
+
+export interface ThemeStyle {
+  /** CSS font-family list for headings. Bundled fonts are declared in global.css. */
+  headingFont: string
+  headingWeight: number
+  headingTracking: string
+  radius: { sm: string; md: string; lg: string }
+  shadow: { light: string; dark: string }
+  art: ArtId
+}
 
 export interface ThemeDefinition {
   id: ThemeId
@@ -50,6 +73,20 @@ export interface ThemeDefinition {
   description: string
   light: Palette
   dark: Palette
+  style: ThemeStyle
+}
+
+const SERIF = "'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif"
+const SANS = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+
+/** The 1E look: shared by Botanical, Golden Hour and Open Air (unchanged). */
+const CLASSIC_STYLE: ThemeStyle = {
+  headingFont: SERIF,
+  headingWeight: 600,
+  headingTracking: '0.005em',
+  radius: { sm: '8px', md: '14px', lg: '22px' },
+  shadow: { light: '0 1px 2px rgb(38 43 34 / 6%), 0 4px 14px rgb(38 43 34 / 4%)', dark: 'none' },
+  art: 'none',
 }
 
 const botanical: ThemeDefinition = {
@@ -84,6 +121,11 @@ const botanical: ThemeDefinition = {
     'chart-1': '#56613a',
     'chart-2': '#c9a24c',
     'chart-3': '#4f6577',
+    'decor-1': '#c8d2b4',
+    'decor-2': '#9aab78',
+    'decor-3': '#56613a',
+    'decor-4': '#c9a24c',
+    'decor-5': '#ffffff',
   },
   dark: {
     bg: '#151b17',
@@ -113,7 +155,13 @@ const botanical: ThemeDefinition = {
     'chart-1': '#a3b582',
     'chart-2': '#d3b46c',
     'chart-3': '#93abbf',
+    'decor-1': '#2f3b31',
+    'decor-2': '#4a5a44',
+    'decor-3': '#a3b582',
+    'decor-4': '#d3b46c',
+    'decor-5': '#e5e8df',
   },
+  style: CLASSIC_STYLE,
 }
 
 const goldenHour: ThemeDefinition = {
@@ -148,6 +196,11 @@ const goldenHour: ThemeDefinition = {
     'chart-1': '#8f4f23',
     'chart-2': '#d9a441',
     'chart-3': '#b5654a',
+    'decor-1': '#f1d7a8',
+    'decor-2': '#d9a441',
+    'decor-3': '#8f4f23',
+    'decor-4': '#b5654a',
+    'decor-5': '#ffffff',
   },
   dark: {
     bg: '#1b1713',
@@ -177,7 +230,13 @@ const goldenHour: ThemeDefinition = {
     'chart-1': '#d4a067',
     'chart-2': '#e0b45e',
     'chart-3': '#d59b80',
+    'decor-1': '#3a2f22',
+    'decor-2': '#5a4630',
+    'decor-3': '#d4a067',
+    'decor-4': '#e0b45e',
+    'decor-5': '#efe6d8',
   },
+  style: CLASSIC_STYLE,
 }
 
 const openAir: ThemeDefinition = {
@@ -212,6 +271,11 @@ const openAir: ThemeDefinition = {
     'chart-1': '#2d6a88',
     'chart-2': '#7fb3a2',
     'chart-3': '#4a6272',
+    'decor-1': '#cfe2ec',
+    'decor-2': '#7fb3a2',
+    'decor-3': '#2d6a88',
+    'decor-4': '#4a6272',
+    'decor-5': '#ffffff',
   },
   dark: {
     bg: '#141b21',
@@ -241,10 +305,189 @@ const openAir: ThemeDefinition = {
     'chart-1': '#8fbcd6',
     'chart-2': '#8ec5b0',
     'chart-3': '#9fb3c2',
+    'decor-1': '#22313b',
+    'decor-2': '#36505c',
+    'decor-3': '#8fbcd6',
+    'decor-4': '#8ec5b0',
+    'decor-5': '#e3eaee',
+  },
+  style: CLASSIC_STYLE,
+}
+
+/**
+ * Floral (1I-A): warm ivory and parchment, watercolour flowers, dusty rose,
+ * olive, sage and muted gold; an elegant serif for headings; soft, rounded cards.
+ */
+const floral: ThemeDefinition = {
+  id: 'floral',
+  name: 'Floral',
+  description: 'Parchment, watercolour blossoms, dusty rose and sage',
+  light: {
+    bg: '#f7f0e6',
+    surface: '#fffaf3',
+    'surface-alt': '#f3e5df',
+    'surface-info': '#e6ecea',
+    border: '#eadccf',
+    'input-bg': '#fffdf9',
+    text: '#2f2326',
+    'text-muted': '#655458',
+    'text-faint': '#94848a',
+    primary: '#8a4457',
+    'primary-contrast': '#ffffff',
+    accent: '#c99f58',
+    'accent-text': '#2c2110',
+    slate: '#5f6c3c',
+    estimated: '#835f1d',
+    badge: '#f2e4e0',
+    'badge-text': '#5d494e',
+    danger: '#a03b32',
+    success: '#56672f',
+    warning: '#835f1d',
+    error: '#a03b32',
+    focus: '#c99f58',
+    'nav-bg': 'rgb(255 250 243 / 94%)',
+    'nav-active': '#8a4457',
+    'chart-1': '#b0687b',
+    'chart-2': '#7f8f55',
+    'chart-3': '#c99f58',
+    'decor-1': '#f0c3c9',
+    'decor-2': '#cf8797',
+    'decor-3': '#97a66f',
+    'decor-4': '#d9c7cc',
+    'decor-5': '#d9b566',
+  },
+  dark: {
+    bg: '#1d1618',
+    surface: '#271e21',
+    'surface-alt': '#33262a',
+    'surface-info': '#222a29',
+    border: '#3d2f33',
+    'input-bg': '#170f12',
+    text: '#f2e8e7',
+    'text-muted': '#c4b0b4',
+    'text-faint': '#927f83',
+    primary: '#e7a8b6',
+    'primary-contrast': '#2a1217',
+    accent: '#dcb873',
+    'accent-text': '#211808',
+    slate: '#b7c48e',
+    estimated: '#e1c27f',
+    badge: '#3a2b2f',
+    'badge-text': '#ddccce',
+    danger: '#ee9282',
+    success: '#b7c98b',
+    warning: '#e1c27f',
+    error: '#ee9282',
+    focus: '#dcb873',
+    'nav-bg': 'rgb(39 30 33 / 94%)',
+    'nav-active': '#e7a8b6',
+    'chart-1': '#e7a8b6',
+    'chart-2': '#b7c48e',
+    'chart-3': '#dcb873',
+    'decor-1': '#7d4c58',
+    'decor-2': '#a86d7d',
+    'decor-3': '#56643f',
+    'decor-4': '#3a2d36',
+    'decor-5': '#a8884a',
+  },
+  style: {
+    headingFont: `'Playfair Display', ${SERIF}`,
+    headingWeight: 600,
+    headingTracking: '0.01em',
+    radius: { sm: '12px', md: '20px', lg: '28px' },
+    shadow: { light: '0 1px 2px rgb(110 60 72 / 6%), 0 8px 24px rgb(130 80 90 / 8%)', dark: '0 1px 0 rgb(255 255 255 / 3%) inset, 0 6px 18px rgb(0 0 0 / 22%)' },
+    art: 'floral',
   },
 }
 
-export const THEMES: ThemeDefinition[] = [botanical, goldenHour, openAir]
+/**
+ * Alpine (1I-A): mountain ranges and evergreen forest; slate blue, forest
+ * green, cool ivory and muted teal; clean, confident sans-serif headings;
+ * structured cards.
+ */
+const alpine: ThemeDefinition = {
+  id: 'alpine',
+  name: 'Alpine',
+  description: 'Cool ivory, evergreen forest, slate blue and teal',
+  light: {
+    bg: '#edf1f1',
+    surface: '#fbfcfb',
+    'surface-alt': '#e0eae4',
+    'surface-info': '#dce7ed',
+    border: '#d3dddd',
+    'input-bg': '#ffffff',
+    text: '#17242a',
+    'text-muted': '#45555c',
+    'text-faint': '#74848a',
+    primary: '#2b5a44',
+    'primary-contrast': '#ffffff',
+    accent: '#a9d3cd',
+    'accent-text': '#10302d',
+    slate: '#3d5972',
+    estimated: '#6c581c',
+    badge: '#e2eaeb',
+    'badge-text': '#3b4c54',
+    danger: '#a23f2e',
+    success: '#2e6a4b',
+    warning: '#6c581c',
+    error: '#a23f2e',
+    focus: '#3f8a85',
+    'nav-bg': 'rgb(251 252 251 / 94%)',
+    'nav-active': '#2b5a44',
+    'chart-1': '#2b5a44',
+    'chart-2': '#4f8f8b',
+    'chart-3': '#5b7c99',
+    'decor-1': '#c8d6df',
+    'decor-2': '#8ca3b5',
+    'decor-3': '#2d5244',
+    'decor-4': '#5c8878',
+    'decor-5': '#ffffff',
+  },
+  dark: {
+    bg: '#11181c',
+    surface: '#182228',
+    'surface-alt': '#1d2c29',
+    'surface-info': '#1b2832',
+    border: '#27353c',
+    'input-bg': '#0d1316',
+    text: '#e3ebec',
+    'text-muted': '#a3b4b9',
+    'text-faint': '#738489',
+    primary: '#8cc4a5',
+    'primary-contrast': '#0f1c15',
+    accent: '#7cc0bb',
+    'accent-text': '#0c1a19',
+    slate: '#9db8cf',
+    estimated: '#d6c27e',
+    badge: '#22313a',
+    'badge-text': '#c1cfd5',
+    danger: '#e58b77',
+    success: '#93c9a8',
+    warning: '#d6c27e',
+    error: '#e58b77',
+    focus: '#7cc0bb',
+    'nav-bg': 'rgb(24 34 40 / 94%)',
+    'nav-active': '#8cc4a5',
+    'chart-1': '#8cc4a5',
+    'chart-2': '#7cc0bb',
+    'chart-3': '#9db8cf',
+    'decor-1': '#2a3a46',
+    'decor-2': '#3b5266',
+    'decor-3': '#0f1d18',
+    'decor-4': '#1f3d34',
+    'decor-5': '#7f93a1',
+  },
+  style: {
+    headingFont: SANS,
+    headingWeight: 700,
+    headingTracking: '-0.01em',
+    radius: { sm: '8px', md: '12px', lg: '18px' },
+    shadow: { light: '0 1px 2px rgb(20 40 50 / 8%), 0 3px 10px rgb(20 40 50 / 6%)', dark: '0 1px 0 rgb(255 255 255 / 3%) inset, 0 4px 14px rgb(0 0 0 / 25%)' },
+    art: 'alpine',
+  },
+}
+
+export const THEMES: ThemeDefinition[] = [botanical, goldenHour, openAir, floral, alpine]
 export const DEFAULT_THEME: ThemeId = 'botanical'
 
 export function themeById(id: string | null | undefined): ThemeDefinition {
@@ -257,4 +500,23 @@ export const isThemeId = (v: unknown): v is ThemeId => THEMES.some((t) => t.id =
 export function themeVariables(theme: ThemeDefinition, mode: 'light' | 'dark'): Record<string, string> {
   const p = theme[mode]
   return Object.fromEntries(TOKEN_NAMES.map((k) => [`--color-${k}`, p[k]]))
+}
+
+/** Typography, shape and elevation custom properties for one theme and appearance. */
+export function styleVariables(theme: ThemeDefinition, mode: 'light' | 'dark'): Record<string, string> {
+  const st = theme.style
+  return {
+    '--font-heading': st.headingFont,
+    '--heading-weight': String(st.headingWeight),
+    '--heading-tracking': st.headingTracking,
+    '--radius-sm': st.radius.sm,
+    '--radius-md': st.radius.md,
+    '--radius-lg': st.radius.lg,
+    '--shadow-card': st.shadow[mode],
+  }
+}
+
+/** Every custom property a theme sets for one appearance (colours, then style). */
+export function allThemeVariables(theme: ThemeDefinition, mode: 'light' | 'dark'): Record<string, string> {
+  return { ...themeVariables(theme, mode), ...styleVariables(theme, mode) }
 }

@@ -20,6 +20,9 @@ Prosper is built with the open-source components, ported code, models and data l
 | tesseract.js-core (Tesseract OCR engine compiled to WebAssembly) | 7.0.0 | Apache-2.0 (Tesseract OCR: Apache-2.0) |
 | Bundled in the tesseract.js worker: wasm-feature-detect 1.10.1, idb-keyval 6.3.0 (Apache-2.0); bmp-js 0.1.0, zlibjs 0.3.1, regenerator-runtime 0.13.11, is-url 1.2.4 (MIT) | | see packages |
 | @tesseract.js-data/eng (`4.0.0_best_int/eng.traineddata.gz`) | 1.0.0 | MIT (package); the English model is from [tesseract-ocr/tessdata_best](https://github.com/tesseract-ocr/tessdata_best), Apache-2.0 |
+| Playfair Display (latin, weight 600; `src/assets/fonts/playfair-display-latin-600-normal.woff2`, copied from @fontsource/playfair-display 5.3.1, no package dependency). Floral theme headings | 2017 | SIL Open Font License 1.1, © The Playfair Display Project Authors; licence text in `src/assets/fonts/PlayfairDisplay-OFL.txt` |
+
+Decorative theme artwork (`src/ui/art/`) is original to Prosper (hand-written SVG) and carries no third-party licence. The theme mock-ups supplied by the owner were used as visual references only; no pixels from them are shipped.
 
 ## Development and build only (not shipped)
 

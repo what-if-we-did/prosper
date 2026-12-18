@@ -180,6 +180,16 @@ describe('profile, hydration and theme settings', () => {
     expect([s.theme, s.appearance]).toEqual(['open-air', 'light'])
   })
 
+  it('keeps the Visual/Data view independent of theme and appearance (1I-A)', async () => {
+    expect((await loadSettings()).view).toBe('visual')
+    await saveSetting('theme', 'floral')
+    await saveSetting('view', 'data')
+    await saveSetting('appearance', 'dark')
+    await saveSetting('theme', 'alpine')
+    const s = await loadSettings()
+    expect([s.theme, s.view, s.appearance]).toEqual(['alpine', 'data', 'dark'])
+  })
+
   it('converts hydration shortcuts and falls back to the earlier single amount', () => {
     expect(parseShortcut('16.9', 'us')).toBeCloseTo(499.8, 1)
     expect(parseShortcut('500', 'metric')).toBe(500)
@@ -200,6 +210,7 @@ describe('backup (v3)', () => {
     await recordCorrection('muffin', 'cupcake')
     await saveProfile({ ...EMPTY_PROFILE, name: 'Ana', ageYears: 41, sex: 'female' })
     await saveSetting('theme', 'open-air')
+    await saveSetting('view', 'data')
     await saveSetting('hydrationShortcuts', [250, 500])
     const parsed = parseBackup(await (await createBackup()).text())
     if (!parsed.ok) throw new Error(parsed.error)
@@ -208,7 +219,7 @@ describe('backup (v3)', () => {
     await restoreBackup(parsed.data, 'replace')
     const s = await loadSettings()
     expect(s.profile).toMatchObject({ name: 'Ana', ageYears: 41, sex: 'female' })
-    expect([s.theme, s.hydrationShortcuts]).toEqual(['open-air', [250, 500]])
+    expect([s.theme, s.view, s.hydrationShortcuts]).toEqual(['open-air', 'data', [250, 500]])
     expect(await listFavorites()).toHaveLength(1)
     expect((await listTemplates())[0].name).toBe('Snack')
     expect(await getDatabase().portionMemory.count()).toBe(1)
@@ -233,6 +244,9 @@ describe('backup (v3)', () => {
     // A theme from a newer version is ignored, not fatal.
     const future = bad({ settings: [{ key: 'theme', value: 'aurora' }] })
     expect(future.ok && future.data.settings).toEqual([])
+    // 1I-A: the new themes and the view restore; an unknown view is skipped.
+    const ia = bad({ settings: [{ key: 'theme', value: 'alpine' }, { key: 'view', value: 'data' }, { key: 'view', value: 'gallery' }] })
+    expect(ia.ok && ia.data.settings).toEqual([{ key: 'theme', value: 'alpine' }, { key: 'view', value: 'data' }])
     // Profiles are normalised on restore (out-of-range age dropped, not defaulted).
     const odd = bad({ settings: [{ key: 'profile', value: { ageYears: 300, sex: 'x' } }] })
     expect(odd.ok && odd.data.settings[0].value).toMatchObject({ sex: 'unspecified' })

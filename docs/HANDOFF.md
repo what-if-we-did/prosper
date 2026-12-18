@@ -1,4 +1,58 @@
-# Handoff — after Assignment 1H (Silent Nutrition Coach)
+# Handoff — after Assignment 1I-A (Visual Identity & Theme Overhaul)
+
+> **1I-A: complete as a presentation-layer change.** No routes, tabs, calculations, coaching rules, food data, recognition or database tables changed. No nutritional values or interpretations were added or altered, so the scientific gate is not affected. Design details: [ARCHITECTURE.md → Design system](ARCHITECTURE.md#design-system-1i-a).
+
+## 1I-A summary
+
+| Area | What's there |
+|---|---|
+| Themes | Five: Botanical, Golden Hour, Open Air (1E palettes unchanged), **Floral** (parchment, dusty rose, sage, olive, muted gold; Playfair Display headings; soft 12/20/28 px corners) and **Alpine** (cool ivory, forest green, slate blue, muted teal; bold system sans; structured 8/12/18 px corners). Each has light and dark palettes; all pass the WCAG AA contrast test, which now also checks muted text and text on tinted surfaces and the active nav colour |
+| Artwork | Original hand-written SVG in `src/ui/art/`: Floral (blossoming branch and sprig, pastel meadow with mountains) and Alpine (layered ranges with snow, framing firs, misty forest). Tinted by the theme's `decor-1..5` tokens, so dark mode re-tints it. Header scene behind page titles, foot scene behind the navigation; decorative only (aria-hidden, no pointer events). No mock pixels are shipped. Adds two small SVG components to the main bundle and one 23 KB font file, downloaded only when Floral headings are shown |
+| Views | **Visual** (default): roomy, illustrated summary tiles with icons, entries as cards, full art. **Data**: compact spacing, numbers-first summary grid, journal and nutrient rows as table rows with tabular figures, art reduced, foot scene hidden. Same components and data in both; CSS-driven by `<html data-view>` |
+| Controls | Visual/Data toggle in the top bar of every screen (same place in every theme and view) and in Settings → Appearance, which also shows theme previews with their artwork |
+| Shell | Floating rounded navigation (same five tabs) with an active pill; update banner, undo bar and restore dialog restyled; consistent disclosure summaries with an info marker; links, fieldsets and bare inputs follow the theme |
+| Today | Log food or drink, Scan and water shortcuts moved above the summary so logging stays one tap away; the entry form still opens right below them. Favorites/recent stay after Fueling |
+| Clutter | Science & Data Sources: "How verification works" is now a disclosure; the not-clinically-validated statement stays visible. Adolescent and athlete reference notes on Nutrition remain visible because they affect interpretation. Other explanatory text already sat behind "About this…" disclosures and was left as is (content consolidation belongs to the content assignments) |
+
+### Data model changes
+
+- **No Dexie version change; backup stays v4.**
+- New setting `view` (`'visual' | 'data'`, default `visual`), validated and included in backups; an unknown value from a newer version is skipped. `theme` accepts `floral` and `alpine`; older versions skip them (existing behaviour).
+- localStorage mirrors for first paint: `prosper.themeVars` now also carries style variables; new `prosper.themeMeta` (`palette`, `art`) and `prosper.view`.
+
+### Validation
+
+- **Automated tests:** 422 passed (419 before). Theme suite: five themes, style variables, art ids, extra contrast pairs. Settings: view independence and persistence; backup round-trip includes `view`; new themes and views restore, unknown view skipped.
+- **Lint, type-check and build:** clean (the existing large-chunk warning for the food catalogue is unchanged). The font is precached (`woff2` added to the Workbox glob).
+- **Browser check:** Playwright on the built app, 390 px, a seeded backup restored through Settings (6 days of meals and water, a 16-year-old wrestler with weekday practice):
+  - 12 screens (Today, Nutrition, Journal, Insights, Fueling, Fueling schedule, Settings, Nutrition Guidance, Scan, Report, Science & Data Sources, a nutrient detail) × 5 theme/view/appearance combinations (Floral visual light, Floral data dark, Alpine visual dark, Alpine data light, Botanical data light) plus Floral visual dark: no horizontal overflow, no page errors;
+  - pre-paint: after reload, Floral + dark + Data were applied (background, heading font, `data-art`, `data-view`) before React mounted;
+  - Data view and Floral persisted across reload and were mirrored for the next start;
+  - all five tabs navigate; Log food or drink → search "apple" → save added an entry; the water shortcut added an entry; journal count 35 restored + 2 = 37 after switching themes and views (no data touched);
+  - Botanical draws no art and keeps its palette.
+  The check found and fixed: a flex-layout overflow on Report (date inputs), unstyled links (browser blue), bare date inputs and fieldsets, Alpine treeline behind long subtitles, and Alpine dark mountains too faint.
+
+### 1I-A owner acceptance test (phone)
+
+1. Settings → Appearance: pick Floral, then Alpine. Check the previews show their artwork. Switch Light, Dark and System.
+2. Use the Visual/Data switch at the top of Today. Visit every tab and Fueling, Competition, Insights, a nutrient detail, Report and Science & Data Sources in both views.
+3. Try Floral + Data and Alpine + Visual: theme and view are independent.
+4. Close and reopen the app (or reload): it opens in the chosen theme and view with no Botanical flash.
+5. Log food (search and save), log water, scan a barcode, build a meal on Scan and review it: workflows unchanged.
+6. Back up; restore on another device: theme and view come across.
+7. Check Botanical, Golden Hour and Open Air still look as before (they gain the shared navigation, tiles and controls, not artwork).
+
+### Known limitations
+
+- Artwork is vector illustration, not painted watercolour: it suggests the mocks' mood rather than reproducing them. Replacing a pack with optimised raster art is a contained change (BACKLOG).
+- Data view is mostly a presentation change of existing components; richer tables and comparisons that need new layouts are left for the content assignments. No targets, goals or "remaining" amounts from the mocks were added.
+- Mock elements outside scope were not built: profile avatar, Activity tab, meal photos, rings against targets, coach banners and dashboard metrics.
+- Meal Review (Scan → Meal) and the Competition page were not opened in the browser check (the seed had no meal draft or competition); they use the same shared classes and need the owner's look.
+- Professional review status is unchanged.
+
+---
+
+# Earlier: Assignment 1H (Silent Nutrition Coach)
 
 > **1H: complete; the scientific gate is satisfied for every suggestion that ships, by reuse.** No new nutritional values or publications were added: suggestions reuse the verified 1F.1 DRI engine and the 28 verified 1G rules, plus documented product heuristics. Guidance that needed new sources (ODS food-source lists, DGA food groups) is suppressed because those sources could not be inspected (HTTP 403 / host not reachable). Professional review is still outstanding. Evidence and methods: [COACHING_SCIENCE.md](COACHING_SCIENCE.md).
 

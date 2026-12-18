@@ -37,6 +37,11 @@
   --color-chart-3: #4f6577;
   --color-focus: #c9a24c;
   --color-nav-bg: rgb(252 250 244 / 94%);
+  --color-decor-1: #c8d2b4;
+  --color-decor-2: #9aab78;
+  --color-decor-3: #56613a;
+  --color-decor-4: #c9a24c;
+  --color-decor-5: #ffffff;
   --color-scrim: rgb(20 24 20 / 55%);
   --shadow-card: 0 1px 2px rgb(38 43 34 / 6%), 0 4px 14px rgb(38 43 34 / 4%);
 
@@ -51,8 +56,11 @@
   --space-6: 32px;
 
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  /* Understated serif for headings; system fonts only, nothing downloaded. */
+  /* Understated serif for headings (Floral bundles Playfair Display; see global.css). */
   --font-heading: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif;
+  --heading-weight: 600;
+  --heading-tracking: 0.005em;
+  /* 1I-A: per-theme typography, radii and shadows come from themes.ts (styleVariables). */
   --nav-height: 64px;
   --content-max: 560px;
 }
@@ -87,6 +95,11 @@
   --color-chart-3: #93abbf;
   --color-focus: #d3b46c;
   --color-nav-bg: rgb(28 36 31 / 94%);
+  --color-decor-1: #2f3b31;
+  --color-decor-2: #4a5a44;
+  --color-decor-3: #a3b582;
+  --color-decor-4: #d3b46c;
+  --color-decor-5: #e5e8df;
   --shadow-card: none;
 }
 
@@ -120,6 +133,11 @@
     --color-chart-3: #93abbf;
     --color-focus: #d3b46c;
     --color-nav-bg: rgb(28 36 31 / 94%);
+    --color-decor-1: #2f3b31;
+    --color-decor-2: #4a5a44;
+    --color-decor-3: #a3b582;
+    --color-decor-4: #d3b46c;
+    --color-decor-5: #e5e8df;
     --shadow-card: none;
   }
 }

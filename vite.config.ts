@@ -42,7 +42,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,woff2}'],
         // The ONNX runtime and model are large and opt-in: never precached
         // with the app shell. The model is cached by the app (modelStore);
         // the runtime wasm is cached on first use here.

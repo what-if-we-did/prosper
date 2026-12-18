@@ -17,10 +17,11 @@ export function SourcesPage() {
           Reference values (how much of a nutrient is recommended for a population) come only from published Dietary Reference Intakes. Food values are measurements or estimates for foods, and food recognition is an AI-assisted
           suggestion that never supplies nutrition. Prosper is not clinically validated, medically approved or professionally reviewed.
         </p>
-        <p className="note">
-          <strong>How verification works.</strong> Source verification (1F.1) compares Prosper's values with the published source itself; its status is shown on each source. This is separate from software testing, which only checks that
+        <details className="note">
+          <summary>How verification works</summary>
+          Source verification (1F.1) compares Prosper's values with the published source itself; its status is shown on each source. This is separate from software testing, which only checks that
           Prosper applies its values consistently, and from professional review by a qualified nutrition professional, which has not taken place. Reference values whose verification is pending are not shown in the app.
-        </p>
+        </details>
       </section>
       {CATEGORIES.map((c) => {
         const list = sourcesIn(c.id)

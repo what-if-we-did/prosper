@@ -42,3 +42,38 @@ export const LeafIcon = () => (
     <path d="M5 19l7-7" />
   </svg>
 )
+
+/* 1I-A: small line icons for summary tiles (decorative; labels always carry the meaning). */
+export const FlameIcon = () => (
+  <svg {...base}>
+    <path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2-5.5 1 1 1.5 2 1.5 3 1.5-1.5 2-4 1.5-7.5z" />
+  </svg>
+)
+
+export const DropIcon = () => (
+  <svg {...base}>
+    <path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z" />
+  </svg>
+)
+
+export const GrainIcon = () => (
+  <svg {...base}>
+    <path d="M12 21V8" />
+    <path d="M12 8c-2-1-3-3-2.5-5 2 .5 3 2.5 2.5 5zM12 8c2-1 3-3 2.5-5-2 .5-3 2.5-2.5 5z" />
+    <path d="M12 13c-2.5 0-4-1.5-4.5-3.5 2.5 0 4 1.5 4.5 3.5zM12 13c2.5 0 4-1.5 4.5-3.5-2.5 0-4 1.5-4.5 3.5z" />
+    <path d="M12 18c-2.5 0-4-1.5-4.5-3.5 2.5 0 4 1.5 4.5 3.5zM12 18c2.5 0 4-1.5 4.5-3.5-2.5 0-4 1.5-4.5 3.5z" />
+  </svg>
+)
+
+export const EggIcon = () => (
+  <svg {...base}>
+    <path d="M12 3c3.5 0 6 5.5 6 10a6 6 0 0 1-12 0c0-4.5 2.5-10 6-10z" />
+  </svg>
+)
+
+export const OliveIcon = () => (
+  <svg {...base}>
+    <ellipse cx="10" cy="14" rx="4.5" ry="5.5" transform="rotate(-20 10 14)" />
+    <path d="M12.5 9c1-3 3.5-5 7-5.5-.5 3-3 5-6 5.5" />
+  </svg>
+)

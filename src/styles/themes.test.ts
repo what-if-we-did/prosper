@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import css from './tokens.css?raw'
-import { THEMES, TOKEN_NAMES, themeById, themeVariables } from './themes'
+import { THEMES, TOKEN_NAMES, allThemeVariables, styleVariables, themeById, themeVariables } from './themes'
 
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
@@ -13,13 +13,25 @@ const contrast = (a: string, b: string) => {
 
 describe('themes', () => {
   it('define every semantic token for light and dark', () => {
-    expect(THEMES.map((t) => t.id)).toEqual(['botanical', 'golden-hour', 'open-air'])
+    expect(THEMES.map((t) => t.id)).toEqual(['botanical', 'golden-hour', 'open-air', 'floral', 'alpine'])
     for (const t of THEMES)
       for (const mode of ['light', 'dark'] as const) {
         expect(Object.keys(t[mode]).sort(), `${t.id} ${mode}`).toEqual([...TOKEN_NAMES].sort())
         expect(Object.keys(themeVariables(t, mode))).toHaveLength(TOKEN_NAMES.length)
       }
     expect(themeById('nope').id).toBe('botanical')
+  })
+
+  it('give every theme a complete style and keep the three 1E themes unchanged in shape', () => {
+    for (const t of THEMES)
+      for (const mode of ['light', 'dark'] as const) {
+        const v = styleVariables(t, mode)
+        for (const k of ['--font-heading', '--heading-weight', '--radius-sm', '--radius-md', '--radius-lg', '--shadow-card']) expect(v[k], `${t.id} ${k}`).toBeTruthy()
+        expect(Object.keys(allThemeVariables(t, mode))).toHaveLength(TOKEN_NAMES.length + Object.keys(v).length)
+      }
+    for (const id of ['botanical', 'golden-hour', 'open-air']) expect(themeById(id).style.art).toBe('none')
+    expect(themeById('floral').style.art).toBe('floral')
+    expect(themeById('alpine').style.art).toBe('alpine')
   })
 
   it('keep readable text contrast (WCAG AA) in every theme and appearance', () => {
@@ -35,6 +47,9 @@ describe('themes', () => {
       ['estimated', 'surface', 3],
       ['badge-text', 'badge', 4.5],
       ['text', 'surface-alt', 4.5],
+      ['text-muted', 'surface-alt', 4.5], // notes inside tinted panels
+      ['text', 'surface-info', 4.5],
+      ['nav-active', 'surface', 3],
     ]
     for (const t of THEMES)
       for (const mode of ['light', 'dark'] as const)
