@@ -1,6 +1,7 @@
 import { HashRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router'
 import { JournalPage } from '../features/journal/JournalPage'
 import { ScanPage } from '../features/scan/ScanPage'
+import { MealReviewPage } from '../features/scan/MealReviewPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import { TodayPage } from '../features/today/TodayPage'
 import { AppShell } from './AppShell'
@@ -26,6 +27,7 @@ export function App() {
         <Route element={<AppShell />}>
           <Route path="/today" element={<TodayPage />} />
           <Route path="/scan" element={<ScanPage />} />
+          <Route path="/scan/review" element={<MealReviewPage />} />
           <Route path="/journal" element={<JournalPage />} />
           <Route path="/nutrition" element={<NutritionPage />} />
           <Route path="/nutrition/n/:key" element={<NutrientDetail />} />

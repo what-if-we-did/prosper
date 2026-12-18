@@ -38,7 +38,7 @@ export function UnfinishedMeal() {
     <div className="tray" role="status">
       <span>Unfinished meal · {n} {n === 1 ? 'item' : 'items'}</span>
       <span className="row" style={{ flexWrap: 'nowrap' }}>
-        <Link className="btn btn--secondary" to="/scan">Resume</Link>
+        <Link className="btn btn--secondary" to="/scan/review">Resume</Link>
         <button type="button" className="btn btn--ghost" onClick={() => window.confirm('Discard this unfinished meal?') && void discardMealDraft()}>
           Discard
         </button>

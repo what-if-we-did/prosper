@@ -5,8 +5,8 @@ All design audits approved; no implementation performed by this kit.
 |---|---|
 | 00-preparation | Approved |
 | 01-design-foundation | Approved — merged to main (d1120b4), deployed (Pages run 50214089351 succeeded) |
-| 02-today | Complete — awaiting owner review |
-| 03-scan-meal-review | Not started |
+| 02-today | Approved — merged to main (09c7873), deployed (Pages run 50215163844 succeeded) |
+| 03-scan-meal-review | Complete — awaiting owner review |
 | 04-journal | Not started |
 | 05-nutrition | Not started |
 | 06-insights | Not started |
@@ -15,7 +15,7 @@ All design audits approved; no implementation performed by this kit.
 | 09-settings-supporting | Not started |
 | 10-release-readiness | Not started |
 
-Next: 03-scan-meal-review (after owner approves 02).
+Next: 04-journal (after owner approves 03).
 
 For each phase record commit (if authorized), changed files, checks actually run/results, blockers, owner review and next phase. Do not mark approved until owner confirms.
 
@@ -120,4 +120,20 @@ Changed: `src/features/today/TodayPage.tsx` (rewritten), `src/features/today/Tod
 - All values come from existing engines (`summarize`, `analyzeDay`, `macroShare`, `usePeriod`, `referenceFor`, `focusKeys`, coach and fueling guidance). No scientific logic changed. Unfinished-meal recovery kept at top.
 Checks run: `tsc -b` clean; `npm run lint` clean; `npm run build` clean; Playwright on `vite preview` with seeded IndexedDB — Floral/Alpine × light/dark × Visual/Data at 390, 820 and 1280 px plus empty day: no horizontal overflow, 0 console errors; water sheet custom amount saved and closed; Escape closes log sheet. Vitest not rerun (no domain/data changes).
 Known limitations: mock food photos not used (no permanent photo storage); trend has no reference line; rings carry no targets by design; not checked on a physical device.
+
+## 03-scan-meal-review
+Changed: `src/features/scan/MealReview.tsx` (new: Visual/Data review), `MealReviewPage.tsx` (new route `/scan/review`), `mealPhoto.ts` (new: in-memory photo), `MealBuilder.tsx` (old review removed, re-exported), `ScanPage.tsx`, `useScanner.ts` (`active` flag), `useMealDraft.ts`, `src/domain/meal.ts` (`scaleMeal`, `stepQuantity`), `src/data/meal.test.ts`, `src/features/journal/MealEditor.tsx` (Resume → review), `src/app/App.tsx`, `src/ui/icons.tsx`, `src/styles/global.css` (Overhaul 03 section).
+- Scan stays camera-first with no view toggle. Meal review moved to `/scan/review`: the scanner unmounts there, which releases the camera, and the Visual/Data toggle comes back. The camera is also released while plate analysis or a confirmation/manual form is open, and it restarts when that closes. The existing visibility handling is unchanged.
+- Visual review follows the mocks: Scan · Review · Add item tabs, the plate photo if one was taken, a meal details list (tap to edit, quick ½–2× chips), large recorded totals, a whole-meal adjuster (−/+ and slider), and actions. Data review: compact totals including fiber, per-item kcal/P/C/F with −/+ steppers, an expandable table of all recorded nutrients with item coverage, and two columns at ≥1100 px.
+- Whole-meal multiplier: `scaleMeal` multiplies each item's own quantity, so nutrients rescale through the existing portion logic. Individual edits keep their proportions, and suggested portions stay marked as suggested.
+- The actions are distinct. Log meal writes entries (the existing atomic, idempotent `saveMeal`). Save meal creates a reusable template, and a repeat tap updates it rather than adding a copy. Favorite foods adds each item to favorites once. Finish later keeps the persisted draft, which shows as Unfinished meal on Today. Discard asks for confirmation. Only Log writes journal entries.
+- Plate photo: a downscaled copy is kept as an in-memory object URL for the review only. It is released on log or discard and is never written to IndexedDB, backups or the network; after a reload the draft is recovered without it. The mock's "Key nutrients/Meal insight" tiles were not implemented because their claims are unsupported. A factual totals/coverage note is shown instead.
+- Recognition, barcode, OCR, plate analysis, corrections, duplicate checks and persistence code are unchanged apart from the camera `active` flag.
+Checks run: `tsc -b` clean; `npm run lint` clean; `npm run build` clean; `vitest src/data` 58 passed (includes new scaleMeal/stepQuantity tests). Playwright with a fake camera and a seeded draft, Floral/Alpine × light/dark × Visual/Data at 390 px plus Data 1280 and Visual 820: no overflow, toggle present, 0 console errors. The run also confirmed:
+- ×1.25 scaled energy from 471 to 589 kcal and the stored quantities.
+- A Data item step updated the totals.
+- Save meal ×2 produced 1 template, and Favorite ×2 produced 4 favorites with no duplicates.
+- A double-tapped Log wrote 4 entries, cleared the draft and returned to Today.
+- Camera live tracks were 1 → 0 (manual form) → 1 (cancel) → 0 (review route).
+Not exercised: plate analysis end-to-end (models not downloaded in this environment) and physical devices. After logging, the review returns to Today because the origin before Scan isn't tracked.
 

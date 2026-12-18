@@ -3,10 +3,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { correctionsFor, recordCorrection, weakenCorrection, withRememberedPortion } from '../../data/savedRepository'
 import { applyCorrections } from '../../domain/saved'
 import type { PlateResult } from '../../services/recognition/plate'
-import { MealReview, MealTray, PlateReview } from './MealBuilder'
+import { MealTray, PlateReview } from './MealBuilder'
+import { keepMealPhoto } from './mealPhoto'
 import { analysePlate, loadPhoto, releasePhoto, type PlatePhoto } from './plateAnalysis'
 import { useMealDraft } from './useMealDraft'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { saveSetting } from '../../data/settingsRepository'
 import { useSettings } from '../../data/useSettings'
 import { draftFromReference, type EntryDraft } from '../../domain/entryDraft'
@@ -42,7 +43,7 @@ const HINT_TEXT: Record<Hint, string> = {
  */
 export function ScanPage() {
   const settings = useSettings()
-  const scanner = useScanner()
+  const navigate = useNavigate()
   const [draft, setDraft] = useState<{ key: number; initial: EntryDraft } | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
   /** Barcode with no product data: a label scan creates the product on this device. */
@@ -53,12 +54,15 @@ export function ScanPage() {
   // Multiple items: confirmed items collect in a meal draft (kept on the device until saved or discarded).
   const mealMode = settings.loggingMode === 'multiple'
   const meal = useMealDraft()
-  const [reviewing, setReviewing] = useState(false)
   /** An item that looks like an accidental repeat of the last capture. */
   const [duplicate, setDuplicate] = useState<EntryDraft | null>(null)
   const [plate, setPlate] = useState<{ photo: PlatePhoto; result: PlateResult | null; progress: { done: number; total: number } | null; error: string | null } | null>(null)
   const plateAbort = useRef<AbortController | null>(null)
   const platePhoto = useRef<PlatePhoto | null>(null)
+  // The camera is released while a task that doesn't need it is open (plate
+  // analysis, a confirmation or manual-entry form) and restarts when it closes.
+  const cameraOn = !plate && !draft
+  const scanner = useScanner(cameraOn)
   // The plate photo lives in memory only: released when closed or when leaving Scan.
   useEffect(() => () => {
     plateAbort.current?.abort()
@@ -154,8 +158,11 @@ export function ScanPage() {
         setPlate((p) => p && { ...p, result: { items: [], mixed: false }, progress: null, error: 'Food recognition isn’t available, so foods can’t be found automatically. Add them by name, by barcode or from a label.' })
     }
   }
-  const addFromPlate = (drafts: EntryDraft[]) => {
-    for (const d of drafts) meal.add(d, { intentional: true, suggestedPortion: true })
+  const addFromPlate = async (drafts: EntryDraft[]) => {
+    let mealId: string | undefined
+    for (const d of drafts) mealId = meal.add(d, { intentional: true, suggestedPortion: true }).meal.id
+    // The photo stays in memory for the review only (never stored).
+    if (mealId && platePhoto.current) await keepMealPhoto(mealId, platePhoto.current).catch(() => {})
     closePlate()
     setSaved(`${drafts.length} ${drafts.length === 1 ? 'item' : 'items'} added to the meal. Check the portions when you review.`)
   }
@@ -164,6 +171,7 @@ export function ScanPage() {
     <div className="page scan">
       <h1 className="page__title">Scan</h1>
 
+      {cameraOn && (<>
       <Viewfinder scanner={scanner} />
 
       <div className="chips scan__modes" role="radiogroup" aria-label="Scan mode">
@@ -214,19 +222,16 @@ export function ScanPage() {
           <PencilIcon />
         </button>
       </div>
+      </>)}
 
-      {mealMode && !scanner.labelMode && !plate && !draft && !reviewing && (
+      {mealMode && !scanner.labelMode && cameraOn && (
         <button type="button" className="btn btn--secondary scan__type" onClick={() => void startPlate(false)} disabled={scanner.cameraState !== 'live'}>
           Find foods on the plate
         </button>
       )}
 
-      {meal.meal && meal.meal.items.length > 0 && !reviewing && (
-        <MealTray meal={meal.meal} onReview={() => {
-          scanner.setPaused(true)
-          setDraft(null)
-          setReviewing(true)
-        }} />
+      {meal.meal && meal.meal.items.length > 0 && !plate && (
+        <MealTray meal={meal.meal} onReview={() => navigate('/scan/review')} />
       )}
 
       {duplicate && !draft && (
@@ -240,7 +245,7 @@ export function ScanPage() {
         </section>
       )}
 
-      {!draft && !typedGtin && !scanner.labelMode && !reviewing && !plate && (
+      {!draft && !typedGtin && !scanner.labelMode && !plate && (
         typing ? (
           <BarcodeEntry onSubmit={enterBarcode} onCancel={() => setTyping(false)} />
         ) : (
@@ -252,35 +257,14 @@ export function ScanPage() {
 
       {saved && !draft && <p className="note scan__saved" role="status">{saved}</p>}
 
-      {reviewing && meal.meal ? (
-        <MealReview
-          meal={meal.meal}
-          onChange={meal.set}
-          onSave={async () => {
-            if (await meal.save()) {
-              setReviewing(false)
-              scanner.clearResults()
-              setSaved('Meal saved to your journal.')
-            }
-          }}
-          onDiscard={() => {
-            void meal.discard()
-            setReviewing(false)
-            scanner.clearResults()
-          }}
-          onScanMore={() => {
-            setReviewing(false)
-            scanner.clearResults()
-          }}
-        />
-      ) : plate ? (
+      {plate ? (
         <PlateReview
           photo={plate.photo}
           result={plate.result}
           progress={plate.progress}
           error={plate.error}
           onResult={(result) => setPlate((p) => p && { ...p, result })}
-          onAdd={addFromPlate}
+          onAdd={(d) => void addFromPlate(d)}
           onClose={closePlate}
         />
       ) : draft ? (

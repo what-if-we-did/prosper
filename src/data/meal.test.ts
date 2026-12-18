@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { draftFromReference, type EntryDraft } from '../domain/entryDraft'
 import type { FoodReference } from '../domain/foodReference'
-import { addItem, groupEntries, mealSummary, newMeal, removeItem, setItemQuantity, type MealDraft } from '../domain/meal'
+import { addItem, groupEntries, mealSummary, newMeal, removeItem, scaleMeal, setItemQuantity, stepQuantity, type MealDraft } from '../domain/meal'
 import { buildManualEntry } from '../domain/manualEntry'
 import { summarize } from '../domain/summary'
 import { verified } from '../domain/values'
@@ -83,6 +83,37 @@ describe('portions and totals', () => {
     const [entry] = await saveMeal(m)
     expect(entry.serving.amountSource).toBe('user')
     expect(entry.nutrients.energy).toMatchObject({ status: 'estimated' })
+  })
+
+  it('scales the whole meal through each item, keeping individual edits and suggested flags', () => {
+    let m = newMeal('m', T, 'dinner')
+    m = addItem(m, item(chicken(), T, { suggestedPortion: true })).meal
+    m = addItem(m, item(rice()), { intentional: true }).meal
+    m = setItemQuantity(m, m.items[1].key, 2) // user's own edit: 2 cups of rice
+    const before = mealSummary(m).nutrients.energy.knownAmount! // 330 + 520
+    const up = scaleMeal(m, 1.5)
+    expect(up.items.map((i) => i.draft.quantity)).toEqual([1.5, 3])
+    expect(mealSummary(up).nutrients.energy.knownAmount).toBeCloseTo(before * 1.5)
+    expect(up.items[0].suggestedPortion).toBe(true)
+    expect(up.items[1].suggestedPortion).toBe(false)
+    // Back to the original multiplier returns the same quantities; invalid factors change nothing.
+    expect(scaleMeal(up, 1 / 1.5).items.map((i) => i.draft.quantity)).toEqual([1, 2])
+    expect(scaleMeal(m, 0)).toBe(m)
+    expect(scaleMeal(m, Number.NaN)).toBe(m)
+    // Unknown nutrition stays unknown when scaled.
+    const s = mealSummary(scaleMeal(build(chicken(), mystery()), 2))
+    expect(s.nutrients.energy.unknownCount).toBe(1)
+    expect(s.nutrients.energy.knownAmount).toBe(660)
+  })
+
+  it('steps item amounts in sensible increments and never to zero', () => {
+    const cup = chicken() // 1 × "1 cup" option
+    expect(stepQuantity(cup, 1)).toBe(1.5)
+    expect(stepQuantity(cup, -1)).toBe(0.75)
+    expect(stepQuantity({ ...cup, quantity: 0.25 }, -1)).toBe(0.25)
+    const grams = { ...cup, portion: { type: 'g' as const }, quantity: 150 }
+    expect(stepQuantity(grams, 1)).toBe(160)
+    expect(stepQuantity({ ...grams, quantity: 10 }, -1)).toBe(10)
   })
 
   it('keeps missing nutrition unknown (never zero) and reports incomplete totals', () => {

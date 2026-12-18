@@ -3,6 +3,7 @@ import { discardMealDraft, loadMealDraft, saveMeal, saveMealDraft } from '../../
 import { occasionFor, type EntryDraft } from '../../domain/entryDraft'
 import { addItem, newMeal, type AddResult, type MealDraft } from '../../domain/meal'
 import { newId } from '../../lib/id'
+import { clearMealPhoto } from './mealPhoto'
 
 /** Key identifying what was captured, so the same capture twice in a row is caught. */
 export function captureKeyOf(d: EntryDraft): string | undefined {
@@ -69,6 +70,7 @@ export function useMealDraft() {
     saving.current = true
     try {
       await saveMeal(m)
+      clearMealPhoto()
       current.current = null
       setMealState(null)
       return true
@@ -78,6 +80,7 @@ export function useMealDraft() {
   }, [])
 
   const discard = useCallback(async () => {
+    clearMealPhoto()
     current.current = null
     setMealState(null)
     await discardMealDraft()

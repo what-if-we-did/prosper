@@ -136,3 +136,34 @@ export const PlusIcon = () => (
     <path d="M12 5v14M5 12h14" />
   </svg>
 )
+
+export const MinusIcon = () => (
+  <svg {...base}>
+    <path d="M5 12h14" />
+  </svg>
+)
+
+export const HeartIcon = () => (
+  <svg {...base}>
+    <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+  </svg>
+)
+
+export const BookmarkIcon = () => (
+  <svg {...base}>
+    <path d="M7 4h10v16l-5-3.5L7 20z" />
+  </svg>
+)
+
+export const ChevronIcon = () => (
+  <svg {...base}>
+    <path d="m9 6 6 6-6 6" />
+  </svg>
+)
+
+export const ScaleIcon = () => (
+  <svg {...base}>
+    <path d="M6 7h12l2 13H4zM9 7a3 3 0 0 1 6 0" />
+    <path d="M12 11v3" />
+  </svg>
+)
