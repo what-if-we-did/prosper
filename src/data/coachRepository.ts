@@ -47,6 +47,12 @@ export async function hideTopic(topic: CoachTopic): Promise<void> {
   if (!prefs.hiddenTopics.includes(topic)) await saveCoachPrefs({ hiddenTopics: [...prefs.hiddenTopics, topic] })
 }
 
+/** Show one hidden topic again. */
+export async function unhideTopic(topic: CoachTopic): Promise<void> {
+  const prefs = await loadCoachPrefs()
+  if (prefs.hiddenTopics.includes(topic)) await saveCoachPrefs({ hiddenTopics: prefs.hiddenTopics.filter((t) => t !== topic) })
+}
+
 /** Restore hidden topics and dismissed suggestions. */
 export async function restoreDismissed(): Promise<void> {
   await saveCoachPrefs({ hiddenTopics: [] })

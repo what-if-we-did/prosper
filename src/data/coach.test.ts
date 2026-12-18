@@ -3,9 +3,11 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { buildManualEntry } from '../domain/manualEntry'
 import { DEFAULT_COACH_PREFS } from '../domain/coach/preferences'
 import { createBackup, parseBackup, restoreBackup } from './backup'
-import { clearCoachHistory, hideTopic, loadCoachHistory, loadCoachPrefs, recordShown, restoreDismissed, saveCoachPrefs, updateCoachHistory } from './coachRepository'
+import { clearCoachHistory, hideTopic, unhideTopic, loadCoachHistory, loadCoachPrefs, recordShown, restoreDismissed, saveCoachPrefs, updateCoachHistory } from './coachRepository'
 import { getDatabase, ProsperDatabase, setDatabase } from './db'
 import { addEntry, countEntries } from './journalRepository'
+import { saveProfile, toggleNutrientOfInterest } from './savedRepository'
+import { EMPTY_PROFILE, parseProfile } from '../domain/profile'
 
 let n = 0
 beforeEach(() => setDatabase(new ProsperDatabase(`prosper-coach-${n++}`)))
@@ -83,5 +85,21 @@ describe('guidance preferences and history', () => {
     expect(await countEntries()).toBe(1)
     expect(await loadCoachPrefs()).toEqual(DEFAULT_COACH_PREFS)
     expect(await getDatabase().settings.get('coach')).toBeUndefined()
+  })
+})
+
+describe('Insights → Goals persistence', () => {
+  it('pins and unpins a nutrient on an existing profile only, and unhides one topic', async () => {
+    expect(await toggleNutrientOfInterest('iron')).toBe(false)
+    expect((await getDatabase().settings.get('profile'))).toBeUndefined()
+    await saveProfile({ ...EMPTY_PROFILE, ageYears: 30, nutrientsOfInterest: ['fiber'] })
+    expect(await toggleNutrientOfInterest('iron')).toBe(true)
+    expect(parseProfile((await getDatabase().settings.get('profile'))?.value)?.nutrientsOfInterest).toEqual(['fiber', 'iron'])
+    await toggleNutrientOfInterest('fiber')
+    expect(parseProfile((await getDatabase().settings.get('profile'))?.value)).toMatchObject({ nutrientsOfInterest: ['iron'], ageYears: 30 })
+    await hideTopic('variety')
+    await hideTopic('hydration')
+    await unhideTopic('variety')
+    expect((await loadCoachPrefs()).hiddenTopics).toEqual(['hydration'])
   })
 })
