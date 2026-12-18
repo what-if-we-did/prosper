@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { applyUpdate, subscribeUpdates, type UpdateState } from './appUpdate'
-import { useLiveQuery } from 'dexie-react-hooks'
+import { dbStatus, retryDatabase, subscribeDb } from '../data/dbRecovery'
+import { useLiveQuery } from '../data/useLiveQuery'
 import { DEFAULT_SETTINGS, loadSettings } from '../data/settingsRepository'
 import { useAppearance } from './useAppearance'
 import { UndoBar } from '../ui/UndoBar'
@@ -21,6 +22,21 @@ const NAV = [
   { to: '/nutrition', label: 'Nutrition', Icon: AppleIcon },
   { to: '/activity', label: 'Activity', Icon: ActivityIcon },
 ]
+
+/** Discreet retry message when the database couldn't be reached after automatic recovery. */
+function StorageStatus() {
+  const status = useSyncExternalStore(subscribeDb, dbStatus, dbStatus)
+  const [busy, setBusy] = useState(false)
+  if (status !== 'failed') return null
+  return (
+    <p className="update" role="alert">
+      <span>Your records couldn’t be loaded just now. They’re still saved on this device.</span>
+      <button type="button" className="btn btn--ghost" disabled={busy} onClick={async () => { setBusy(true); await retryDatabase(); setBusy(false) }}>
+        {busy ? 'Retrying…' : 'Retry'}
+      </button>
+    </p>
+  )
+}
 
 export function AppShell() {
   // undefined until IndexedDB answers: until then the pre-paint script's theme stands (no default-theme flash).
@@ -54,6 +70,7 @@ export function AppShell() {
             </button>
           </p>
         )}
+        <StorageStatus />
         <Outlet />
         <ArtFoot art={art} />
       </main>

@@ -1,5 +1,5 @@
 /** Hooks and helpers shared by the Nutrition screens (no components). */
-import { useLiveQuery } from 'dexie-react-hooks'
+import { useLiveQuery } from '../../data/useLiveQuery'
 import { useSearchParams } from 'react-router'
 import { listEntriesBetween } from '../../data/journalRepository'
 import { formatVolume, type MeasurementSystem } from '../../domain/measurement'

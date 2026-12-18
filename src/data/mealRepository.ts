@@ -3,20 +3,41 @@ import { JOURNAL_SCHEMA_VERSION, type JournalEntry } from '../domain/journal'
 import { mealEntries, type MealDraft } from '../domain/meal'
 import { toLocalDate } from '../lib/dates'
 import { getDatabase } from './db'
+import { withRecovery } from './dbRecovery'
 import { rememberPortions } from './savedRepository'
 
 const SLOT = 'current'
 
 /** The unfinished meal, if any (survives navigation, restarts and app updates). */
 export async function loadMealDraft(): Promise<MealDraft | null> {
-  const row = await getDatabase().mealDrafts.get(SLOT)
+  const row = await withRecovery('loadMealDraft', () => getDatabase().mealDrafts.get(SLOT))
   if (!row) return null
   const { slot: _slot, ...draft } = row
   return draft
 }
 
-export async function saveMealDraft(meal: MealDraft): Promise<void> {
-  await getDatabase().mealDrafts.put({ ...meal, slot: SLOT })
+/**
+ * Persist the unfinished meal and return what is now stored. A different
+ * unfinished meal already in the slot is never overwritten (e.g. a scan made
+ * before the stored draft had loaded, or after a failed load): this meal's
+ * items are added to it instead, so nothing collected is lost.
+ */
+export async function saveMealDraft(meal: MealDraft): Promise<MealDraft> {
+  return withRecovery('saveMealDraft', () => {
+    const db = getDatabase()
+    return db.transaction('rw', db.mealDrafts, async () => {
+      const row = await db.mealDrafts.get(SLOT)
+      if (row && row.id !== meal.id && row.items.length) {
+        const { slot: _slot, ...stored } = row
+        const known = new Set(stored.items.map((i) => i.key))
+        const merged: MealDraft = { ...stored, items: [...stored.items, ...meal.items.filter((i) => !known.has(i.key))], updatedAt: meal.updatedAt }
+        await db.mealDrafts.put({ ...merged, slot: SLOT })
+        return merged
+      }
+      await db.mealDrafts.put({ ...meal, slot: SLOT })
+      return meal
+    })
+  })
 }
 
 export async function discardMealDraft(): Promise<void> {
@@ -31,10 +52,19 @@ export async function discardMealDraft(): Promise<void> {
  * Entries outside the meal are never touched.
  */
 export async function saveMeal(meal: MealDraft): Promise<JournalEntry[]> {
-  const db = getDatabase()
-  const rows = await db.transaction('rw', db.journalEntries, db.mealDrafts, () => writeMealRows(meal))
-  // Secondary convenience data, written after the journal transaction has committed.
-  await rememberPortions(rows)
+  // Retried once after a reconnect if the connection failed: safe, because
+  // entry ids are the items' keys (a repeat rewrites the same rows).
+  const rows = await withRecovery('saveMeal', () => {
+    const db = getDatabase()
+    return db.transaction('rw', db.journalEntries, db.mealDrafts, () => writeMealRows(meal))
+  })
+  // Secondary convenience data, written after the journal transaction has
+  // committed: nothing here may make a committed meal look failed.
+  try {
+    await rememberPortions(rows)
+  } catch (err) {
+    console.warn('Remembered portions not updated', err)
+  }
   return rows
 }
 

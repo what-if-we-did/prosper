@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks'
+import { useLiveQuery } from '../../data/useLiveQuery'
 import { useConfirm } from '../../ui/useConfirm'
 import { useState, type ReactNode } from 'react'
 import { clearLink, deletePlanned, isPlannedLogged, setLink } from '../../data/athleticRepository'

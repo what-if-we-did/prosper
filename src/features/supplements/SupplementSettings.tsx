@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks'
+import { useLiveQuery } from '../../data/useLiveQuery'
 import { useState } from 'react'
 import { deleteSupplementProduct, listSupplementProducts } from '../../data/supplementRepository'
 import type { StoredSupplementProduct } from '../../data/db'

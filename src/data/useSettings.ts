@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks'
+import { useLiveQuery } from './useLiveQuery'
 import { DEFAULT_SETTINGS, loadSettings, type AppSettings } from './settingsRepository'
 
 export function useSettings(): AppSettings {

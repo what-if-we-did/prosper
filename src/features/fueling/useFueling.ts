@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks'
+import { useLiveQuery } from '../../data/useLiveQuery'
 import { useEffect, useState } from 'react'
 import { listEntriesBetween } from '../../data/journalRepository'
 import { listLinks, listOverrides, listPlanned, listPlans } from '../../data/athleticRepository'

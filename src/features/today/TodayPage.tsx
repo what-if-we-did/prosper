@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks'
+import { useLiveQuery } from '../../data/useLiveQuery'
 import { Link } from 'react-router'
 import { listEntriesForDate } from '../../data/journalRepository'
 import { useSettings } from '../../data/useSettings'
@@ -37,8 +37,15 @@ export function TodayPage() {
   const settings = useSettings()
   const entries = useLiveQuery(() => listEntriesForDate(today), [today])
   const activity = useTodayActivity()
+  // Not loaded yet (or failed and recovering): never shown as an empty day or zero intake.
+  const loaded = entries !== undefined
   const list = entries ?? []
   const summary = summarize(list)
+  const pending = (
+    <section className="card" aria-busy="true">
+      <p className="note" style={{ margin: 0 }} role="status">Loading today’s entries…</p>
+    </section>
+  )
   const data = settings.view === 'data'
   const name = settings.profile?.name?.trim()
   const activityLine = !activity
@@ -71,12 +78,16 @@ export function TodayPage() {
 
       {data ? (
         <>
-          <DaySummaryCard summary={summary} system={settings.measurement} link="/nutrition" />
-          <section className="card" aria-labelledby="macro-title">
-            <h2 className="card__title" id="macro-title">Macronutrient split</h2>
-            <MacroShare share={list.length ? macroShare(list) : null} profile={settings.profile} />
-          </section>
-          <NutrientHighlights entries={list} />
+          {loaded ? (
+            <>
+              <DaySummaryCard summary={summary} system={settings.measurement} link="/nutrition" />
+              <section className="card" aria-labelledby="macro-title">
+                <h2 className="card__title" id="macro-title">Macronutrient split</h2>
+                <MacroShare share={list.length ? macroShare(list) : null} profile={settings.profile} />
+              </section>
+              <NutrientHighlights entries={list} />
+            </>
+          ) : pending}
           <SevenDayTrend today={today} />
           <section className="card" aria-labelledby="today-entries">
             <h2 id="today-entries" className="card__title">Today's meals</h2>
@@ -87,12 +98,12 @@ export function TodayPage() {
         </>
       ) : (
         <>
-          <GlanceCard summary={summary} activity={activityLine} />
+          {loaded ? <GlanceCard summary={summary} activity={activityLine} /> : pending}
           <CoachTodayCard />
           <div className="today__pair">
             <section className="card" aria-labelledby="today-meals">
               <h2 id="today-meals" className="card__title">Today's meals</h2>
-              <MealsSummary entries={list} />
+              {loaded ? <MealsSummary entries={list} /> : <p className="note" role="status">Loading…</p>}
               {list.length > 0 && (
                 <details className="disclose">
                   <summary>Edit entries</summary>

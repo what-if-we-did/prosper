@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks'
+import { useLiveQuery } from '../../data/useLiveQuery'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import type { StoredSupplementProduct } from '../../data/db'

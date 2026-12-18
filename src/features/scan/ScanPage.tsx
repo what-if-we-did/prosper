@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks'
+import { useLiveQuery } from '../../data/useLiveQuery'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { correctionsFor, recordCorrection, weakenCorrection, withRememberedPortion } from '../../data/savedRepository'
 import { applyCorrections } from '../../domain/saved'
@@ -234,6 +234,12 @@ export function ScanPage() {
         </button>
       )}
 
+      {meal.problem && (
+        <p className="note model__error" role="alert">
+          {meal.problem === 'load' ? 'Your unfinished meal couldn’t be loaded just now (it hasn’t been removed).' : 'This meal isn’t saved on the device yet.'}{' '}
+          <button type="button" className="btn btn--ghost" onClick={meal.retry}>Try again</button>
+        </p>
+      )}
       {meal.meal && meal.meal.items.length > 0 && !plate && (
         <MealTray meal={meal.meal} onReview={() => navigate(withReturn('/scan/review', from))} />
       )}

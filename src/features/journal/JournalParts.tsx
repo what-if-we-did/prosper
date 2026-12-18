@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks'
+import { useLiveQuery } from '../../data/useLiveQuery'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { searchEntries } from '../../data/journalRepository'

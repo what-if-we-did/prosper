@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks'
+import { useLiveQuery } from '../../data/useLiveQuery'
 import { Link } from 'react-router'
 import { listCompetitions } from '../../data/athleticRepository'
 import { SubTabs } from '../../ui/SubTabs'

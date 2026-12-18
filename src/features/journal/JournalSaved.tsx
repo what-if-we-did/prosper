@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks'
+import { useLiveQuery } from '../../data/useLiveQuery'
 import { useState } from 'react'
 import { listFavorites, listTemplates } from '../../data/savedRepository'
 import { useSettings } from '../../data/useSettings'

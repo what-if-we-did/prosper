@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks'
+import { useLiveQuery } from '../../data/useLiveQuery'
 import { useCallback, useState } from 'react'
 import { listEntriesForDate } from '../../data/journalRepository'
 import { isFavorite, templateFromEntries, toggleFavorite } from '../../data/savedRepository'

@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks'
+import { useLiveQuery } from '../../data/useLiveQuery'
 import { Link, useSearchParams } from 'react-router'
 import { listOverrides, listPlans } from '../../data/athleticRepository'
 import { listEntriesBetween } from '../../data/journalRepository'

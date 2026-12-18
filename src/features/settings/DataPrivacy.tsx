@@ -1,7 +1,8 @@
-import { useLiveQuery } from 'dexie-react-hooks'
+import { useLiveQuery } from '../../data/useLiveQuery'
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { deleteAthleticData } from '../../data/athleticRepository'
 import { createBackup, deleteAllData, isStoragePersisted, markBackedUp, parseBackup, requestPersistentStorage, restoreBackup, type BackupData } from '../../data/backup'
+import { clearDiagnostics, readDiagnostics } from '../../data/dbRecovery'
 import { countEntries } from '../../data/journalRepository'
 import { clearCorrections } from '../../data/savedRepository'
 import { saveSetting } from '../../data/settingsRepository'
@@ -13,7 +14,7 @@ import { SettingsSubpage } from './SettingsPage'
 /** Settings → Data & Privacy: local storage, backup and restore, lookups and deletion (overhaul 09). */
 export function DataPrivacyPage() {
   const settings = useSettings()
-  const count = useLiveQuery(countEntries, [], 0)
+  const count = useLiveQuery(countEntries, [])
   const [persisted, setPersisted] = useState<boolean | null>(null)
   const [confirmUi, confirm] = useConfirm()
   const [notice, setNotice] = useState<string | null>(null)
@@ -80,7 +81,7 @@ export function DataPrivacyPage() {
         <ul className="capabilities">
           <li>
             <span>Journal entries</span>
-            <strong>{count}</strong>
+            <strong>{count ?? '…'}</strong>
           </li>
           <li>
             <span>Last backup</span>
@@ -102,6 +103,7 @@ export function DataPrivacyPage() {
             </button>
           </p>
         )}
+        <StorageDiagnostics />
       </section>
 
       <section className="card form" aria-labelledby="dp-backup">
@@ -262,5 +264,26 @@ export function DataPrivacyPage() {
       </section>
       {confirmUi}
     </SettingsSubpage>
+  )
+}
+
+/** Local storage-connection events (names, error types and timings only; no records). For troubleshooting. */
+function StorageDiagnostics() {
+  const [events, setEvents] = useState(readDiagnostics)
+  return (
+    <details className="disclose">
+      <summary>Storage diagnostics ({events.length})</summary>
+      <p className="note">Connection events on this device, to help troubleshoot. No food, supplement or profile details are recorded.</p>
+      {events.length ? (
+        <ol className="note mono" style={{ fontSize: '0.75rem', paddingLeft: '1.2em' }}>
+          {events.slice().reverse().map((e, i) => (
+            <li key={i}>{e.at.replace('T', ' ').slice(0, 19)} · {e.event}{e.error ? ` · ${e.error}` : ''}{e.ms !== undefined ? ` · ${e.ms} ms` : ''}{e.hidden ? ' · hidden' : ''}</li>
+          ))}
+        </ol>
+      ) : (
+        <p className="note">No events recorded.</p>
+      )}
+      {events.length > 0 && <button type="button" className="btn btn--ghost" onClick={() => { clearDiagnostics(); setEvents([]) }}>Clear</button>}
+    </details>
   )
 }

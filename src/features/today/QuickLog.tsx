@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks'
+import { useLiveQuery } from '../../data/useLiveQuery'
 import { useConfirm } from '../../ui/useConfirm'
 import { useState } from 'react'
 import { listEntriesBetween } from '../../data/journalRepository'
