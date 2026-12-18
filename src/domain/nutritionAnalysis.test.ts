@@ -3,7 +3,7 @@ import { draftNutrients, type EntryDraft } from './entryDraft'
 import type { FoodReference } from './foodReference'
 import type { JournalEntry } from './journal'
 import type { NutrientProfile } from './nutrients'
-import { analyzeDay, analyzePeriod, coverage, entryValue, isPartial, macroShare, monthOf, overallCoverage, tally, topContributors, weekOf } from './nutritionAnalysis'
+import { analyzeDay, analyzePeriod, compareStat, coverage, entryValue, isPartial, macroShare, monthOf, overallCoverage, previousRange, rangeEnding, tally, topContributors, weekOf } from './nutritionAnalysis'
 import { reportCsv } from './nutritionReport'
 import { EMPTY_PROFILE } from './profile'
 import { estimated, verified } from './values'
@@ -197,3 +197,42 @@ describe('periods', () => {
     expect(metric.split('\r\n').find((l) => l.startsWith('Fluids,'))).toMatch(/^Fluids,mL,591.47,/)
   })
 })
+
+describe('trend periods and comparisons', () => {
+  it('builds ranges across month and year boundaries', () => {
+    expect(rangeEnding('2026-03-02', 7)).toEqual({ from: '2026-02-24', to: '2026-03-02' })
+    expect(rangeEnding('2027-01-03', 30)).toEqual({ from: '2026-12-05', to: '2027-01-03' })
+    expect(previousRange('2026-02-24', '2026-03-02')).toEqual({ from: '2026-02-17', to: '2026-02-23' })
+    expect(previousRange('2026-12-01', '2026-12-31')).toEqual({ from: '2026-10-31', to: '2026-11-30' })
+  })
+
+  it('averages over days with data and never compares a gap with zero', () => {
+    // Current: 2 logged days with energy (1800, 2200), 1 logged day without energy, 4 unlogged days.
+    const cur = analyzePeriod('2026-12-10', '2026-12-16', [
+      entry('A', '2026-12-10', { energy: verified(1800) }),
+      entry('B', '2026-12-12', { energy: verified(2200) }),
+      entry('C', '2026-12-14', { calcium: verified(100) }),
+    ])
+    expect(cur.loggedDays).toBe(3)
+    expect(cur.stats.energy).toMatchObject({ daysWithData: 2, average: 2000, min: 1800, max: 2200, total: 4000 })
+    const prev = analyzePeriod('2026-12-03', '2026-12-09', [entry('D', '2026-12-05', { energy: verified(1600) })])
+    expect(compareStat(cur.stats.energy, prev.stats.energy)).toEqual({ current: 2000, previous: 1600, change: 0.25 })
+    const empty = analyzePeriod('2026-12-03', '2026-12-09', [])
+    expect(compareStat(cur.stats.energy, empty.stats.energy)).toEqual({ current: 2000, previous: null, change: null })
+    // Iron has no data in either period: unknown, not zero.
+    expect(compareStat(cur.stats.iron, prev.stats.iron)).toEqual({ current: null, previous: null, change: null })
+  })
+
+  it('ranks contributors by recorded amount, combining the same food, ignoring unknown values', () => {
+    const es = [
+      entry('Oats', '2026-12-10', { iron: verified(4) }),
+      entry('oats ', '2026-12-11', { iron: verified(4) }),
+      entry('Spinach', '2026-12-11', { iron: verified(6) }),
+      entry('Bread', '2026-12-11', {}),
+    ]
+    const top = topContributors(es, 'iron', 10)
+    expect(top).toEqual([{ name: 'Oats', amount: 8, count: 2 }, { name: 'Spinach', amount: 6, count: 1 }])
+    expect(top.reduce((a, c) => a + c.amount, 0)).toBe(analyzePeriod('2026-12-10', '2026-12-11', es).stats.iron.total)
+  })
+})
+

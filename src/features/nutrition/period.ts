@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router'
 import { listEntriesBetween } from '../../data/journalRepository'
 import { formatVolume, type MeasurementSystem } from '../../domain/measurement'
 import { NO_REFERENCE, referenceProfile, type NutrientReference, type ReferenceResult } from '../../domain/dri/references'
-import { analyzePeriod, monthOf, weekOf, type PeriodNutrition, type TrackedKey } from '../../domain/nutritionAnalysis'
+import { analyzePeriod, isPartial, monthOf, weekOf, type PeriodNutrition, type TrackedKey } from '../../domain/nutritionAnalysis'
 import { NUTRIENTS } from '../../domain/nutrients'
 import type { Profile, WellnessGoal } from '../../domain/profile'
 import { formatDay, shiftLocalDate, toLocalDate } from '../../lib/dates'
@@ -113,3 +113,17 @@ export function chartPoints(period: PeriodNutrition, k: TrackedKey, today: strin
     })
 }
 
+
+/**
+ * The value shown for a nutrient: the day's recorded total, or for a week or
+ * month the average over days with data (never over unlogged days). `partial`
+ * marks totals that leave out entries without the value.
+ */
+export function valueFor(period: PeriodNutrition, k: TrackedKey, isDay: boolean) {
+  const stat = period.stats[k]
+  const t = isDay ? period.days[0].tallies[k] : null
+  const amount = isDay ? t!.amount : stat.average
+  const partial = isDay ? isPartial(t!) : stat.partialDays > 0
+  const shown = { key: k, amount, withData: isDay ? t!.withData : stat.withData, relevant: isDay ? t!.relevant : stat.relevant, estimated: isDay ? t!.estimated : stat.estimated }
+  return { amount, partial, shown, stat, tally: t }
+}

@@ -127,7 +127,7 @@ export function MacroShare({ share, profile }: { share: { protein: number; carbo
 }
 
 /** Lightweight SVG bar chart of daily recorded totals with an optional reference line and a data table for screen readers. */
-export function DailyChart({ k, points, reference, system }: { k: TrackedKey; points: ChartPoint[]; reference?: NutrientReference; system: MeasurementSystem }) {
+export function DailyChart({ k, points, reference, system, onPick }: { k: TrackedKey; points: ChartPoint[]; reference?: NutrientReference; system: MeasurementSystem; /** Date drill-through: tapping a logged day. */ onPick?: (date: string) => void }) {
   const W = 320
   const H = 120
   const top = 8
@@ -153,6 +153,14 @@ export function DailyChart({ k, points, reference, system }: { k: TrackedKey; po
           if (p.amount === null) return <rect key={p.date} x={x} y={H - 2} width={w} height={2} fill="var(--color-text-faint)" />
           return <rect key={p.date} x={x} y={y(p.amount)} width={w} height={H - y(p.amount)} rx={1.5} fill={p.partial ? 'url(#hatch)' : 'var(--color-chart-1)'} />
         })}
+        {onPick &&
+          points.map((p, i) =>
+            p.logged ? (
+              <rect key={`hit-${p.date}`} className="chart__hit" x={i * bw} y={0} width={bw} height={H} fill="transparent" onClick={() => onPick(p.date)}>
+                <title>{p.date}</title>
+              </rect>
+            ) : null,
+          )}
         {reference && (
           <>
             <line x1="0" x2={W} y1={y(reference.value)} y2={y(reference.value)} stroke="var(--color-chart-3)" strokeDasharray="4 3" />
