@@ -1,262 +1,218 @@
-import { useLiveQuery } from 'dexie-react-hooks'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { useEffect, useRef, useState, type ChangeEvent } from 'react'
-import {
-  createBackup,
-  deleteAllData,
-  isStoragePersisted,
-  markBackedUp,
-  parseBackup,
-  requestPersistentStorage,
-  restoreBackup,
-  type BackupData,
-} from '../../data/backup'
-import { countEntries } from '../../data/journalRepository'
-import { saveSetting } from '../../data/settingsRepository'
-import { useSettings } from '../../data/useSettings'
-import { formatDay, toLocalDate } from '../../lib/dates'
-import { RecognitionSettings } from './RecognitionSettings'
-import { AppearanceSettings, HydrationSettings } from './AppearanceSettings'
-import { ProfileSettings } from './ProfileSettings'
-import { deleteAthleticData } from '../../data/athleticRepository'
-import { clearCorrections } from '../../data/savedRepository'
 import { applyUpdate, checkForUpdate, subscribeUpdates, type UpdateState } from '../../app/appUpdate'
+import { saveSetting } from '../../data/settingsRepository'
+import { useLoadedSettings } from '../../data/useSettings'
+import { isPaused } from '../../domain/coach/preferences'
+import { ACTIVITY_LABELS } from '../../domain/profile'
+import { formatDay, toLocalDate } from '../../lib/dates'
+import { themeById } from '../../styles/themes'
+import { ArtBanner } from '../../ui/art'
+import { ActivityIcon, BookIcon, CameraIcon, ChevronIcon, LeafIcon, ProfileIcon, UtensilsIcon } from '../../ui/icons'
+import { AppearanceSettings, HydrationSettings } from './AppearanceSettings'
 
-const REPO_URL = 'https://github.com/what-if-we-did/prosper'
-
+/**
+ * Settings landing (overhaul 09): profile header, appearance, logging,
+ * guidance and activity status, then rows to the detail pages. No app
+ * version, build or creator callouts (personal/home use).
+ */
 export function SettingsPage() {
-  const settings = useSettings()
-  const count = useLiveQuery(countEntries, [], 0)
-  const [persisted, setPersisted] = useState<boolean | null>(null)
+  const settings = useLoadedSettings()
+  const [now] = useState(() => Date.now())
+  if (!settings) return null
+  const visual = settings.view !== 'data'
+  const p = settings.profile
+  const coachOn = settings.coach?.enabled !== false
+  const paused = coachOn && settings.coachHistory && isPaused(settings.coachHistory, now)
+  const exercise = Boolean(p && (p.exerciseContext || p.athleteMode))
 
-  useEffect(() => {
-    isStoragePersisted().then(setPersisted)
-  }, [])
-
-  const fileInput = useRef<HTMLInputElement>(null)
-  const [restore, setRestore] = useState<
-    | { kind: 'ready'; data: BackupData; exportedAt?: string }
-    | { kind: 'error' | 'done'; message: string }
-    | null
-  >(null)
-
-  async function backUp() {
-    const blob = await createBackup()
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `prosper-backup-${toLocalDate()}.json`
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-    await markBackedUp()
-  }
-
-  async function pickFile(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    if (!file) return
-    if (file.size > 50e6) return setRestore({ kind: 'error', message: 'That file is too large to be a Prosper backup.' })
-    const parsed = parseBackup(await file.text())
-    setRestore(parsed.ok ? { kind: 'ready', data: parsed.data, exportedAt: parsed.exportedAt } : { kind: 'error', message: parsed.error })
-  }
-
-  async function apply(mode: 'merge' | 'replace') {
-    if (restore?.kind !== 'ready') return
-    if (mode === 'replace' && !window.confirm('Replace all journal entries, saved products and preferences on this device with this backup?')) return
-    try {
-      const r = await restoreBackup(restore.data, mode)
-      setRestore({ kind: 'done', message: `Restored ${r.added} entries${r.skipped ? `, skipped ${r.skipped} already here` : ''}.` })
-    } catch {
-      setRestore({ kind: 'error', message: 'Restore failed. Nothing was changed.' })
-    }
-  }
-
-  async function wipe() {
-    if (window.confirm('Delete every journal entry, saved product, favorite, saved meal, activity session, your profile and all settings stored on this device? This cannot be undone.')) {
-      await deleteAllData()
-    }
-  }
+  const profileSummary = p ? [p.name, p.ageYears !== undefined ? `${p.ageYears} years` : null, p.activity ? ACTIVITY_LABELS[p.activity] : null].filter(Boolean).join(' · ') || 'Saved' : 'Nothing entered yet'
+  const editProfile = (
+    <Link className="btn" to="/settings/profile">
+      {p ? 'Edit profile' : 'Set up profile'}
+    </Link>
+  )
 
   return (
-    <div className="page">
+    <div className={visual ? 'page settings' : 'page settings settings--data'}>
       <header>
         <h1 className="page__title">Settings</h1>
       </header>
 
+      {visual ? (
+        <ArtBanner art={themeById(settings.theme).style.art} title="Personal profile" titleId="set-profile" action={editProfile}>
+          <p>{profileSummary}</p>
+          <p className="note">Optional, and only on this device. Prosper doesn’t set calorie or weight targets.</p>
+        </ArtBanner>
+      ) : (
+        <section className="card" aria-labelledby="set-profile">
+          <div className="card__head">
+            <h2 className="card__title card__title--icon" id="set-profile">
+              <ProfileIcon /> Personal profile
+            </h2>
+            {editProfile}
+          </div>
+          <ul className="capabilities">
+            <li>
+              <span>Profile</span>
+              <strong>{profileSummary}</strong>
+            </li>
+            <li>
+              <span>Exercise nutrition context</span>
+              <strong>{exercise ? 'On' : 'Off'}</strong>
+            </li>
+            <li>
+              <span>Competitive athlete mode</span>
+              <strong>{p?.athleteMode ? 'On' : 'Off'}</strong>
+            </li>
+          </ul>
+        </section>
+      )}
+
       <AppearanceSettings />
 
-      <ProfileSettings />
-
-      <section className="card form" aria-labelledby="units-title">
-        <h2 className="card__title" id="units-title">Measurements</h2>
-        <div className="row" role="radiogroup" aria-label="Measurements">
-          {(['us', 'metric'] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              role="radio"
-              aria-checked={settings.measurement === m}
-              className={settings.measurement === m ? 'btn' : 'btn btn--secondary'}
-              onClick={() => saveSetting('measurement', m)}
-            >
-              {m === 'us' ? 'US customary' : 'Metric'}
-            </button>
-          ))}
-        </div>
-        <p className="note" style={{ marginTop: 0 }}>
-          {settings.measurement === 'us' ? 'fl oz for drinks; oz and lb for food; cups and spoons for volume.' : 'mL and L for drinks; g and kg for food.'} Nutrients
-          stay in kcal, g, mg and µg. Changing this never changes what you’ve logged.
-        </p>
-      </section>
-
       <section className="card form" aria-labelledby="logging-title">
-        <h2 className="card__title" id="logging-title">Food Logging</h2>
-        <div className="row" role="radiogroup" aria-label="Food logging">
-          {(['single', 'multiple'] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              role="radio"
-              aria-checked={settings.loggingMode === m}
-              className={settings.loggingMode === m ? 'btn' : 'btn btn--secondary'}
-              onClick={() => saveSetting('loggingMode', m)}
-            >
-              {m === 'single' ? 'Single item' : 'Multiple items'}
-            </button>
-          ))}
-        </div>
+        <h2 className="card__title card__title--icon" id="logging-title">
+          <UtensilsIcon /> Food logging
+        </h2>
+        <Choice
+          label="Default entry method"
+          value={settings.loggingMode}
+          options={[
+            ['single', 'Single item'],
+            ['multiple', 'Multiple items'],
+          ]}
+          onPick={(v) => saveSetting('loggingMode', v)}
+        />
         <p className="note" style={{ marginTop: 0 }}>
-          {settings.loggingMode === 'single'
-            ? 'Each scanned food or drink is saved on its own.'
-            : 'Scan several foods and drinks — or a whole plate — then review and save them together as one meal.'}{' '}
-          You can also switch on the Scan page.
+          {settings.loggingMode === 'single' ? 'Each scanned food or drink is saved on its own.' : 'Scan several foods and drinks, or a whole plate, then review and save them together as one meal.'} You can also switch on the Scan page.
         </p>
-      </section>
-
-      <section className="card form" aria-labelledby="prefs-title">
-        <h2 className="card__title" id="prefs-title">Logging</h2>
+        <Choice
+          label="Measurements"
+          value={settings.measurement}
+          options={[
+            ['us', 'US (lb, oz, fl oz)'],
+            ['metric', 'Metric (g, mL)'],
+          ]}
+          onPick={(v) => saveSetting('measurement', v)}
+        />
+        <p className="note" style={{ marginTop: 0 }}>
+          Display and entry only. Nutrients stay in kcal, g, mg and µg, and changing this never changes what you’ve logged.
+        </p>
         <HydrationSettings />
-        {!settings.profile && (
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={settings.showActivityContext}
-              onChange={(e) => saveSetting('showActivityContext', e.target.checked)}
-            />
-            Show optional training context when logging
-          </label>
-        )}
-      </section>
-
-      <section className="card" aria-labelledby="guidance-title">
-        <h2 className="card__title" id="guidance-title">Nutrition Guidance</h2>
-        <p className="note">
-          {settings.coach?.enabled === false ? 'Off.' : 'Quiet, optional ideas from your own records.'} <Link to="/settings/guidance">Guidance settings</Link>
-        </p>
-      </section>
-
-      <RecognitionSettings />
-
-      <section className="card form" aria-labelledby="data-title">
-        <h2 className="card__title" id="data-title">Data &amp; Privacy</h2>
-        <p className="note" style={{ marginTop: 0 }}>
-          Everything you log stays on this device. No account, no server. Camera images are never uploaded or kept.
-        </p>
-        <ul className="capabilities">
-          <li><span>Journal entries</span><strong>{count}</strong></li>
-          <li><span>Last backup</span><strong>{settings.lastBackupAt ? formatDay(toLocalDate(settings.lastBackupAt)) : 'Never'}</strong></li>
-          <li>
-            <span>Protected from automatic cleanup</span>
-            <strong>{persisted === null ? 'Unknown' : persisted ? 'Yes' : 'No'}</strong>
-          </li>
-        </ul>
-        <p className="note">
-          Backups contain your private food and health records, favorites and saved meals — and your personal profile if you
-          entered one. Backup files are not encrypted: keep them somewhere safe.
-        </p>
-        <div className="row">
-          <button type="button" className="btn" onClick={backUp}>Back Up Data</button>
-          <button type="button" className="btn btn--secondary" onClick={() => fileInput.current?.click()}>Restore Data</button>
-          <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={pickFile} aria-label="Backup file" />
-        </div>
-        {restore?.kind === 'error' && <p className="note model__error" role="alert">{restore.message}</p>}
-        {restore?.kind === 'done' && <p className="note" role="status">{restore.message}</p>}
-        {restore?.kind === 'ready' && (
-          <div className="card" role="dialog" aria-label="Restore backup">
-            <p style={{ marginTop: 0 }}>
-              {restore.data.journalEntries.length} entries, {restore.data.products.length} saved products
-              {restore.data.activityPlans.length ? `, ${restore.data.activityPlans.length} activity sessions` : ''}
-              {restore.exportedAt ? ` · backed up ${formatDay(toLocalDate(restore.exportedAt))}` : ''}
-            </p>
-            <p className="note">Merge adds what’s new and skips duplicates. Replace erases this device’s journal first.</p>
-            <div className="row">
-              <button type="button" className="btn" onClick={() => apply('merge')}>Merge</button>
-              <button type="button" className="btn btn--danger" onClick={() => apply('replace')}>Replace</button>
-              <button type="button" className="btn btn--ghost" onClick={() => setRestore(null)}>Cancel</button>
-            </div>
-          </div>
-        )}
-        <label className="field">
-          Product lookups (Open Food Facts)
-          <select value={settings.productLookup} onChange={(e) => saveSetting('productLookup', e.target.value as typeof settings.productLookup)}>
-            <option value="ask">Ask each time</option>
-            <option value="allowed">Always look up</option>
-            <option value="off">Never</option>
-          </select>
+        <label className="check">
+          <input type="checkbox" checked={settings.showActivityContext} onChange={(e) => saveSetting('showActivityContext', e.target.checked)} />
+          Show optional training context when logging
         </label>
-        <p className="note" style={{ marginTop: 0 }}>Only the barcode number is sent. Results are saved on this device.</p>
-        <div className="row">
-          {persisted === false && (
-            <button type="button" className="btn btn--secondary" onClick={() => requestPersistentStorage().then(setPersisted)}>
-              Keep my data
-            </button>
-          )}
-          <button type="button" className="btn btn--ghost" onClick={() => window.confirm('Forget the recognition corrections you made? Suggestions go back to the models’ own order.') && void clearCorrections()}>
-            Forget recognition corrections
-          </button>
-          <button
-            type="button"
-            className="btn btn--ghost"
-            onClick={() => window.confirm('Delete your activity schedule, competitions, planned meals and session links? Your food journal is not affected.') && void deleteAthleticData()}
-          >
-            Delete activity schedule
-          </button>
-          <button type="button" className="btn btn--danger" onClick={wipe}>Delete all data</button>
-        </div>
+        <p className="note" style={{ marginTop: 0 }}>
+          Your own choice. Turning competitive athlete mode on or off in your profile sets it once; other profile edits never change it.
+        </p>
       </section>
 
-      <section className="card" aria-labelledby="about-title">
-        <h2 className="card__title" id="about-title">About</h2>
-        <p style={{ margin: 0 }}>
-          <strong>Prosper</strong> {__APP_VERSION__} — Nourish your potential.
-        </p>
-        <AppVersion />
-        <p className="note">
-          <Link to="/settings/sources">Science &amp; Data Sources</Link> · By What If We Did. <a href={`${REPO_URL}/blob/main/THIRD_PARTY_LICENSES.md`}>Open-source licences</a>
-        </p>
+      <section className="card" aria-labelledby="guide-title">
+        <h2 className="card__title card__title--icon" id="guide-title">
+          <LeafIcon /> Guidance and activity
+        </h2>
+        <ul className="setlist">
+          <SetRow to="/settings/guidance" icon={<LeafIcon />} title="Nutrition guidance" detail={!coachOn ? 'Off' : paused ? 'Paused' : 'On · quiet, optional ideas from your own records'} />
+          <SetRow
+            to="/settings/profile#athletic"
+            icon={<ActivityIcon />}
+            title="Exercise and athletic fueling"
+            detail={!p ? 'Set up in your profile' : `${exercise ? 'Exercise context on' : 'Exercise context off'} · athlete mode ${p.athleteMode ? 'on' : 'off'}`}
+          />
+          <SetRow to="/activity/competition" icon={<ActivityIcon />} title="Competitions" detail="Events, estimated times and plans" />
+        </ul>
       </section>
+
+      <section className="card" aria-labelledby="more-title">
+        <h2 className="card__title visually-hidden" id="more-title">
+          More settings
+        </h2>
+        <ul className="setlist">
+          <SetRow to="/settings/recognition" icon={<CameraIcon />} title="Recognition models" detail="Food recognition on this device: download, repair or remove" />
+          <SetRow to="/settings/data" icon={<UtensilsIcon />} title="Data & Privacy" detail={`Backup and restore · last backup ${settings.lastBackupAt ? formatDay(toLocalDate(settings.lastBackupAt)) : 'never'}`} />
+          <SetRow to="/settings/sources" icon={<BookIcon />} title="Science & Data Sources" detail="Where nutrition values and guidance come from" />
+        </ul>
+      </section>
+
+      <AppUpdates />
+    </div>
+  )
+}
+
+function Choice<T extends string>({ label, value, options, onPick }: { label: string; value: T; options: [T, string][]; onPick: (v: T) => void }) {
+  return (
+    <div className="setchoice">
+      <span className="setchoice__label" id={`choice-${label.replace(/\W+/g, '-')}`}>
+        {label}
+      </span>
+      <div className="segmented" role="radiogroup" aria-labelledby={`choice-${label.replace(/\W+/g, '-')}`}>
+        {options.map(([v, text]) => (
+          <button key={v} type="button" role="radio" aria-checked={value === v} className="segmented__opt" onClick={() => onPick(v)}>
+            {text}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function SetRow({ to, icon, title, detail }: { to: string; icon: ReactNode; title: string; detail: string }) {
+  return (
+    <li>
+      <Link className="setrow" to={to}>
+        <span className="setrow__icon" aria-hidden="true">
+          {icon}
+        </span>
+        <span className="setrow__text">
+          <strong>{title}</strong>
+          <span className="muted">{detail}</span>
+        </span>
+        <span className="setrow__chev" aria-hidden="true">
+          <ChevronIcon />
+        </span>
+      </Link>
+    </li>
+  )
+}
+
+/** A settings detail page: back link, title and the shared page frame. */
+export function SettingsSubpage({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+  return (
+    <div className="page settings">
+      <header>
+        <p className="note">
+          <Link to="/settings">‹ Settings</Link>
+        </p>
+        <h1 className="page__title">{title}</h1>
+        {subtitle && <p className="page__subtitle">{subtitle}</p>}
+      </header>
+      {children}
     </div>
   )
 }
 
 const UPDATE_TEXT: Record<UpdateState, string> = {
   unsupported: 'Updates are managed by the browser.',
-  idle: '',
+  idle: 'Prosper checks for updates on its own. Your journal, settings and models are kept through updates.',
   checking: 'Checking for updates…',
   current: 'You have the latest version.',
-  available: 'A new version is ready. Updating restarts Prosper; your journal, settings and models are kept.',
+  available: 'An update is ready. Updating restarts Prosper; your journal, settings and models are kept.',
   error: 'Couldn’t check for updates. Try again when online.',
 }
 
-/** Build id and a manual update check (the app also checks on its own). */
-function AppVersion() {
+/** Manual update check (the app also checks on its own). No version or build is shown. */
+function AppUpdates() {
   const [state, setState] = useState<UpdateState>('idle')
   useEffect(() => subscribeUpdates(setState), [])
   return (
-    <>
-      <p className="note">
-        Build {__APP_BUILD__}
-        {UPDATE_TEXT[state] && <> · <span role="status">{UPDATE_TEXT[state]}</span></>}
+    <section className="card" aria-labelledby="upd-title">
+      <h2 className="card__title" id="upd-title">
+        App updates
+      </h2>
+      <p className="note" role="status">
+        {UPDATE_TEXT[state]}
       </p>
       {state !== 'unsupported' && (
         <div className="row">
@@ -271,6 +227,6 @@ function AppVersion() {
           )}
         </div>
       )}
-    </>
+    </section>
   )
 }

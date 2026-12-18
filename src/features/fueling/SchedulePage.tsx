@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useConfirm } from '../../ui/useConfirm'
 import { useState } from 'react'
 import { ActivityTabs } from './ActivityTabs'
 import { Link, useNavigate, useSearchParams } from 'react-router'
@@ -16,6 +17,7 @@ const blankPlan = (date: string, sport = ''): PlanInput => ({ sport, type: 'prac
 
 /** Sessions: add one-time or weekly sessions, edit or delete them. Competition events are managed in competition mode. */
 export function SchedulePage() {
+  const [confirmUi, confirm] = useConfirm()
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const today = toLocalDate()
@@ -90,7 +92,7 @@ export function SchedulePage() {
               type="button"
               className="btn btn--danger"
               onClick={async () => {
-                if (!window.confirm('Delete this session and all its repeats? Your food journal is not affected.')) return
+                if (!(await confirm({ title: 'Delete this session?', body: <p>The session and all its repeats are deleted, with their changes and links. Food plans and your food journal are kept.</p>, action: 'Delete session', danger: true }))) return
                 await deletePlan(editing.id)
                 navigate(-1)
               }}
@@ -144,6 +146,7 @@ export function SchedulePage() {
           <PlanList plans={ended} />
         </details>
       )}
+      {confirmUi}
     </div>
   )
 }

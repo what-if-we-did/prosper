@@ -33,23 +33,20 @@ export function AppearanceSettings() {
         View
         <ViewToggle view={settings.view} label="View" />
         <span className="note" style={{ margin: 0, fontWeight: 400 }}>
-          Visual is spacious and illustrated; Data is compact, with numbers first. Same information, same controls. Also at the top of every screen.
+          Visual is spacious and illustrated; Data is compact, with numbers first. Theme, light or dark, and view are independent. The view switch is also at the top of every screen.
         </span>
       </div>
-      <div className="row" role="radiogroup" aria-label="Appearance">
-        {(['system', 'light', 'dark'] as const).map((a) => (
-          <button
-            key={a}
-            type="button"
-            role="radio"
-            aria-checked={settings.appearance === a}
-            className={settings.appearance === a ? 'btn' : 'btn btn--secondary'}
-            onClick={() => saveSetting('appearance', a)}
-          >
-            {a === 'system' ? 'System' : a === 'light' ? 'Light' : 'Dark'}
-          </button>
-        ))}
+      <div className="field">
+        Light or dark
+        <div className="segmented" role="radiogroup" aria-label="Light or dark">
+          {(['system', 'light', 'dark'] as const).map((a) => (
+            <button key={a} type="button" role="radio" aria-checked={settings.appearance === a} className="segmented__opt" onClick={() => saveSetting('appearance', a)}>
+              {a === 'system' ? 'System' : a === 'light' ? 'Light' : 'Dark'}
+            </button>
+          ))}
+        </div>
       </div>
+      <span className="setchoice__label">Theme</span>
       <div className="themes" role="radiogroup" aria-label="Theme">
         {themes.map((t) => {
           const p = t[mode]

@@ -11,8 +11,8 @@ All design audits approved; no implementation performed by this kit.
 | 05-nutrition | Visually approved — merged to main (a53601e), deployed (Pages run 50219914683 succeeded); owner stress testing and real-device testing ongoing |
 | 06-insights | Provisionally approved — merged to main (c0533fe), deployed (Pages run 50222769961 succeeded); owner stress testing and real-device testing ongoing |
 | 07-activity-fueling | Complete — merged and deployed; owner stress testing ongoing |
-| 08-competition | Complete — see section; awaiting owner review |
-| 09-settings-supporting | Not started |
+| 08-competition | Complete — merged to main (38c1933), deployed (Pages run 50233587796 succeeded); awaiting owner review |
+| 09-settings-supporting | Complete — see section; awaiting owner review |
 | 10-release-readiness | Not started |
 
 Next: 08-competition (after owner approves 07). Outstanding: owner stress testing of 04–06, owner detailed visual review of 07, and real-device testing of 01–07; none is complete.
@@ -351,3 +351,26 @@ Checks run:
 - Not checked: physical devices; detailed visual review (owner).
 
 Audit status: BUG-01, BUG-04, BUG-08 resolved. BUG-06, BUG-07 → Assignment 09. BUG-09 deferred (no measured performance problem).
+
+
+## 09-settings-supporting
+Changed:
+- `SettingsPage.tsx` rewritten as a compact landing: profile header (Visual art banner / Data summary list), Appearance, Food logging (entry method, measurements, water shortcuts, training-context preference always visible), Guidance and activity status rows, rows to Recognition / Data & Privacy / Sources, App updates. Shared `SettingsSubpage` frame.
+- New routes: `/settings/profile` (`ProfilePage` in `ProfileSettings.tsx`), `/settings/recognition` (`RecognitionPage`), `/settings/data` (new `DataPrivacy.tsx`). Existing `/settings`, `/settings/sources`, `/settings/guidance` unchanged.
+- `AppearanceSettings.tsx`: segmented System/Light/Dark; text states theme, appearance and view are independent. Legacy themes still listed only while chosen (unchanged).
+- New `ui/useConfirm.tsx`: themed confirmation sheet. Replaces every `window.confirm` (settings, profile, recognition, guidance history, unfinished meal, saved meal delete, Meal Review discard, session delete, plan remove).
+- Removed: app version, build id, "Nourish your potential" tagline, creator credit and open-source licence link (About card). `THIRD_PARTY_LICENSES.md` now ships with the build as `third-party-licenses.txt` (previously only linked on GitHub). Recognition no longer prints model licences in the UI. Scientific attribution and source registry version kept.
+- `SourcesPage.tsx`: verification vs software testing vs professional review shown as a visible three-item list.
+- Data & Privacy: storage limitations stated (browser storage can be cleared; not shared between browsers/devices; backups unencrypted), backup preview lists entries, products, favorites/saved meals, sessions/competitions and plans before Merge/Replace.
+- **BUG-06:** `saveProfile` writes the profile and the athlete-mode-linked logging preference in one `settings` transaction (rollback test).
+- **BUG-07:** `useLoadedSettings` distinguishes loading from absent; the profile form starts only after load, keeps its own snapshot (no longer keyed on the stored timestamp), and `saveProfile(next, base)` applies only fields changed in the form over the latest stored profile (`applyProfileEdits`, tested). Athlete mode off keeps personal data, exercise context and other preferences (tested).
+- Also: `vite.config.ts`, `data/useSettings.ts`, `domain/profile.ts`, `data/savedRepository.ts`, `everyday.test.ts`, `global.css` (Overhaul 09 section), plus the confirm call sites listed above.
+
+Checks run:
+- `tsc -b`, `npm run lint`, `npm run build`: clean. `npm test`: 29 files, 463 passed.
+- Playwright (preview build): landing, profile, data, recognition, sources in all 8 theme/appearance/view combinations at 390 px: no overflow, 0 console errors. Workflow: set metric/multiple/dark → create profile (teen, athlete, sport, restriction) → athlete off → toggle training context → reload: profile, exercise context, sports, restrictions and all preferences intact; form prefilled after reload; unsaved name edit survives a concurrent stored change, and saving keeps the concurrently pinned nutrient; themed Clear-profile Cancel keeps profile; no branding/version text; licence file served (200).
+- Not checked: physical devices; recognition download/repair (models not fetched in this environment); owner visual review.
+
+Not implemented from the mock: "About & Updates" page with version (removed by requirement), a duplicate Athletic Fueling toggle on the landing (status row links to the profile switch instead: no duplicate toggles).
+
+Audit status: BUG-06, BUG-07 resolved. Outstanding: none confirmed. BUG-09 deferred.

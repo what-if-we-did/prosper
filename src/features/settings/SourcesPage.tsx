@@ -1,27 +1,26 @@
-import { Link } from 'react-router'
+import { SettingsSubpage } from './SettingsPage'
 import { CATEGORIES, REGISTRY_VERSION, SOURCE_STATUS_LABELS, sourcesIn } from '../../domain/sources/registry'
 
 /** Settings → Science & Data Sources: every source Prosper uses, from the central registry. */
 export function SourcesPage() {
   return (
-    <div className="page">
-      <header>
-        <p className="note">
-          <Link to="/settings">‹ Settings</Link>
-        </p>
-        <h1 className="page__title">Science &amp; Data Sources</h1>
-        <p className="page__subtitle">Where Prosper's reference values, food data and recognition come from.</p>
-      </header>
+    <SettingsSubpage title="Science & Data Sources" subtitle="Where Prosper's reference values, food data and recognition come from.">
       <section className="card">
         <p className="note">
           Reference values (how much of a nutrient is recommended for a population) come only from published Dietary Reference Intakes. Food values are measurements or estimates for foods, and food recognition is an AI-assisted
           suggestion that never supplies nutrition. Prosper is not clinically validated, medically approved or professionally reviewed.
         </p>
-        <details className="note">
-          <summary>How verification works</summary>
-          Source verification (1F.1) compares Prosper's values with the published source itself; its status is shown on each source. This is separate from software testing, which only checks that
-          Prosper applies its values consistently, and from professional review by a qualified nutrition professional, which has not taken place. Reference values whose verification is pending are not shown in the app.
-        </details>
+        <ul className="note sources__kinds">
+          <li>
+            <strong>Source verification</strong> compares Prosper’s values with the published source itself; its status is shown on each source. Reference values still pending verification are not shown in the app.
+          </li>
+          <li>
+            <strong>Software testing</strong> only checks that Prosper applies its values consistently. It says nothing about whether a source is right for you.
+          </li>
+          <li>
+            <strong>Professional review</strong> by a qualified nutrition professional has not taken place.
+          </li>
+        </ul>
       </section>
       {CATEGORIES.map((c) => {
         const list = sourcesIn(c.id)
@@ -99,6 +98,6 @@ export function SourcesPage() {
         )
       })}
       <p className="note">Source registry {REGISTRY_VERSION}. Methods, results and remaining gaps are in the project's NUTRITION_SCIENCE and SCIENTIFIC_VALIDATION documents.</p>
-    </div>
+    </SettingsSubpage>
   )
 }

@@ -7,7 +7,7 @@ import { defineConfig } from 'vitest/config'
 // (e.g. BASE_PATH=./ for a Capacitor bundle, or / for a custom domain).
 const base = process.env.BASE_PATH ?? '/prosper/'
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
-// Identifies a deployment (shown in Settings → About; resets per-device recognition failure memory).
+// Identifies a deployment (not shown in the app; resets per-device recognition failure memory).
 const build = process.env.GITHUB_SHA?.slice(0, 7) ?? `local-${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '')}`
 
 export default defineConfig({
@@ -15,6 +15,13 @@ export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(version), __APP_BUILD__: JSON.stringify(build) },
   plugins: [
     react(),
+    // Required third-party notices ship with the app as a plain file (no in-app callout).
+    {
+      name: 'third-party-notices',
+      generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'third-party-licenses.txt', source: readFileSync(new URL('./THIRD_PARTY_LICENSES.md', import.meta.url), 'utf8') })
+      },
+    },
     VitePWA({
       // Updates wait until it is safe to switch (src/app/appUpdate.ts): a new
       // service worker never takes over, or deletes the files of, a page that
