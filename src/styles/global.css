@@ -3259,3 +3259,365 @@ button.ins-food {
   display: block;
   font-size: 0.8rem;
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+ * Overhaul 07 — Activity & Fueling (Fueling Visual/Data, schedule calendar).
+ * ══════════════════════════════════════════════════════════════════════ */
+.fuel__daynav {
+  justify-content: center;
+}
+.fuel__date {
+  margin: 0;
+  font-weight: 600;
+}
+.fuel__pair {
+  display: grid;
+  gap: var(--space-4);
+}
+@media (min-width: 640px) {
+  .fuel__pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+.fuel__hyd {
+  background: linear-gradient(180deg, var(--color-surface) 55%, color-mix(in srgb, var(--metric-fluids) 14%, var(--color-surface)));
+}
+.fuel__hyd .card__title svg {
+  color: var(--metric-fluids);
+}
+.fuel__next {
+  margin: var(--space-2) 0 0;
+}
+.fuel__focus-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fuel__links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.fuel__link {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 18%, var(--color-border));
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-surface-alt) 60%, var(--color-surface));
+  box-shadow: var(--shadow-card);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.fuel__link svg {
+  width: 22px;
+  height: 22px;
+  color: var(--color-primary);
+}
+.card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.card__head .card__title {
+  margin: 0;
+}
+.card__head .btn svg {
+  width: 16px;
+  height: 16px;
+}
+/* Fueling timeline (separate from the Journal timeline). */
+.ftl {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ftl .tl {
+  display: grid;
+  grid-template-columns: 4.6em 36px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-surface-alt) 45%, var(--color-surface));
+}
+.ftl--data .tl {
+  grid-template-columns: 4.6em minmax(0, 1fr);
+  padding: var(--space-1) 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--color-border);
+  background: none;
+}
+.ftl .tl__time {
+  min-width: 0;
+  padding-top: 2px;
+}
+.ftl .tl__icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+}
+.ftl .tl__icon svg {
+  width: 20px;
+  height: 20px;
+}
+.ftl .tl--planned .tl__icon {
+  background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
+  color: var(--color-primary);
+  border: 1px dashed var(--color-primary);
+}
+.ftl .tl--entry .tl__icon {
+  background: color-mix(in srgb, var(--color-accent) 40%, var(--color-surface));
+  color: var(--color-text);
+}
+.ftl .tl--session .tl__body {
+  padding-left: 0;
+  border-left: 0;
+}
+.ftl .tl--cancelled {
+  opacity: 0.7;
+}
+.ftl .tl--cancelled strong {
+  text-decoration: line-through;
+}
+.ftl .tl--planned .tl__body {
+  color: var(--color-text);
+}
+.tl__line {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.tl__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: 2px;
+  font-size: 0.85rem;
+}
+.ftl .tl__ctx .badge {
+  margin-right: 4px;
+}
+.badge--recorded {
+  background: color-mix(in srgb, var(--color-accent) 40%, var(--color-surface));
+  color: var(--color-text);
+}
+.badge--logged {
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+}
+.badge--muted {
+  background: var(--color-surface-alt);
+  color: var(--color-text-muted);
+}
+.plan-src {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.plan-src__list {
+  display: grid;
+  gap: 6px;
+  max-height: 14rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.plan-log {
+  display: grid;
+  gap: var(--space-2);
+}
+.fuel-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+.fuel-table th,
+.fuel-table td {
+  padding: 6px var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+.fuel-table thead th {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.fuel-table tbody th {
+  font-weight: 600;
+}
+.fuel-table tbody th .muted {
+  display: block;
+  font-weight: 400;
+  font-size: 0.78rem;
+}
+.status-row--cancelled td {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+.status-row--cancelled td:last-child,
+.status-row--cancelled td:nth-last-child(2) {
+  text-decoration: none;
+}
+/* Schedule calendar. */
+.sched__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+}
+.sched__label {
+  flex: 1;
+  font-weight: 600;
+  text-align: center;
+}
+.sched__filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.sched__filters .field {
+  margin: 0;
+  min-width: 0;
+}
+.sched__filters select {
+  width: 100%;
+  min-width: 0;
+}
+.sched-week {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sched-day {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: start;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-surface-alt) 40%, var(--color-surface));
+}
+.sched-day--today {
+  outline: 2px solid var(--color-primary);
+}
+.sched-day__head {
+  display: grid;
+  justify-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+.sched-day__dow {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.sched-day__n {
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.sched-day__none {
+  align-self: center;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+.sched-day__list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sched-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 var(--space-2);
+  padding: 6px var(--space-2);
+  border-left: 4px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.sched-card__time {
+  grid-row: span 2;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.sched-card__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sched-card__meta {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+.sched-card--cancelled {
+  border-left-style: dashed;
+  opacity: 0.7;
+}
+.sched-card--cancelled .sched-card__name {
+  text-decoration: line-through;
+}
+.sched-card--completed {
+  border-left-color: var(--color-accent);
+}
+.sched-card--rest {
+  border-left-color: var(--color-border);
+}
+@media (min-width: 900px) {
+  .sched-week {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .sched-day {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sched-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sched-card__time {
+    grid-row: auto;
+  }
+}
+@media (max-width: 420px) {
+  .ftl:not(.ftl--data) .tl {
+    grid-template-columns: 4em 30px minmax(0, 1fr);
+  }
+  .ftl .tl__icon {
+    width: 30px;
+    height: 30px;
+  }
+  .fuel__link {
+    font-size: 0.78rem;
+  }
+}

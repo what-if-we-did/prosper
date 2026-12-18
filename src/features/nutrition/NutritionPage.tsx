@@ -82,7 +82,7 @@ interface OverviewProps {
 }
 
 /** One recorded value with its applicable reference (meter only when a verified reference applies). */
-function Metric({ k, period, isDay, profile, system, big = false }: { k: TrackedKey; period: PeriodNutrition; isDay: boolean; profile: Profile | null; system: MeasurementSystem; big?: boolean }) {
+export function Metric({ k, period, isDay, profile, system, big = false }: { k: TrackedKey; period: PeriodNutrition; isDay: boolean; profile: Profile | null; system: MeasurementSystem; big?: boolean }) {
   const r = referenceFor(k, profile)
   const { amount, partial, shown } = valueFor(period, k, isDay)
   const label = nutrientLabel(k)

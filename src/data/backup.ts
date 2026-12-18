@@ -235,6 +235,8 @@ function checkPlanned(v: unknown, path: string): PlannedItem {
     const a = v.anchor
     if (!isObj(a) || typeof a.occurrenceKey !== 'string' || (a.relation !== 'before' && a.relation !== 'after') || !isMinutes(a.minutes)) fail(`${path}.anchor`, 'invalid')
   }
+  if (v.source !== undefined && !(isObj(v.source) && ['favorite', 'template', 'entry'].includes(v.source.kind as string) && typeof v.source.id === 'string')) fail(`${path}.source`, 'invalid')
+  if (v.logged !== undefined && !(isObj(v.logged) && typeof v.logged.at === 'string')) fail(`${path}.logged`, 'invalid')
   return v as unknown as PlannedItem
 }
 
