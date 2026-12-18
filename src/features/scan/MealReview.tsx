@@ -6,12 +6,13 @@ import { draftFromReference, draftNutrients, draftServing, type EntryDraft } fro
 import type { JournalEntry, MealOccasion } from '../../domain/journal'
 import { addItem, mealEntries, mealSummary, removeItem, replaceItem, scaleMeal, setItemQuantity, stepQuantity, type MealDraft } from '../../domain/meal'
 import { formatServing, formatVolume } from '../../domain/measurement'
-import { NUTRIENTS, nutrientOf, type NutrientKey } from '../../domain/nutrients'
+import { nutrientOf, type NutrientKey } from '../../domain/nutrients'
 import { defaultTemplateName, itemFromEntry } from '../../domain/saved'
 import { newId } from '../../lib/id'
 import { BookmarkIcon, CameraIcon, ChevronIcon, HeartIcon, MinusIcon, PlusIcon, ScaleIcon, UtensilsIcon } from '../../ui/icons'
 import { TotalText, ValueText } from '../../ui/ValueText'
 import { EntryForm } from '../journal/EntryForm'
+import { NutrientCoverage } from '../journal/NutrientCoverage'
 
 const OCCASIONS: MealOccasion[] = ['breakfast', 'lunch', 'dinner', 'snack', 'other']
 const QUICK_QTY = [0.5, 1, 1.5, 2]
@@ -272,7 +273,7 @@ export function MealReview({
           </ul>
           {!count && <p className="note">No items yet.</p>}
           {newItemForm || (!onScanMore && <button type="button" className="btn btn--ghost" onClick={() => setEditing('new')}>Add food or drink</button>)}
-          {count > 0 && <AllNutrients meal={meal} />}
+          {count > 0 && <NutrientCoverage summary={summary} count={count} totalLabel="Meal total" />}
         </section>
         {actions}
       </div>
@@ -342,34 +343,5 @@ export function MealReview({
       {actions}
       {onScanMore && <p className="note mr__foot">Meals you save appear in <Link to="/journal">Journal</Link> → Saved.</p>}
     </div>
-  )
-}
-
-/** Data view: every nutrient recorded for this meal, with how many items carry it. */
-function AllNutrients({ meal }: { meal: MealDraft }) {
-  const summary = mealSummary(meal)
-  const rows = (Object.keys(NUTRIENTS) as NutrientKey[]).filter((k) => summary.nutrients[k]?.knownAmount !== null && summary.nutrients[k] !== undefined)
-  const total = meal.items.length
-  return (
-    <details className="disclose">
-      <summary>All recorded nutrients ({rows.length})</summary>
-      <table className="mr__table">
-        <thead>
-          <tr><th scope="col">Nutrient</th><th scope="col">Meal total</th><th scope="col">Items with a value</th></tr>
-        </thead>
-        <tbody>
-          {rows.map((k) => {
-            const t = summary.nutrients[k]
-            return (
-              <tr key={k}>
-                <th scope="row">{NUTRIENTS[k].label}</th>
-                <td><TotalText total={t} unit={NUTRIENTS[k].unit} /></td>
-                <td>{total - t.unknownCount} of {total}</td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-    </details>
   )
 }

@@ -23,6 +23,7 @@ export function GroupedEntryList({
   onDeleteMeal,
   onRelogMeal,
   onSaveMeal,
+  openMeals,
 }: {
   entries: JournalEntry[]
   system: MeasurementSystem
@@ -34,6 +35,8 @@ export function GroupedEntryList({
   onRelogMeal?: (entries: JournalEntry[]) => void
   /** Keep the meal as a reusable saved meal. */
   onSaveMeal?: (entries: JournalEntry[]) => void
+  /** Meal groups start expanded. */
+  openMeals?: boolean
 }) {
   const groups = groupEntries(entries)
   return (
@@ -43,7 +46,7 @@ export function GroupedEntryList({
           <EntryRows key={g.entry.id} entries={[g.entry]} system={system} onDelete={onDelete} onSelect={onSelect} />
         ) : (
           <li key={g.id} className="entry entry--meal">
-            <details className="meal-group">
+            <details className="meal-group" open={openMeals}>
               <summary>
                 <span className="entry__main">
                   <span className="entry__name">{OCCASION_LABEL[g.entries[0].occasion ?? 'other']}</span>

@@ -4,7 +4,7 @@ import { buildManualEntry, buildWaterEntry } from '../domain/manualEntry'
 import { summarize } from '../domain/summary'
 import { deleteAllData } from './backup'
 import { ProsperDatabase, setDatabase } from './db'
-import { addEntry, deleteEntry, getEntry, listEntriesForDate, updateEntry } from './journalRepository'
+import { addEntry, deleteEntry, getEntry, listEntriesForDate, searchEntries, updateEntry } from './journalRepository'
 import { loadSettings, saveSetting } from './settingsRepository'
 
 let n = 0
@@ -72,3 +72,17 @@ describe('journal persistence', () => {
     expect((await loadSettings()).quickWaterMl).toBe(null)
   })
 })
+
+describe('historical search', () => {
+  it('finds entries by name or note across days, newest first, case-insensitive', async () => {
+    const add = (name: string, iso: string, extra: { notes?: string } = {}) =>
+      addEntry({ ...buildManualEntry({ name, kind: 'food', quantity: 1, unit: 'serving', consumedAt: at(iso), nutrients: {}, fromLabel: false }), ...(extra.notes ? { notes: extra.notes } : {}) })
+    await add('Greek yogurt', '2026-11-02T08:00:00')
+    await add('Banana', '2026-12-01T10:00:00', { notes: 'after yoga' })
+    await add('Yogurt parfait', '2026-12-16T08:00:00')
+    expect((await searchEntries('YOG')).map((e) => e.food.name)).toEqual(['Yogurt parfait', 'Banana', 'Greek yogurt'])
+    expect(await searchEntries('y')).toEqual([])
+    expect(await searchEntries('kale')).toEqual([])
+  })
+})
+

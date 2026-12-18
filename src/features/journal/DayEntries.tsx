@@ -18,9 +18,10 @@ import { RelogMeal } from './RelogMeal'
  * it again or favorite it from there), edit / delete / re-log a meal or keep
  * it as a saved meal. Deletes can be undone for a few seconds.
  */
-export function DayEntries({ date, empty }: { date: string; empty: string }) {
+export function DayEntries({ date, empty, filter, openMeals }: { date: string; empty: string; /** Meal groups start expanded (inside an already-collapsible Visual group). */ openMeals?: boolean; /** Show only some of the day's entries (Visual meal groups). */ filter?: (e: JournalEntry) => boolean }) {
   const settings = useSettings()
-  const entries = useLiveQuery(() => listEntriesForDate(date), [date])
+  const all = useLiveQuery(() => listEntriesForDate(date), [date])
+  const entries = all && filter ? all.filter(filter) : all
   const [selected, setSelected] = useState<{ entry: JournalEntry; mode: 'edit' | 'new' } | null>(null)
   const [editingMeal, setEditingMeal] = useState<string | null>(null)
   const [relog, setRelog] = useState<JournalEntry[] | null>(null)
@@ -91,6 +92,7 @@ export function DayEntries({ date, empty }: { date: string; empty: string }) {
         }}
         onSaveMeal={(list) => void saveAsMeal(list)}
         system={settings.measurement}
+        openMeals={openMeals}
       />
     </>
   )
