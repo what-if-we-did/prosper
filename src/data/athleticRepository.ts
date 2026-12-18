@@ -33,7 +33,10 @@ export async function savePlan(input: Omit<ActivityPlan, 'id' | 'createdAt' | 'u
 /** Remove a plan with its overrides and associations. Journal entries are kept. */
 export async function deletePlan(id: string): Promise<void> {
   const db = getDatabase()
-  await db.transaction('rw', [db.activityPlans, db.activityOverrides, db.entryLinks], async () => {
+  await db.transaction('rw', [db.activityPlans, db.activityOverrides, db.entryLinks, db.plannedFueling], async () => {
+    // Plans anchored to this session's occurrences keep their food and date; only the obsolete anchor goes.
+    const anchored = (await db.plannedFueling.toArray()).filter((p) => p.anchor?.occurrenceKey.startsWith(`${id}|`))
+    await db.plannedFueling.bulkPut(anchored.map(({ anchor: _a, ...p }) => ({ ...p, updatedAt: now() })))
     const keys = await db.activityOverrides.where('planId').equals(id).primaryKeys()
     await db.activityOverrides.bulkDelete(keys)
     const links = (await db.entryLinks.toArray()).filter((l) => l.occurrenceKey?.startsWith(`${id}|`))
@@ -65,7 +68,7 @@ export async function changeFrom(plan: ActivityPlan, fromDate: string, changes: 
   const db = getDatabase()
   if (!plan.recurrence || fromDate <= plan.date) return savePlan({ ...plan, ...changes, id: plan.id })
   const next: ActivityPlan = { ...plan, ...changes, id: newId(), date: changes.date ?? fromDate, createdAt: now(), updatedAt: now() }
-  await db.transaction('rw', [db.activityPlans, db.activityOverrides, db.entryLinks], async () => {
+  await db.transaction('rw', [db.activityPlans, db.activityOverrides, db.entryLinks, db.plannedFueling], async () => {
     await db.activityPlans.put({ ...plan, recurrence: { ...plan.recurrence!, until: addDays(fromDate, -1) }, updatedAt: now() })
     await db.activityPlans.put(next)
     const moved = (await db.activityOverrides.where('planId').equals(plan.id).toArray()).filter((o) => o.date >= fromDate)
@@ -73,6 +76,8 @@ export async function changeFrom(plan: ActivityPlan, fromDate: string, changes: 
     await db.activityOverrides.bulkPut(moved.map((o) => ({ ...o, planId: next.id, key: occurrenceKey(next.id, o.date) })))
     const links = (await db.entryLinks.toArray()).filter((l) => l.occurrenceKey?.startsWith(`${plan.id}|`) && l.occurrenceKey.slice(plan.id.length + 1) >= fromDate)
     await db.entryLinks.bulkPut(links.map((l) => ({ ...l, occurrenceKey: occurrenceKey(next.id, l.occurrenceKey!.slice(plan.id.length + 1)), updatedAt: now() })))
+    const planned = (await db.plannedFueling.toArray()).filter((p) => p.anchor?.occurrenceKey.startsWith(`${plan.id}|`) && p.anchor.occurrenceKey.slice(plan.id.length + 1) >= fromDate)
+    await db.plannedFueling.bulkPut(planned.map((p) => ({ ...p, anchor: { ...p.anchor!, occurrenceKey: occurrenceKey(next.id, p.anchor!.occurrenceKey.slice(plan.id.length + 1)) }, updatedAt: now() })))
   })
   return next
 }
@@ -145,13 +150,16 @@ export async function logPlannedEntry(plannedId: string, entry: NewJournalEntry)
 /** Log a planned saved meal (already confirmed in Meal Review). The meal id is fixed per plan, so it is saved once. */
 export async function logPlannedMeal(plannedId: string, meal: MealDraft): Promise<'logged' | 'already' | 'missing'> {
   const db = getDatabase()
-  const p = await db.plannedFueling.get(plannedId)
-  if (!p) return 'missing'
-  if (await isPlannedLogged(p)) return 'already'
-  const mealId = plannedEntryId(plannedId)
-  await saveMeal({ ...meal, id: mealId })
-  await db.plannedFueling.update(plannedId, { logged: { mealId, at: now() }, updatedAt: now() })
-  return 'logged'
+  // One transaction: the meal's entries and the plan's logged state are written together or not at all.
+  return db.transaction('rw', [db.plannedFueling, db.journalEntries, db.mealDrafts, db.portionMemory], async () => {
+    const p = await db.plannedFueling.get(plannedId)
+    if (!p) return 'missing' as const
+    if (await isPlannedLogged(p)) return 'already' as const
+    const mealId = plannedEntryId(plannedId)
+    await saveMeal({ ...meal, id: mealId })
+    await db.plannedFueling.update(plannedId, { logged: { mealId, at: now() }, updatedAt: now() })
+    return 'logged' as const
+  })
 }
 
 export const deletePlanned = (id: string) => getDatabase().plannedFueling.delete(id)

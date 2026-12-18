@@ -7,6 +7,7 @@ import { BACKUP_VERSION, createBackup, parseBackup, restoreBackup } from './back
 import { getDatabase, ProsperDatabase, setDatabase } from './db'
 import { addEntry, countEntries, deleteEntry } from './journalRepository'
 import { newMeal } from '../domain/meal'
+import { deleteEntryUndoable, undoDelete } from './undo'
 import { relogDraft } from '../domain/saved'
 
 let n = 0
@@ -154,3 +155,46 @@ describe('planned items: logging needs confirmation and happens once', () => {
     expect(parseBackup(JSON.stringify(bad)).ok).toBe(false)
   })
 })
+
+describe('audit fixes', () => {
+  it('"this and later" moves future planned anchors; deleting a plan keeps plans without the stale anchor', async () => {
+    const p = await savePlan(practice)
+    const early = await savePlanned({ label: 'Early', kind: 'snack', date: '2026-12-14', anchor: { occurrenceKey: occurrenceKey(p.id, '2026-12-14'), relation: 'before', minutes: 30 } })
+    const late = await savePlanned({ label: 'Late', kind: 'snack', date: '2026-12-21', anchor: { occurrenceKey: occurrenceKey(p.id, '2026-12-21'), relation: 'before', minutes: 30 } })
+    const next = await changeFrom(p, '2026-12-16', { time: '16:00' })
+    const byId = new Map((await listPlanned()).map((x) => [x.id, x]))
+    expect(byId.get(early.id)!.anchor!.occurrenceKey).toBe(occurrenceKey(p.id, '2026-12-14'))
+    expect(byId.get(late.id)!.anchor!.occurrenceKey).toBe(occurrenceKey(next.id, '2026-12-21'))
+    await addEntry(food())
+    await deletePlan(next.id)
+    const after = (await listPlanned()).find((x) => x.id === late.id)!
+    expect([after.label, after.date, after.anchor]).toEqual(['Late', '2026-12-21', undefined])
+    expect(await countEntries()).toBe(1)
+  })
+
+  it('a journal write succeeds even when remembered portions cannot be written', async () => {
+    const db = getDatabase()
+    const orig = db.portionMemory.bulkPut.bind(db.portionMemory)
+    db.portionMemory.bulkPut = (() => Promise.reject(new Error('quota'))) as unknown as typeof db.portionMemory.bulkPut
+    try {
+      await expect(addEntry(food())).resolves.toBeTruthy()
+    } finally {
+      db.portionMemory.bulkPut = orig
+    }
+    expect(await countEntries()).toBe(1)
+  })
+
+  it('undo restores only missing entries and never overwrites newer ones', async () => {
+    const a = await addEntry(food())
+    const b = await addEntry({ ...food(), food: { ...food().food, name: 'Toast' } })
+    await deleteMealUndoableIds([a.id, b.id])
+    await getDatabase().journalEntries.put({ ...a, food: { ...a.food, name: 'Newer' } })
+    expect(await undoDelete()).toBe(1)
+    expect((await getDatabase().journalEntries.get(a.id))!.food.name).toBe('Newer')
+    expect(await countEntries()).toBe(2)
+  })
+})
+
+async function deleteMealUndoableIds(ids: string[]) {
+  for (const id of ids) await deleteEntryUndoable(id)
+}
