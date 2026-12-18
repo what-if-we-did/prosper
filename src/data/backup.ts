@@ -2,7 +2,7 @@ import { JOURNAL_SCHEMA_VERSION, type JournalEntry } from '../domain/journal'
 import { NUTRIENTS } from '../domain/nutrients'
 import { toLocalDate } from '../lib/dates'
 import { getDatabase, type SettingRecord, type StoredProduct } from './db'
-import { DEFAULT_SETTINGS, saveSetting } from './settingsRepository'
+import { DEFAULT_SETTINGS, isViewMode, saveSetting } from './settingsRepository'
 import { parseProfile } from '../domain/profile'
 import { parseCoachPrefs } from '../domain/coach/preferences'
 import type { Correction, Favorite, MealTemplate, PortionMemory, SavedItem } from '../domain/saved'
@@ -21,6 +21,8 @@ import { PLANNED_KIND_LABELS, type EntryLink, type PlannedItem } from '../domain
  *               (activity schedule; never stored inside journal entries). v1–v3 files restore unchanged.
  *  - 1H:        no format change. Settings may hold `coach` (guidance preferences, validated);
  *               guidance history (`coachHistory`) is device-only and never exported or restored.
+ *               1I-A adds the `view` setting (visual / data) and the Floral and Alpine themes;
+ *               still v4, and an unknown view or theme from a newer version is skipped.
  * Hydration lives in journal entries. Model files, caches and the unfinished meal are never included.
  * Backups are not encrypted and may contain the personal profile.
  */
@@ -152,6 +154,7 @@ function checkProduct(p: unknown, path: string): StoredProduct {
 /** Settings with structured values (1E). Returning undefined skips the setting (e.g. a theme this version doesn't have). */
 const SETTING_CHECKS: Record<string, (v: unknown, path: string) => unknown> = {
   theme: (v) => (isThemeId(v) ? v : undefined),
+  view: (v) => (isViewMode(v) ? v : undefined),
   hydrationShortcuts: (v, path) =>
     v === null || (Array.isArray(v) && v.length <= 8 && v.every((n) => typeof n === 'number' && n > 0 && n <= 3000)) ? v : fail(path, 'invalid hydration shortcuts'),
   profile: (v, path) => (v === null ? null : (parseProfile(v) ?? fail(path, 'invalid profile'))),

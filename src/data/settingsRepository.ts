@@ -5,6 +5,9 @@ import type { ThemeId } from '../styles/themes'
 import { getDatabase } from './db'
 
 export type Appearance = 'system' | 'light' | 'dark'
+/** Presentation (1I-A): expressive Visual view or compact Data view. Independent of theme and appearance. */
+export type ViewMode = 'visual' | 'data'
+export const isViewMode = (v: unknown): v is ViewMode => v === 'visual' || v === 'data'
 
 export interface AppSettings {
   appearance: Appearance
@@ -22,6 +25,8 @@ export interface AppSettings {
   loggingMode: LoggingMode
   /** Colour theme (1E), independent of light/dark appearance. */
   theme: ThemeId
+  /** Visual or Data presentation (1I-A), application-wide. In backups. */
+  view: ViewMode
   /** Water shortcuts on Today in mL; null = the single `quickWaterMl` amount. */
   hydrationShortcuts: number[] | null
   /** Personal profile (1E); null when none was entered. */
@@ -43,6 +48,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   showActivityContext: true,
   loggingMode: 'single',
   theme: 'botanical',
+  view: 'visual',
   hydrationShortcuts: null,
   profile: null,
   coach: null,

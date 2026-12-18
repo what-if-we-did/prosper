@@ -902,3 +902,508 @@ details.about summary { cursor: pointer; font-weight: 600; font-size: 0.9rem; mi
 .coach-food__screen { font-style: italic; }
 .coach-food__actions { display: flex; gap: var(--space-1); flex-wrap: wrap; }
 .coach-card__foot { margin-bottom: 0; }
+
+/* ══════════════════════════════════════════════════════════════════════
+ * 1I-A — design system layer: themes with art, Visual and Data views.
+ *
+ * Everything below restyles the existing class vocabulary through tokens,
+ * so all screens follow without page rewrites:
+ *   - per-theme tokens (themes.ts): --color-*, --font-heading, --heading-*,
+ *     --radius-*, --shadow-card; art packs via [data-art];
+ *   - per-view tokens here: [data-view='visual'] (default) is spacious and
+ *     expressive; [data-view='data'] is compact, numbers first, tables and
+ *     rows, with decoration turned down but the theme still recognisable.
+ * Decorative art never takes pointer events and sits behind content.
+ * ══════════════════════════════════════════════════════════════════════ */
+
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../assets/fonts/playfair-display-latin-600-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --nav-gap: 8px;
+  --card-pad: var(--space-4);
+  --title-size: 1.75rem;
+  --card-title-size: 1.12rem;
+  --control-h: 44px;
+  --meter-h: 8px;
+  --art-top-h: 230px;
+  --art-foot-h: 150px;
+  --art-top-opacity: 1;
+}
+:root[data-view='data'] {
+  --space-3: 10px;
+  --space-4: 12px;
+  --space-5: 18px;
+  --card-pad: 12px;
+  --title-size: 1.35rem;
+  --card-title-size: 0.98rem;
+  --meter-h: 6px;
+  --art-top-h: 120px;
+  --art-top-opacity: 0.55;
+}
+
+a {
+  color: var(--color-primary);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: var(--heading-weight, 600);
+  letter-spacing: var(--heading-tracking, 0.005em);
+}
+
+/* Paper grain for Floral: a tiny tiled noise, neutral so it works light and dark. */
+:root[data-art='floral'] body {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Shell: art layers behind content; content column flexes so the foot art sits at the bottom. */
+.shell {
+  position: relative;
+  isolation: isolate;
+}
+.shell__main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(var(--nav-height) + var(--nav-gap) + env(safe-area-inset-bottom) + var(--space-5));
+}
+.shell__main > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.shell__main > .page {
+  width: 100%;
+}
+.page > * {
+  min-width: 0;
+}
+.form__grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.art {
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+}
+.art svg {
+  display: block;
+}
+.art--top {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: calc(var(--art-top-h) + env(safe-area-inset-top));
+  z-index: -1;
+  opacity: var(--art-top-opacity);
+  -webkit-mask-image: linear-gradient(#000 55%, transparent);
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+.art--foot {
+  margin: auto calc(-1 * var(--space-4)) calc(-1 * (var(--nav-height) + var(--nav-gap) + env(safe-area-inset-bottom) + var(--space-5)));
+  padding-top: var(--space-5);
+  height: calc(var(--art-foot-h) + var(--nav-height));
+  z-index: -1;
+  -webkit-mask-image: linear-gradient(transparent, #000 35%);
+  mask-image: linear-gradient(transparent, #000 35%);
+}
+:root[data-view='data'] .art--foot {
+  display: none;
+}
+
+/* Top bar: the Visual/Data switch, same place on every screen. */
+.topbar {
+  display: flex;
+  justify-content: flex-end;
+  margin: calc(-1 * var(--space-3)) 0 var(--space-2);
+}
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  backdrop-filter: blur(6px);
+  box-shadow: var(--shadow-card);
+  justify-self: start;
+}
+.segmented__opt {
+  min-height: 36px;
+  min-width: 64px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.segmented__opt[aria-checked='true'] {
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+}
+
+/* Page headers: larger in Visual; a soft halo keeps them readable over art. */
+.page__title {
+  font-size: var(--title-size);
+}
+:root[data-art='floral'] .page__title,
+:root[data-art='alpine'] .page__title,
+:root[data-art='floral'] .page__subtitle,
+:root[data-art='alpine'] .page__subtitle {
+  text-shadow: 0 0 2px var(--color-bg), 0 0 10px var(--color-bg), 0 0 18px var(--color-bg);
+}
+:root[data-art='floral'] .page__title {
+  font-size: calc(var(--title-size) * 1.08);
+}
+.page > header:first-child {
+  padding: var(--space-1) 0 var(--space-2);
+}
+:root[data-art='floral'] .page > header:first-child,
+:root[data-art='alpine'] .page > header:first-child {
+  padding-right: 22%;
+}
+:root[data-view='data'] .page > header:first-child {
+  padding-right: 0;
+}
+
+/* Cards */
+.card {
+  padding: var(--card-pad);
+  border-radius: var(--radius-md);
+}
+.card__title {
+  font-size: var(--card-title-size);
+}
+:root[data-view='visual'] .page > .card,
+:root:not([data-view]) .page > .card {
+  padding: calc(var(--card-pad) + 4px);
+}
+:root[data-art='floral'] .card {
+  background-image: radial-gradient(130% 90% at 100% 0%, color-mix(in srgb, var(--color-decor-1) 16%, transparent), transparent 55%);
+}
+:root[data-art='alpine'] .card {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--color-surface-alt) 55%, transparent) 0, transparent 52px);
+}
+:root[data-art='alpine'] .card__title,
+:root[data-art='alpine'] .page__title {
+  font-family: var(--font-heading);
+}
+:root[data-view='data'] .card {
+  background-image: none;
+}
+
+/* Buttons and inputs */
+.btn {
+  min-height: var(--control-h);
+  border-radius: 999px;
+  transition: filter 0.15s ease, transform 0.1s ease;
+}
+.btn:not(.btn--ghost):not(.btn--secondary):not(:disabled):active {
+  transform: translateY(1px);
+}
+:root[data-art='floral'] .btn:not(.btn--ghost):not(.btn--secondary),
+:root[data-art='alpine'] .btn:not(.btn--ghost):not(.btn--secondary) {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%), 0 3px 10px color-mix(in srgb, var(--color-primary) 22%, transparent);
+}
+:root[data-art='alpine'] .btn {
+  border-radius: var(--radius-sm);
+}
+.btn--secondary {
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+}
+.field input,
+.field select,
+.field textarea {
+  border-radius: var(--radius-sm);
+}
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible {
+  border-color: var(--color-primary);
+}
+.chip {
+  font-weight: 500;
+}
+
+/* Floating navigation bar with a pill on the active tab (same five tabs). */
+.nav {
+  inset: auto max(var(--nav-gap), calc(50% - var(--content-max) / 2)) calc(var(--nav-gap) + env(safe-area-inset-bottom));
+  height: var(--nav-height);
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 10%);
+  gap: 2px;
+}
+.nav__link {
+  border-radius: calc(var(--radius-lg) - 6px);
+}
+.nav__link[aria-current='page'] {
+  background: color-mix(in srgb, var(--color-nav-active) 14%, transparent);
+}
+.nav__link--scan[aria-current='page'] {
+  background: transparent;
+}
+.undo {
+  bottom: calc(var(--nav-height) + var(--nav-gap) + env(safe-area-inset-bottom, 0px) + var(--space-3));
+  border-radius: var(--radius-md);
+}
+.update {
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+.card[role='dialog'] {
+  border: 2px solid var(--color-primary);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 14%);
+}
+
+/* Day summary tiles: illustrated in Visual, a compact grid of numbers in Data. */
+.stat {
+  display: grid;
+  gap: 2px;
+  border-radius: var(--radius-sm);
+}
+.stat__icon {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-primary);
+  margin-bottom: var(--space-1);
+}
+.stat__icon svg {
+  width: 18px;
+  height: 18px;
+}
+.stat--hydration .stat__icon {
+  color: var(--color-slate);
+}
+.stat__value {
+  font-variant-numeric: tabular-nums;
+}
+:root:not([data-view='data']) .stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+:root:not([data-view='data']) .stat {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  justify-items: start;
+}
+:root:not([data-view='data']) .stat__value {
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight, 600);
+  font-size: 1.12rem;
+  overflow-wrap: anywhere;
+}
+:root[data-view='data'] .stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--color-border);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+:root[data-view='data'] .stat {
+  border-radius: 0;
+  background: var(--color-surface);
+  padding: var(--space-2) var(--space-3);
+}
+:root[data-view='data'] .stat__icon {
+  display: none;
+}
+:root[data-view='data'] .stat__value {
+  font-size: 1.1rem;
+}
+
+/* Journal entries: cards in Visual, table rows in Data. */
+.entry {
+  border-radius: var(--radius-sm);
+}
+:root:not([data-view='data']) .entry {
+  padding: var(--space-3) var(--space-4);
+  box-shadow: var(--shadow-card);
+}
+:root[data-view='data'] .entries {
+  gap: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--color-surface);
+}
+:root[data-view='data'] .entry {
+  border-width: 0 0 1px;
+  border-radius: 0;
+  padding: var(--space-2) var(--space-3);
+  min-height: 44px;
+}
+:root[data-view='data'] .entries > li:last-child .entry,
+:root[data-view='data'] .entries > .entry:last-child {
+  border-bottom: 0;
+}
+:root[data-view='data'] .entry__meta,
+:root[data-view='data'] .nrow__amount,
+:root[data-view='data'] .session__time,
+:root[data-view='data'] .tl__time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Nutrient rows and meters */
+.meter,
+.macro__bar {
+  height: var(--meter-h);
+}
+:root:not([data-view='data']) .nrow summary {
+  padding: var(--space-3) 0;
+}
+:root:not([data-view='data']) .nrow__amount {
+  color: var(--color-text-muted);
+}
+:root[data-view='data'] .nrow summary {
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 40px;
+  padding: 6px 0;
+}
+:root[data-view='data'] .nrow__amount {
+  font-weight: 600;
+}
+:root[data-view='data'] .nrow__ref {
+  font-size: 0.78rem;
+}
+:root[data-view='data'] .rtable {
+  font-size: 0.8rem;
+}
+.rtable thead th {
+  background: var(--color-surface-alt);
+}
+.rtable tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--color-surface-alt) 35%, transparent);
+}
+:root[data-view='data'] .chart svg {
+  max-height: 220px;
+}
+
+/* Progressive disclosure: one style for every <details> panel. */
+details.about > summary,
+details.note > summary,
+.disclose > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  list-style: none;
+  color: var(--color-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+details.about > summary::-webkit-details-marker,
+details.note > summary::-webkit-details-marker,
+.disclose > summary::-webkit-details-marker {
+  display: none;
+}
+details.about > summary::before,
+details.note > summary::before,
+.disclose > summary::before {
+  content: '';
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  background: radial-gradient(circle, currentColor 0 1.4px, transparent 1.6px) 50% 32% / 100% 100% no-repeat,
+    linear-gradient(currentColor, currentColor) 50% 68% / 1.6px 6px no-repeat;
+}
+details[open].about > summary,
+details[open].note > summary,
+details[open].disclose > summary {
+  margin-bottom: var(--space-1);
+}
+
+/* Theme picker previews with their artwork */
+.themes {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+.theme {
+  position: relative;
+  overflow: hidden;
+  min-height: 44px;
+}
+.theme__art {
+  display: block;
+  height: 58px;
+  margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+.theme__art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Visual view: a little more air between blocks. */
+:root:not([data-view='data']) .page {
+  gap: calc(var(--space-4) + 2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+}
+
+@media print {
+  .art,
+  .topbar {
+    display: none !important;
+  }
+}
+
+/* Today: logging actions at the top, wide and easy to reach. */
+.today-actions {
+  display: grid;
+  gap: var(--space-2);
+}
+.today-actions .row:first-child .btn:first-child {
+  flex: 2 1 10rem;
+}
+.today-actions .row:first-child .btn {
+  flex: 1 1 6rem;
+}
+
+/* Inputs outside .field (day pickers, inline forms) share the field look. */
+:where(input:not([type='checkbox'], [type='radio'], [type='file'], [type='range']), select, textarea) {
+  min-height: 40px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-input-bg);
+  color: var(--color-text);
+}
+
+/* Grouped choices (fieldsets) match cards' quiet borders. */
+fieldset {
+  margin: 0;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  min-width: 0;
+}
+legend {
+  padding: 0 var(--space-1);
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}

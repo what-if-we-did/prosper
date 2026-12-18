@@ -132,6 +132,21 @@ Prioritised.
 - [ ] Owner feedback on the heuristics (windows, thresholds, how many ideas on Today).
 - [ ] "Log planned item" from a competition-day card (needs the 1G follow-up).
 
+## Done in 1I-A
+
+- [x] Floral and Alpine themes (light and dark), with typography, radii, shadows and art packs as theme data.
+- [x] Visual and Data views: one setting, toggle on every screen and in Settings, persisted, in backups.
+- [x] All screens restyled through shared tokens and classes; no duplicate pages.
+- [x] Pre-paint of theme, art and view (no Botanical flash, no layout shift from art).
+
+## 1I-A follow-ups
+
+- Owner review of the SVG artwork against the mocks. If painterly raster art is wanted, it can replace a pack's `Top`/`Foot` with optimised WebP/AVIF (≤ 60 KB each, light and dark variants) without touching screens; keep it precached.
+- Component-level Data view enhancements where data already exists: e.g. a compact all-nutrients table on Nutrition, a week table beside the daily chart. Deferred to the content assignments.
+- Page-level content consolidation (repeated explanatory notes on Nutrition, Fueling and Insights) belongs with the content assignments; 1I-A only restyled disclosures and folded the Science & Data Sources verification note.
+- Visual view summary tiles wrap long estimates ("~488 kcal") on 360 px screens; consider shorter labels or a two-row layout after owner testing.
+- Theme ideas ready for the art-pack mechanism: pink/blossom (reuse `floral` with a pink palette), minimalist (`art: 'none'`, `CLASSIC_STYLE`), seasonal packs (autumn leaves, winter pines).
+
 ## Future visual refinement
 
 - [ ] Optional themes: Botanical (current default), Golden Hour, Open Air, Higher Ground, Vivid, Coastal, Woodland, Midnight, Earth & Clay — accessible, consistent layout, understated.

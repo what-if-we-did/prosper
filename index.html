@@ -6,7 +6,8 @@
     <meta name="description" content="Prosper — nourish your potential. A camera-first, private food journal." />
     <meta name="theme-color" content="#f6f3e9" />
     <script>
-      // Apply the saved appearance and theme colours before first paint (mirrors the IndexedDB settings).
+      // Apply the saved appearance, theme (colours, type, radii, art) and view before first paint
+      // (mirrors the IndexedDB settings; see src/app/useAppearance.ts).
       try {
         var r = document.documentElement
         var a = localStorage.getItem('prosper.appearance')
@@ -14,7 +15,12 @@
         var t = JSON.parse(localStorage.getItem('prosper.themeVars') || 'null')
         var dark = a === 'dark' || (a !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
         var v = t && t[dark ? 'dark' : 'light']
-        if (v) for (var k in v) if (/^--color-[a-z0-9-]+$/.test(k)) r.style.setProperty(k, v[k])
+        if (v) for (var k in v) if (/^--(color|font|heading|radius|shadow)-[a-z0-9-]+$/.test(k)) r.style.setProperty(k, v[k])
+        var m = JSON.parse(localStorage.getItem('prosper.themeMeta') || 'null')
+        if (m && /^[a-z-]+$/.test(m.palette)) r.dataset.palette = m.palette
+        if (m && /^[a-z-]+$/.test(m.art)) r.dataset.art = m.art
+        r.dataset.view = localStorage.getItem('prosper.view') === 'data' ? 'data' : 'visual'
+        if (v && v['--color-bg']) document.querySelector('meta[name="theme-color"]').setAttribute('content', v['--color-bg'])
       } catch (e) {}
     </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />

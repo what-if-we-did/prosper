@@ -24,8 +24,9 @@ src/
   domain/       Pure TypeScript model and logic — no React, no IndexedDB
   data/         Dexie database, repositories, backup/export, hooks
   services/     Capability contracts (camera, barcode, OCR, recognition, nutrition DB) and registry
-  ui/           Shared presentational components
-  styles/       Design tokens and global CSS
+  ui/           Shared presentational components; ui/art/ holds theme art packs (1I-A)
+  styles/       Design tokens, theme registry (themes.ts) and global CSS
+  assets/       Bundled fonts (Floral headings) — 1I-A
   lib/          Small utilities (dates, ids)
 public/icons/   App icons (SVG source + rendered PNGs)
 docs/           Project documentation
@@ -220,6 +221,18 @@ Confirmed identifications are stored with `identification.method: 'recognition'`
 ## Appearance
 
 Themes (1E) are data: `styles/themes.ts` defines each theme as two palettes (light, dark) of the same semantic tokens — backgrounds, surfaces, text (primary / muted / faint), borders, primary (buttons, links), accent, navigation, success / warning / error, estimated marker, badges and `chart-1..3` for future indicators. `app/useAppearance.ts` resolves the appearance (System / Light / Dark, independent of the theme), sets `data-theme` (colour-scheme) and writes the theme's `--color-*` properties on `<html>`; both are mirrored to `localStorage` and applied by an inline script in `index.html` before first paint. `styles/tokens.css` holds the shared spacing, radii and type plus Botanical as the static fallback (a test keeps them identical). Components only use `var(--color-*)`; camera-overlay colours (over live video) are fixed by design. Adding a theme = one entry in `THEMES`; `themes.test.ts` checks that every token exists and WCAG AA text contrast. Themes: Botanical (default), Golden Hour, Open Air. Headings use a system serif stack; body text a system sans. No in-app branding header.
+
+### Design system (1I-A)
+
+Three independent settings, all in IndexedDB settings (backed up) and mirrored to localStorage for first paint: **theme** (`theme`), **appearance** (`appearance`: system / light / dark) and **view** (`view`: visual / data). Any combination is valid.
+
+- **Theme = data.** `ThemeDefinition` in `styles/themes.ts` has `light` and `dark` palettes (the semantic `--color-*` tokens, now including `decor-1..5`, the tints used only by artwork) and a `style`: heading font, weight and tracking, radii (`--radius-sm/md/lg`) and card shadow per mode, plus an `art` pack id. `allThemeVariables()` = colours + style. Botanical, Golden Hour and Open Air keep their 1E palettes and share `CLASSIC_STYLE` with no art. Floral bundles Playfair Display (one 23 KB latin woff2, OFL, `src/assets/fonts/`, precached; declared in `global.css`). Alpine uses the system sans.
+- **Art packs** (`src/ui/art/`): `floral.tsx` and `alpine.tsx`, original hand-written SVG, each with a header scene (`Top`) and a page-foot scene (`Foot`); `index.tsx` maps ids to packs and renders `ArtTop`, `ArtFoot` and the `ArtThumb` previews in the theme picker. Artwork is coloured only by `var(--color-decor-*)`, so dark mode and future recolourings need no new files; it lives in `aria-hidden`, `pointer-events: none` layers behind content (`.art--top` absolutely positioned under the page header with a fade mask; `.art--foot` at the end of the content column, behind the navigation). Never screenshots or mock images.
+- **Views** are CSS-first. `<html data-view>` switches a set of view tokens (`--space-*`, `--card-pad`, `--title-size`, `--card-title-size`, `--meter-h`, `--art-top-h`, `--art-top-opacity`) and view rules on the shared classes: Visual (default) = roomier spacing, larger serif or bold numbers, illustrated summary tiles with icons, entries as individual cards, full art; Data = compact spacing, numbers-first tiles as a bordered grid, entries and nutrients as table rows with tabular figures, art reduced and the foot scene hidden. Both views render the same components and data; no page has two implementations. `ui/ViewToggle.tsx` is the one switch, in the shell's top bar (same place on every screen) and in Settings → Appearance.
+- **No flash.** The pre-paint script in `index.html` applies `prosper.themeVars` (colour and style variables), `prosper.themeMeta` (`data-palette`, `data-art`), `prosper.view` (`data-view`) and the appearance before the bundle loads. `AppShell` reads settings with `useLiveQuery` and passes `ready=false` to `useAppearance` until IndexedDB answers, so the defaults never overwrite the pre-painted theme; the art layer uses `data-art` until then.
+- **Global CSS** keeps the 1A–1H class vocabulary; the 1I-A layer at the end of `global.css` restyles it through tokens (cards, buttons, inputs, floating navigation with an active pill, disclosure summaries with an info marker, tables, meters, fieldsets, links). Screens were not rewritten; the only markup changes are icons in the day-summary tiles, the Today logging actions moved above the summary, and one disclosure on Science & Data Sources.
+
+**Adding a theme:** add a `ThemeDefinition` (both palettes, all tokens; the contrast test checks text, muted text, primary, accent, badge, tinted surfaces and nav), reuse `CLASSIC_STYLE` or give a style, and either `art: 'none'` or an existing pack. A new pack is one file in `src/ui/art/` exporting `Top` and `Foot` (decor tokens only) plus an entry in `ART`. No screen changes. Keep artwork pale behind the header text (titles reserve 22% on the right in illustrated themes), and test light and dark.
 
 ## PWA and deployment
 

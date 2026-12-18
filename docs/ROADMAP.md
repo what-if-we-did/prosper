@@ -117,6 +117,15 @@ Delivered (see HANDOFF and [COACHING_SCIENCE.md](COACHING_SCIENCE.md)):
 
 The gate is satisfied for every shipped suggestion. ODS and DGA guidance is suppressed until inspected. Professional review is outstanding.
 
+## 1I-A — Visual Identity & Theme Overhaul ✅
+
+Delivered (see HANDOFF and ARCHITECTURE → Design system): presentation only, no new screens, data or science.
+
+- Floral and Alpine themes, each with light and dark palettes, typography, shape and original SVG artwork; Botanical, Golden Hour and Open Air kept.
+- Application-wide Visual and Data views, independent of theme and appearance, with one toggle on every screen and in Settings; persisted and backed up.
+- Shared restyle of every existing screen through tokens: floating navigation, cards, controls, tables, disclosures; logging actions first on Today.
+- Flash-free start (pre-paint of theme, art and view).
+
 ## Future visual refinement
 
 Optional themes: Botanical (current default), Golden Hour, Open Air, Higher Ground, Vivid, Coastal, Woodland, Midnight, Earth & Clay. Themes must preserve accessibility, layout consistency and understated styling.
