@@ -5,7 +5,7 @@ Repository location: `reference/<archive name>/` at the repo root, with each arc
 
 | Area | Archive | Path (repository-relative) | Status |
 |---|---|---|---|
-| Today | Theme_1_Today.zip | `reference/Theme_1_Today/Floral Wellness Dashboard at Sunrise-1.png`; `reference/Theme_1_Today/Today#U2019s Nutrition Dashboard-2.png` | Local only (git-ignored): greets a named user ("Jessica"); awaiting owner confirmation that the name is a placeholder |
+| Today | Theme_1_Today.zip | `reference/Theme_1_Today/Floral Wellness Dashboard at Sunrise-1 (generic greeting).png`; `reference/Theme_1_Today/Today#U2019s Nutrition Dashboard-2 (generic greeting).png` | Committed as edited copies: the named greeting was replaced with a generic "Good Morning" (name and comma inpainted, all other design and art unchanged; the edit drops the C2PA manifest). The originals stay local and git-ignored under their original filenames. |
 | Meal Review | Theme_1_MealReview.zip | `reference/Theme_1_MealReview/Floral Meal Review Dashboard-1.png`; `reference/Theme_1_MealReview/Alpine Meal Review Dashboard-2.png` | Committed |
 | Journal | Theme_1_Journal(1).zip | `reference/Theme_1_Journal/Botanical Wellness Journal Dashboard-1.png`; `reference/Theme_1_Journal/Alpine Journal App Dashboard-2.png` | Committed |
 | Nutrition | Theme_1_Nutrition.zip | `reference/Theme_1_Nutrition/Watercolor Nutrition Wellness App Screen-1.png`; `reference/Theme_1_Nutrition/Alpine Nutrition Dashboard-2.png` | Committed |

@@ -4,7 +4,7 @@ All design audits approved; no implementation performed by this kit.
 | Phase | Status |
 |---|---|
 | 00-preparation | Approved |
-| 01-design-foundation | Complete — awaiting owner review |
+| 01-design-foundation | Technical implementation accepted — awaiting owner visual review |
 | 02-today | Not started |
 | 03-scan-meal-review | Not started |
 | 04-journal | Not started |
@@ -102,5 +102,13 @@ For each phase record commit (if authorized), changed files, checks actually run
   - At 360 px the Today greeting wraps to two lines.
   - The 594-px-wide band crops look soft on very wide screens.
   - The Alpine SVG pack (`src/ui/art/alpine.tsx`) is now unused; it is kept, not deleted.
-  - The Today mocks are still local only, pending the owner's confirmation about the "Jessica" greeting.
-- **Owner review:** pending.
+  - The Today mocks are still local only, pending the owner's confirmation about the "Jessica" greeting. *(Resolved: see the owner decisions below.)*
+- **Owner review:** technical implementation accepted; visual review pending. Do not start 02 until the visual review is approved.
+- **Owner decisions (accepted):**
+  - Explicitly chosen legacy themes are preserved.
+  - Floral is the new default.
+  - The two-line greeting at 360 px is fine.
+  - The Floral dark SVG artwork fallback stays for now.
+  - The Meal Review view switch is deferred to 03.
+  - Artwork softness on wide screens is deferred to 10.
+- **Today references:** the committed copies (`… (generic greeting).png`) replace "Good Morning, Jessica" with "Good Morning"; nothing else is altered. The originals are not committed.

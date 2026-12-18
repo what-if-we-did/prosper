@@ -45,6 +45,7 @@ reference/*
 !reference/Theme_1_MealReview/
 !reference/Theme_1_Nutrition/
 !reference/Theme_1_Insights/
+!reference/Theme_1_Today/
 reference/*/*
 !reference/Theme_1_Journal/*.png
 !reference/Theme_1_Fueling/*.png
@@ -53,6 +54,8 @@ reference/*/*
 !reference/Theme_1_MealReview/*.png
 !reference/Theme_1_Nutrition/*.png
 !reference/Theme_1_Insights/*.png
+# Today: only the edited copies with a generic greeting; the originals (named greeting) stay local.
+!reference/Theme_1_Today/*(generic greeting).png
 
 # Model binaries are fetched by tools/fetch-model.mjs, never committed
 public/models/
