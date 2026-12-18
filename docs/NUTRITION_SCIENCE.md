@@ -156,10 +156,34 @@ Energy, total fat, saturated fat, trans fat, total sugars, added sugars and chol
 - Fluids: compared with the beverage AI, not total water AI (Prosper does not estimate water in food).
 - Sodium: the 2019 report replaced the UL with the CDRR; older sources still show a 2,300 mg UL. The current value is used.
 
+## Supplements (Assignment 11)
+
+Sources: FDA *Dietary Supplement Labeling Guide*, Chapter IV (`fda-supplement-labeling`, 21 CFR 101.36) and FDA *Converting Units of Measure for Folate, Niacin, and Vitamins A, D, and E* (2019; `fda-unit-conversion-2019`). Both inspected 2026-12-18 (fda.gov was reachable; ods.od.nih.gov still returns HTTP 403). Code: `domain/supplement.ts`; tests: `domain/supplement.test.ts` (expected values are the FDA guidance's own worked examples), `data/supplement.test.ts`.
+
+- **Kept as printed.** Each label row keeps its name, amount, unit, chemical form and %DV. %DV is display-only and never a personal target. "Other ingredients" are stored as text and never counted.
+- **Counted only in Prosper's recorded form.** A row adds to a nutrient total only when its amount is in the catalogue form (`NUTRIENT_FORMS`), as printed or through an FDA factor for the stated form:
+  | Printed | Counted as | Basis |
+  |---|---|---|
+  | Folate mcg DFE (current label; folic acid in parentheses) | DFE as printed | FDA 2019 §III.A |
+  | Folic acid mcg (older label, no DFE given) | × 1.7 → DFE (estimated) | FDA 2019 §III.A |
+  | Vitamin A mcg (RAE on current labels) | as printed | FDA 2019 Table 1 fn 5 |
+  | Vitamin A IU, single preformed form (retinol / retinyl ester) | × 0.30 → mcg RAE (estimated) | FDA 2019 Table 3 |
+  | Vitamin D mcg / IU | as printed / × 0.025 (D2 and D3 alike) | FDA 2019 Table 4 |
+  | Vitamin E mg (α-tocopherol label claim) / IU natural / IU synthetic | as printed / × 0.67 / × 0.45 | FDA 2019 Tables 5–6 |
+  | Vitamin K with K1 (phylloquinone, phytonadione) stated | as printed | catalogue form is phylloquinone |
+  | Minerals | as printed (declared as the element) | 21 CFR 101.36(b)(2)(ii) |
+  | Other vitamins and macronutrients | as printed; g/mg/µg rescaled exactly | — |
+- **Not counted (kept and labelled, never guessed, never zero):** no amount (e.g. proprietary blends); a weight the user marks as the whole compound (e.g. "magnesium citrate 500 mg" — no molecular-weight conversion); IU of a mixed or unstated form (vitamin A, E); vitamin K without a stated K1 form or as K2 ("other form"); a plain-mcg folate amount whose form is not stated (pre- and post-2016 labels differ); IU for any other nutrient; ingredients Prosper doesn't track (chromium, omega-3, botanicals).
+- **Combined totals without double counting.** A supplement taken is one journal entry (`kind: 'supplement'`) whose nutrients are computed once at logging from the label snapshot, so every view counts it once. Tallies and period stats carry `food` and `supplement` parts of the same sum.
+- **Not on the label ≠ zero ≠ missing.** A nutrient a supplement label doesn't list is excluded for that entry (not zero and not counted as missing coverage), because Supplement Facts may not declare zero amounts. A listed nutrient that can't be counted is missing (or "other form") for that entry.
+- **Energy split** (AMDR) describes food and drinks only; supplements are left out of it.
+- **History.** Entries keep the label they were logged with; editing or deleting a saved product never changes past entries.
+- **No recommendations.** Prosper does not recommend supplements, products, doses or combinations, and makes no safety, effectiveness or athletic-eligibility claims. Labels are manufacturer statements that Prosper does not verify.
+
 ## Known scientific limitations
 
 - DRIs are population planning references for healthy people; individual needs vary. Short-term intake below an RDA/AI is not inadequacy; a single day above a UL is not toxicity.
-- Not supported: pregnancy, lactation, ages under 9, medical conditions, vegetarian iron adjustment (×1.8), smoker vitamin C (+35 mg), sport-specific needs beyond the 1G rules in ATHLETIC_SCIENCE.md, sweat losses, sun-derived vitamin D, supplements (not logged as such).
+- Not supported: pregnancy, lactation, ages under 9, medical conditions, vegetarian iron adjustment (×1.8), smoker vitamin C (+35 mg), sport-specific needs beyond the 1G rules in ATHLETIC_SCIENCE.md, sweat losses, sun-derived vitamin D. Supplements are logged since Assignment 11 (see above).
 - Food data gaps: biotin and iodine are rarely known; manganese and pantothenic acid only from SR Legacy records; vitamin D and added sugars missing for many SR records; table salt usually unrecorded. Coverage indicators show this.
 - Logged portions and generic records are estimates; recorded totals describe the record, not absorption.
 

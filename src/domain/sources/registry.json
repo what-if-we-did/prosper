@@ -1,5 +1,5 @@
 {
-  "version": "1H",
+  "version": "11",
   "note": "Central, version-controlled source registry. Every source Prosper uses is listed once here; datasets and screens refer to sources by id. Add a source only when a feature actually uses it.",
   "categories": [
     {
@@ -250,6 +250,48 @@
       "supports": [
         "Units and chemical forms read from US labels",
         "Which label amounts are mandatory"
+      ]
+    },
+    "fda-supplement-labeling": {
+      "category": "reference",
+      "organization": "US Food and Drug Administration",
+      "title": "Dietary Supplement Labeling Guide, Chapter IV: Nutrition Labeling (21 CFR 101.36)",
+      "kind": "government regulation",
+      "role": "How Supplement Facts declare amounts, which Prosper relies on when reading supplement labels: minerals are declared as the weight of the element, not the source compound; vitamins and minerals use the Daily Value units of 21 CFR 101.9(c)(8)(iv); zero amounts are not listed. %DV is read as printed and never used as a personal target.",
+      "url": "https://www.fda.gov/food/dietary-supplements-guidance-documents-regulatory-information/dietary-supplement-labeling-guide-chapter-iv-nutrition-labeling",
+      "version": "Guide content dated 2005-04-01; unit rules updated by the 2016 final rule (see the 2019 unit-conversion guidance)",
+      "verified": "2026-12-18: page inspected. Confirmed: \"You must list the weight of calcium, rather than the weight of the calcium carbonate, the source ingredient\" (21 CFR 101.36(b)(2)(ii)); vitamin and mineral units follow 21 CFR 101.9(c)(8)(iv); \"You are not permitted to list 'zero' amounts of nutrients in the 'Supplement Facts' panel\". The guide predates the 2016 rule, so its folate wording (folic acid as a synonym) is superseded; current folate declaration is taken from the 2019 guidance.",
+      "limitations": [
+        "Guidance for manufacturers; labels are not verified by Prosper.",
+        "Pre-2016 labels may use IU and older folate declarations; see the 2019 guidance for conversions."
+      ],
+      "status": "verified",
+      "verifiedOn": "2026-12-18",
+      "section": "Chapter IV: \"Amounts\" (calcium carbonate example), units of measurement, zero amounts, proprietary blends",
+      "supports": [
+        "Minerals read as elemental amounts",
+        "Nutrients absent from a Supplement Facts panel are not treated as missing food data (never as zero)"
+      ]
+    },
+    "fda-unit-conversion-2019": {
+      "category": "reference",
+      "organization": "US Food and Drug Administration",
+      "title": "Converting Units of Measure for Folate, Niacin, and Vitamins A, D, and E on the Nutrition and Supplement Facts Labels: Guidance for Industry",
+      "kind": "government guidance",
+      "role": "Current Supplement Facts units (folate mcg DFE with folic acid in parentheses, vitamin A mcg RAE, vitamin E mg α-tocopherol, vitamin D mcg, niacin mg) and the only conversion factors Prosper applies to supplement labels: folic acid × 1.7 = DFE; vitamin D IU × 0.025 = mcg; preformed vitamin A IU × 0.30 = mcg RAE; vitamin E IU × 0.67 (natural RRR) or × 0.45 (synthetic all-rac) = mg α-tocopherol.",
+      "url": "https://www.fda.gov/media/129863/download",
+      "version": "August 2019 (docket FDA-2016-D-4484)",
+      "verified": "2026-12-18: PDF inspected. Table 1 and footnotes 2–6 (units), Section III.A (DFE = folate + 1.7 × folic acid; Supplement Facts declare mcg DFE plus folic acid in parentheses), Table 3 (vitamin A IU, applicable only to a single known form), Table 4 (vitamin D IU 0.025), Tables 5–6 (vitamin E). Test fixtures are the guidance's own worked examples 4, 9, 13, 17 and 19.",
+      "limitations": [
+        "IU conversions for vitamin A and E depend on the form; Prosper converts only when a single applicable form is printed.",
+        "Synthetic folate other than folic acid (e.g. L-5-MTHF) uses manufacturer factors; Prosper reads its DFE amount as printed and never converts it."
+      ],
+      "status": "verified",
+      "verifiedOn": "2026-12-18",
+      "section": "Sections II–III; Tables 1, 3, 4, 5 and 6; dietary-supplement examples 4–6, 9–10, 13, 17, 19",
+      "supports": [
+        "Supplement Facts units and form-specific IU conversions",
+        "Folic acid amounts used for the folate upper-limit comparison"
       ]
     },
     "usda-fdc": {

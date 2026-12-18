@@ -70,6 +70,14 @@ export const UNIT_LABEL: Record<ServingUnit, string> = {
   bottle: 'bottle',
   can: 'can',
   scoop: 'scoop',
+  tablet: 'tablet',
+  capsule: 'capsule',
+  softgel: 'softgel',
+  gummy: 'gummy',
+  chewable: 'chewable',
+  lozenge: 'lozenge',
+  packet: 'packet',
+  drop: 'drop',
 }
 
 const COUNT_UNITS: ServingUnit[] = ['serving', 'piece', 'slice', 'cup', 'tbsp', 'tsp', 'bottle', 'can', 'scoop']

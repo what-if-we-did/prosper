@@ -12,9 +12,11 @@ import { formatServing, type MeasurementSystem } from '../../domain/measurement'
 import { TallyAmount } from '../nutrition/shared'
 import { GuidanceList } from './GuidanceList'
 import { Sheet } from '../../ui/Sheet'
-import { ActivityIcon, DropIcon, UtensilsIcon } from '../../ui/icons'
+import { ActivityIcon, DropIcon, PillIcon, UtensilsIcon } from '../../ui/icons'
 import { EntryForm } from '../journal/EntryForm'
 import { LogPlanned, PlannedForm } from './PlanParts'
+import { SupplementForm } from '../supplements/SupplementForm'
+import { draftFromEntry as supplementDraft } from '../supplements/draft'
 import { sessionTitle, timeText, type FuelingData } from './useFueling'
 
 type PlanRow = { p: PlannedItem; at?: number }
@@ -151,7 +153,11 @@ export function TimelineCard({ data, range, title = 'Fueling timeline', action }
       <Sheet open={sheet !== null} title={sheet?.mode === 'log' ? 'Log planned item' : sheet?.mode === 'edit' ? 'Edit plan' : 'Edit entry'} onClose={() => setSheet(null)}>
         {sheet?.mode === 'log' && <LogPlanned key={sheet.p.id} p={sheet.p} onDone={() => setSheet(null)} />}
         {sheet?.mode === 'edit' && <PlannedForm key={sheet.p.id} date={sheet.p.date} sessions={sessionsFor(sheet.p)} initial={sheet.p} onDone={() => setSheet(null)} />}
-        {sheet?.mode === 'entry' && <EntryForm key={sheet.e.id} mode="edit" prior={sheet.e} initial={draftFromEntry(sheet.e)} showActivity={false} onSaved={() => setSheet(null)} onCancel={() => setSheet(null)} />}
+        {sheet?.mode === 'entry' && (sheet.e.kind === 'supplement' ? (
+          <SupplementForm key={sheet.e.id} mode="edit" prior={sheet.e} initial={supplementDraft(sheet.e, 'edit')!} onSaved={() => setSheet(null)} onCancel={() => setSheet(null)} />
+        ) : (
+          <EntryForm key={sheet.e.id} mode="edit" prior={sheet.e} initial={draftFromEntry(sheet.e)} showActivity={false} onSaved={() => setSheet(null)} onCancel={() => setSheet(null)} />
+        ))}
       </Sheet>
       {confirmUi}
     </section>
@@ -186,7 +192,7 @@ function EntryItem({
       <span className="tl__time">{timeText(at)}</span>
       {visual && (
         <span className="tl__icon" aria-hidden="true">
-          {entry.kind === 'drink' ? <DropIcon /> : <UtensilsIcon />}
+          {entry.kind === 'drink' ? <DropIcon /> : entry.kind === 'supplement' ? <PillIcon /> : <UtensilsIcon />}
         </span>
       )}
       <span className="tl__body">

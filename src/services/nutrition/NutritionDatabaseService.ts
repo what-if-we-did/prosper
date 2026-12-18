@@ -31,6 +31,8 @@ export interface FoodSearchResult {
 export type BarcodeLookup =
   | { status: 'found'; record: FoodRecord; from: 'device' | 'network' }
   | { status: 'not-found' }
+  /** Saved on this device as a supplement (Assignment 11); handled by supplement logging, never as food. */
+  | { status: 'supplement'; key: string; name: string }
   /** No local record, and the user has not agreed to online lookups. */
   | { status: 'needs-consent' }
   | { status: 'offline' }

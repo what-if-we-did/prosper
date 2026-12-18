@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { buildManualEntry, buildWaterEntry } from '../domain/manualEntry'
 import { verified } from '../domain/values'
 import { createBackup, parseBackup, restoreBackup } from './backup'
-import { getDatabase, ProsperDatabase, setDatabase } from './db'
+import { getDatabase, ProsperDatabase, setDatabase, type StoredFoodProduct } from './db'
 import { addEntry, countEntries } from './journalRepository'
 import { loadSettings, saveSetting } from './settingsRepository'
 
@@ -39,7 +39,7 @@ async function seed() {
       servings: [{ label: '1 tbsp', grams: 15, kind: 'label' }],
       provenance: { id: 'label', method: 'label-ocr', source: 'nutrition-label', retrievedAt: '2026-12-17T00:00:00.000Z' },
     },
-  })
+  } as StoredFoodProduct)
 }
 
 describe('backup and restore', () => {

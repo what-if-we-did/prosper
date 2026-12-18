@@ -181,3 +181,11 @@ export const CalendarIcon = () => (
     <path d="M4 10h16M9 3v4M15 3v4" />
   </svg>
 )
+
+/** Supplements (Assignment 11): a capsule. */
+export const PillIcon = () => (
+  <svg {...base}>
+    <rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-35 12 12)" />
+    <path d="M9.6 8.6l4.8 6.8" />
+  </svg>
+)

@@ -165,6 +165,12 @@ export function DataPrivacyPage() {
                 <span>Planned items</span>
                 <strong>{d.plannedFueling.length}</strong>
               </li>
+              <li>
+                <span>Supplements taken · saved · routines</span>
+                <strong>
+                  {d.journalEntries.filter((e) => e.kind === 'supplement').length} · {d.products.filter((p) => p.kind === 'supplement').length} · {d.supplementRoutines.length}
+                </strong>
+              </li>
             </ul>
             <p className="note">Merge adds what’s new and skips what’s already here. Replace swaps this device’s data for the backup. If a restore fails, nothing is changed.</p>
             <div className="row">

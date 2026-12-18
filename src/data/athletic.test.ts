@@ -39,7 +39,7 @@ describe('athletic persistence', () => {
     await seed()
     const text = await (await createBackup()).text()
     expect(JSON.parse(text).version).toBe(BACKUP_VERSION)
-    expect(BACKUP_VERSION).toBe(4)
+    expect(BACKUP_VERSION).toBeGreaterThanOrEqual(4)
     const parsed = parseBackup(text)
     if (!parsed.ok) throw new Error(parsed.error)
     expect(parsed.data.activityPlans).toHaveLength(2)
@@ -79,7 +79,7 @@ describe('athletic persistence', () => {
     expect(bad({ activityOverrides: [{ key: 'wrong', planId: 'x', date: '2026-12-01' }] }).ok).toBe(false)
     expect(bad({ competitions: [{ id: 'c', name: 'n', sport: 's', startDate: '2026-12-02', endDate: '2026-12-01' }] }).ok).toBe(false)
     expect(bad({ entryLinks: [{ entryId: 'e', occurrenceKey: 5 }] }).ok).toBe(false)
-    expect(parseBackup(JSON.stringify({ format: 'prosper-backup', version: 5, data: { journalEntries: [] } })).ok).toBe(false)
+    expect(parseBackup(JSON.stringify({ format: 'prosper-backup', version: BACKUP_VERSION + 1, data: { journalEntries: [] } })).ok).toBe(false)
   })
 
   it('deleting schedule data never touches the food journal', async () => {

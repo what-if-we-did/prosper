@@ -18,6 +18,7 @@
 import type { JournalEntry } from './journal'
 import { NUTRIENT_KEYS, type NutrientKey } from './nutrients'
 import type { ReferenceKey } from './dri/references'
+import { supplementStatus } from './supplement'
 import { isKnown, type QuantifiedValue } from './values'
 
 /** Local date `days` after `date` (calendar arithmetic, no time zone involved). */
@@ -64,6 +65,13 @@ export function entryValue(e: JournalEntry, key: TrackedKey): EntryValue {
     return e.hydration ? toEntryValue(e.hydration.fluidMl) : { status: 'unknown' }
   }
   const v = e.nutrients[key]
+  if (e.kind === 'supplement') {
+    // Supplements count only for what their label lists (Assignment 11).
+    const s = supplementStatus(e, key)
+    if (s === 'not-listed') return { status: 'not-applicable' }
+    if (s === 'other-form') return { status: 'other-form' }
+    if (s === 'unknown') return { status: 'unknown' }
+  }
   if (!isKnown(v)) return isZeroEnergyDrink(e) && key !== 'energy' ? { status: 'not-applicable' } : { status: 'unknown' }
   if (FORM_SENSITIVE.has(key)) {
     const src = sourceOf(e, v)
@@ -92,6 +100,10 @@ export interface Tally {
   reported: number
   /** Part of `amount` from generic or typical estimates. */
   estimated: number
+  /** Part of `amount` from food and drink entries. */
+  food: number
+  /** Part of `amount` from supplement entries (same entries, split by kind: never counted twice). */
+  supplement: number
   /** Entries this nutrient is expected for (the coverage denominator). */
   relevant: number
   withData: number
@@ -101,7 +113,7 @@ export interface Tally {
   missingFoods: string[]
 }
 
-const emptyTally = (key: TrackedKey): Tally => ({ key, amount: null, reported: 0, estimated: 0, relevant: 0, withData: 0, missing: 0, otherForm: 0, missingFoods: [] })
+const emptyTally = (key: TrackedKey): Tally => ({ key, amount: null, reported: 0, estimated: 0, food: 0, supplement: 0, relevant: 0, withData: 0, missing: 0, otherForm: 0, missingFoods: [] })
 
 export function tally(entries: readonly JournalEntry[], key: TrackedKey): Tally {
   const t = emptyTally(key)
@@ -114,6 +126,8 @@ export function tally(entries: readonly JournalEntry[], key: TrackedKey): Tally 
       t.amount = (t.amount ?? 0) + v.amount
       if (v.certainty === 'reported') t.reported += v.amount
       else t.estimated += v.amount
+      if (e.kind === 'supplement') t.supplement += v.amount
+      else t.food += v.amount
     } else {
       if (v.status === 'other-form') t.otherForm++
       else t.missing++
@@ -168,7 +182,8 @@ export function macroShare(entries: readonly JournalEntry[]): { protein: number;
   let n = 0
   let of = 0
   for (const e of entries) {
-    if (entryValue(e, 'energy').status === 'not-applicable') continue
+    // The energy split describes food and drinks; supplements are left out of it.
+    if (e.kind === 'supplement' || entryValue(e, 'energy').status === 'not-applicable') continue
     of++
     const vals = (['protein', 'carbohydrate', 'fat'] as NutrientKey[]).map((k) => entryValue(e, k))
     if (!vals.every((v) => v.status === 'known')) continue
@@ -206,6 +221,11 @@ export interface PeriodStat {
   total: number | null
   reported: number
   estimated: number
+  /** Parts of `total` from food and from supplements. */
+  food: number
+  supplement: number
+  /** Logged days with a supplement amount for this nutrient. */
+  supplementDays: number
   relevant: number
   withData: number
   missing: number
@@ -242,6 +262,9 @@ export function analyzePeriod(from: string, to: string, entries: readonly Journa
       total,
       reported: ts.reduce((a, t) => a + t.reported, 0),
       estimated: ts.reduce((a, t) => a + t.estimated, 0),
+      food: ts.reduce((a, t) => a + t.food, 0),
+      supplement: ts.reduce((a, t) => a + t.supplement, 0),
+      supplementDays: ts.filter((t) => t.supplement > 0).length,
       relevant: ts.reduce((a, t) => a + t.relevant, 0),
       withData: ts.reduce((a, t) => a + t.withData, 0),
       missing: ts.reduce((a, t) => a + t.missing, 0),

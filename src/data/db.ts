@@ -5,6 +5,8 @@ import type { MealDraft } from '../domain/meal'
 import type { Correction, Favorite, MealTemplate, PortionMemory } from '../domain/saved'
 import type { ActivityPlan, Competition, OccurrenceOverride } from '../domain/athletic/schedule'
 import type { EntryLink, PlannedItem } from '../domain/athletic/timeline'
+import type { SupplementFacts } from '../domain/supplement'
+import type { RoutineSkip, SupplementRoutine } from '../domain/supplementRoutine'
 
 export interface SettingRecord {
   key: string
@@ -12,7 +14,9 @@ export interface SettingRecord {
 }
 
 /** A packaged product identified by barcode, cached locally after lookup or label scan. */
-export interface StoredProduct {
+export interface StoredFoodProduct {
+  /** Absent on records saved before Assignment 11: always food. */
+  kind?: 'food'
   gtin: string
   name: string
   brand?: string
@@ -22,6 +26,31 @@ export interface StoredProduct {
   reference: FoodReference
   savedAt: string
 }
+
+/**
+ * A saved supplement (Assignment 11), in the same table as food products
+ * (owner decision): one barcode path and one backup table. Food search never
+ * shows these. Keyed by barcode when known, else `sup-<id>`.
+ */
+export interface StoredSupplementProduct {
+  kind: 'supplement'
+  gtin: string
+  /** Barcode digits, when the product has one. */
+  barcode?: string
+  name: string
+  brand?: string
+  origin: 'label-scan' | 'barcode' | 'manual'
+  /** Label per printed serving, as confirmed by the user. */
+  facts: SupplementFacts
+  /** Amount usually taken, in the printed serving unit (prefills logging). */
+  usualAmount?: number
+  savedAt: string
+}
+
+export type StoredProduct = StoredFoodProduct | StoredSupplementProduct
+
+export const isFoodProduct = (p: StoredProduct): p is StoredFoodProduct => p.kind !== 'supplement'
+export const isSupplementProduct = (p: StoredProduct): p is StoredSupplementProduct => p.kind === 'supplement'
 
 /**
  * Local IndexedDB database. Everything stays on the device; there is no
@@ -44,6 +73,10 @@ export class ProsperDatabase extends Dexie {
   competitions!: EntityTable<Competition, 'id'>
   plannedFueling!: EntityTable<PlannedItem, 'id'>
   entryLinks!: EntityTable<EntryLink, 'entryId'>
+  /** Assignment 11: optional supplement routines (offers only; nothing is logged automatically). */
+  supplementRoutines!: EntityTable<SupplementRoutine, 'id'>
+  /** A routine skipped on a day (`routineId|date`). */
+  routineSkips!: EntityTable<RoutineSkip, 'key'>
 
   constructor(name = 'prosper') {
     super(name)
@@ -74,6 +107,14 @@ export class ProsperDatabase extends Dexie {
       competitions: 'id, startDate',
       plannedFueling: 'id, date, competitionId',
       entryLinks: 'entryId, occurrenceKey',
+    })
+    // v6 (Assignment 11): products gain a `kind` index (records without one are
+    // food), supplement routines and their skips. New tables and an index only;
+    // existing records are untouched.
+    this.version(6).stores({
+      products: 'gtin, savedAt, name, kind',
+      supplementRoutines: 'id, productKey, updatedAt',
+      routineSkips: 'key, routineId, date',
     })
   }
 }

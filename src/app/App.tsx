@@ -21,6 +21,7 @@ import { CompetitionPage, CompetitionsPage } from '../features/fueling/Competiti
 import { InsightsPage } from '../features/coach/InsightsPage'
 import { InsightsGoals, InsightsPatterns, InsightsPlan } from '../features/coach/InsightsTabs'
 import { CoachSettings } from '../features/coach/CoachSettings'
+import { SupplementSettings } from '../features/supplements/SupplementSettings'
 
 /**
  * Hash routing works unchanged on GitHub Pages (no server rewrites),
@@ -58,6 +59,7 @@ export function App() {
           <Route path="/settings/data" element={<DataPrivacyPage />} />
           <Route path="/settings/sources" element={<SourcesPage />} />
           <Route path="/settings/guidance" element={<CoachSettings />} />
+          <Route path="/settings/supplements" element={<SupplementSettings />} />
           <Route path="/nutrition/insights" element={<InsightsPage />} />
           <Route path="/nutrition/insights/patterns" element={<InsightsPatterns />} />
           <Route path="/nutrition/insights/goals" element={<InsightsGoals />} />

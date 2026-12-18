@@ -1,4 +1,4 @@
-import type { ActivityTiming, EntryKind, NewJournalEntry, ServingUnit } from './journal'
+import type { ActivityTiming, FoodKind as EntryKind, NewJournalEntry, ServingUnit } from './journal'
 import type { NutrientKey, NutrientProfile } from './nutrients'
 import { manualProvenance, type Provenance } from './provenance'
 import { estimated, unknown, verified, type QuantifiedValue } from './values'

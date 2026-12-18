@@ -12,6 +12,8 @@ import { GroupedEntryList } from '../../ui/EntryList'
 import { EntryForm } from './EntryForm'
 import { MealEditor } from './MealEditor'
 import { RelogMeal } from './RelogMeal'
+import { SupplementForm } from '../supplements/SupplementForm'
+import { draftFromEntry as supplementDraft } from '../supplements/draft'
 
 /**
  * One day's journal with everything you can do to it: edit an entry (and log
@@ -50,14 +52,30 @@ export function DayEntries({ date, empty, filter, openMeals }: { date: string; e
         <section className="card" aria-label={selected.mode === 'edit' ? 'Edit entry' : 'Log again'}>
           {selected.mode === 'edit' && (
             <div className="row" style={{ marginBottom: 'var(--space-3)' }}>
+              {selected.entry.kind === 'supplement' ? (
+                <button type="button" className="btn btn--secondary" onClick={() => setSelected({ entry: selected.entry, mode: 'new' })}>
+                  Log again now
+                </button>
+              ) : (<>
               <button type="button" className="btn btn--secondary" onClick={() => setSelected({ entry: selected.entry, mode: 'new' })}>
                 Log again now
               </button>
               <button type="button" className="btn btn--ghost" aria-pressed={favorite} onClick={() => void toggleFavorite(selected.entry)}>
                 {favorite ? '★ Favorite' : '☆ Add to favorites'}
               </button>
+              </>)}
             </div>
           )}
+          {selected.entry.kind === 'supplement' ? (
+            <SupplementForm
+              key={selected.entry.id + selected.mode + selected.entry.updatedAt}
+              mode={selected.mode}
+              prior={selected.mode === 'edit' ? selected.entry : undefined}
+              initial={supplementDraft(selected.entry, selected.mode)!}
+              onSaved={() => setSelected(null)}
+              onCancel={() => setSelected(null)}
+            />
+          ) : (
           <EntryForm
             key={selected.entry.id + selected.mode + selected.entry.updatedAt}
             mode={selected.mode}
@@ -67,6 +85,7 @@ export function DayEntries({ date, empty, filter, openMeals }: { date: string; e
             onSaved={() => setSelected(null)}
             onCancel={() => setSelected(null)}
           />
+          )}
         </section>
       )}
       {editingMeal && <MealEditor key={editingMeal} mealId={editingMeal} onDone={closeMeal} />}

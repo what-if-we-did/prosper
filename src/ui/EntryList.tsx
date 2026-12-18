@@ -5,6 +5,7 @@ import { groupEntries } from '../domain/meal'
 import { nutrientOf } from '../domain/nutrients'
 import { summarize } from '../domain/summary'
 import { formatTime } from '../lib/dates'
+import { formatSupplementAmount, isSupplementUnit } from '../domain/supplement'
 import { TotalText, ValueText } from './ValueText'
 
 const OCCASION_LABEL: Record<string, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack', other: 'Meal' }
@@ -124,12 +125,15 @@ function EntryRows({
           >
             <div className="entry__name">{e.food.name}</div>
             <div className="entry__meta">
-              {formatTime(e.consumedAt)} · {formatServing(e.serving, system)}
+              {formatTime(e.consumedAt)} · {e.kind === 'supplement' && isSupplementUnit(e.serving.unit) ? formatSupplementAmount(e.serving.quantity, e.serving.unit) : formatServing(e.serving, system)}
+              {e.kind === 'supplement' && <span className="badge badge--supplement">Supplement</span>}
               {e.activity && <span className="badge badge--context">{ACTIVITY_TIMING_LABELS[e.activity.timing]}</span>}
             </div>
           </div>
           <div className="entry__meta" style={{ textAlign: 'right' }}>
-            {e.kind === 'drink' && e.hydration ? (
+            {e.kind === 'supplement' ? (
+              <span>{Object.keys(e.nutrients).length ? `${Object.keys(e.nutrients).length} nutrients` : 'Not totalled'}</span>
+            ) : e.kind === 'drink' && e.hydration ? (
               <ValueText value={e.hydration.fluidMl} unit="mL" convert={(ml) => formatVolume(ml, system)} />
             ) : (
               <ValueText value={nutrientOf(e.nutrients, 'energy')} unit="kcal" />

@@ -1,5 +1,5 @@
 import { portionCertainty, portionGrams, scaleReference, type FoodReference, type PortionOption } from './foodReference'
-import type { ActivityTiming, EntryKind, JournalEntry, MealOccasion, NewJournalEntry, Serving, ServingUnit } from './journal'
+import type { ActivityTiming, FoodKind as EntryKind, JournalEntry, MealOccasion, NewJournalEntry, Serving, ServingUnit } from './journal'
 import { buildManualEntry, parseAmount, type ConfirmedIdentity } from './manualEntry'
 import type { NutrientKey, NutrientProfile } from './nutrients'
 import { manualProvenance, type Provenance } from './provenance'
@@ -210,7 +210,7 @@ export function draftFromEntry(e: JournalEntry): EntryDraft {
   }
   const fluid = e.hydration?.fluidMl
   return {
-    kind: e.kind,
+    kind: e.kind === 'drink' ? 'drink' : 'food',
     name: e.food.name,
     brand: e.food.brand,
     quantity,

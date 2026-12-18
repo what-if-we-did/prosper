@@ -1,4 +1,4 @@
-import { getDatabase } from '../../data/db'
+import { getDatabase, isFoodProduct } from '../../data/db'
 import { withRememberedPortion } from '../../data/savedRepository'
 import { draftFromReference, type EntryDraft } from '../../domain/entryDraft'
 import type { FoodCandidate } from '../../domain/coach/foods'
@@ -33,7 +33,7 @@ export async function draftForFood(c: FoodCandidate, system: MeasurementSystem):
     }
     case 'product': {
       const p = await db.products.get(c.ref.gtin)
-      if (!p) return null
+      if (!p || !isFoodProduct(p)) return null
       return withRememberedPortion(draftFromReference(p.name, p.reference, { brand: p.brand, system, identity: { method: 'search', source: p.reference.source, id: p.gtin, gtin: p.gtin } }))
     }
     case 'template':

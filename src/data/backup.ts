@@ -1,7 +1,7 @@
 import { JOURNAL_SCHEMA_VERSION, type JournalEntry } from '../domain/journal'
 import { NUTRIENTS } from '../domain/nutrients'
 import { toLocalDate } from '../lib/dates'
-import { getDatabase, type SettingRecord, type StoredProduct } from './db'
+import { getDatabase, type SettingRecord, type StoredProduct, type StoredSupplementProduct } from './db'
 import { DEFAULT_SETTINGS, isViewMode, saveSetting } from './settingsRepository'
 import { parseProfile } from '../domain/profile'
 import { parseCoachPrefs } from '../domain/coach/preferences'
@@ -9,6 +9,8 @@ import type { Correction, Favorite, MealTemplate, PortionMemory, SavedItem } fro
 import { isThemeId } from '../styles/themes'
 import { isDate, isTime, SESSION_TYPE_LABELS, INTENSITY_LABELS, type ActivityPlan, type Competition, type OccurrenceOverride } from '../domain/athletic/schedule'
 import { PLANNED_KIND_LABELS, type EntryLink, type PlannedItem } from '../domain/athletic/timeline'
+import { factsProblem, recordProblem } from '../domain/supplement'
+import { routineProblem, skipKey, type RoutineSkip, type SupplementRoutine } from '../domain/supplementRoutine'
 
 /**
  * Backups are files the user downloads and keeps. Prosper never transmits
@@ -23,11 +25,14 @@ import { PLANNED_KIND_LABELS, type EntryLink, type PlannedItem } from '../domain
  *               guidance history (`coachHistory`) is device-only and never exported or restored.
  *               1I-A adds the `view` setting (visual / data) and the Floral and Alpine themes;
  *               still v4, and an unknown view or theme from a newer version is skipped.
+ *  - v5 (11):   v4 + data.supplementRoutines, routineSkips; journal entries may be `kind: 'supplement'`
+ *               with a validated `supplement` record; products may be `kind: 'supplement'`
+ *               (records without a kind are food). v1–v4 files restore unchanged.
  * Hydration lives in journal entries. Model files, caches and the unfinished meal are never included.
  * Backups are not encrypted and may contain the personal profile.
  */
 export const BACKUP_FORMAT = 'prosper-backup'
-export const BACKUP_VERSION = 4
+export const BACKUP_VERSION = 5
 
 export interface BackupData {
   journalEntries: JournalEntry[]
@@ -42,10 +47,15 @@ export interface BackupData {
   competitions: Competition[]
   plannedFueling: PlannedItem[]
   entryLinks: EntryLink[]
+  supplementRoutines: SupplementRoutine[]
+  routineSkips: RoutineSkip[]
 }
 
 /** The 1G tables, in backup order. */
 const ATHLETIC = ['activityPlans', 'activityOverrides', 'competitions', 'plannedFueling', 'entryLinks'] as const
+/** The Assignment 11 tables (products are restored with food products). */
+const SUPPLEMENT_TABLES = ['supplementRoutines', 'routineSkips'] as const
+const ADDED = [...ATHLETIC, ...SUPPLEMENT_TABLES] as const
 
 export type ParsedBackup = { ok: true; data: BackupData; exportedAt?: string } | { ok: false; error: string }
 
@@ -54,7 +64,7 @@ const DEVICE_ONLY_SETTINGS = new Set(['lastBackupAt', 'coachHistory'])
 
 export async function createBackup(): Promise<Blob> {
   const db = getDatabase()
-  const [journalEntries, settings, products, favorites, mealTemplates, portionMemory, corrections, activityPlans, activityOverrides, competitions, plannedFueling, entryLinks] = await Promise.all([
+  const [journalEntries, settings, products, favorites, mealTemplates, portionMemory, corrections, activityPlans, activityOverrides, competitions, plannedFueling, entryLinks, supplementRoutines, routineSkips] = await Promise.all([
     db.journalEntries.toArray(),
     db.settings.toArray(),
     db.products.toArray(),
@@ -67,12 +77,14 @@ export async function createBackup(): Promise<Blob> {
     db.competitions.toArray(),
     db.plannedFueling.toArray(),
     db.entryLinks.toArray(),
+    db.supplementRoutines.toArray(),
+    db.routineSkips.toArray(),
   ])
   const payload = {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
     exportedAt: new Date().toISOString(),
-    data: { journalEntries, settings: settings.filter((s) => !DEVICE_ONLY_SETTINGS.has(s.key)), products, favorites, mealTemplates, portionMemory, corrections, activityPlans, activityOverrides, competitions, plannedFueling, entryLinks },
+    data: { journalEntries, settings: settings.filter((s) => !DEVICE_ONLY_SETTINGS.has(s.key)), products, favorites, mealTemplates, portionMemory, corrections, activityPlans, activityOverrides, competitions, plannedFueling, entryLinks, supplementRoutines, routineSkips },
   }
   return new Blob([JSON.stringify(payload)], { type: 'application/json' })
 }
@@ -123,7 +135,11 @@ function checkEntry(e: unknown, path: string): JournalEntry {
   if (!isObj(e)) return fail(path, 'expected an entry')
   const o = e as Record<string, unknown>
   if (typeof o.id !== 'string' || !o.id) fail(`${path}.id`, 'missing')
-  if (o.kind !== 'food' && o.kind !== 'drink') fail(`${path}.kind`, 'must be food or drink')
+  if (o.kind !== 'food' && o.kind !== 'drink' && o.kind !== 'supplement') fail(`${path}.kind`, 'must be food, drink or supplement')
+  if (o.kind === 'supplement') {
+    const problem = recordProblem(o.supplement)
+    if (problem) fail(`${path}.supplement`, problem)
+  }
   if (typeof o.schemaVersion !== 'number' || o.schemaVersion > JOURNAL_SCHEMA_VERSION)
     fail(`${path}.schemaVersion`, 'from a newer version of Prosper')
   if (!isObj(o.food) || typeof (o.food as Record<string, unknown>).name !== 'string') fail(`${path}.food`, 'missing name')
@@ -134,6 +150,7 @@ function checkEntry(e: unknown, path: string): JournalEntry {
   if (o.reference !== undefined) checkReference(o.reference, `${path}.reference`)
   if (!Array.isArray(o.provenance)) fail(`${path}.provenance`, 'expected a list')
   const entry = { ...o } as unknown as JournalEntry
+  if (o.kind !== 'supplement') delete entry.supplement
   // Meal group (v3): kept when well-formed, dropped otherwise (the entry stays valid on its own).
   if (o.meal !== undefined && !(isObj(o.meal) && typeof (o.meal as Record<string, unknown>).id === 'string')) delete entry.meal
   if (typeof o.localDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(o.localDate)) entry.localDate = toLocalDate(entry.consumedAt)
@@ -145,6 +162,17 @@ function checkEntry(e: unknown, path: string): JournalEntry {
 function checkProduct(p: unknown, path: string): StoredProduct {
   if (!isObj(p)) return fail(path, 'expected a product')
   const o = p as Record<string, unknown>
+  if (o.kind === 'supplement') {
+    if (typeof o.gtin !== 'string' || !/^(\d{8,14}|sup-[\w-]{1,64})$/.test(o.gtin)) fail(`${path}.gtin`, 'invalid key')
+    if (o.barcode !== undefined && !(typeof o.barcode === 'string' && /^\d{8,14}$/.test(o.barcode))) fail(`${path}.barcode`, 'invalid barcode')
+    if (typeof o.name !== 'string' || !o.name.trim()) fail(`${path}.name`, 'missing')
+    if (!['label-scan', 'barcode', 'manual'].includes(o.origin as string)) fail(`${path}.origin`, 'invalid')
+    const problem = factsProblem(o.facts)
+    if (problem) fail(`${path}.facts`, problem)
+    if (o.usualAmount !== undefined && !(isAmount(o.usualAmount) && (o.usualAmount as number) > 0)) fail(`${path}.usualAmount`, 'invalid')
+    return { ...o, savedAt: isIso(o.savedAt) ? o.savedAt : new Date(0).toISOString() } as unknown as StoredSupplementProduct
+  }
+  if (o.kind !== undefined && o.kind !== 'food') fail(`${path}.kind`, 'unknown product kind')
   if (typeof o.gtin !== 'string' || !/^\d{8,14}$/.test(o.gtin)) fail(`${path}.gtin`, 'invalid barcode')
   if (typeof o.name !== 'string') fail(`${path}.name`, 'missing')
   checkReference(o.reference, `${path}.reference`)
@@ -245,6 +273,19 @@ function checkLink(v: unknown, path: string): EntryLink {
   return v as unknown as EntryLink
 }
 
+function checkRoutine(v: unknown, path: string): SupplementRoutine {
+  const problem = routineProblem(v)
+  if (problem) fail(path, problem)
+  const o = v as Record<string, unknown>
+  const at = isIso(o.updatedAt) ? (o.updatedAt as string) : new Date(0).toISOString()
+  return { ...(o as object), createdAt: isIso(o.createdAt) ? o.createdAt : at, updatedAt: at } as SupplementRoutine
+}
+
+function checkSkip(v: unknown, path: string): RoutineSkip {
+  if (!isObj(v) || typeof v.routineId !== 'string' || !isDate(v.date) || v.key !== skipKey(v.routineId, v.date as string)) return fail(path, 'invalid skipped routine')
+  return { key: v.key as string, routineId: v.routineId, date: v.date as string, at: isIso(v.at) ? (v.at as string) : new Date(0).toISOString() }
+}
+
 function checkSettings(list: unknown, path: string): SettingRecord[] {
   if (list === undefined) return []
   if (!Array.isArray(list)) return fail(path, 'expected a list')
@@ -310,6 +351,8 @@ export function parseBackup(text: string): ParsedBackup {
         competitions: list(body.competitions, 'competitions', checkCompetition),
         plannedFueling: list(body.plannedFueling, 'plannedFueling', checkPlanned),
         entryLinks: list(body.entryLinks, 'entryLinks', checkLink),
+        supplementRoutines: list(body.supplementRoutines, 'supplementRoutines', checkRoutine),
+        routineSkips: list(body.routineSkips, 'routineSkips', checkSkip),
       },
       exportedAt: typeof o.exportedAt === 'string' ? o.exportedAt : undefined,
     }
@@ -335,7 +378,7 @@ export interface RestoreResult {
 export async function restoreBackup(data: BackupData, mode: 'merge' | 'replace'): Promise<RestoreResult> {
   const db = getDatabase()
   const saved = [db.favorites, db.mealTemplates, db.portionMemory, db.corrections]
-  const athletic = ATHLETIC.map((t) => db[t])
+  const athletic = ADDED.map((t) => db[t])
   return db.transaction('rw', [db.journalEntries, db.settings, db.products, ...saved, ...athletic], async () => {
     let skipped = 0
     let entries = data.journalEntries
@@ -351,7 +394,7 @@ export async function restoreBackup(data: BackupData, mode: 'merge' | 'replace')
       await db.mealTemplates.bulkPut(data.mealTemplates)
       await db.portionMemory.bulkPut(data.portionMemory)
       await db.corrections.bulkPut(data.corrections)
-      for (const t of ATHLETIC) {
+      for (const t of ADDED) {
         await db[t].clear()
         await (db[t] as unknown as { bulkPut: (x: unknown[]) => Promise<unknown> }).bulkPut(data[t])
       }
@@ -381,7 +424,7 @@ export async function restoreBackup(data: BackupData, mode: 'merge' | 'replace')
       const correctionKeys = new Set(await db.corrections.toCollection().primaryKeys())
       await db.corrections.bulkPut(data.corrections.filter((c) => !correctionKeys.has(c.key)))
       // Schedule: add records this device doesn't have; local edits win.
-      for (const t of ATHLETIC) {
+      for (const t of ADDED) {
         const table = db[t] as unknown as { toCollection: () => { primaryKeys: () => Promise<unknown[]> }; bulkPut: (x: unknown[]) => Promise<unknown>; schema: { primKey: { keyPath: string } } }
         const have = new Set(await table.toCollection().primaryKeys())
         const pk = table.schema.primKey.keyPath
@@ -396,7 +439,7 @@ export async function restoreBackup(data: BackupData, mode: 'merge' | 'replace')
 /** Permanently remove all locally stored Prosper data. */
 export async function deleteAllData(): Promise<void> {
   const db = getDatabase()
-  const athletic = ATHLETIC.map((t) => db[t])
+  const athletic = ADDED.map((t) => db[t])
   await db.transaction('rw', [db.journalEntries, db.settings, db.products, db.mealDrafts, db.favorites, db.mealTemplates, db.portionMemory, db.corrections, ...athletic], async () => {
     for (const t of [db.favorites, db.mealTemplates, db.portionMemory, db.corrections, ...athletic]) await t.clear()
     await db.mealDrafts.clear()

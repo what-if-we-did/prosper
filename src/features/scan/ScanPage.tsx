@@ -523,6 +523,20 @@ function BarcodeResult({
     )
   }
 
+  if (lookup?.status === 'supplement') {
+    return (
+      <section className="card result" aria-label="Saved supplement">
+        <p className="result__eyebrow">Barcode <span className="mono">{gtin}</span></p>
+        <p className="result__title">{lookup.name}</p>
+        <p className="note" style={{ marginTop: 0 }}>Saved on this device as a supplement, so it isn’t logged as food.</p>
+        <div className="row">
+          <Link className="btn" to={`/scan/supplement?product=${encodeURIComponent(lookup.key)}`}>Log supplement</Link>
+          <button type="button" className="btn btn--ghost" onClick={onDismiss}>Scan again</button>
+        </div>
+      </section>
+    )
+  }
+
   const message: Record<string, string> = {
     'not-found': 'No product data for this barcode.',
     offline: 'You’re offline. Product lookup needs a connection.',

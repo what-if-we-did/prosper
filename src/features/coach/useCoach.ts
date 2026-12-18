@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { listEntriesBetween } from '../../data/journalRepository'
 import { listLinks, listOverrides, listPlanned, listPlans } from '../../data/athleticRepository'
 import { listFavorites, listTemplates } from '../../data/savedRepository'
-import { getDatabase } from '../../data/db'
+import { getDatabase, isFoodProduct } from '../../data/db'
 import { useSettings } from '../../data/useSettings'
 import { addDays, expandOccurrences, type Occurrence } from '../../domain/athletic/schedule'
 import { associationMap, type Association, type PlannedItem } from '../../domain/athletic/timeline'
@@ -84,7 +84,7 @@ export function useCoach(): CoachData | undefined {
       listEntriesBetween(addDays(today, -30), today),
       listFavorites(),
       listTemplates(),
-      getDatabase().products.toArray(),
+      getDatabase().products.toArray().then((all) => all.filter(isFoodProduct)),
       listPlans(),
       listOverrides(),
       listLinks(),

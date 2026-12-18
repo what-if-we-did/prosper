@@ -11,7 +11,7 @@ import { summarize } from '../../domain/summary'
 import { formatDay, formatTime, shiftLocalDate } from '../../lib/dates'
 import { themeById } from '../../styles/themes'
 import { ArtBanner } from '../../ui/art'
-import { BookIcon, CheckIcon, DropIcon, LeafIcon, UtensilsIcon } from '../../ui/icons'
+import { BookIcon, CheckIcon, DropIcon, LeafIcon, PillIcon, UtensilsIcon } from '../../ui/icons'
 import { PencilIcon } from '../../ui/icons-scan'
 import { Sheet } from '../../ui/Sheet'
 import { SubTabs } from '../../ui/SubTabs'
@@ -26,23 +26,23 @@ const TABS = [
   { to: '/journal/calendar', label: 'Calendar' },
   { to: '/journal/saved', label: 'Saved' },
 ]
-type Group = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'other' | 'drinks'
-const ORDER: Group[] = ['breakfast', 'lunch', 'dinner', 'snack', 'other', 'drinks']
-const GROUP_LABEL: Record<Group, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snacks', other: 'Other', drinks: 'Drinks' }
+type Group = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'other' | 'drinks' | 'supplements'
+const ORDER: Group[] = ['breakfast', 'lunch', 'dinner', 'snack', 'other', 'drinks', 'supplements']
+const GROUP_LABEL: Record<Group, string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snacks', other: 'Other', drinks: 'Drinks', supplements: 'Supplements' }
 
 /**
  * Where an entry sits in the Visual day: its meal occasion, else (a drink
  * logged on its own) Drinks, else the occasion its time suggests. Display
  * only: totals always come from `summarize`, so nothing is counted twice.
  */
-const groupOf = (e: JournalEntry): Group => e.occasion ?? (e.kind === 'drink' && !e.meal ? 'drinks' : occasionFor(e.consumedAt))
+const groupOf = (e: JournalEntry): Group => (e.kind === 'supplement' ? 'supplements' : e.occasion ?? (e.kind === 'drink' && !e.meal ? 'drinks' : occasionFor(e.consumedAt)))
 
 export function JournalHeader() {
   return (
     <>
       <header>
         <h1 className="page__title">Journal</h1>
-        <p className="page__subtitle">What you ate and drank, day by day.</p>
+        <p className="page__subtitle">What you ate, drank and took, day by day.</p>
       </header>
       <SubTabs label="Journal sections" tabs={TABS} />
     </>
@@ -136,13 +136,13 @@ export function VisualDay({ date, today, entries }: { date: string; today: strin
             <li key={g} className="timeline__item">
               <details className="timeline__card">
                 <summary>
-                  <span className="timeline__icon" aria-hidden="true">{g === 'drinks' ? <DropIcon /> : <UtensilsIcon />}</span>
+                  <span className="timeline__icon" aria-hidden="true">{g === 'drinks' ? <DropIcon /> : g === 'supplements' ? <PillIcon /> : <UtensilsIcon />}</span>
                   <span className="timeline__text">
                     <span className="timeline__title">{GROUP_LABEL[g]}</span>
                     <span className="entry__meta">{formatTime(list[0].consumedAt)} · {list.length} {list.length === 1 ? 'entry' : 'entries'}</span>
                     <span className="timeline__names">{list.map((e) => e.food.name).slice(0, 3).join(', ')}{list.length > 3 ? ` +${list.length - 3}` : ''}</span>
                   </span>
-                  <span className="timeline__value"><TotalText total={summarize(list).nutrients.energy} unit="kcal" /></span>
+                  <span className="timeline__value">{g === 'supplements' ? <span className="entry__meta">{list.length === 1 ? '1 taken' : `${list.length} taken`}</span> : <TotalText total={summarize(list).nutrients.energy} unit="kcal" />}</span>
                 </summary>
                 <DayEntries date={date} empty="" openMeals filter={(e) => groupOf(e) === g} />
               </details>

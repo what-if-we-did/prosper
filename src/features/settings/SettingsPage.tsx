@@ -8,7 +8,7 @@ import { ACTIVITY_LABELS } from '../../domain/profile'
 import { formatDay, toLocalDate } from '../../lib/dates'
 import { themeById } from '../../styles/themes'
 import { ArtBanner } from '../../ui/art'
-import { ActivityIcon, BookIcon, CameraIcon, ChevronIcon, LeafIcon, ProfileIcon, UtensilsIcon } from '../../ui/icons'
+import { ActivityIcon, BookIcon, CameraIcon, ChevronIcon, LeafIcon, PillIcon, ProfileIcon, UtensilsIcon } from '../../ui/icons'
 import { AppearanceSettings, HydrationSettings } from './AppearanceSettings'
 
 /**
@@ -131,6 +131,7 @@ export function SettingsPage() {
         </h2>
         <ul className="setlist">
           <SetRow to="/settings/recognition" icon={<CameraIcon />} title="Recognition models" detail="Food recognition on this device: download, repair or remove" />
+          <SetRow to="/settings/supplements" icon={<PillIcon />} title="Supplements" detail="Saved supplements for quick logging" />
           <SetRow to="/settings/data" icon={<UtensilsIcon />} title="Data & Privacy" detail={`Backup and restore · last backup ${settings.lastBackupAt ? formatDay(toLocalDate(settings.lastBackupAt)) : 'never'}`} />
           <SetRow to="/settings/sources" icon={<BookIcon />} title="Science & Data Sources" detail="Where nutrition values and guidance come from" />
         </ul>

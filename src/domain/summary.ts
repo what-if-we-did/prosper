@@ -1,5 +1,6 @@
 import type { JournalEntry } from './journal'
 import { NUTRIENT_KEYS, nutrientOf, type NutrientKey } from './nutrients'
+import { supplementStatus } from './supplement'
 import { sumValues, type Total } from './values'
 
 export interface DaySummary {
@@ -15,7 +16,9 @@ export interface DaySummary {
 export function summarize(entries: readonly JournalEntry[]): DaySummary {
   const nutrients = {} as Record<NutrientKey, Total>
   for (const key of NUTRIENT_KEYS) {
-    nutrients[key] = sumValues(entries.map((e) => nutrientOf(e.nutrients, key)))
+    // A supplement counts only for what its label lists: anything else is not on
+    // that label (not zero, and not missing data either).
+    nutrients[key] = sumValues(entries.filter((e) => e.kind !== 'supplement' || supplementStatus(e, key) !== 'not-listed').map((e) => nutrientOf(e.nutrients, key)))
   }
   // Hydration only counts entries that declare a fluid contribution; a food
   // without one is not "0 ml", it is simply not part of the hydration total.

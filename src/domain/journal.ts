@@ -2,12 +2,14 @@ import type { FoodReference } from './foodReference'
 import type { NutrientProfile } from './nutrients'
 import type { Provenance } from './provenance'
 import type { QuantifiedValue } from './values'
+import type { SupplementRecord } from './supplement'
 
 /**
  * v2 adds the optional `reference`; v3 the optional `meal` group and
- * `serving.amountSource`. No migration: earlier entries remain valid.
+ * `serving.amountSource`; v4 (Assignment 11) the `supplement` kind and its
+ * `supplement` record. No migration: earlier entries remain valid.
  */
-export const JOURNAL_SCHEMA_VERSION = 3
+export const JOURNAL_SCHEMA_VERSION = 4
 
 /** Units a serving may be recorded in. Conversion to grams is optional and may be estimated. */
 export type ServingUnit =
@@ -27,7 +29,17 @@ export type ServingUnit =
   | 'bottle'
   | 'can'
   | 'scoop'
+  // Supplement serving units (Assignment 11). Never offered for foods.
+  | 'tablet'
+  | 'capsule'
+  | 'softgel'
+  | 'gummy'
+  | 'chewable'
+  | 'lozenge'
+  | 'packet'
+  | 'drop'
 
+/** Food and drink units (supplement units are listed in `domain/supplement.ts`). */
 export const SERVING_UNITS: ServingUnit[] = [
   'g', 'kg', 'oz', 'lb', 'ml', 'l', 'fl-oz', 'cup', 'tbsp', 'tsp',
   'piece', 'slice', 'serving', 'bottle', 'can', 'scoop',
@@ -109,7 +121,9 @@ export interface ActivityContext {
   note?: string
 }
 
-export type EntryKind = 'food' | 'drink'
+export type EntryKind = 'food' | 'drink' | 'supplement'
+/** Kinds the food entry form, favorites and saved meals handle. */
+export type FoodKind = 'food' | 'drink'
 
 export type MealOccasion = 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'other'
 
@@ -141,6 +155,11 @@ export interface JournalEntry {
    * its own nutrients; a meal has no totals of its own (no double counting).
    */
   meal?: { id: string }
+  /**
+   * Supplement entries only: what the label said (snapshot at logging time, so
+   * later edits to a saved product never change history) and how much was taken.
+   */
+  supplement?: SupplementRecord
   /** Reference to a locally stored photo (future; never uploaded). */
   photoId?: string
   createdAt: string

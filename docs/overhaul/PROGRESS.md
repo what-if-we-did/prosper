@@ -14,8 +14,9 @@ All design audits approved; no implementation performed by this kit.
 | 08-competition | Complete — merged to main (38c1933), deployed (Pages run 50233587796 succeeded); awaiting owner review |
 | 09-settings-supporting | Complete — merged to main (072e89c), deployed (Pages run 50234510863 succeeded); awaiting owner review |
 | 10-release-readiness | Automated validation complete — merged to main (bf73416), deployed (Pages run 50235393963 succeeded); owner stress testing and physical-device testing outstanding |
+| 11-supplements | In progress — 11A complete (see below) |
 
-Next: owner review of 07–10, owner stress testing and physical-device testing. No assignment remains.
+Next: Assignment 11B (Supplement Facts scanning and saved products).
 
 For each phase record commit (if authorized), changed files, checks actually run/results, blockers, owner review and next phase. Do not mark approved until owner confirms.
 
@@ -411,3 +412,17 @@ Owner stress-testing checklist:
 - Back up, then restore with Merge on another browser/device; try Replace and confirm the preview counts.
 - Install as an app, go offline (airplane mode), reopen and log water; check Settings → App updates after the next deployment.
 - Try all eight theme/appearance/view combinations on Today, Nutrition and Competition in daylight and at night.
+
+
+## 11-supplements
+Owner decisions and plan: `assignments/11-supplements.md`. `reference/Supplements/` is **not present**: no owner-supplied ODS PDFs or label photos. FDA sources were reachable and were inspected instead (see `docs/NUTRITION_SCIENCE.md` → Supplements); ODS still returns HTTP 403. All parser and label fixtures in tests are synthetic or taken from FDA's worked examples; none is real-label validation.
+
+Release-blocker check from 01–10: PROGRESS lists no open confirmed bugs (BUG-09 deferred, no measured problem). Not re-audited.
+
+### 11A — data model and manual logging
+- Data: `EntryKind` gains `'supplement'` (journal schema v4, no migration); `JournalEntry.supplement` holds the label snapshot (rows with name, amount, unit, form, %DV, nutrient, `declared`/`compound` basis, folic acid) and the source. IndexedDB v6: `products` gains a `kind` index (owner decision: one products table; records without `kind` are food), new `supplementRoutines` and `routineSkips` tables. Backup v5 adds those tables and validates supplement entries and products; v1–v4 files restore unchanged.
+- Domain (`domain/supplement.ts`): name→nutrient matching (compound names not matched), form classes, `countIngredient` (as printed / FDA-converted / not counted with a reason), `supplementNutrients` (scaled by amount taken ÷ printed serving), validation. Analysis: supplements count only for nutrients their label lists (others are "not on this label": not zero, not missing); tallies and period stats gain `food`/`supplement` parts; the energy split excludes supplements.
+- Separation: food search, recent foods, coach candidates, Fueling quick picks and food barcode lookups never return supplements (`isFoodProduct`, `recentDistinct`); a food barcode scan of a saved supplement returns `status: 'supplement'`; a food lookup never overwrites a saved supplement.
+- UI: log sheet (Today, Journal) has Food or drink | Supplement; saved supplements log in one tap with Undo / Log another / Adjust; supplement form with per-row "Adds … / why not added" and a live "Adds to your totals" preview, save-to-my-supplements. Journal: Supplements group, edit, delete (undo), log again; Fueling timeline edits supplements with the supplement form. Settings → Supplements: saved list, edit (future logging only), remove (keeps journal), statement on label data.
+- Files: `domain/{journal,supplement,supplementRoutine,summary,nutritionAnalysis,recent,entryDraft,manualEntry,measurement}.ts`, `data/{db,backup,supplementRepository}.ts`, `services/nutrition/{localNutritionDb,NutritionDatabaseService}.ts`, `features/supplements/*`, `features/{journal/{JournalParts,DayEntries},today/TodayParts,fueling/Timeline,settings/{SettingsPage,DataPrivacy},coach/{foodDraft,useCoach}}.tsx`, `ui/{EntryList,icons}.tsx`, `app/App.tsx`, `styles/global.css`, `domain/sources/registry.json` (+2 FDA sources), docs.
+- Checks: `tsc -b` and `npm run lint` clean; `vitest src/domain src/data src/services` 480 passed (new `domain/supplement.test.ts` 9, `data/supplement.test.ts` 12: FDA examples, unknown forms, compound weights, combined totals by source, no zero-filling, editing/deletion/undo/re-log, history after product edits, search separation, routine idempotency, failed-transaction rollback, backup v5 round-trip, v4 restore, malformed-data rejection; two version-pin assertions in `athletic.test.ts` updated for v5). `npm run build` clean. Playwright (preview, 390 px, Floral light Visual): manual entry with IU conversion and K without form, quick log + undo, Journal group, Settings list — 0 console errors.

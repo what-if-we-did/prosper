@@ -1,5 +1,5 @@
 import { entryFromItem } from '../../domain/saved'
-import { getDatabase, type StoredProduct } from '../../data/db'
+import { getDatabase, isFoodProduct, type StoredFoodProduct } from '../../data/db'
 import { loadSettings } from '../../data/settingsRepository'
 import type { FoodReference } from '../../domain/foodReference'
 import type { NutrientKey, NutrientProfile } from '../../domain/nutrients'
@@ -32,7 +32,7 @@ function rateLimitWait(now = Date.now()): number {
   return last && now - last < MIN_GAP_MS ? MIN_GAP_MS - (now - last) : 0
 }
 
-function toRecord(p: StoredProduct): FoodRecord {
+function toRecord(p: StoredFoodProduct): FoodRecord {
   return {
     source: p.reference.source,
     id: p.gtin,
@@ -134,6 +134,8 @@ export const localNutritionDb: NutritionDatabaseService = {
 
   async lookupBarcode(gtin, options = {}): Promise<BarcodeLookup> {
     const cached = await getDatabase().products.get(gtin)
+    // Saved as a supplement on this device: kept apart from food (Assignment 11).
+    if (cached && !isFoodProduct(cached)) return { status: 'supplement', key: cached.gtin, name: cached.name }
     if (cached) return { status: 'found', record: toRecord(cached), from: 'device' }
     if (!options.allowNetwork) return { status: 'not-found' }
     const consent = (await loadSettings()).productLookup
@@ -177,7 +179,7 @@ export const localNutritionDb: NutritionDatabaseService = {
   async getFood(source, id) {
     if (source === 'usda-fdc') return this.genericForLabel!(id)
     const p = await getDatabase().products.get(id)
-    return p ? toRecord(p) : null
+    return p && isFoodProduct(p) ? toRecord(p) : null
   },
 
   async search(query, options = {}) {
@@ -199,6 +201,7 @@ export const localNutritionDb: NutritionDatabaseService = {
     const counts = new Map<string, number>()
     for (const e of recent) counts.set(keyOf(e), (counts.get(keyOf(e)) ?? 0) + 1)
     for (const e of recent) {
+      if (e.kind === 'supplement') continue // supplements never appear in food search
       const key = keyOf(e)
       if (seen.has(key) || (e.food.name === 'Water' && e.food.identification.method === 'manual')) continue
       seen.add(key)
@@ -207,7 +210,7 @@ export const localNutritionDb: NutritionDatabaseService = {
       if (score > 0) out.push({ food: historyRecord(e), score: score + 0.15 + often, origin: 'history', entry: e })
     }
     for (const p of await getDatabase().products.toArray()) {
-      if (seen.has(p.gtin)) continue
+      if (!isFoodProduct(p) || seen.has(p.gtin)) continue
       const score = matchScore(query, p.name, p.brand ? [p.brand, `${p.brand} ${p.name}`] : [])
       if (score > 0) out.push({ food: toRecord(p), score: score + 0.05, origin: 'product' })
     }
@@ -240,9 +243,11 @@ function historyRecord(e: JournalEntry): FoodRecord {
   }
 }
 
-async function saveProductRecord(record: FoodRecord, origin: StoredProduct['origin']): Promise<void> {
+async function saveProductRecord(record: FoodRecord, origin: StoredFoodProduct['origin']): Promise<void> {
   if (!record.gtin) return
-  await getDatabase().products.put({
+  const existing = await getDatabase().products.get(record.gtin)
+  if (existing && !isFoodProduct(existing)) return // never replace a saved supplement with food data
+  const product: StoredFoodProduct = {
     gtin: record.gtin,
     name: record.name,
     brand: record.brand,
@@ -251,7 +256,8 @@ async function saveProductRecord(record: FoodRecord, origin: StoredProduct['orig
     origin,
     reference: record.reference,
     savedAt: new Date().toISOString(),
-  })
+  }
+  await getDatabase().products.put(product)
 }
 
 /** Test hook. */

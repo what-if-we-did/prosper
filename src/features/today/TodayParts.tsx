@@ -19,6 +19,7 @@ import { EntryForm } from '../journal/EntryForm'
 import { DailyChart, Meter, TallyAmount } from '../nutrition/shared'
 import { chartPoints, focusKeys, percentText, usePeriod } from '../nutrition/period'
 import { QuickLog } from './QuickLog'
+import { SupplementLog } from '../supplements/SupplementLog'
 
 type SheetKind = 'log' | 'water' | null
 
@@ -46,7 +47,7 @@ export function QuickActions() {
           <span>Insights</span>
         </Link>
       </nav>
-      <Sheet open={sheet === 'log'} title="Log food or drink" onClose={close}>
+      <Sheet open={sheet === 'log'} title="Log food, drink or supplement" onClose={close}>
         <LogSheet onDone={close} />
       </Sheet>
       <Sheet open={sheet === 'water'} title="Add water" onClose={close}>
@@ -65,9 +66,28 @@ export function QuickActions() {
 export function LogSheet({ onDone, consumedAt }: { onDone: () => void; consumedAt?: string }) {
   const settings = useSettings()
   const [form, setForm] = useState<{ key: number; entry?: JournalEntry }>({ key: 0 })
+  const [type, setType] = useState<'food' | 'supplement'>('food')
   const at = consumedAt ? { consumedAt } : {}
+  const switcher = (
+    <div className="chips" role="radiogroup" aria-label="What to log">
+      {(['food', 'supplement'] as const).map((t) => (
+        <button key={t} type="button" role="radio" aria-checked={type === t} className={type === t ? 'chip chip--on' : 'chip'} onClick={() => setType(t)}>
+          {t === 'food' ? 'Food or drink' : 'Supplement'}
+        </button>
+      ))}
+    </div>
+  )
+  if (type === 'supplement') {
+    return (
+      <div className="sheet__stack">
+        {switcher}
+        <SupplementLog onDone={onDone} consumedAt={consumedAt} />
+      </div>
+    )
+  }
   return (
     <div className="sheet__stack">
+      {switcher}
       <EntryForm
         key={form.key}
         mode="new"
