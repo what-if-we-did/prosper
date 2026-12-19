@@ -1,3 +1,4 @@
+import { mealEntries, type MealDraft } from '../domain/meal'
 import { JOURNAL_SCHEMA_VERSION, type JournalEntry } from '../domain/journal'
 import { NUTRIENTS } from '../domain/nutrients'
 import { toLocalDate } from '../lib/dates'
@@ -28,8 +29,8 @@ import { routineProblem, skipKey, type RoutineSkip, type SupplementRoutine } fro
  *  - v5 (11):   v4 + data.supplementRoutines, routineSkips; journal entries may be `kind: 'supplement'`
  *               with a validated `supplement` record; products may be `kind: 'supplement'`
  *               (records without a kind are food). v1–v4 files restore unchanged.
- * Hydration lives in journal entries. Model files, caches and the unfinished meal are never included.
- * Backups are not encrypted and may contain the personal profile.
+ * Hydration lives in journal entries. JSON downloads omit models, caches and the unfinished meal.
+ * JSON downloads are unencrypted. Vaults wrap the same records plus the draft.
  */
 export const BACKUP_FORMAT = 'prosper-backup'
 export const BACKUP_VERSION = 5
@@ -60,9 +61,9 @@ const ADDED = [...ATHLETIC, ...SUPPLEMENT_TABLES] as const
 export type ParsedBackup = { ok: true; data: BackupData; exportedAt?: string } | { ok: false; error: string }
 
 /** Settings that describe this device's backup state, not preferences: never restored. */
-const DEVICE_ONLY_SETTINGS = new Set(['lastBackupAt', 'coachHistory'])
+const DEVICE_ONLY_SETTINGS = new Set(['lastBackupAt', 'coachHistory', 'lastExternalAt'])
 
-export async function createBackup(): Promise<Blob> {
+async function readBackup() {
   const db = getDatabase()
   const [journalEntries, settings, products, favorites, mealTemplates, portionMemory, corrections, activityPlans, activityOverrides, competitions, plannedFueling, entryLinks, supplementRoutines, routineSkips] = await Promise.all([
     db.journalEntries.toArray(),
@@ -86,6 +87,12 @@ export async function createBackup(): Promise<Blob> {
     exportedAt: new Date().toISOString(),
     data: { journalEntries, settings: settings.filter((s) => !DEVICE_ONLY_SETTINGS.has(s.key)), products, favorites, mealTemplates, portionMemory, corrections, activityPlans, activityOverrides, competitions, plannedFueling, entryLinks, supplementRoutines, routineSkips },
   }
+  return payload
+}
+
+export async function createBackup(): Promise<Blob> {
+  const db = getDatabase()
+  const payload = await db.transaction('r', db.tables, readBackup)
   return new Blob([JSON.stringify(payload)], { type: 'application/json' })
 }
 
@@ -375,11 +382,15 @@ export interface RestoreResult {
  * nothing is. `merge` keeps existing data and preferences, adding what is new;
  * `replace` clears journal, products and preferences first.
  */
-export async function restoreBackup(data: BackupData, mode: 'merge' | 'replace'): Promise<RestoreResult> {
+export async function restoreBackup(data: BackupData, mode: 'merge' | 'replace', drafts?: DraftRow[]): Promise<RestoreResult> {
   const db = getDatabase()
   const saved = [db.favorites, db.mealTemplates, db.portionMemory, db.corrections]
-  const athletic = ADDED.map((t) => db[t])
-  return db.transaction('rw', [db.journalEntries, db.settings, db.products, ...saved, ...athletic], async () => {
+  return db.transaction('rw', db.tables, async () => {
+    await snapshot(true)
+    if (drafts) {
+      await db.mealDrafts.clear()
+      await db.mealDrafts.bulkAdd(drafts)
+    }
     let skipped = 0
     let entries = data.journalEntries
     if (mode === 'replace') {
@@ -440,8 +451,9 @@ export async function restoreBackup(data: BackupData, mode: 'merge' | 'replace')
 export async function deleteAllData(): Promise<void> {
   const db = getDatabase()
   const athletic = ADDED.map((t) => db[t])
-  await db.transaction('rw', [db.journalEntries, db.settings, db.products, db.mealDrafts, db.favorites, db.mealTemplates, db.portionMemory, db.corrections, ...athletic], async () => {
+  await db.transaction('rw', [db.recovery, db.journalEntries, db.settings, db.products, db.mealDrafts, db.favorites, db.mealTemplates, db.portionMemory, db.corrections, ...athletic], async () => {
     for (const t of [db.favorites, db.mealTemplates, db.portionMemory, db.corrections, ...athletic]) await t.clear()
+    await db.recovery.clear()
     await db.mealDrafts.clear()
     await db.journalEntries.clear()
     await db.settings.clear()
@@ -459,4 +471,70 @@ export async function requestPersistentStorage(): Promise<boolean | null> {
 export async function isStoragePersisted(): Promise<boolean | null> {
   if (!navigator.storage?.persisted) return null
   return navigator.storage.persisted()
+}
+
+type DraftRow = MealDraft & { slot: string }
+
+export function validatePayload(payload: string) {
+  const file = JSON.parse(payload)
+  const parsed = parseBackup(payload)
+  if (!parsed.ok || file.format !== BACKUP_FORMAT || !Number.isInteger(file.version) || file.version < 1)
+    throw Error('Invalid backup')
+  const drafts: DraftRow[] = file.mealDrafts
+  if (!Array.isArray(drafts) || drafts.length > 1) throw Error('Invalid draft list')
+  for (const m of drafts) {
+    if (m.slot !== 'current' || typeof m.id !== 'string' || !m.id || !isIso(m.consumedAt) || !isIso(m.updatedAt) ||
+      !Array.isArray(m.items) || new Set(m.items.map(i => i.key)).size !== m.items.length)
+      throw Error('Invalid meal')
+    for (const i of m.items) {
+      const d = i.draft
+      if (!isIso(i.addedAt) || !isIso(d.consumedAt) || typeof d.name !== 'string' ||
+        !Number.isFinite(d.quantity) || d.quantity <= 0 || !['unit','option','g'].includes(d.portion.type)) throw Error('Invalid item')
+      if (i.prior) checkEntry(i.prior, 'prior')
+    }
+    for (const entry of mealEntries(m)) checkEntry({ ...entry, schemaVersion: JOURNAL_SCHEMA_VERSION }, 'draft')
+  }
+  for (const [name, rows] of Object.entries(parsed.data)) {
+    const needed = SUPPLEMENT_TABLES.some(t => t === name) ? 5 : ATHLETIC.some(t => t === name) ? 4 :
+      ['favorites','mealTemplates','portionMemory','corrections'].includes(name) ? 3 : name === 'products' ? 2 : 1
+    if (file.version >= needed && !Array.isArray(file.data[name])) throw Error('Incomplete backup')
+    if (rows.length !== (file.data[name]?.length ?? 0)) throw Error('Unsupported records')
+    const key = getDatabase().table(name).schema.primKey.keyPath as string
+    const ids = rows.map((r: Record<string, unknown>) => r[key])
+    if (ids.some((id: unknown) => typeof id !== 'string' || !id) || new Set(ids).size !== ids.length) throw Error('Invalid keys')
+  }
+  return { data: parsed.data, drafts, version: file.version as number }
+}
+
+async function readPayload() {
+  const file = { ...await readBackup(), mealDrafts: await getDatabase().mealDrafts.toArray() }
+  const payload = JSON.stringify(file)
+  validatePayload(payload)
+  const empty = !file.mealDrafts.length && Object.values(file.data).every(rows => !rows.length)
+  return { payload, empty }
+}
+
+export function capturePayload() {
+  const db = getDatabase()
+  return db.transaction('r', db.tables, async () => (await readPayload()).payload)
+}
+
+// Keep the pre-restore copy separate so scheduled writes cannot evict it.
+export function snapshot(beforeRestore = false) {
+  const db = getDatabase()
+  return db.transaction('rw', db.tables, async () => {
+    const at = Date.now()
+    const recent = await db.recovery.where('slot').startsWith('daily-').sortBy('at')
+    if (!beforeRestore && recent.length && at - recent[recent.length - 1].at < 86400000) return
+    const { payload, empty } = await readPayload()
+    if (!beforeRestore && empty) return
+    const unused = ['daily-0', 'daily-1', 'daily-2'].find(id => !recent.some(row => row.slot === id))
+    const slot = beforeRestore ? 'before' : unused ?? recent[0].slot
+    await db.recovery.put({ slot, at, payload })
+  })
+}
+
+export function restorePayload(payload: string) {
+  const { data, drafts } = validatePayload(payload)
+  return restoreBackup(data, 'replace', drafts)
 }

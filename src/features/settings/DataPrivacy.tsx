@@ -1,3 +1,5 @@
+import { PersonalVault } from './PersonalVault'
+import { lockVault } from '../../data/vault'
 import { useLiveQuery } from '../../data/useLiveQuery'
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { deleteAthleticData } from '../../data/athleticRepository'
@@ -106,9 +108,10 @@ export function DataPrivacyPage() {
         <StorageDiagnostics />
       </section>
 
+      <PersonalVault />
       <section className="card form" aria-labelledby="dp-backup">
         <h2 className="card__title" id="dp-backup">
-          Backup and restore
+          Unencrypted JSON backup and restore
         </h2>
         <p className="note" style={{ marginTop: 0 }}>
           Backups contain your private food and health records, favorites, saved meals, schedule, competitions, preferences and your profile if you entered one. Backup files are not encrypted.
@@ -247,7 +250,7 @@ export function DataPrivacyPage() {
                   title: 'Delete all data?',
                   body: (
                     <>
-                      <p>Every journal entry, saved product, favorite, saved meal, activity session, your profile and all settings on this device are deleted. This cannot be undone.</p>
+                      <p>Every journal entry, saved product, favorite, saved meal, activity session, your profile and all settings, drafts and local snapshots on this device are deleted. This cannot be undone.</p>
                       <p className="note">Back up first if you might want them later.</p>
                     </>
                   ),
@@ -255,6 +258,7 @@ export function DataPrivacyPage() {
                   danger: true,
                 })
               )
+                lockVault()
                 await deleteAllData()
             }}
           >

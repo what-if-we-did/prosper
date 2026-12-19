@@ -1,3 +1,4 @@
+import { startProtection } from './data/vault'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './app/App'
@@ -22,6 +23,7 @@ registerServices({
 startUpdates()
 // Reconnect a dropped IndexedDB connection; check it on resume (never resets data).
 installDbRecovery(() => toLocalDate())
+startProtection()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

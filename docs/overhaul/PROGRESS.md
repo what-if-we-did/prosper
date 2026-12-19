@@ -503,3 +503,8 @@ Owner: after scanning several foods and logging the meal, existing foods, supple
 - Checks: `npm run lint`, `npm run typecheck` clean; `npm test` **564 passed (40 files)**; `npm run build` clean. Smoke load of the preview build (Today, Journal, Nutrition, Meal review, Data & Privacy): 0 console errors.
 - **Uncertain / not verified:** the device-level trigger. Recovery from a real WebKit connection loss is untested here, since fake-indexeddb only simulates it. The 6 s stall and 4 s probe timeouts are starting values. If storage stays unreachable, the meal is kept in memory with an error but can't survive reopening. A plain single-entry `addEntry` failing still surfaces through its existing form errors (not changed). The Floral/Alpine × light/dark × Visual/Data sweep was not repeated (messages reuse existing classes).
 - Next: owner device testing of multi-food scan → log; if it recurs, read Settings → Data & Privacy → Storage diagnostics.
+
+## Personal Vault
+- `src/data/{db,backup,vault,vault.test}.ts`, `src/main.tsx`, Settings `DataPrivacy.tsx` and `PersonalVault.tsx`. Dexie v7 adds local recovery only. Vault v1 encrypts backup v5 plus the persisted meal draft. Three daily copies and one pre-restore copy stay local. Folder backups require a newly authorized session and create separate files.
+- Lint, typecheck, 570 tests (41 files) and production build passed. Model fetch blocked by proxy (403), unrelated to vault operation.
+- Next for owner review: verify themes and mobile downloads, draft recovery, folder authorization, lock and revoked access on devices. Browser storage persistence and background timer execution are browser-controlled.

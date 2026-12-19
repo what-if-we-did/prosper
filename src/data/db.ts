@@ -61,7 +61,7 @@ export class ProsperDatabase extends Dexie {
   journalEntries!: EntityTable<JournalEntry, 'id'>
   settings!: EntityTable<SettingRecord, 'key'>
   products!: EntityTable<StoredProduct, 'gtin'>
-  /** The meal being built (device-only, never in backups). Key 'current'. */
+  /** The meal being built (included only in vaults and local recovery). Key 'current'. */
   mealDrafts!: EntityTable<MealDraft & { slot: string }, 'slot'>
   favorites!: EntityTable<Favorite, 'id'>
   mealTemplates!: EntityTable<MealTemplate, 'id'>
@@ -77,6 +77,8 @@ export class ProsperDatabase extends Dexie {
   supplementRoutines!: EntityTable<SupplementRoutine, 'id'>
   /** A routine skipped on a day (`routineId|date`). */
   routineSkips!: EntityTable<RoutineSkip, 'key'>
+
+  recovery!: EntityTable<{ slot: string; at: number; payload: string }, 'slot'>
 
   constructor(name = 'prosper') {
     super(name)
@@ -116,6 +118,7 @@ export class ProsperDatabase extends Dexie {
       supplementRoutines: 'id, productKey, updatedAt',
       routineSkips: 'key, routineId, date',
     })
+    this.version(7).stores({ recovery: 'slot, at' })
   }
 }
 
