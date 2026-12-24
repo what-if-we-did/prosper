@@ -507,3 +507,9 @@ Owner: after scanning several foods and logging the meal, existing foods, supple
 ## Independent audit (2026-12-24)
 
 Report and roadmap: `docs/AUDIT.md`. Documentation only; no production code changed and nothing deployed. Checks at `48c0061`: lint, typecheck, 564 tests and build pass. Next step: owner decisions (section 10); recommended first assignment is the drink/fluid defects F-01 to F-03, which also corrects the DATA-01 note above about single-entry save errors (see F-05).
+
+## Drink fluid fix (AUDIT F-01 to F-03, owner-approved 2026-12-24)
+Fluid means **beverage volume**, matching the NASEM beverage reference in `dri.json`. It is prefilled from a per-100 mL portion, a volume unit or a volume stated in the serving label; weights are never converted. Food/Drink is now always offered. Open Food Facts `en:beverages` products default to Drink (`categories_tags` added to the consented request's field list; products cached earlier need the toggle). Fluid follows portion changes and can be cleared. Totals read as partial when a drink has no fluid. Existing entries are not backfilled: editing keeps them as they are; logging them again derives fluid from the portion.
+- Files: `domain/{entryDraft,summary,saved,foodReference}.ts`, `services/nutrition/{openFoodFacts,localNutritionDb}.ts`, `features/journal/{EntryForm,FoodSearch}.tsx`, `features/fueling/FuelingPage.tsx` (one line of copy), `domain/fluid.test.ts` (new, 5 tests).
+- Checks: lint, typecheck, 569 tests, build pass; Chromium run of USDA milk, custom drink and mocked barcode drink records all three. Not tested on a phone or across themes (no layout change beyond the toggle now showing for searched and scanned foods).
+- Not merged or deployed.

@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { addEntry, updateEntry } from '../../data/journalRepository'
 import { deleteEntryUndoable } from '../../data/undo'
 import {
+  draftFluid,
   draftNutrients,
   draftToEntry,
   type EntryDraft,
@@ -88,8 +89,9 @@ export function EntryForm({
   const { measurement: system } = useSettings()
   const [d, setD] = useState<EntryDraft>(initial)
   const [qtyText, setQtyText] = useState(String(initial.quantity))
-  // Fluid is typed in fl oz or mL; the draft keeps millilitres.
-  const [fluidText, setFluidText] = useState(() => (initial.fluidMl ? mlToFluidInput(Number(initial.fluidMl), system) : ''))
+  // Fluid is typed in fl oz or mL; the draft keeps millilitres. null = follows the portion.
+  const typedFluid = (x: EntryDraft) => (x.fluidMl === undefined ? null : x.fluidMl ? mlToFluidInput(Number(x.fluidMl), system) : '')
+  const [fluidText, setFluidText] = useState(() => typedFluid(initial))
   const [searching, setSearching] = useState(mode === 'new' && !prior && !initial.reference && !initial.name)
   const [saving, setSaving] = useState(false)
   const [portionChanged, setPortionChanged] = useState(false)
@@ -116,7 +118,7 @@ export function EntryForm({
   function pick(next: EntryDraft) {
     setD({ ...next, consumedAt: d.consumedAt, occasion: d.occasion, activityTiming: d.activityTiming })
     setQtyText(String(next.quantity))
-    setFluidText(next.fluidMl ? mlToFluidInput(Number(next.fluidMl), system) : '')
+    setFluidText(typedFluid(next))
     setSearching(false)
     setPortionChanged(false)
   }
@@ -156,25 +158,24 @@ export function EntryForm({
     }
   }
 
+  const fluid = draftFluid(d)
   const note = sourceNote(d)
   return (
     <form className="form" onSubmit={submit} aria-label={mode === 'edit' ? 'Edit entry' : 'Log food or drink'}>
-      {!ref && (
-        <div className="row" role="radiogroup" aria-label="Type">
-          {(['food', 'drink'] as const).map((k) => (
-            <button
-              key={k}
-              type="button"
-              role="radio"
-              aria-checked={d.kind === k}
-              className={d.kind === k ? 'btn' : 'btn btn--secondary'}
-              onClick={() => set({ kind: k, ...(d.base ? {} : { portion: { type: 'unit', unit: k === 'drink' ? (system === 'us' ? 'fl-oz' : 'ml') : 'serving' } }) })}
-            >
-              {k === 'food' ? 'Food' : 'Drink'}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="row" role="radiogroup" aria-label="Type">
+        {(['food', 'drink'] as const).map((k) => (
+          <button
+            key={k}
+            type="button"
+            role="radio"
+            aria-checked={d.kind === k}
+            className={d.kind === k ? 'btn' : 'btn btn--secondary'}
+            onClick={() => set({ kind: k, ...(d.base || d.reference ? {} : { portion: { type: 'unit', unit: k === 'drink' ? (system === 'us' ? 'fl-oz' : 'ml') : 'serving' } }) })}
+          >
+            {k === 'food' ? 'Food' : 'Drink'}
+          </button>
+        ))}
+      </div>
       <label className="field">
         What did you have?
         <input
@@ -274,7 +275,7 @@ export function EntryForm({
       {d.kind === 'drink' && (
         <label className="field">
           Fluid ({fluidUnitLabel(system)})
-          <input inputMode="decimal" value={fluidText} onChange={(e) => setFluid(e.target.value)} />
+          <input inputMode="decimal" value={fluidText ?? (fluid ? mlToFluidInput(fluid.ml, system) : '')} onChange={(e) => setFluid(e.target.value)} />
         </label>
       )}
       {showActivity && (

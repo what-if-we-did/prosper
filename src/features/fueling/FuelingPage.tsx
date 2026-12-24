@@ -116,7 +116,7 @@ export function FuelingPage() {
                     <DropIcon /> Drinks recorded
                   </h2>
                   <Metric k="fluids" period={period} isDay profile={profile} system={settings.measurement} big />
-                  <p className="note">Only what was logged, from drinks and foods with a known water amount. Not a measure of hydration.</p>
+                  <p className="note">Only what was logged, from drinks with a recorded volume. Not a measure of hydration.</p>
                 </section>
                 <DayFocus training={training} data={data} now={now} profile={profile} system={settings.measurement} />
               </div>

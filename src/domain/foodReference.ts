@@ -24,6 +24,8 @@ export interface FoodReference {
   specificity: 'specific' | 'generic'
   servings: PortionOption[]
   provenance: Provenance
+  /** The source classes this food as a beverage. */
+  drink?: boolean
   /** Fluid per 100 g/ml, when known (drinks). */
   waterPer100?: number
 }

@@ -90,6 +90,7 @@ export interface OffProduct {
   ingredients_text_en?: string
   quantity?: string
   last_modified_t?: number
+  categories_tags?: unknown
   nutriments?: Record<string, unknown>
 }
 
@@ -148,6 +149,7 @@ export function fromOffProduct(product: OffProduct, gtin: string, retrievedAt = 
     specificity: 'specific',
     servings,
     provenance,
+    ...(Array.isArray(product.categories_tags) && product.categories_tags.includes('en:beverages') ? { drink: true } : {}),
   }
   return {
     ok: true,
