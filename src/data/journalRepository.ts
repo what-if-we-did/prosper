@@ -15,7 +15,8 @@ export async function addEntry(input: NewJournalEntry): Promise<JournalEntry> {
     updatedAt: now,
   }
   await getDatabase().journalEntries.add(entry)
-  await rememberPortions([entry])
+  // The entry is saved: a failure to remember the portion must not report it as failed.
+  await rememberPortions([entry]).catch(() => {})
   return entry
 }
 
@@ -32,7 +33,7 @@ export async function updateEntry(
     await db.journalEntries.put(next)
     return next
   }).then(async (next) => {
-    if (next) await rememberPortions([next])
+    if (next) await rememberPortions([next]).catch(() => {})
     return next
   })
 }

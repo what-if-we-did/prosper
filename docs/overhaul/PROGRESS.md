@@ -513,3 +513,10 @@ Fluid means **beverage volume**, matching the NASEM beverage reference in `dri.j
 - Files: `domain/{entryDraft,summary,saved,foodReference}.ts`, `services/nutrition/{openFoodFacts,localNutritionDb}.ts`, `features/journal/{EntryForm,FoodSearch}.tsx`, `features/fueling/FuelingPage.tsx` (one line of copy), `domain/fluid.test.ts` (new, 5 tests).
 - Checks: lint, typecheck, 569 tests, build pass; Chromium run of USDA milk, custom drink and mocked barcode drink records all three. Not tested on a phone or across themes (no layout change beyond the toggle now showing for searched and scanned foods).
 - Not merged or deployed.
+
+## Error screen and save failures (AUDIT F-04, F-05, owner-approved 2026-12-24)
+An error boundary around each screen (navigation stays usable) and one around the app offer Reload and Save a backup, never deletion. Failed saves and deletes in the entry form (including planned "Log as eaten") and failed water buttons now show a message and keep what was typed. A failure to remember a portion after the commit no longer makes a saved entry look failed.
+- Files: `ui/{ErrorBoundary.tsx,useSaveError.ts,downloadBackup.ts}` (new), `main.tsx`, `app/AppShell.tsx`, `features/journal/EntryForm.tsx`, `features/today/TodayParts.tsx`, `features/fueling/QuickFuel.tsx`, `features/settings/DataPrivacy.tsx`, `data/{journalRepository,athleticRepository}.ts`, `data/mealRecovery.test.ts` (+1).
+- Checks: lint, typecheck, 570 tests, build pass. Chromium: forced write failure shows the message and a retry saves; a damaged record shows the error screen, backup downloads, other screens work. Not tested on a phone.
+- Open: a backup that contains a damaged record would be rejected on restore (F-08). Supplement forms already reported errors and were not changed.
+- Not merged or deployed.

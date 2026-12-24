@@ -1,3 +1,4 @@
+import { buildWaterEntry } from '../domain/manualEntry'
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { draftFromReference, type EntryDraft } from '../domain/entryDraft'
@@ -89,6 +90,14 @@ describe('meal saves that fail', () => {
     expect(failed).toBeGreaterThan(1)
     expect(getDatabase().backendDB()).not.toBe(idb)
     expect(await countEntries()).toBe(3)
+  })
+
+  it('a single entry still counts as saved when remembering its portion fails', async () => {
+    vi.spyOn(getDatabase().portionMemory, 'bulkPut').mockImplementation(() => {
+      throw new Error('boom')
+    })
+    await expect(addEntry(buildWaterEntry(250))).resolves.toMatchObject({ kind: 'drink' })
+    expect(await getDatabase().journalEntries.count()).toBeGreaterThan(0)
   })
 
   it('a post-commit failure (remembered portions) never makes a logged meal look failed', async () => {

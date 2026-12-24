@@ -1,13 +1,14 @@
 import { useLiveQuery } from '../../data/useLiveQuery'
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { deleteAthleticData } from '../../data/athleticRepository'
-import { createBackup, deleteAllData, isStoragePersisted, markBackedUp, parseBackup, requestPersistentStorage, restoreBackup, type BackupData } from '../../data/backup'
+import { deleteAllData, isStoragePersisted, parseBackup, requestPersistentStorage, restoreBackup, type BackupData } from '../../data/backup'
 import { clearDiagnostics, readDiagnostics } from '../../data/dbRecovery'
 import { countEntries } from '../../data/journalRepository'
 import { clearCorrections } from '../../data/savedRepository'
 import { saveSetting } from '../../data/settingsRepository'
 import { useSettings } from '../../data/useSettings'
 import { formatDay, toLocalDate } from '../../lib/dates'
+import { downloadBackup } from '../../ui/downloadBackup'
 import { useConfirm } from '../../ui/useConfirm'
 import { SettingsSubpage } from './SettingsPage'
 
@@ -27,14 +28,7 @@ export function DataPrivacyPage() {
 
   async function backUp() {
     try {
-      const blob = await createBackup()
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `prosper-backup-${toLocalDate()}.json`
-      a.click()
-      setTimeout(() => URL.revokeObjectURL(url), 1000)
-      await markBackedUp()
+      await downloadBackup()
       setNotice('Backup file created. Keep it somewhere safe: it isn’t encrypted.')
     } catch {
       setNotice('The backup couldn’t be created. Nothing was changed; try again.')

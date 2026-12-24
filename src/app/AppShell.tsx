@@ -5,6 +5,7 @@ import { dbStatus, retryDatabase, subscribeDb } from '../data/dbRecovery'
 import { useLiveQuery } from '../data/useLiveQuery'
 import { DEFAULT_SETTINGS, loadSettings } from '../data/settingsRepository'
 import { useAppearance } from './useAppearance'
+import { ErrorBoundary } from '../ui/ErrorBoundary'
 import { UndoBar } from '../ui/UndoBar'
 import { ViewToggle } from '../ui/ViewToggle'
 import { ArtFoot, ArtTop } from '../ui/art'
@@ -71,7 +72,9 @@ export function AppShell() {
           </p>
         )}
         <StorageStatus />
-        <Outlet />
+        <ErrorBoundary resetKey={path}>
+          <Outlet />
+        </ErrorBoundary>
         <ArtFoot art={art} />
       </main>
       <UndoBar />

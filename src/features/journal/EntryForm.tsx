@@ -22,6 +22,7 @@ import {
 import { NUTRIENTS, type NutrientKey } from '../../domain/nutrients'
 import { roundAmount } from '../../domain/units'
 import { useSettings } from '../../data/useSettings'
+import { useSaveError } from '../../ui/useSaveError'
 import { ValueText } from '../../ui/ValueText'
 import { FoodSearch } from './FoodSearch'
 
@@ -81,7 +82,7 @@ export function EntryForm({
    * Meal building: hand the confirmed draft back instead of saving it.
    * `portionChanged` is true when the user set the amount or portion.
    */
-  onSubmitDraft?: (draft: EntryDraft, portionChanged: boolean) => void
+  onSubmitDraft?: (draft: EntryDraft, portionChanged: boolean) => void | Promise<void>
   submitLabel?: string
   /** Part of a meal: time and occasion are the meal's, so they are not shown. */
   inMeal?: boolean
@@ -95,6 +96,7 @@ export function EntryForm({
   const [searching, setSearching] = useState(mode === 'new' && !prior && !initial.reference && !initial.name)
   const [saving, setSaving] = useState(false)
   const [portionChanged, setPortionChanged] = useState(false)
+  const { error, attempt } = useSaveError()
   const set = (patch: Partial<EntryDraft>) => setD((x) => ({ ...x, ...patch }))
 
   const nutrients = useMemo(() => draftNutrients(d), [d])
@@ -143,19 +145,18 @@ export function EntryForm({
   async function submit(e: FormEvent) {
     e.preventDefault()
     if (!d.name.trim() || !(d.quantity > 0)) return
-    if (onSubmitDraft) {
-      onSubmitDraft({ ...d, name: d.name.trim() }, portionChanged)
-      return
-    }
     setSaving(true)
-    try {
+    await attempt('That couldn’t be saved. What you entered is still here — try again.', async () => {
+      if (onSubmitDraft) {
+        await onSubmitDraft({ ...d, name: d.name.trim() }, portionChanged)
+        return
+      }
       const entry = draftToEntry(d, prior)
       if (mode === 'edit' && prior) await updateEntry(prior.id, entry)
       else await addEntry(entry)
       onSaved?.(entry)
-    } finally {
-      setSaving(false)
-    }
+    })
+    setSaving(false)
   }
 
   const fluid = draftFluid(d)
@@ -292,6 +293,7 @@ export function EntryForm({
           </select>
         </label>
       )}
+      {error && <p className="note model__error" role="alert">{error}</p>}
       <div className="row">
         <button className="btn" type="submit" disabled={saving || !d.name.trim()}>
           {saving ? 'Saving…' : submitLabel ?? (mode === 'edit' ? 'Save' : 'Add to journal')}
@@ -305,10 +307,12 @@ export function EntryForm({
           <button
             className="btn btn--secondary"
             type="button"
-            onClick={async () => {
-              await deleteEntryUndoable(prior.id)
-              onSaved?.()
-            }}
+            onClick={() =>
+              void attempt('That couldn’t be deleted. The entry is still in your journal — try again.', async () => {
+                await deleteEntryUndoable(prior.id)
+                onSaved?.()
+              })
+            }
           >
             Delete
           </button>

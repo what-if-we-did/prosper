@@ -14,6 +14,7 @@ import type { DaySummary } from '../../domain/summary'
 import { formatTime, shiftLocalDate } from '../../lib/dates'
 import { CameraIcon, ChartIcon, CheckIcon, DropIcon, PillIcon, PlusIcon, UtensilsIcon } from '../../ui/icons'
 import { Sheet } from '../../ui/Sheet'
+import { useSaveError } from '../../ui/useSaveError'
 import { TotalText } from '../../ui/ValueText'
 import { EntryForm } from '../journal/EntryForm'
 import { DailyChart, Meter, TallyAmount } from '../nutrition/shared'
@@ -108,10 +109,12 @@ function WaterSheet({ onDone }: { onDone: () => void }) {
   const system = settings.measurement
   const [text, setText] = useState('')
   const [error, setError] = useState(false)
-  const add = async (ml: number) => {
-    await addEntry(buildWaterEntry(ml))
-    onDone()
-  }
+  const { error: saveError, attempt } = useSaveError()
+  const add = (ml: number) =>
+    attempt('The water couldn’t be saved. Try again.', async () => {
+      await addEntry(buildWaterEntry(ml))
+      onDone()
+    })
   return (
     <div className="sheet__stack">
       <div className="row" role="group" aria-label="Water shortcuts">
@@ -136,6 +139,7 @@ function WaterSheet({ onDone }: { onDone: () => void }) {
         <button type="submit" className="btn btn--secondary">Add</button>
       </form>
       {error && <p className="note model__error" role="alert">Enter an amount between {mlToFluidInput(10, system)} and {mlToFluidInput(3000, system)} {fluidUnitLabel(system)}.</p>}
+      {saveError && <p className="note model__error" role="alert">{saveError}</p>}
       <p className="note">Shortcuts are shared with Settings → Logging.</p>
     </div>
   )
