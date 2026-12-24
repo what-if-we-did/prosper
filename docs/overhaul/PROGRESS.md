@@ -503,3 +503,7 @@ Owner: after scanning several foods and logging the meal, existing foods, supple
 - Checks: `npm run lint`, `npm run typecheck` clean; `npm test` **564 passed (40 files)**; `npm run build` clean. Smoke load of the preview build (Today, Journal, Nutrition, Meal review, Data & Privacy): 0 console errors.
 - **Uncertain / not verified:** the device-level trigger. Recovery from a real WebKit connection loss is untested here, since fake-indexeddb only simulates it. The 6 s stall and 4 s probe timeouts are starting values. If storage stays unreachable, the meal is kept in memory with an error but can't survive reopening. A plain single-entry `addEntry` failing still surfaces through its existing form errors (not changed). The Floral/Alpine × light/dark × Visual/Data sweep was not repeated (messages reuse existing classes).
 - Next: owner device testing of multi-food scan → log; if it recurs, read Settings → Data & Privacy → Storage diagnostics.
+
+## Independent audit (2026-12-24)
+
+Report and roadmap: `docs/AUDIT.md`. Documentation only; no production code changed and nothing deployed. Checks at `48c0061`: lint, typecheck, 564 tests and build pass. Next step: owner decisions (section 10); recommended first assignment is the drink/fluid defects F-01 to F-03, which also corrects the DATA-01 note above about single-entry save errors (see F-05).
