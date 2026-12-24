@@ -6,6 +6,7 @@ import { macroShare } from '../../domain/nutritionAnalysis'
 import { summarize } from '../../domain/summary'
 import { formatDay, toLocalDate } from '../../lib/dates'
 import { ArtBanner } from '../../ui/art'
+import { BackupReminder } from '../../ui/BackupReminder'
 import { DaySummaryCard } from '../../ui/DaySummaryCard'
 import { themeById } from '../../styles/themes'
 import { DayEntries } from '../journal/DayEntries'
@@ -73,6 +74,7 @@ export function TodayPage() {
       </header>
 
       <UnfinishedMeal />
+      <BackupReminder />
       <QuickActions />
       <TodayRoutines />
 

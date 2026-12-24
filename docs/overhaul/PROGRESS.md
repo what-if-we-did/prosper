@@ -520,3 +520,9 @@ An error boundary around each screen (navigation stays usable) and one around th
 - Checks: lint, typecheck, 570 tests, build pass. Chromium: forced write failure shows the message and a retry saves; a damaged record shows the error screen, backup downloads, other screens work. Not tested on a phone.
 - Open: a backup that contains a damaged record would be rejected on restore (F-08). Supplement forms already reported errors and were not changed.
 - Not merged or deployed.
+
+## Storage protection and backup reminder (AUDIT F-06, owner-approved 2026-12-24)
+After the first journal entry the app asks the browser once per device for persistent storage (some browsers show a prompt; the browser may refuse, and Data & Privacy shows the result). Today shows a reminder when nothing has been backed up and the earliest entry is 7 days old, or the last backup is 30 days old and entries changed since. "Not now" hides it for 30 days. The 7 and 30 day values are product choices. No network.
+- Files: `data/storageSafety.{ts,test.ts}` (new, 3 tests), `ui/BackupReminder.tsx` (new), `features/today/TodayPage.tsx`, `app/AppShell.tsx`, `data/settingsRepository.ts` (`backupReminderDismissedAt`, device-only), `data/backup.ts`.
+- Checks: lint, typecheck, 573 tests, build pass. Chromium (Floral light, Visual): one persistence request, reminder appears for an old entry, backup downloads and clears it. Not checked on a phone or in the other themes.
+- Next: F-08 (restore the valid records from a damaged backup) is recommended. Not merged or deployed.

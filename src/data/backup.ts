@@ -60,7 +60,7 @@ const ADDED = [...ATHLETIC, ...SUPPLEMENT_TABLES] as const
 export type ParsedBackup = { ok: true; data: BackupData; exportedAt?: string } | { ok: false; error: string }
 
 /** Settings that describe this device's backup state, not preferences: never restored. */
-const DEVICE_ONLY_SETTINGS = new Set(['lastBackupAt', 'coachHistory'])
+const DEVICE_ONLY_SETTINGS = new Set(['lastBackupAt', 'backupReminderDismissedAt', 'coachHistory'])
 
 export async function createBackup(): Promise<Blob> {
   const db = getDatabase()

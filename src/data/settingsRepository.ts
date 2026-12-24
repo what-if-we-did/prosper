@@ -15,6 +15,8 @@ export interface AppSettings {
   productLookup: 'ask' | 'allowed' | 'off'
   /** ISO time of the last successful backup export. */
   lastBackupAt: string | null
+  /** When the backup reminder was last put off. Device-only, never in backups. */
+  backupReminderDismissedAt: string | null
   /** Display and input units. Stored values are always metric. */
   measurement: MeasurementSystem
   /** Quick-add hydration amount in millilitres; null = the default for the measurement system (8 fl oz / 250 mL). */
@@ -43,6 +45,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   appearance: 'system',
   productLookup: 'ask',
   lastBackupAt: null,
+  backupReminderDismissedAt: null,
   measurement: 'us',
   quickWaterMl: null,
   showActivityContext: true,
