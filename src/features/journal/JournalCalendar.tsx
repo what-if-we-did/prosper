@@ -75,8 +75,8 @@ export function JournalCalendar() {
           <h2 className="card__title cal__title" aria-live="polite">{monthName}</h2>
           <button type="button" className="btn btn--ghost" aria-label="Next month" onClick={() => set({ month: shiftMonth(month, 1), day: null })}>›</button>
         </div>
-        <div className="cal__grid" role="grid" aria-label={monthName}>
-          {WEEKDAYS.map((d) => <div key={d} className="cal__dow" role="columnheader">{d}</div>)}
+        <div className="cal__grid" role="group" aria-label={monthName}>
+          {WEEKDAYS.map((d) => <div key={d} className="cal__dow" aria-hidden="true">{d}</div>)}
           {cells.map((d, i) => {
             if (!d) return <div key={`x${i}`} className="cal__cell cal__cell--blank" aria-hidden="true" />
             const list = info?.byDay.get(d) ?? []
@@ -85,7 +85,7 @@ export function JournalCalendar() {
             const cls = ['cal__cell', d === today && 'cal__cell--today', d === selected && 'cal__cell--on', d > today && 'cal__cell--future'].filter(Boolean).join(' ')
             const label = `${formatDay(d)}: ${list.length ? `${list.length} ${list.length === 1 ? 'entry' : 'entries'}` : 'nothing logged'}${ses ? `, ${ses} ${ses === 1 ? 'session' : 'sessions'}` : ''}`
             return (
-              <button key={d} type="button" role="gridcell" className={cls} aria-label={label} aria-selected={d === selected} onClick={() => set({ day: d })}>
+              <button key={d} type="button" className={cls} aria-label={label} aria-pressed={d === selected} onClick={() => set({ day: d })}>
                 <span className="cal__num">{Number(d.slice(8))}</span>
                 {data ? (
                   <span className="cal__counts">

@@ -4,7 +4,7 @@
 
 Prosper makes food journaling nearly effortless, starting with a busy teenage competitive athlete and designed to serve people of any age, lifestyle and nutritional need. It is about nourishment, growth, strength, performance and recovery — never restriction.
 
-> Status: **Assignment 1E — Everyday Journal, Profiles & Themes** (favorites, saved meals, optional local profile, three themes). US customary or metric units, a ~2,500-food offline USDA library (1D-C) with search (generic foods, saved products, past entries) and manual barcode entry, and an optional open-vocabulary recognition model for everyday foods managed in Settings → Recognition — on top of 1C capture (Open Food Facts, label OCR, editing, backup), the 1B scanner and the 1A journal.
+> Status: a working app for one person per device. It logs by search, one tap, barcode, nutrition label or photo; compares recorded intake with published references; finds other sources of a nutrient; and keeps everything on the device, with backups. US customary or metric units, a ~2,500-food offline USDA library, two themes (Floral and Alpine) with light, dark, Visual and Data views, and optional on-device food recognition.
 
 ## Principles
 
@@ -67,7 +67,6 @@ Everything is in the browser on one device. Settings → **Data & Privacy**:
 - [Roadmap](docs/ROADMAP.md)
 - [Backlog](docs/BACKLOG.md)
 - [Handoff](docs/HANDOFF.md) — read this first when picking up the next assignment
-- [NutriLens reference review](docs/reference/NUTRILENS_REVIEW.md)
 - [Third-party licences](THIRD_PARTY_LICENSES.md)
 
 ## Licence

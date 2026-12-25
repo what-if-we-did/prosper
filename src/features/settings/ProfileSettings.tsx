@@ -46,7 +46,7 @@ const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x
 export function ProfilePage() {
   const settings = useLoadedSettings()
   return (
-    <SettingsSubpage title="Personal profile" subtitle="Optional, and only on this device. Prosper does not set calorie or weight targets.">
+    <SettingsSubpage title="Personal profile" subtitle="Optional, and only on this device. One person per device: entries and references aren’t separated for anyone else. Prosper does not set calorie or weight targets.">
       {settings ? <ProfileEditor stored={settings.profile} us={settings.measurement === 'us'} /> : <p className="note">Loading your profile…</p>}
     </SettingsSubpage>
   )

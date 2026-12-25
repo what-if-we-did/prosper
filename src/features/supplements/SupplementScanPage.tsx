@@ -141,7 +141,9 @@ export function SupplementScanPage() {
       {saved && <p className="note scan__saved" role="status">{saved}{from && <> <Link to={from}>Back</Link></>}</p>}
       {gtin && labelOn && !scanner.label && <p className="note scan__saved">For barcode <span className="mono">{gtin}</span>{named ? ` · ${named.name}` : ''}</p>}
       {labelOn && scanner.ocrState === 'loading' && <p className="note scan__saved" role="status">Preparing label reader (about 7 MB, first time only)…</p>}
-      {labelOn && scanner.ocrState === 'error' && <p className="note model__error" role="alert">The label reader couldn’t start or read that image. Try again, or enter it by hand.</p>}
+      {labelOn && scanner.ocrState === 'error' && <p className="note model__error" role="alert">
+        {navigator.onLine ? 'The label reader couldn’t start or read that image. Try again, or enter it by hand.' : 'You’re offline, and the label reader needs a connection the first time it’s used. Connect and try again, or enter it by hand.'}
+      </p>}
 
       {scanner.label && labelOn && !typed ? (
         current && merged ? (

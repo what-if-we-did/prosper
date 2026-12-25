@@ -149,10 +149,10 @@ Prioritised.
 
 ## Future visual refinement
 
-- [ ] Optional themes: Botanical (current default), Golden Hour, Open Air, Higher Ground, Vivid, Coastal, Woodland, Midnight, Earth & Clay — accessible, consistent layout, understated.
+- [ ] Optional themes: Botanical, Golden Hour, Open Air, Higher Ground, Vivid, Coastal, Woodland, Midnight, Earth & Clay — accessible, consistent layout, understated.
 
 ## Other
-- [ ] Undo delete.
+- [x] Undo delete.
 - [ ] Tune label auto-capture (stillness ticks, 4-value threshold) and OCR preprocessing from real packaging.
 - [ ] Non-US label formats.
 
