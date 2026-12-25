@@ -584,3 +584,9 @@ New picks now start on a likely portion (`domain/portion.ts`; e.g. coffee 1 cup,
 F-11 calendar is a labelled group of day buttons (no partial ARIA grid) and report tables can be focused to scroll; F-12 the label reader says it needs a connection the first time; F-15 "one person per device" in the profile; F-16 README status and broken link, historical note on HANDOFF. `README-OVERHAUL.md` and `CLAUDE.overhaul.md` kept: deleting them is the owner's call.
 - Files: `features/{journal/JournalCalendar,nutrition/NutritionReport,scan/ScanPage,supplements/SupplementScanPage,settings/ProfileSettings}.tsx`, README, HANDOFF, BACKLOG, AUDIT.
 - Checks: lint, typecheck, tests, build; axe on the calendar, report and profile in Chromium. Offline label message not exercised in a browser.
+
+## Portion default regression (2026-12-25)
+The #22 rule started 441 foods at a full cup over their first USDA measure, and search previewed a different portion from the form. Now the first measure is kept except for a few clear cases (a "1 medium", eggs' "1 large", a cup for "1 fl oz" drinks and "1 fry", a whole item over a prepared cup), and search shows the same portion. A test stops a piece being swapped for a cup across the catalogue.
+- Files: `domain/{portion,portion.test}.ts`, `features/journal/FoodSearch.tsx`.
+- Checks: lint, typecheck, 625 tests, build; five foods compared search vs form in Chromium.
+- Anything already saved or logged at the wrong cup portion is not changed.

@@ -22,6 +22,15 @@ describe('default portion', () => {
     ])
   })
 
+  it('never swaps a piece for a cup', () => {
+    for (const f of Object.values(generic.foods as unknown as Record<string, { name: string; portions: { label: string; grams: number }[] }>)) {
+      if (!f.portions.length) continue
+      const chosen = f.portions[defaultPortionIndex(f.portions.map((p) => ({ ...p, kind: 'typical' as const })))].label
+      const first = f.portions[0].label
+      if (/^1 cup/.test(chosen) && !/^1 (cup|fl oz|fry)/.test(first)) expect(chosen, f.name).toBe(first)
+    }
+  })
+
   it('keeps a label’s own serving', () => {
     expect(defaultPortionIndex([{ label: '2 cookies', grams: 30, kind: 'label' }, { label: '1 medium', grams: 15, kind: 'typical' }])).toBe(0)
   })
