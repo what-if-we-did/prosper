@@ -1,6 +1,32 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 /**
+ * Phone keyboards cover the bottom of the page without resizing it, which would
+ * hide a bottom sheet's submit button. Keep the sheet within what is visible.
+ */
+function aboveKeyboard(sheet: HTMLElement): (() => void) | undefined {
+  const view = window.visualViewport
+  if (!view) return
+  const fit = () => {
+    const covered = window.innerHeight - view.height - view.offsetTop
+    // Small differences are browser toolbars; pinch zoom is not a keyboard.
+    const keyboard = view.scale < 1.01 && covered > 80
+    sheet.style.marginBottom = keyboard ? `${covered}px` : ''
+    sheet.style.maxHeight = keyboard ? `${view.height - 8}px` : ''
+    if (keyboard && sheet.contains(document.activeElement)) document.activeElement?.scrollIntoView({ block: 'nearest' })
+  }
+  fit()
+  view.addEventListener('resize', fit)
+  view.addEventListener('scroll', fit)
+  return () => {
+    view.removeEventListener('resize', fit)
+    view.removeEventListener('scroll', fit)
+    sheet.style.marginBottom = ''
+    sheet.style.maxHeight = ''
+  }
+}
+
+/**
  * Bottom sheet (overhaul 02 primitive): a modal <dialog>, so focus is trapped,
  * Escape and the backdrop close it, and the page behind is inert. Rises from
  * the bottom on phones; centred on wide screens. Content is rendered only
@@ -29,10 +55,12 @@ export function Sheet({
     if (open && !d.open) {
       d.showModal()
       // showModal focuses the first control (✕); a form can name a better one.
-      d.querySelector<HTMLElement>('[data-autofocus]')?.focus()
+      // Only with a mouse or trackpad: on touch screens that would open the keyboard unasked.
+      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) d.querySelector<HTMLElement>('[data-autofocus]')?.focus()
     }
     if (!open && d.open) d.close()
   }, [open])
+  useEffect(() => (open && ref.current ? aboveKeyboard(ref.current) : undefined), [open])
   const dismiss = () => (confirmDiscard && typed.current ? setAsking(true) : onClose())
   return (
     <dialog

@@ -4064,9 +4064,11 @@ button.ins-food {
 .sheet .form__actions > p { flex-basis: 100%; margin: 0; }
 .sheet .quick__list,
 .sheet .quick .chips[aria-label='Log again'] {
-  max-height: 9.5rem;
+  max-height: min(9.5rem, 18dvh);
   overflow-y: auto;
 }
+/* Scrolling a field into view must clear the sticky header and submit row. */
+.sheet { scroll-padding-block: 4.5rem 5.5rem; }
 .sheet__discard {
   position: sticky;
   top: 0;

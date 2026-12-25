@@ -1,6 +1,6 @@
 import { useLiveQuery } from '../../data/useLiveQuery'
 import { useConfirm } from '../../ui/useConfirm'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { listEntriesBetween } from '../../data/journalRepository'
 import { deleteTemplate, listFavorites, listTemplates, removeFavorite } from '../../data/savedRepository'
 import type { JournalEntry } from '../../domain/journal'
@@ -18,7 +18,20 @@ const TAB_LABEL: Record<Tab, string> = { favorites: 'Favorites', meals: 'Saved m
  * logged foods. Every pick opens the entry form or a meal review — nothing is
  * logged without confirmation.
  */
-export function QuickLog({ onPick, sections = false }: { onPick: (e: JournalEntry) => void; /** Journal → Saved: every list as its own section instead of tabs. */ sections?: boolean }) {
+export function QuickLog({
+  onPick,
+  sections = false,
+  consumedAt,
+  onMealOpen,
+}: {
+  onPick: (e: JournalEntry) => void
+  /** Journal → Saved: every list as its own section instead of tabs. */
+  sections?: boolean
+  /** Logging for a past day: a saved meal gets that time, not now. */
+  consumedAt?: string
+  /** A saved meal is being reviewed or edited here. */
+  onMealOpen?: (open: boolean) => void
+}) {
   const today = toLocalDate()
   const [confirmUi, confirm] = useConfirm()
   const favorites = useLiveQuery(listFavorites, [])
@@ -27,6 +40,9 @@ export function QuickLog({ onPick, sections = false }: { onPick: (e: JournalEntr
   const [chosen, setChosen] = useState<Tab | null>(null)
   const [logging, setLogging] = useState<MealTemplate | null>(null)
   const [editing, setEditing] = useState<MealTemplate | null>(null)
+
+  const mealOpen = Boolean(logging || editing)
+  useEffect(() => onMealOpen?.(mealOpen), [mealOpen, onMealOpen])
 
   if (!favorites || !templates || !recent) return null
   const has: Record<Tab, boolean> = { favorites: favorites.length > 0, meals: templates.length > 0, recent: recent.length > 0 }
@@ -52,7 +68,7 @@ export function QuickLog({ onPick, sections = false }: { onPick: (e: JournalEntr
         (logging ? (
           <RelogMeal
             key={logging.id}
-            initial={mealFromItems(logging.items, { meal: newId(), item: newId }, { occasion: logging.occasion })}
+            initial={mealFromItems(logging.items, { meal: newId(), item: newId }, { occasion: logging.occasion, consumedAt })}
             onDone={() => setLogging(null)}
           />
         ) : editing ? (

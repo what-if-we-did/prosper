@@ -37,31 +37,31 @@ I would not add significant features until F-01 to F-06 are fixed.
 
 ## 4. Findings register
 
-**Update:** F-01 to F-06, F-08 and F-09 were fixed on the working branch after this audit (F-01 to F-03 as beverage volume). Their entries and the scorecard describe the audited build.
+**Status (2026-12-25).** "Fixed" items merged in pull request #15 and were deployed that day. None has been verified on a physical phone. Finding text, evidence, the scorecard and the roadmap below describe the audited build.
 
 Severity: Critical, High, Medium, Low. No Critical findings.
 
-| ID | Category | Type | Sev. | Effort | Conf. |
-|---|---|---|---|---|---|
-| F-01 | Accuracy / logging | Confirmed | High | M | High |
-| F-02 | Accuracy / editing | Confirmed | High | S | High |
-| F-03 | Accuracy / display | Confirmed | High | S | High |
-| F-04 | Reliability | Confirmed gap | High | S | High |
-| F-05 | Reliability | Confirmed | Medium | S | High |
-| F-06 | Data safety | Risk | High | S–M | Medium |
-| F-07 | Data correction | Confirmed | Medium | M | High |
-| F-08 | Restore | Risk | Medium | M | Medium |
-| F-09 | UX | Confirmed / opinion | Medium | M | High |
-| F-10 | UX first run | Opinion | Medium | M | Medium |
-| F-11 | Accessibility | Confirmed | Low | S | High |
-| F-12 | Offline | Confirmed | Low | S | High |
-| F-13 | Security | Confirmed gap | Low | S | High |
-| F-14 | Privacy | Confirmed gap | Low | S–M | High |
-| F-15 | Shared device | Confirmed limit | Low | S (notice) | High |
-| F-16 | Docs | Confirmed | Low | S | High |
-| F-17 | Maintainability | Confirmed / opinion | Low | M | Medium |
-| F-18 | Release process | Confirmed | Low | S | High |
-| F-19 | Verification gap | Unverified | Medium | M | n/a |
+| ID | Category | Type | Sev. | Effort | Conf. | Status |
+|---|---|---|---|---|---|---|
+| F-01 | Accuracy / logging | Confirmed | High | M | High | Fixed (#15) |
+| F-02 | Accuracy / editing | Confirmed | High | S | High | Fixed (#15) |
+| F-03 | Accuracy / display | Confirmed | High | S | High | Fixed (#15) |
+| F-04 | Reliability | Confirmed gap | High | S | High | Fixed (#15) |
+| F-05 | Reliability | Confirmed | Medium | S | High | Fixed (#15) |
+| F-06 | Data safety | Risk | High | S–M | Medium | Fixed (#15) |
+| F-07 | Data correction | Confirmed | Medium | M | High | Open |
+| F-08 | Restore | Risk | Medium | M | Medium | Fixed (#15) |
+| F-09 | UX | Confirmed / opinion | Medium | M | High | Fixed (#15); mobile follow-up in review |
+| F-10 | UX first run | Opinion | Medium | M | Medium | Open |
+| F-11 | Accessibility | Confirmed | Low | S | High | Open |
+| F-12 | Offline | Confirmed | Low | S | High | Open |
+| F-13 | Security | Confirmed gap | Low | S | High | Open |
+| F-14 | Privacy | Confirmed gap | Low | S–M | High | Open |
+| F-15 | Shared device | Confirmed limit | Low | S (notice) | High | Open |
+| F-16 | Docs | Confirmed | Low | S | High | Open |
+| F-17 | Maintainability | Confirmed / opinion | Low | M | Medium | Open |
+| F-18 | Release process | Confirmed | Low | S | High | Open (owner setting) |
+| F-19 | Verification gap | Unverified | Medium | M | n/a | Open |
 
 ### F-01 Drinks do not count toward fluids
 - **Evidence:** In the browser, a USDA search for "Milk" (1 cup), a custom drink of 12 fl oz, and a barcode sports drink (mocked Open Food Facts reply, 591 ml) all recorded no fluid. Today showed "Fluids: not recorded" with three drinks logged. The barcode form had no Food/Drink toggle and no Fluid field.
