@@ -114,7 +114,10 @@ async function fileName(now: Date) {
  * backup is reported as done.
  */
 export async function writeExternal(session: Session, now = new Date()): Promise<void> {
-  if (writing) return
+  if (writing) {
+    if (active !== session) report('A backup is still finishing. Choose the folder again in a moment.')
+    return
+  }
   writing = true
   active = session
   report('Saving…')

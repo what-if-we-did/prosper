@@ -544,3 +544,9 @@ Pull request #15 was merged and deployed. Follow-up: the food field is focused a
 - Files: `ui/Sheet.tsx`, `features/today/{QuickLog,TodayParts}.tsx`, `styles/global.css`, `docs/AUDIT.md` (status column).
 - Checks: lint, typecheck, 577 tests, build pass. Chromium emulating desktop, iPhone 13, iPhone SE and Pixel 7; the keyboard was **simulated** by shrinking `visualViewport`, not a real one.
 - Verify on real iOS Safari and Android Chrome. Not merged or deployed.
+
+## Data protection and recovery (AUDIT F-06, F-08, F-14; 2026-12-25)
+Encrypted `.prosper` backups, opt-in partial recovery with dependency checks, rotating local recovery copies (Dexie v7), opt-in folder backups, and a consolidated Data & Privacy page. Vault format and folder approach adapted from `362c120` on branch `work`; differences: the unfinished meal is never replaced on restore, deleted data is cleared from every table, persistence is not re-requested on each launch, folder files are read back and rotate by weekday.
+- Files: `data/{vault,vault.test,backup,db,storageSafety,settingsRepository}.ts`, `features/settings/{DataPrivacy,BackupCard,RestoreReview,PasswordForm,MoreBackupOptions}.tsx`, `ui/{downloadBackup,BackupReminder,ErrorBoundary}`, `main.tsx`, README, ARCHITECTURE, AUDIT.
+- Checks: lint, typecheck, 596 tests (44 files), build. Chromium 390×844 walkthrough: encrypted export, wrong password, restore, pre-restore copy, damaged-file preview, folder save to the browser's private file system (the folder picker was stubbed), lock; no console errors.
+- Not verified: a real folder picker or synced folder, permission revocation on a device, iOS Safari, Android, other themes and Data view. Not merged or deployed.
