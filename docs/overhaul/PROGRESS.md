@@ -598,3 +598,9 @@ Folded or hid what isn't needed right now. Phone screens before → after (synth
 - **Differs from mocks:** the "Your journal" art banner is replaced by the New entry button.
 - **Behaviour:** training context in the entry form is now off unless turned on (or set by athlete mode).
 - Checks: lint, typecheck, 625 tests, build; folded sections clicked through in Chromium emulating iPhone 13; Data view checked for length and overflow. Alpine and dark not rechecked.
+
+## Search misses and one view of shortfalls (owner-requested 2026-12-25)
+- When nothing matches everything typed, search offers the closest foods; saving without any nutrition values then takes a second tap (`src/domain/closestFoods.ts`).
+- Insights shows the same "Often below" card as Today and drops "no particular focus" when it lists something. Its links, and the Nutrition source chips, open on the week.
+- Owner decided against asking age at first run.
+- Checks: lint, typecheck, tests (incl. `closestFoods.test.ts`), build; walked through in Chromium emulating iPhone 13.

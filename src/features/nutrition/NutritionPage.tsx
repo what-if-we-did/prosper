@@ -145,7 +145,7 @@ function VisualOverview({ pp, period, entries, profile, system, art }: OverviewP
         <p className="note">Not keen on the usual foods for something? See what else has it.</p>
         <div className="chips">
           {FINDABLE.map((k) => (
-            <Link key={k} className="chip" to={`/nutrition/n/${k}`} state={{ find: true }}>
+            <Link key={k} className="chip" to={`/nutrition/n/${k}?view=week`} state={{ find: true }}>
               {nutrientLabel(k)}
             </Link>
           ))}

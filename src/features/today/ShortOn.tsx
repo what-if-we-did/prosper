@@ -1,16 +1,14 @@
 import { Link } from 'react-router'
-import { listEntriesBetween } from '../../data/journalRepository'
-import { useLiveQuery } from '../../data/useLiveQuery'
 import { useSettings } from '../../data/useSettings'
 import { DEFAULT_COACH_PREFS, parseCoachPrefs } from '../../domain/coach/preferences'
 import { nutrientLabel } from '../../domain/nutritionReport'
 import { shortfalls } from '../../domain/shortfalls'
-import { shiftLocalDate } from '../../lib/dates'
+import { useRecent } from './useShortfalls'
 
 /** Points to the other-sources finder when recent days are often low in something. */
 export function ShortOn({ today }: { today: string }) {
   const { profile, coach } = useSettings()
-  const entries = useLiveQuery(() => listEntriesBetween(shiftLocalDate(today, -30), today), [today])
+  const entries = useRecent(today)
   if (!entries || !(parseCoachPrefs(coach) ?? DEFAULT_COACH_PREFS).enabled) return null
   // Without an age there is no reference to compare with; say so once there is something to compare.
   if (profile?.ageYears === undefined) {
@@ -41,7 +39,7 @@ export function ShortOn({ today }: { today: string }) {
                   {p.belowDays} of {p.completeDays} days
                 </span>
               </span>
-              <Link to={`/nutrition/n/${p.key}`} state={{ find: true }} aria-label={`Find sources of ${nutrientLabel(p.key)}`}>
+              <Link to={`/nutrition/n/${p.key}?view=week`} state={{ find: true }} aria-label={`Find sources of ${nutrientLabel(p.key)}`}>
                 Find sources →
               </Link>
             </li>

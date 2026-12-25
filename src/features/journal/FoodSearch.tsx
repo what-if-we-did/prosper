@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { draftFromReference, type EntryDraft } from '../../domain/entryDraft'
 import { scaleReference } from '../../domain/foodReference'
+import { closestFoods } from '../../domain/closestFoods'
 import { defaultPortionIndex } from '../../domain/portion'
 import { portionWeight, type MeasurementSystem } from '../../domain/measurement'
 import { getServices, type FoodSearchResult } from '../../services'
@@ -13,17 +14,22 @@ import { relogDraft } from '../../domain/saved'
  * on this device and foods logged before — all offline. Picking one fills the
  * form; typing on without picking simply logs a custom food.
  */
-export function FoodSearch({ query, system, onPick }: { query: string; system: MeasurementSystem; onPick: (d: EntryDraft) => void }) {
-  const [found, setFound] = useState<{ query: string; results: FoodSearchResult[] } | null>(null)
+export function FoodSearch({ query, system, onPick, onClosest }: { query: string; system: MeasurementSystem; onPick: (d: EntryDraft) => void; onClosest?: (offered: boolean) => void }) {
+  const [found, setFound] = useState<{ query: string; results: FoodSearchResult[]; closest?: boolean } | null>(null)
   const active = query.trim().length >= 2
   useEffect(() => {
     let live = true
     if (!active) return
     const t = setTimeout(() => {
-      getServices()
-        .nutritionDb.search(query, { limit: 8 })
-        .then((results) => live && setFound({ query, results }))
-        .catch(() => live && setFound({ query, results: [] }))
+      const db = getServices().nutritionDb
+      db.search(query, { limit: 8 })
+        .then(async (results) => {
+          if (results.length) return { query, results }
+          const near = await closestFoods(query, (w) => db.search(w, { limit: 20 }), (r) => `${r.origin}-${r.food.id}`)
+          return { query, results: near, closest: near.length > 0 }
+        })
+        .catch(() => ({ query, results: [] as FoodSearchResult[], closest: false }))
+        .then((f) => live && setFound(f))
     }, 120)
     return () => {
       live = false
@@ -32,6 +38,8 @@ export function FoodSearch({ query, system, onPick }: { query: string; system: M
   }, [query, active])
 
   const results = active ? found?.results : null
+  const closest = Boolean(active && found?.closest)
+  useEffect(() => onClosest?.(closest), [closest, onClosest])
   if (!results) return null
   if (!results.length) return <p className="note search__empty">No match on this device — keep typing to log it as your own food.</p>
 
@@ -55,7 +63,9 @@ export function FoodSearch({ query, system, onPick }: { query: string; system: M
   }
 
   return (
-    <ul className="search" aria-label="Matching foods">
+    <>
+    {closest && <p className="note search__empty">No exact match. Closest foods:</p>}
+    <ul className="search" aria-label={closest ? 'Closest foods' : 'Matching foods'}>
       {results.map((r) => (
         <li key={`${r.origin}-${r.food.id}`}>
           <button type="button" className="search__item" onClick={() => void pick(r)}>
@@ -68,6 +78,7 @@ export function FoodSearch({ query, system, onPick }: { query: string; system: M
         </li>
       ))}
     </ul>
+    </>
   )
 }
 
