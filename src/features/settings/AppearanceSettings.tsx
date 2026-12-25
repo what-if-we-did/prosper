@@ -27,8 +27,9 @@ export function AppearanceSettings() {
   const current = themeById(settings.theme)
   const themes = current.legacy ? [...SELECTABLE_THEMES, current] : SELECTABLE_THEMES
   return (
-    <details className="card disclose form">
+    <details className="card disclose">
       <summary>Appearance</summary>
+      <div className="form">
       <div className="field">
         View
         <ViewToggle view={settings.view} label="View" />
@@ -70,6 +71,7 @@ export function AppearanceSettings() {
             </button>
           )
         })}
+      </div>
       </div>
     </details>
   )

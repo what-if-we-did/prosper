@@ -33,10 +33,8 @@ export function NutritionShell({ pp, children }: { pp: Pick<PP, 'query'>; childr
         label="Nutrition sections"
         tabs={[
           { to: `/nutrition${q}`, label: 'Overview', end: true },
-          { to: `/nutrition/macros${q}`, label: 'Macros' },
-          { to: `/nutrition/micros${q}`, label: 'Micros' },
+          { to: `/nutrition/micros${q}`, label: 'Nutrients' },
           { to: `/nutrition/trends${q}`, label: 'Trends' },
-          { to: `/nutrition/sources${q}`, label: 'Food sources' },
         ]}
       />
       {children}
@@ -49,7 +47,8 @@ function MoreLinks({ pp }: { pp: PP }) {
   const to = pp.range.to <= pp.today ? pp.range.to : pp.today
   return (
     <p className="row nutri__links">
-      <Link className="btn btn--secondary" to={`/nutrition/micros${pp.query ? `?${pp.query}` : ''}`}>All nutrients</Link>
+      <Link className="btn btn--secondary" to={`/nutrition/micros?show=all${pp.query ? `&${pp.query}` : ''}`}>All nutrients</Link>
+      <Link className="btn btn--secondary" to={`/nutrition/sources${pp.query ? `?${pp.query}` : ''}`}>Food sources</Link>
       <Link className="btn btn--secondary" to={`/nutrition/report?from=${pp.range.from}&to=${to}`}>Report and export</Link>
       <Link className="btn btn--ghost" to="/settings/sources">Science &amp; sources</Link>
       <Link className="btn btn--ghost" to="/settings">Nutrients of interest</Link>

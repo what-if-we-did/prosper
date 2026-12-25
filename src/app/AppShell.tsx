@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { applyUpdate, subscribeUpdates, type UpdateState } from './appUpdate'
 import { dbStatus, retryDatabase, subscribeDb } from '../data/dbRecovery'
 import { useLiveQuery } from '../data/useLiveQuery'
@@ -12,10 +12,11 @@ import { UndoBar } from '../ui/UndoBar'
 import { ViewToggle } from '../ui/ViewToggle'
 import { ArtFoot, ArtTop } from '../ui/art'
 import { themeById, type ArtId } from '../styles/themes'
-import { ActivityIcon, AppleIcon, BookIcon, CameraIcon, HomeIcon, ProfileIcon } from '../ui/icons'
+import { ActivityIcon, AppleIcon, BookIcon, CameraIcon, HomeIcon, LeafIcon, ProfileIcon } from '../ui/icons'
 
 /**
- * Overhaul 01 navigation: Today · Journal · Scan (prominent, centre) · Nutrition · Activity.
+ * Overhaul 01 navigation: Today · Journal · Scan (prominent, centre) · Nutrition · Activity
+ * (or Ideas, for those without exercise features).
  * Settings opens from the profile button in the header; Insights from Today and Nutrition.
  */
 const NAV = [
@@ -23,8 +24,10 @@ const NAV = [
   { to: '/journal', label: 'Journal', Icon: BookIcon },
   { to: '/scan', label: 'Scan', Icon: CameraIcon, scan: true },
   { to: '/nutrition', label: 'Nutrition', Icon: AppleIcon },
-  { to: '/activity', label: 'Activity', Icon: ActivityIcon },
 ]
+const ACTIVITY = { to: '/activity', label: 'Activity', Icon: ActivityIcon }
+/** Takes Activity's place while exercise features are off; Activity stays reachable from Settings. */
+const IDEAS = { to: '/nutrition/insights', label: 'Ideas', Icon: LeafIcon }
 
 /** Discreet retry message when the database couldn't be reached after automatic recovery. */
 function StorageStatus() {
@@ -57,6 +60,9 @@ export function AppShell() {
     if (hasRecords) void protectStorageOnce()
   }, [hasRecords])
   const onScan = path === '/scan' || path === '/scan/supplement'
+  const p = settings.profile
+  const exercise = Boolean(p && (p.exerciseContext || p.athleteMode)) || path.startsWith('/activity')
+  const items = [...NAV, exercise ? ACTIVITY : IDEAS]
   return (
     <div className="shell">
       <ArtTop art={art} />
@@ -85,12 +91,22 @@ export function AppShell() {
       </main>
       <UndoBar />
       <nav className="nav" aria-label="Main">
-        {NAV.map(({ to, label, Icon, scan }) => (
-          <NavLink key={to} to={to} className={scan ? 'nav__link nav__link--scan' : 'nav__link'}>
-            <Icon />
-            <span>{label}</span>
-          </NavLink>
-        ))}
+        {items.map(({ to, label, Icon, ...item }) => {
+          const cls = 'scan' in item && item.scan ? 'nav__link nav__link--scan' : 'nav__link'
+          // Insights lives under Nutrition; only one of the two is current.
+          const elsewhere = !exercise && to === '/nutrition' && path.startsWith(IDEAS.to)
+          return elsewhere ? (
+            <Link key={to} to={to} className={cls}>
+              <Icon />
+              <span>{label}</span>
+            </Link>
+          ) : (
+            <NavLink key={to} to={to} className={cls}>
+              <Icon />
+              <span>{label}</span>
+            </NavLink>
+          )
+        })}
       </nav>
     </div>
   )
