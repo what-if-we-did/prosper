@@ -597,7 +597,7 @@ function LabelStatus({ scanner, gtin }: { scanner: Scanner; gtin: string | null 
   if (scanner.ocrState === 'error')
     return (
       <p className="note model__error" role="alert">
-        The label reader couldn’t start or read that image. Try again, or log manually.
+        {navigator.onLine ? 'The label reader couldn’t start or read that image. Try again, or log manually.' : 'You’re offline, and the label reader needs a connection the first time it’s used. Connect and try again, or log manually.'}
       </p>
     )
   return gtin ? <p className="note scan__saved">For barcode <span className="mono">{gtin}</span></p> : null

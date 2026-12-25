@@ -579,3 +579,8 @@ Owner priority: cover a nutrient with foods they like, not more of ones they don
 New picks now start on a likely portion (`domain/portion.ts`; e.g. coffee 1 cup, not 1 fl oz). Label servings and already-saved favorites are unchanged. Today shows "Often below the reference" with a link to the finder, using the coach's existing comparison and thresholds (adults only, complete days only) and listing what can't be judged; the complete-day rule is unchanged. Finder "Other foods" is limited to plain foods up to 250 g. Backup reminder moved to the bottom of Today; reached meters are faded; Today's rings are thinner.
 - Files: `domain/{portion,shortfalls,sources,entryDraft,coach/observations}.ts` and tests, `features/today/{ShortOn,TodayPage,Welcome}.tsx`, `features/nutrition/{NutritionPage,shared}.tsx`, `styles/global.css`.
 - Checks: lint, typecheck, 624 tests, build; Chromium emulating iPhone 13 (Floral light Visual). Data view, Alpine and dark not checked.
+
+## Smaller audit items (owner-requested 2026-12-25)
+F-11 calendar is a labelled group of day buttons (no partial ARIA grid) and report tables can be focused to scroll; F-12 the label reader says it needs a connection the first time; F-15 "one person per device" in the profile; F-16 README status and broken link, historical note on HANDOFF. `README-OVERHAUL.md` and `CLAUDE.overhaul.md` kept: deleting them is the owner's call.
+- Files: `features/{journal/JournalCalendar,nutrition/NutritionReport,scan/ScanPage,supplements/SupplementScanPage,settings/ProfileSettings}.tsx`, README, HANDOFF, BACKLOG, AUDIT.
+- Checks: lint, typecheck, tests, build; axe on the calendar, report and profile in Chromium. Offline label message not exercised in a browser.

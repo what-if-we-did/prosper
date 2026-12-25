@@ -115,7 +115,7 @@ export function NutritionReport() {
 
           <section className="card" aria-labelledby="r-sum">
             <h2 className="card__title" id="r-sum">Summary</h2>
-            <div className="table-wrap">
+            <div className="table-wrap" role="region" aria-label="Summary table" tabIndex={0}>
               <table className="rtable">
                 <thead>
                   <tr>
@@ -156,7 +156,7 @@ export function NutritionReport() {
 
           <section className="card" aria-labelledby="r-daily">
             <h2 className="card__title" id="r-daily">Daily totals</h2>
-            <div className="table-wrap">
+            <div className="table-wrap" role="region" aria-label="Daily totals table" tabIndex={0}>
               <table className="rtable">
                 <thead>
                   <tr>

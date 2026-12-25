@@ -1,5 +1,7 @@
 # Handoff — after Assignment 1I-A (Visual Identity & Theme Overhaul)
 
+> **Historical record.** Later work is in [overhaul/PROGRESS.md](overhaul/PROGRESS.md) and [AUDIT.md](AUDIT.md). The app now has two themes (Floral and Alpine); the five listed below no longer apply.
+
 > **1I-A: complete as a presentation-layer change.** No routes, tabs, calculations, coaching rules, food data, recognition or database tables changed. No nutritional values or interpretations were added or altered, so the scientific gate is not affected. Design details: [ARCHITECTURE.md → Design system](ARCHITECTURE.md#design-system-1i-a).
 
 ## 1I-A summary

@@ -53,12 +53,12 @@ Severity: Critical, High, Medium, Low. No Critical findings.
 | F-08 | Restore | Risk | Medium | M | Medium | Fixed (#15, #17) |
 | F-09 | UX | Confirmed / opinion | Medium | M | High | Fixed (#15); mobile follow-up in review |
 | F-10 | UX first run | Opinion | Medium | M | Medium | Fixed: skippable welcome |
-| F-11 | Accessibility | Confirmed | Low | S | High | Open |
-| F-12 | Offline | Confirmed | Low | S | High | Open |
+| F-11 | Accessibility | Confirmed | Low | S | High | Fixed: calendar roles, report tables focusable |
+| F-12 | Offline | Confirmed | Low | S | High | Fixed: says it needs a connection once |
 | F-13 | Security | Confirmed gap | Low | S | High | Open |
 | F-14 | Privacy | Confirmed gap | Low | S–M | High | Fixed (#17) as an option; see note |
-| F-15 | Shared device | Confirmed limit | Low | S (notice) | High | Open |
-| F-16 | Docs | Confirmed | Low | S | High | Open |
+| F-15 | Shared device | Confirmed limit | Low | S (notice) | High | Fixed: notice in the profile screen |
+| F-16 | Docs | Confirmed | Low | S | High | Fixed: README, handoff note; duplicate overhaul files kept |
 | F-17 | Maintainability | Confirmed / opinion | Low | M | Medium | Open |
 | F-18 | Release process | Confirmed | Low | S | High | Open (owner setting) |
 | F-19 | Verification gap | Unverified | Medium | M | n/a | Open |
