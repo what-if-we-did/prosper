@@ -590,3 +590,17 @@ The #22 rule started 441 foods at a full cup over their first USDA measure, and 
 - Files: `domain/{portion,portion.test}.ts`, `features/journal/FoodSearch.tsx`.
 - Checks: lint, typecheck, 625 tests, build; five foods compared search vs form in Chromium.
 - Anything already saved or logged at the wrong cup portion is not changed.
+
+## Less on screen (owner-requested 2026-12-25)
+Folded or hid what isn't needed right now. Phone screens before → after (synthetic data, nothing logged today): vitamin A 6.9 → 2.7, micronutrients 4.9 → 1.5, Nutrition 3.8 → 2.2, Activity 3.5 → 2.4, Settings 4.1 → 2.6, Today 2.8 → 2.1.
+- Nutrient page: finder rows open on tap, three per group with "Show more"; reference and sources behind one line; upper limit folded unless there is something to compare.
+- Micronutrients: filters folded; rows with nothing recorded behind a button. Nutrition and Today: no empty summary cards. Activity: no timeline or drinks cards on an empty day. Settings: Appearance and Food logging folded.
+- **Differs from mocks:** the "Your journal" art banner is replaced by the New entry button.
+- **Behaviour:** training context in the entry form is now off unless turned on (or set by athlete mode).
+- Checks: lint, typecheck, 625 tests, build; folded sections clicked through in Chromium emulating iPhone 13; Data view checked for length and overflow. Alpine and dark not rechecked.
+
+## Search misses and one view of shortfalls (owner-requested 2026-12-25)
+- When nothing matches everything typed, search offers the closest foods; saving without any nutrition values then takes a second tap (`src/domain/closestFoods.ts`).
+- Insights shows the same "Often below" card as Today and drops "no particular focus" when it lists something. Its links, and the Nutrition source chips, open on the week.
+- Owner decided against asking age at first run.
+- Checks: lint, typecheck, tests (incl. `closestFoods.test.ts`), build; walked through in Chromium emulating iPhone 13.

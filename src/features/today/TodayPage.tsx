@@ -83,7 +83,7 @@ export function TodayPage() {
 
       {data ? (
         <>
-          {loaded ? (
+          {loaded ? list.length > 0 && (
             <>
               <DaySummaryCard summary={summary} system={settings.measurement} link="/nutrition" />
               <section className="card" aria-labelledby="macro-title">
@@ -94,18 +94,21 @@ export function TodayPage() {
             </>
           ) : pending}
           <SevenDayTrend today={today} />
-          <section className="card" aria-labelledby="today-entries">
-            <h2 id="today-entries" className="card__title">Today's meals</h2>
-            <DayEntries date={today} empty={EMPTY} />
-          </section>
+          {list.length > 0 && (
+            <section className="card" aria-labelledby="today-entries">
+              <h2 id="today-entries" className="card__title">Today's meals</h2>
+              <DayEntries date={today} empty={EMPTY} />
+            </section>
+          )}
           <FuelingTodayCard />
           <CoachTodayCard />
         </>
       ) : (
         <>
-          {loaded ? <GlanceCard summary={summary} activity={activityLine} /> : pending}
+          {loaded ? (list.length > 0 || activityLine) && <GlanceCard summary={summary} activity={activityLine} /> : pending}
           <CoachTodayCard />
           <div className="today__pair">
+            {list.length > 0 && (
             <section className="card" aria-labelledby="today-meals">
               <h2 id="today-meals" className="card__title">Today's meals</h2>
               {loaded ? <MealsSummary entries={list} /> : <p className="note" role="status">Loading…</p>}
@@ -116,6 +119,7 @@ export function TodayPage() {
                 </details>
               )}
             </section>
+            )}
             <FuelingTodayCard />
           </div>
         </>

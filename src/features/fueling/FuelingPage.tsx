@@ -50,6 +50,8 @@ export function FuelingPage() {
   const day = data ? dayActivity(data.occurrences, date) : undefined
   const dayRange = { from: localTime(date, '00:00'), to: localTime(addDays(date, 1), '00:00') }
   const training = day?.active.filter(isTrainingSession) ?? []
+  const inDay = (ms: number) => ms >= dayRange.from && ms < dayRange.to
+  const quiet = day?.kind === 'none' && !data?.entries.some((e) => inDay(Date.parse(e.consumedAt))) && !data?.planned.some((p) => p.date === date)
   const next = date === today && data ? upcoming(data.occurrences, now) : undefined
   const addPlan = (
     <button type="button" className="btn btn--secondary" onClick={() => setPlanning(true)}>
@@ -95,6 +97,7 @@ export function FuelingPage() {
         <>
           {visual ? (
             <>
+              {!quiet && (
               <ArtBanner
                 art={themeById(settings.theme).style.art}
                 title={KIND_TITLE[day.kind]}
@@ -108,7 +111,11 @@ export function FuelingPage() {
                 <p className="fuel__date">{date === today ? `Today, ${formatDay(date)}` : formatDay(date)}</p>
                 <p>{bannerText(day)}</p>
               </ArtBanner>
+              )}
               <SessionOverview day={day} next={next} now={now} date={date} data={data} profile={profile} system={settings.measurement} />
+              {quiet ? (
+                <div>{addPlan}</div>
+              ) : (<>
               <TimelineCard data={data} range={dayRange} title={date === today ? 'Today’s fueling timeline' : 'Fueling timeline'} action={addPlan} />
               <div className="fuel__pair">
                 <section className="card fuel__hyd" aria-labelledby="fuel-hyd">
@@ -120,6 +127,7 @@ export function FuelingPage() {
                 </section>
                 {day.kind !== 'none' && <DayFocus training={training} data={data} now={now} profile={profile} system={settings.measurement} />}
               </div>
+              </>)}
               {training.map((o) => (
                 <SessionContextCard key={o.key} o={o} data={data} />
               ))}
@@ -127,8 +135,12 @@ export function FuelingPage() {
           ) : (
             <>
               <DataSessions day={day} date={date} />
+              {quiet ? (
+                <div>{addPlan}</div>
+              ) : (<>
               <DataIntake data={data} date={date} training={training} system={settings.measurement} period={period} />
               <TimelineCard data={data} range={dayRange} title="Timeline" action={addPlan} />
+              </>)}
               {training.map((o) => (
                 <SessionContextCard key={o.key} o={o} data={data} />
               ))}

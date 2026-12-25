@@ -71,10 +71,8 @@ export function SettingsPage() {
 
       <AppearanceSettings />
 
-      <section className="card form" aria-labelledby="logging-title">
-        <h2 className="card__title card__title--icon" id="logging-title">
-          <UtensilsIcon /> Food logging
-        </h2>
+      <details className="card disclose form">
+        <summary>Food logging</summary>
         <Choice
           label="Default entry method"
           value={settings.loggingMode}
@@ -107,7 +105,7 @@ export function SettingsPage() {
         <p className="note" style={{ marginTop: 0 }}>
           Your own choice. Turning competitive athlete mode on or off in your profile sets it once; other profile edits never change it.
         </p>
-      </section>
+      </details>
 
       <section className="card" aria-labelledby="guide-title">
         <h2 className="card__title card__title--icon" id="guide-title">

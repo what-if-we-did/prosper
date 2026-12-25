@@ -102,6 +102,8 @@ export function EntryForm({
   const [fluidText, setFluidText] = useState(() => typedFluid(initial))
   const [searching, setSearching] = useState(mode === 'new' && !prior && !initial.reference && !initial.name)
   const [saving, setSaving] = useState(false)
+  const [offered, setOffered] = useState(false)
+  const [warned, setWarned] = useState('')
   const [portionChanged, setPortionChanged] = useState(false)
   const { error, attempt } = useSaveError()
   const [remember, setRemember] = useState(false)
@@ -156,6 +158,8 @@ export function EntryForm({
   async function submit(e: FormEvent) {
     e.preventDefault()
     if (!d.name.trim() || !(d.quantity > 0)) return
+    // Offer the closest food once before saving an entry with no nutrition values.
+    if (empty && warned !== d.name) return setWarned(d.name)
     setSaving(true)
     await attempt('That couldn’t be saved. What you entered is still here — try again.', async () => {
       if (onSubmitDraft) {
@@ -184,6 +188,7 @@ export function EntryForm({
   )
   const fluid = draftFluid(d)
   const note = sourceNote(d)
+  const empty = searching && offered && !d.reference && !Object.values(nutrients).some((v) => v.status !== 'unknown')
   return (
     <form className="form" onSubmit={submit} aria-label={mode === 'edit' ? 'Edit entry' : 'Log food or drink'}>
       <div className="row" role="radiogroup" aria-label="Type">
@@ -215,7 +220,7 @@ export function EntryForm({
           autoComplete="off"
         />
       </label>
-      {searching && <FoodSearch query={d.name} system={system} onPick={pick} />}
+      {searching && <FoodSearch query={d.name} system={system} onPick={pick} onClosest={setOffered} />}
       {d.brand && <p className="note" style={{ margin: 0 }}>{d.brand}</p>}
       <div className="form__grid">
         <label className="field">
@@ -333,8 +338,9 @@ export function EntryForm({
       )}
       <div className="form__actions row">
         {error && <p className="note model__error" role="alert">{error}</p>}
+        {empty && warned === d.name && <p className="note" role="status">Pick a close food above to get its nutrition values, or save it without any.</p>}
         <button className="btn" type="submit" disabled={saving || !d.name.trim()}>
-          {saving ? 'Saving…' : submitLabel ?? (mode === 'edit' ? 'Save' : 'Add to journal')}
+          {saving ? 'Saving…' : empty && warned === d.name ? 'Save without values' : submitLabel ?? (mode === 'edit' ? 'Save' : 'Add to journal')}
         </button>
         {onCancel && (
           <button className="btn btn--ghost" type="button" onClick={onCancel}>

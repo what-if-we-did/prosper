@@ -86,6 +86,7 @@ export function NutrientDetail() {
             <UpperLimitCard k={k} label={label} entries={entries.filter((e) => e.localDate >= pp.range.from && e.localDate <= pp.range.to)} profile={profile} system={system} day={isDay} />
           )}
 
+          {topContributors(entries, k, 1).length > 0 && (
           <section className="card" aria-labelledby="contrib">
             <h2 className="card__title" id="contrib">Top contributors</h2>
             {(() => {
@@ -107,11 +108,16 @@ export function NutrientDetail() {
               )
             })()}
           </section>
+          )}
         </>
       )}
 
       {k !== 'fluids' && <SourceFinder k={k} label={label} {...(r.status === 'available' ? { reference: r.reference.value } : {})} />}
 
+      <details className="card disclose">
+        <summary>
+          Reference value{r.status === 'available' ? `: ${fmt(k, r.reference.value, system)} a day` : ''} and sources
+        </summary>
       <section className="card" aria-labelledby="ref">
         <h2 className="card__title" id="ref">Reference value</h2>
         {r.status === 'available' ? (
@@ -195,6 +201,7 @@ export function NutrientDetail() {
           </p>
         </section>
       )}
+      </details>
     </div>
   )
 }

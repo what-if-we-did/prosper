@@ -4134,3 +4134,11 @@ button.ins-food {
 /* Reached the reference: faded, so what is still low stands out. */
 .meter__fill.meter__fill--reached { opacity: 0.35; }
 .short__days { margin: 0 0 0 var(--space-1); }
+
+.finder summary { display: grid; gap: 2px; cursor: pointer; list-style: none; min-height: 44px; }
+.finder summary::-webkit-details-marker { display: none; }
+.finder summary::before { content: none; }
+.finder summary .finder__head::after { content: '+'; margin-left: var(--space-2); color: var(--color-muted, inherit); }
+.finder details[open] summary .finder__head::after { content: '−'; }
+.finder .finder__head strong { flex: 1; }
+.finder .finder__head { align-items: baseline; }

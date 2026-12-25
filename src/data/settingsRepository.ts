@@ -66,7 +66,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   backupDeviceId: null,
   measurement: 'us',
   quickWaterMl: null,
-  showActivityContext: true,
+  showActivityContext: false,
   loggingMode: 'single',
   theme: DEFAULT_THEME,
   view: 'visual',

@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { useSettings } from '../../data/useSettings'
 import type { CoachResult, Suggestion } from '../../domain/coach/coach'
+import { ShortOn } from '../today/ShortOn'
+import { useHasShortfalls } from '../today/useShortfalls'
 import { foodHighlights, ideasOf, todayFocus } from '../../domain/coach/insights'
 import { recordingObservation } from '../../domain/coach/observations'
 import type { MeasurementSystem } from '../../domain/measurement'
@@ -22,6 +24,7 @@ export function InsightsPage() {
   const coach = useCoach()
   return (
     <InsightsShell coach={coach}>
+      {coach && <ShortOn today={coach.today} />}
       {coach && (settings.view === 'data' ? <DataToday coach={coach} system={settings.measurement} /> : <VisualToday coach={coach} system={settings.measurement} art={themeById(settings.theme).style.art} />)}
     </InsightsShell>
   )
@@ -38,9 +41,10 @@ function VisualToday({ coach, system, art }: TodayProps & { art: ReturnType<type
   const [sel, setSel] = useState<string | null>(null)
   const chosen = tiles.find((s) => s.id === sel) ?? null
   const foods = foodHighlights(tiles)
+  const short = useHasShortfalls(coach.today)
   return (
     <>
-      <ArtBanner art={art} title="Today’s focus" titleId="ins-focus">
+      {(focus || !short) && <ArtBanner art={art} title="Today’s focus" titleId="ins-focus">
         {focus ? (
           <>
             <p className="ins-focus__title">{focus.title}</p>
@@ -49,7 +53,7 @@ function VisualToday({ coach, system, art }: TodayProps & { art: ReturnType<type
         ) : (
           <p className="ins-focus__text">No particular focus today. Ideas appear as you record meals, choose nutrients of interest or add sessions.</p>
         )}
-      </ArtBanner>
+      </ArtBanner>}
 
       {tiles.length > 0 && (
         <div className="ins-tiles" role="group" aria-label="Today’s insights" style={{ gridTemplateColumns: `repeat(${tiles.length}, minmax(0, 1fr))` }}>
@@ -111,9 +115,10 @@ function DataToday({ coach, system }: TodayProps) {
   const r = coach.result
   const { focus, tiles } = todayFocus(r)
   const rec = recordingObservation(coach.entries, coach.today)
+  const short = useHasShortfalls(coach.today)
   return (
     <>
-      <section className="card ins-row" aria-labelledby="ins-focus">
+      {(focus || !short) && <section className="card ins-row" aria-labelledby="ins-focus">
         <h2 className="card__title" id="ins-focus">
           Today’s focus
         </h2>
@@ -127,7 +132,7 @@ function DataToday({ coach, system }: TodayProps) {
         <p className="note">
           Based on {rec.thisWeek} recorded day{rec.thisWeek === 1 ? '' : 's'} in the last 7 ({rec.lastWeek} the week before). Recorded isn’t always everything eaten.
         </p>
-      </section>
+      </section>}
 
       <section className="card" aria-labelledby="ins-top">
         <h2 className="card__title" id="ins-top">

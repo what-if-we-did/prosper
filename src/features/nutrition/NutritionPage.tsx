@@ -115,6 +115,7 @@ function VisualOverview({ pp, period, entries, profile, system, art }: OverviewP
   return (
     <>
       {!logged && <p className="empty">Nothing logged {isDay ? 'on this day' : `in this ${pp.view}`}. Nothing is counted as zero.</p>}
+      {logged && (<>
       <section className="card fuel" aria-labelledby="fuel-title">
         <h2 className="card__title card__title--icon" id="fuel-title"><LeafIcon /> {isDay ? 'Recorded fuel' : 'Daily average'}</h2>
         <div className="fuel__grid">
@@ -138,18 +139,20 @@ function VisualOverview({ pp, period, entries, profile, system, art }: OverviewP
           <Metric k="fiber" {...m} big />
         </section>
       </div>
+      </>)}
       <section className="card" aria-labelledby="find-title">
         <h2 className="card__title" id="find-title">Find other sources</h2>
         <p className="note">Not keen on the usual foods for something? See what else has it.</p>
         <div className="chips">
           {FINDABLE.map((k) => (
-            <Link key={k} className="chip" to={`/nutrition/n/${k}`} state={{ find: true }}>
+            <Link key={k} className="chip" to={`/nutrition/n/${k}?view=week`} state={{ find: true }}>
               {nutrientLabel(k)}
             </Link>
           ))}
         </div>
       </section>
 
+      {logged && (<>
       <div className="nutri__pair">
         <section className="card" aria-labelledby="spot-title">
           <h2 className="card__title" id="spot-title">Your nutrient spotlight</h2>
@@ -176,6 +179,7 @@ function VisualOverview({ pp, period, entries, profile, system, art }: OverviewP
           <Link className="note" to={`/nutrition/sources${pp.query ? `?${pp.query}` : ''}`}>All food sources →</Link>
         </section>
       </div>
+      </>)}
       {isDay && pp.date === pp.today ? <CoachTodayCard /> : (
         <section className="card"><h2 className="card__title">Ideas and observations</h2><p className="note">Food ideas and patterns from what you’ve recorded, with their sources.</p><Link className="btn btn--secondary" to="/nutrition/insights">Open Insights</Link></section>
       )}
@@ -194,6 +198,7 @@ function DataOverview({ pp, period, entries, profile, system }: OverviewProps) {
   return (
     <>
       <Completeness period={period} view={pp.view} today={pp.today} />
+      {entries.length > 0 && (<>
       <section className="card" aria-label="Recorded totals">
         <h2 className="card__title">{isDay ? 'Recorded totals' : 'Daily averages (logged days with data)'}</h2>
         <div className="metrics">
@@ -204,6 +209,7 @@ function DataOverview({ pp, period, entries, profile, system }: OverviewProps) {
         <h2 className="card__title" id="split">Macro distribution</h2>
         <MacroShare share={entries.length ? macroShare(entries) : null} profile={profile} />
       </section>
+      </>)}
       {focus.length > 0 && <NutrientSection title="Your focus" keys={focus} period={period} entries={entries} profile={profile} system={system} view={pp.view} query={pp.query} today={pp.today} />}
       <SevenDayTrend today={pp.range.to <= pp.today ? pp.range.to : pp.today} />
       <section className="card">
