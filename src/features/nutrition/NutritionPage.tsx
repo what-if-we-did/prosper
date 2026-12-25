@@ -137,6 +137,18 @@ function VisualOverview({ pp, period, entries, profile, system, art }: OverviewP
           <Metric k="fiber" {...m} big />
         </section>
       </div>
+      <section className="card" aria-labelledby="find-title">
+        <h2 className="card__title" id="find-title">Find other sources</h2>
+        <p className="note">Not keen on the usual foods for something? See what else has it.</p>
+        <div className="chips">
+          {(['fiber', 'vitaminA', 'vitaminC', 'calcium', 'iron', 'potassium', 'magnesium'] as const).map((k) => (
+            <Link key={k} className="chip" to={`/nutrition/n/${k}`} state={{ find: true }}>
+              {nutrientLabel(k)}
+            </Link>
+          ))}
+        </div>
+      </section>
+
       <div className="nutri__pair">
         <section className="card" aria-labelledby="spot-title">
           <h2 className="card__title" id="spot-title">Your nutrient spotlight</h2>

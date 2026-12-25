@@ -568,3 +568,9 @@ Skippable first run (usual foods saved as favorites, then the optional recogniti
 - Files: `domain/{recap,usuals}.ts`, `data/{barcodeProducts,undo,settingsRepository,everydayUx.test}.ts`, `features/today/{Welcome,WeekRecap,OneTap,TodayPage,TodayParts}.tsx`, `features/journal/EntryForm.tsx`, `features/fueling/FuelingPage.tsx`, `ui/UndoBar.tsx`, `styles/global.css`, AUDIT.
 - Checks: lint, typecheck, tests, build; Chromium emulating iPhone 13. Not tried on a real phone; the model download was offered but not run.
 - Next: owner uses it for a few days, then the food suggestion card.
+
+## Other sources finder and habits (owner-approved 2026-12-25)
+Owner priority: cover a nutrient with foods they like, not more of ones they don't. Each nutrient page (linked from "Find other sources" in Nutrition) lists own foods, small add-ins and other library foods by amount per portion, with share of the reference when one applies (≥5% only). "Not for me" hides a food here and in coach ideas. "Make a habit" saves a pairing that Today logs in one tap with Undo (**owner decision**; other saved meals still confirm). Ordering and the add-in list are product choices in `domain/sources.ts`; no new reference values. Liver, butter and margarine are never listed.
+- Data: canned pumpkin added (SR Legacy FDC 168450, plus a 1 tbsp = 1/16 cup portion); regenerating changed no other record.
+- Files: `domain/sources.ts`, `features/nutrition/{SourceFinder,NutrientDetail,NutritionPage}.tsx`, `features/today/OneTap.tsx`, `features/coach/useCoach.ts`, `data/{savedRepository,settingsRepository,sources.test,genericFoods.json}`, `tools/{build-generic-foods.mjs,data/generic-catalogue.mjs}`, `styles/global.css`.
+- Checks: lint, typecheck, tests, build; Chromium emulating iPhone 13. Not tried on a real phone.

@@ -14,7 +14,7 @@ import {
 } from '../domain/saved'
 import { newId } from '../lib/id'
 import { getDatabase } from './db'
-import { saveSetting } from './settingsRepository'
+import { loadSettings, saveSetting } from './settingsRepository'
 
 // ---------- favorites ----------
 
@@ -84,6 +84,16 @@ export const templateFromEntries = (name: string, entries: JournalEntry[]) =>
   saveTemplate({ name, occasion: entries[0]?.occasion, items: entries.map(itemFromEntry) })
 
 export const deleteTemplate = (id: string) => getDatabase().mealTemplates.delete(id)
+
+/** A saved meal that Today logs in one tap (owner-approved for habits; other saved meals still confirm). */
+export async function saveHabit(name: string, items: SavedItem[]): Promise<void> {
+  const t = await saveTemplate({ name, items })
+  await saveSetting('habits', [...(await loadSettings()).habits, t.id])
+}
+
+export async function removeHabit(id: string): Promise<void> {
+  await saveSetting('habits', (await loadSettings()).habits.filter((x) => x !== id))
+}
 
 // ---------- remembered portions ----------
 
