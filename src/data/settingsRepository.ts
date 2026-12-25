@@ -19,6 +19,8 @@ export interface AppSettings {
   lastExternalAt: string | null
   /** Keeps this device's folder backup file names apart in a shared folder. Device-only. */
   backupDeviceId: string | null
+  /** The first-run welcome has been finished or skipped. */
+  welcomeDone: boolean
   /** Whether Today suggests a backup when one is due. Device-only. */
   backupReminders: boolean
   /** When the backup reminder was last put off. Device-only, never in backups. */
@@ -53,6 +55,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   lastBackupAt: null,
   backupReminderDismissedAt: null,
   backupReminders: true,
+  welcomeDone: false,
   lastExternalAt: null,
   backupDeviceId: null,
   measurement: 'us',

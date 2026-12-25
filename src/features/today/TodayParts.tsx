@@ -12,7 +12,7 @@ import { analyzeDay, type TrackedKey } from '../../domain/nutritionAnalysis'
 import { relogDraft } from '../../domain/saved'
 import type { DaySummary } from '../../domain/summary'
 import { formatTime, shiftLocalDate } from '../../lib/dates'
-import { CameraIcon, ChartIcon, CheckIcon, DropIcon, PillIcon, PlusIcon, UtensilsIcon } from '../../ui/icons'
+import { CameraIcon, CheckIcon, DropIcon, PillIcon, PlusIcon, UtensilsIcon } from '../../ui/icons'
 import { Sheet } from '../../ui/Sheet'
 import { useSaveError } from '../../ui/useSaveError'
 import { TotalText } from '../../ui/ValueText'
@@ -22,19 +22,13 @@ import { chartPoints, focusKeys, percentText, usePeriod } from '../nutrition/per
 import { QuickLog } from './QuickLog'
 import { SupplementLog } from '../supplements/SupplementLog'
 
-type SheetKind = 'log' | 'water' | null
-
-/** Log Food · Scan · Water · Insights, with the logging and water sheets. */
+/** Scan and Water. Food is logged from the card above (OneTap). */
 export function QuickActions() {
-  const [sheet, setSheet] = useState<SheetKind>(null)
+  const [sheet, setSheet] = useState<'water' | null>(null)
   const close = () => setSheet(null)
   return (
     <>
       <nav className="quick-actions" aria-label="Quick actions">
-        <button type="button" className="qa qa--log" onClick={() => setSheet('log')} aria-haspopup="dialog">
-          <UtensilsIcon />
-          <span>Log food</span>
-        </button>
         <Link className="qa qa--scan" to="/scan">
           <CameraIcon />
           <span>Scan</span>
@@ -43,14 +37,7 @@ export function QuickActions() {
           <DropIcon />
           <span>Water</span>
         </button>
-        <Link className="qa qa--insights" to="/nutrition/insights">
-          <ChartIcon />
-          <span>Insights</span>
-        </Link>
       </nav>
-      <Sheet open={sheet === 'log'} title="Log food, drink or supplement" onClose={close} confirmDiscard>
-        <LogSheet onDone={close} />
-      </Sheet>
       <Sheet open={sheet === 'water'} title="Add water" onClose={close}>
         <WaterSheet onDone={close} />
       </Sheet>

@@ -9,8 +9,9 @@ import { relogDraft } from './saved'
 
 const isWater = (e: JournalEntry) => e.food.name === 'Water' && e.food.identification.method === 'manual'
 /** Food and drink worth offering again (water has its own button; supplements have routines). */
-const offerable = (e: JournalEntry) => e.kind !== 'supplement' && !isWater(e)
-const keyOf = (e: JournalEntry) => e.food.gtin ?? e.food.name.trim().toLowerCase()
+export const offerable = (e: JournalEntry) => e.kind !== 'supplement' && !isWater(e)
+/** By name and brand, not barcode: two tiles that read the same would be one choice to a person. */
+export const usualKey = (e: JournalEntry) => `${e.food.name}|${e.food.brand ?? ''}`.trim().toLowerCase()
 export const occasionOf = (e: JournalEntry): MealOccasion => e.occasion ?? occasionFor(e.consumedAt)
 
 /**
@@ -22,8 +23,8 @@ export function usuals(entries: JournalEntry[], occasion: MealOccasion, limit = 
   const found = new Map<string, { entry: JournalEntry; here: number }>()
   for (const e of [...entries].filter(offerable).sort((a, b) => b.consumedAt.localeCompare(a.consumedAt))) {
     const here = occasionOf(e) === occasion ? 1 : 0
-    const have = found.get(keyOf(e))
-    if (!have) found.set(keyOf(e), { entry: e, here })
+    const have = found.get(usualKey(e))
+    if (!have) found.set(usualKey(e), { entry: e, here })
     else {
       if (here && !have.here) have.entry = e
       have.here += here
@@ -33,6 +34,12 @@ export function usuals(entries: JournalEntry[], occasion: MealOccasion, limit = 
     .sort((a, b) => b.here - a.here || b.entry.consumedAt.localeCompare(a.entry.consumedAt))
     .slice(0, limit)
     .map((f) => f.entry)
+}
+
+/** `list`, topped up with favorites not already in it, so a new journal has something to tap. */
+export function withFavorites(list: JournalEntry[], favorites: JournalEntry[], limit = 4): JournalEntry[] {
+  const have = new Set(list.map(usualKey))
+  return [...list, ...favorites.filter((f) => !have.has(usualKey(f)))].slice(0, limit)
 }
 
 /** Yesterday's food for this time of day, unless something is already logged for it today. */

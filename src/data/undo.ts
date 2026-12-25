@@ -1,5 +1,7 @@
+import { draftFromEntry, draftToEntry } from '../domain/entryDraft'
 import type { JournalEntry } from '../domain/journal'
 import { getDatabase } from './db'
+import { getEntry, updateEntry } from './journalRepository'
 
 /**
  * Undo for accidental deletes (1E) and one-tap logs: the entries are kept in
@@ -15,6 +17,10 @@ export interface Deleted {
   at: number
   /** These entries were just logged: Undo takes them out again. */
   added?: boolean
+  /** Portion multiple applied since logging (½ or 2). */
+  scale?: number
+  /** `updatedAt` of each entry as this bar last wrote it. */
+  stamps?: string[]
 }
 
 let last: Deleted | null = null
@@ -43,7 +49,7 @@ function offer(d: Deleted) {
 }
 
 export function offerUndoLog(entries: JournalEntry[], label: string): void {
-  offer({ label, entries, at: Date.now(), added: true })
+  offer({ label, entries, at: Date.now(), added: true, scale: 1, stamps: entries.map((e) => e.updatedAt) })
 }
 
 export async function deleteEntryUndoable(id: string): Promise<number> {
@@ -70,7 +76,7 @@ export async function undoDelete(): Promise<number> {
     return await db.transaction('rw', db.journalEntries, async () => {
       const existing = await db.journalEntries.bulkGet(d.entries.map((e) => e.id))
       if (d.added) {
-        const untouched = d.entries.filter((e, i) => existing[i]?.updatedAt === e.updatedAt).map((e) => e.id)
+        const untouched = d.entries.filter((e, i) => existing[i]?.updatedAt === (d.stamps?.[i] ?? e.updatedAt)).map((e) => e.id)
         await db.journalEntries.bulkDelete(untouched)
         return untouched.length
       }
@@ -84,6 +90,24 @@ export async function undoDelete(): Promise<number> {
     if (!last) offer(d)
     throw err
   }
+}
+
+/**
+ * Change the portion of what was just logged, relative to what was logged:
+ * choosing the same factor again puts it back. Entries edited elsewhere are left alone.
+ */
+export async function scaleLogged(factor: number): Promise<void> {
+  const d = last
+  if (!d?.added) return
+  const scale = d.scale === factor ? 1 : factor
+  const stamps = [...d.stamps!]
+  for (const [i, original] of d.entries.entries()) {
+    if ((await getEntry(original.id))?.updatedAt !== stamps[i]) continue
+    const draft = draftFromEntry(original)
+    const next = draftToEntry({ ...draft, quantity: draft.quantity * scale }, original)
+    stamps[i] = (await updateEntry(original.id, scale === 1 ? { serving: original.serving, nutrients: original.nutrients, hydration: original.hydration } : { serving: next.serving, nutrients: next.nutrients, hydration: next.hydration }))!.updatedAt
+  }
+  if (last === d) offer({ ...d, scale, stamps })
 }
 
 export function dismissUndo(): void {

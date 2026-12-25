@@ -1,4 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react'
+import { forgetProduct, rememberProduct, savedFoodProduct } from '../../data/barcodeProducts'
+import { useLiveQuery } from '../../data/useLiveQuery'
 import { addEntry, updateEntry } from '../../data/journalRepository'
 import { deleteEntryUndoable } from '../../data/undo'
 import {
@@ -102,6 +104,9 @@ export function EntryForm({
   const [saving, setSaving] = useState(false)
   const [portionChanged, setPortionChanged] = useState(false)
   const { error, attempt } = useSaveError()
+  const [remember, setRemember] = useState(false)
+  const gtin = prior?.food.gtin ?? (d.identity && 'gtin' in d.identity ? d.identity.gtin : undefined)
+  const saved = useLiveQuery(async () => (gtin ? await savedFoodProduct(gtin) : null), [gtin])
   const set = (patch: Partial<EntryDraft>) => setD((x) => ({ ...x, ...patch }))
 
   const nutrients = useMemo(() => draftNutrients(d), [d])
@@ -160,6 +165,8 @@ export function EntryForm({
       const entry = draftToEntry(d, prior)
       if (mode === 'edit' && prior) await updateEntry(prior.id, entry)
       else await addEntry(entry)
+      // Secondary: the entry is saved whether or not this works.
+      if (remember) await rememberProduct(entry).catch(() => {})
       onSaved?.(entry)
     })
     setSaving(false)
@@ -311,6 +318,18 @@ export function EntryForm({
             ))}
           </select>
         </label>
+      )}
+      {gtin && !inMeal && (
+        <div className="barcode-fix">
+          <label className="check">
+            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /> Use these details next time I scan this barcode
+          </label>
+          {saved && (
+            <button type="button" className="btn btn--ghost" onClick={() => void attempt('That couldn’t be removed. Try again.', () => forgetProduct(gtin))}>
+              Forget saved details and look it up again
+            </button>
+          )}
+        </div>
       )}
       <div className="form__actions row">
         {error && <p className="note model__error" role="alert">{error}</p>}

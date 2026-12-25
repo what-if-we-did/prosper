@@ -1,14 +1,11 @@
 import { useLiveQuery } from '../../data/useLiveQuery'
-import { Link } from 'react-router'
 import { listEntriesForDate } from '../../data/journalRepository'
 import { useSettings } from '../../data/useSettings'
 import { macroShare } from '../../domain/nutritionAnalysis'
 import { summarize } from '../../domain/summary'
 import { formatDay, toLocalDate } from '../../lib/dates'
-import { ArtBanner } from '../../ui/art'
 import { BackupReminder } from '../../ui/BackupReminder'
 import { DaySummaryCard } from '../../ui/DaySummaryCard'
-import { themeById } from '../../styles/themes'
 import { DayEntries } from '../journal/DayEntries'
 import { UnfinishedMeal } from '../journal/MealEditor'
 import { FuelingTodayCard } from '../fueling/FuelingTodayCard'
@@ -18,6 +15,8 @@ import { CoachTodayCard } from '../coach/CoachTodayCard'
 import { MacroShare } from '../nutrition/shared'
 import { TodayRoutines } from '../supplements/Routines'
 import { OneTap } from './OneTap'
+import { Welcome } from './Welcome'
+import { WeekRecap } from './WeekRecap'
 import { GlanceCard, MealsSummary, NutrientHighlights, QuickActions, SevenDayTrend } from './TodayParts'
 
 function greeting(): string {
@@ -29,7 +28,7 @@ const EMPTY = 'Nothing logged yet today. Every entry helps you understand what f
 
 /**
  * Today (overhaul 02). Visual: illustrated greeting, quick actions, an
- * at-a-glance card, meals timeline, activity, ideas and the coach banner.
+ * at-a-glance card, meals timeline, activity and ideas.
  * Data: the same records as compact totals, macro split, nutrient highlights,
  * a seven-day trend and lists. Everything shown is what was recorded or
  * scheduled; no targets, budgets or invented meals.
@@ -76,6 +75,7 @@ export function TodayPage() {
 
       <UnfinishedMeal />
       <BackupReminder />
+      <Welcome />
       <OneTap />
       <QuickActions />
       <TodayRoutines />
@@ -117,11 +117,9 @@ export function TodayPage() {
             </section>
             <FuelingTodayCard />
           </div>
-          <ArtBanner art={themeById(settings.theme).style.art} title="Your nutrition coach" titleId="coach-banner" action={<Link className="btn" to="/nutrition/insights">View insights</Link>}>
-            <p className="note">Ideas, patterns and plans drawn only from what you've recorded.</p>
-          </ArtBanner>
         </>
       )}
+      <WeekRecap today={today} />
     </div>
   )
 }
