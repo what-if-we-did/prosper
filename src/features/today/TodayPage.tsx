@@ -15,6 +15,7 @@ import { CoachTodayCard } from '../coach/CoachTodayCard'
 import { MacroShare } from '../nutrition/shared'
 import { TodayRoutines } from '../supplements/Routines'
 import { OneTap } from './OneTap'
+import { ShortOn } from './ShortOn'
 import { Welcome } from './Welcome'
 import { WeekRecap } from './WeekRecap'
 import { GlanceCard, MealsSummary, NutrientHighlights, QuickActions, SevenDayTrend } from './TodayParts'
@@ -74,9 +75,9 @@ export function TodayPage() {
       </header>
 
       <UnfinishedMeal />
-      <BackupReminder />
       <Welcome />
       <OneTap />
+      <ShortOn today={today} />
       <QuickActions />
       <TodayRoutines />
 
@@ -120,6 +121,7 @@ export function TodayPage() {
         </>
       )}
       <WeekRecap today={today} />
+      <BackupReminder />
     </div>
   )
 }

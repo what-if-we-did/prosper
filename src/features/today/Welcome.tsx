@@ -60,7 +60,8 @@ export function Welcome() {
               {favorites.map((f) => (
                 <li key={f.id}>
                   <button type="button" className="chip chip--on" aria-label={`Remove ${f.item.food.name}`} onClick={() => void removeFavorite(f.id)}>
-                    {f.item.food.name} ✕
+                    {f.item.food.name}
+                    {f.item.serving.description && ` · ${f.item.serving.description}`} ✕
                   </button>
                 </li>
               ))}
