@@ -9,8 +9,6 @@ import { formatVolume } from '../../domain/measurement'
 import { macroShare } from '../../domain/nutritionAnalysis'
 import { summarize } from '../../domain/summary'
 import { formatDay, formatTime, shiftLocalDate } from '../../lib/dates'
-import { themeById } from '../../styles/themes'
-import { ArtBanner } from '../../ui/art'
 import { BookIcon, CheckIcon, DropIcon, LeafIcon, PillIcon, UtensilsIcon } from '../../ui/icons'
 import { PencilIcon } from '../../ui/icons-scan'
 import { Sheet } from '../../ui/Sheet'
@@ -124,9 +122,9 @@ export function VisualDay({ date, today, entries }: { date: string; today: strin
 
   return (
     <>
-      <ArtBanner art={themeById(settings.theme).style.art} title="Your journal" titleId="journal-banner" action={<NewEntry date={date} today={today} />}>
-        <p className="note" style={{ margin: 0 }}>{formatDay(date)} · a record of what you ate and drank.</p>
-      </ArtBanner>
+      <div className="row">
+        <NewEntry date={date} today={today} />
+      </div>
 
       {!entries.length ? (
         <p className="empty">{date === today ? 'Nothing logged yet today.' : 'Nothing logged on this day.'}</p>

@@ -77,6 +77,7 @@ export function NutritionMicros() {
   const [sort, setSort] = useState<Sort>('default')
   const [refOnly, setRefOnly] = useState(false)
   const [dataOnly, setDataOnly] = useState(false)
+  const [showEmpty, setShowEmpty] = useState(false)
   const isDay = pp.view === 'day'
   const focus = focusKeys(profile)
 
@@ -103,7 +104,8 @@ export function NutritionMicros() {
     <Page>
       <NutritionShell pp={pp}>
         <PeriodNav p={pp} />
-        <section className="card micro-tools" aria-label="Find nutrients">
+        <details className="card disclose micro-tools">
+          <summary>Search, filter and sort</summary>
           <label className="field">
             <span className="visually-hidden">Search nutrients</span>
             <input type="search" placeholder="Search vitamins and minerals" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -128,18 +130,28 @@ export function NutritionMicros() {
               </select>
             </label>
           </div>
-        </section>
-        {period && entries && (
+        </details>
+        {period && entries && (() => {
+          // Nutrients with nothing recorded wait behind a button, unless someone is looking for one.
+          const recorded = keys.filter((k) => valueFor(period, k, isDay).amount !== null)
+          const shown = showEmpty || q.trim() || filter === 'focus' ? keys : recorded
+          return (
           <>
             <Completeness period={period} view={pp.view} today={pp.today} />
-            {keys.length ? (
-              <NutrientSection title={`${keys.length} ${keys.length === 1 ? 'nutrient' : 'nutrients'}${isDay ? '' : ' · daily averages'}`} keys={keys} period={period} entries={entries} profile={profile} system={settings.measurement} view={pp.view} query={pp.query} today={pp.today} />
+            {shown.length ? (
+              <NutrientSection title={`${shown.length} ${shown.length === 1 ? 'nutrient' : 'nutrients'}${isDay ? '' : ' · daily averages'}`} keys={shown} period={period} entries={entries} profile={profile} system={settings.measurement} view={pp.view} query={pp.query} today={pp.today} />
             ) : (
-              <p className="empty">No nutrients match.</p>
+              !keys.length && <p className="empty">No nutrients match.</p>
+            )}
+            {keys.length > shown.length && (
+              <button type="button" className="btn btn--secondary" onClick={() => setShowEmpty(true)}>
+                Show {keys.length - shown.length} with nothing recorded
+              </button>
             )}
             <p className="note">Percentages compare recorded amounts with population reference values for your profile; they are not a personal requirement or an assessment of adequacy. “≥” means some entries lack the value.</p>
           </>
-        )}
+          )
+        })()}
       </NutritionShell>
     </Page>
   )

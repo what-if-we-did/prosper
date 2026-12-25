@@ -66,9 +66,10 @@ export function UpperLimitCard({ k, label, entries, profile, system, day }: { k:
   const probe = ctx ?? upperLimitContext(k, [], profile)
   if (probe.status === 'none' && !days) return null
   const ul = days?.ul ?? ('ul' in probe ? probe.ul : undefined)
-  return (
-    <section className="card" aria-labelledby="ul-title">
-      <h2 className="card__title" id="ul-title">Upper limit</h2>
+  // Open when there is something to compare; otherwise one line.
+  const relevant = ctx?.status === 'compared' || (days?.above ?? 0) > 0
+  const body = (
+    <>
       {ul && (
         <p className="note" style={{ marginTop: 0 }}>
           {INTAKE_TYPE_LABELS.UL} for {bandText(ul.band)}: <strong>{fmt(k, ul.value, system)} per day</strong>
@@ -105,6 +106,17 @@ export function UpperLimitCard({ k, label, entries, profile, system, day }: { k:
           <p className="note">No day in this period had an amount within this limit’s scope to compare.</p>
         ))}
       <p className="note">ULs describe usual intake over time, are set for healthy people, and are not a target. One day above a UL is not a medical finding, and Prosper gives no dosing advice. Supplement amounts are as printed on labels, which Prosper doesn’t verify.</p>
+    </>
+  )
+  return relevant ? (
+    <section className="card" aria-labelledby="ul-title">
+      <h2 className="card__title" id="ul-title">Upper limit</h2>
+      {body}
     </section>
+  ) : (
+    <details className="card disclose">
+      <summary>Upper limit</summary>
+      {body}
+    </details>
   )
 }

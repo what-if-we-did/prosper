@@ -29,6 +29,7 @@ export function SourceFinder({ k, label, reference }: { k: NutrientKey; label: s
   const [logging, setLogging] = useState<EntryDraft | null>(null)
   const [pairing, setPairing] = useState<Source | null>(null)
   const { error, attempt } = useSaveError()
+  const [all, setAll] = useState(false)
   useEffect(() => {
     let live = true
     void loadGenericFoods().then((f) => live && setGeneric(f.foods as unknown as Record<string, GenericFoodData>))
@@ -68,15 +69,18 @@ export function SourceFinder({ k, label, reference }: { k: NutrientKey; label: s
       <>
         <h3 className="nrow__h">{title}</h3>
         <ul className="finder">
-          {rows.map((s) => (
+          {rows.slice(0, all ? undefined : 3).map((s) => (
             <li key={s.food.key}>
-              <div className="finder__head">
-                <strong>{s.food.name}</strong>
-                <span>{s.share === undefined ? fmt(k, s.amount, settings.measurement) : `${Math.round(s.share * 100)}%`}</span>
-              </div>
-              <p className="note">
-                {s.food.portionLabel} · {fmt(k, s.amount, settings.measurement)}
-              </p>
+              <details>
+              <summary>
+                <span className="finder__head">
+                  <strong>{s.food.name}</strong>
+                  <span>{s.share === undefined ? fmt(k, s.amount, settings.measurement) : `${Math.round(s.share * 100)}%`}</span>
+                </span>
+                <span className="note">
+                  {s.food.portionLabel} · {fmt(k, s.amount, settings.measurement)}
+                </span>
+              </summary>
               <div className="row">
                 <button type="button" className="btn btn--secondary" aria-label={`Log ${s.food.name}`} onClick={() => void draft(s).then((d) => d && setLogging(d))}>
                   Log
@@ -88,6 +92,7 @@ export function SourceFinder({ k, label, reference }: { k: NutrientKey; label: s
                   Not for me
                 </button>
               </div>
+              </details>
             </li>
           ))}
         </ul>
@@ -111,7 +116,7 @@ export function SourceFinder({ k, label, reference }: { k: NutrientKey; label: s
         Other ways to get {label}
       </h2>
       <p className="note">
-        {reference ? 'Percentages are of the daily reference below, for one portion.' : 'Amounts are for one portion.'} Small amounts add up, and there’s no need to eat anything you don’t like.
+        {reference ? 'Percentages are of the daily reference below, for one portion.' : 'Amounts are for one portion.'} Tap a food to log it.
       </p>
       {!reference && settings.profile?.ageYears === undefined && (
         <p className="note">
@@ -121,6 +126,11 @@ export function SourceFinder({ k, label, reference }: { k: NutrientKey; label: s
       {group('Foods you already have', found.yours)}
       {group('Easy to add in', found.addIns)}
       {group('Other foods', found.others)}
+      {[found.yours, found.addIns, found.others].some((g) => g.length > 3) && (
+        <button type="button" className="btn btn--ghost" aria-expanded={all} onClick={() => setAll(!all)}>
+          {all ? 'Show fewer' : 'Show more'}
+        </button>
+      )}
       {!found.yours.length && !found.addIns.length && !found.others.length && <p className="note">Nothing in your foods or the library gives a meaningful amount.</p>}
       {hidden.length > 0 && (
         <details className="note">
