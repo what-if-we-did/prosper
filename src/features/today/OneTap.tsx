@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { addEntries, listEntriesBetween } from '../../data/journalRepository'
-import { rememberPortions } from '../../data/savedRepository'
+import { listFavorites, rememberPortions } from '../../data/savedRepository'
 import { offerUndoLog } from '../../data/undo'
 import { useLiveQuery } from '../../data/useLiveQuery'
 import { useSettings } from '../../data/useSettings'
 import { occasionFor } from '../../domain/entryDraft'
 import type { JournalEntry } from '../../domain/journal'
 import { formatServing } from '../../domain/measurement'
-import { logAgain, sameAsYesterday, usuals } from '../../domain/usuals'
+import { entryFromItem } from '../../domain/saved'
+import { logAgain, sameAsYesterday, usuals, withFavorites } from '../../domain/usuals'
 import { shiftLocalDate, toLocalDate } from '../../lib/dates'
 import { newId } from '../../lib/id'
 import { Sheet } from '../../ui/Sheet'
@@ -26,6 +27,7 @@ export function OneTap() {
   const today = toLocalDate()
   const occasion = currentOccasion()
   const entries = useLiveQuery(() => listEntriesBetween(shiftLocalDate(today, -30), today), [today])
+  const favorites = useLiveQuery(listFavorites, [])
   const [searching, setSearching] = useState(false)
   const [busy, setBusy] = useState(false)
   const { error, attempt } = useSaveError()
@@ -43,7 +45,8 @@ export function OneTap() {
     setBusy(false)
   }
 
-  const list = entries ? usuals(entries, occasion) : []
+  // Favorites have no id of their own as entries: their row's id keys the list.
+  const list = entries && favorites ? withFavorites(usuals(entries, occasion), favorites.map((f) => ({ ...entryFromItem(f.item), id: f.id }))) : []
   const yesterday = entries ? sameAsYesterday(entries, today, occasion) : []
   return (
     <section className="card onetap" aria-label="Log food">
@@ -60,7 +63,7 @@ export function OneTap() {
               <li key={e.id}>
                 <button type="button" className="onetap__item" disabled={busy} onClick={() => void log([e], `Logged ${e.food.name}`)}>
                   <span>{e.food.name}</span>
-                  <span className="muted">{formatServing(e.serving, measurement)}</span>
+                  <span className="muted">{e.serving.quantity === 1 && e.serving.description ? e.serving.description : formatServing(e.serving, measurement)}</span>
                 </button>
               </li>
             ))}

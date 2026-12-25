@@ -49,10 +49,10 @@ Severity: Critical, High, Medium, Low. No Critical findings.
 | F-04 | Reliability | Confirmed gap | High | S | High | Fixed (#15) |
 | F-05 | Reliability | Confirmed | Medium | S | High | Fixed (#15) |
 | F-06 | Data safety | Risk | High | S–M | Medium | Fixed (#15, #17); 30-day folder history in review |
-| F-07 | Data correction | Confirmed | Medium | M | High | Open |
+| F-07 | Data correction | Confirmed | Medium | M | High | Fixed for food: per-barcode save or forget |
 | F-08 | Restore | Risk | Medium | M | Medium | Fixed (#15, #17) |
 | F-09 | UX | Confirmed / opinion | Medium | M | High | Fixed (#15); mobile follow-up in review |
-| F-10 | UX first run | Opinion | Medium | M | Medium | Open |
+| F-10 | UX first run | Opinion | Medium | M | Medium | Fixed: skippable welcome |
 | F-11 | Accessibility | Confirmed | Low | S | High | Open |
 | F-12 | Offline | Confirmed | Low | S | High | Open |
 | F-13 | Security | Confirmed gap | Low | S | High | Open |

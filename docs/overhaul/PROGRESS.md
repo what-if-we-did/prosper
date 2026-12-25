@@ -562,3 +562,9 @@ Owner priority: logging effortless first, food suggestions second. Today now ope
 - Files: `domain/usuals.ts`, `features/today/{OneTap,TodayPage}.tsx`, `data/{journalRepository,undo,oneTap.test}.ts`, `ui/Sheet.tsx`, `styles/global.css`.
 - Checks: lint, typecheck, 610 tests, build. Chromium emulating iPhone 13: tap, undo, repeat yesterday, search focus; Floral light Visual and Alpine dark Data. Not tried on a real phone (whether iOS opens the keyboard is unverified).
 - Next: owner uses it for a few days, then the food suggestion card.
+
+## Everyday use (owner-approved 2026-12-25; no home-screen prompt, no notifications)
+Skippable first run (usual foods saved as favorites, then the optional recognition download); ½ / 2× beside Undo after a one-tap log; per-barcode "use these details next time" and "forget" (AUDIT F-07, F-10); duplicate "Log food", "Insights" and coach banner removed from Today; Activity guidance and sources collapsed behind "Why?"; "Your week" card (counts only, shown from three logged days).
+- Files: `domain/{recap,usuals}.ts`, `data/{barcodeProducts,undo,settingsRepository,everydayUx.test}.ts`, `features/today/{Welcome,WeekRecap,OneTap,TodayPage,TodayParts}.tsx`, `features/journal/EntryForm.tsx`, `features/fueling/FuelingPage.tsx`, `ui/UndoBar.tsx`, `styles/global.css`, AUDIT.
+- Checks: lint, typecheck, tests, build; Chromium emulating iPhone 13. Not tried on a real phone; the model download was offered but not run.
+- Next: owner uses it for a few days, then the food suggestion card.

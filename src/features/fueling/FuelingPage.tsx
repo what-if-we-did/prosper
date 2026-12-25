@@ -11,7 +11,7 @@ import type { Profile } from '../../domain/profile'
 import { formatDay, toLocalDate } from '../../lib/dates'
 import { themeById } from '../../styles/themes'
 import { ArtBanner } from '../../ui/art'
-import { ActivityIcon, BookIcon, ChartIcon, DropIcon, LeafIcon, PlusIcon } from '../../ui/icons'
+import { ActivityIcon, BookIcon, DropIcon, LeafIcon, PlusIcon } from '../../ui/icons'
 import { Sheet } from '../../ui/Sheet'
 import { Metric } from '../nutrition/NutritionPage'
 import { usePeriod } from '../nutrition/period'
@@ -118,7 +118,7 @@ export function FuelingPage() {
                   <Metric k="fluids" period={period} isDay profile={profile} system={settings.measurement} big />
                   <p className="note">Only what was logged, from drinks with a recorded volume. Not a measure of hydration.</p>
                 </section>
-                <DayFocus training={training} data={data} now={now} profile={profile} system={settings.measurement} />
+                {day.kind !== 'none' && <DayFocus training={training} data={data} now={now} profile={profile} system={settings.measurement} />}
               </div>
               {training.map((o) => (
                 <SessionContextCard key={o.key} o={o} data={data} />
@@ -137,32 +137,23 @@ export function FuelingPage() {
 
           {date === today && <QuickFuel />}
 
-          <section className="card" aria-labelledby="fuel-guide" id="fueling-guide">
+          {/* The published guidance and its sources, one tap away. */}
+          <details className="card disclose" id="fueling-guide" open={hash === '#fueling-guide'}>
+            <summary>Why? Guidance and sources</summary>
             <h2 className="card__title card__title--icon" id="fuel-guide">
               <BookIcon /> Fueling guide
             </h2>
             <p className="note">Everyday context from the same published sources, for any day.</p>
             <GuidanceList result={dailyGuidance(profile)} system={settings.measurement} />
-          </section>
+            <AboutFueling profile={profile} open={false} />
+            <Link className="note" to="/settings/sources">
+              Science &amp; sources →
+            </Link>
+          </details>
         </>
       )}
 
-      {visual && (
-        <nav className="fuel__links" aria-label="Fueling shortcuts">
-          <button type="button" className="fuel__link" onClick={() => setPlanning(true)}>
-            <PlusIcon /> Customize plan
-          </button>
-          <a className="fuel__link" href="#fueling-guide" onClick={(e) => { e.preventDefault(); document.getElementById('fueling-guide')?.scrollIntoView({ behavior: 'smooth' }) }}>
-            <BookIcon /> Fueling guide
-          </a>
-          <Link className="fuel__link" to="/settings/sources">
-            <ChartIcon /> Science &amp; sources
-          </Link>
-        </nav>
-      )}
-
       <CompetitionsCard limit={3} />
-      <AboutFueling profile={profile} open={!visual} />
 
       <Sheet open={planning} title="Plan a meal, snack or drink" onClose={() => setPlanning(false)}>
         {planning && data && <PlannedForm date={date} sessions={(day?.active ?? []).filter(isTrainingSession)} onDone={() => setPlanning(false)} />}
