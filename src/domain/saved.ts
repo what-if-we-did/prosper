@@ -67,15 +67,21 @@ export function entryFromItem(item: SavedItem, consumedAt = new Date().toISOStri
   return { ...structuredClone(item), id: '', schemaVersion: 0, consumedAt, localDate: '', createdAt: consumedAt, updatedAt: consumedAt }
 }
 
+/** A new log of an old entry: a drink that had no fluid may now take it from its portion. */
+function newLogDraft(e: JournalEntry): EntryDraft {
+  const { fluidMl, ...d } = draftFromEntry(e)
+  return fluidMl ? { ...d, fluidMl } : d
+}
+
 /** Draft for logging a saved item now (the form still asks for confirmation). */
 export function draftFromItem(item: SavedItem, consumedAt = new Date().toISOString()): EntryDraft {
-  return { ...draftFromEntry(entryFromItem(item, consumedAt)), consumedAt, occasion: occasionFor(consumedAt) }
+  return { ...newLogDraft(entryFromItem(item, consumedAt)), consumedAt, occasion: occasionFor(consumedAt) }
 }
 
 /** Re-log a previous entry now, with the same food, portion and reference (the form confirms). */
 export function relogDraft(e: JournalEntry): EntryDraft {
   const now = new Date().toISOString()
-  return { ...draftFromEntry(e), consumedAt: now, occasion: occasionFor(now) }
+  return { ...newLogDraft(e), consumedAt: now, occasion: occasionFor(now) }
 }
 
 /**

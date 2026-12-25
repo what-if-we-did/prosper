@@ -7,6 +7,7 @@ import type { JournalEntry } from '../../domain/journal'
 import { buildWaterEntry } from '../../domain/manualEntry'
 import { formatVolume, hydrationShortcuts } from '../../domain/measurement'
 import { relogDraft } from '../../domain/saved'
+import { useSaveError } from '../../ui/useSaveError'
 import { EntryForm } from '../journal/EntryForm'
 import { QuickLog } from '../today/QuickLog'
 import { withReturn } from '../../lib/returnTo'
@@ -15,6 +16,7 @@ import { withReturn } from '../../lib/returnTo'
 export function QuickFuel({ from }: { from?: string } = {}) {
   const settings = useSettings()
   const [form, setForm] = useState<{ key: number; entry?: JournalEntry } | null>(null)
+  const { error, attempt } = useSaveError()
   const open = (entry?: JournalEntry) => setForm({ key: Date.now(), entry })
   const close = () => setForm(null)
   return (
@@ -30,11 +32,12 @@ export function QuickFuel({ from }: { from?: string } = {}) {
       </div>
       <div className="row" role="group" aria-label="Add water">
         {hydrationShortcuts(settings).map((ml) => (
-          <button key={ml} type="button" className="btn btn--gold" onClick={() => void addEntry(buildWaterEntry(ml))}>
+          <button key={ml} type="button" className="btn btn--gold" onClick={() => void attempt('The water couldn’t be saved. Try again.', () => addEntry(buildWaterEntry(ml)))}>
             + {formatVolume(ml, settings.measurement).text} water
           </button>
         ))}
       </div>
+      {error && <p className="note model__error" role="alert">{error}</p>}
       {form ? (
         <EntryForm
           key={form.key}

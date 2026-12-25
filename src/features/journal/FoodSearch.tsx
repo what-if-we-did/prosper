@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { draftFromEntry, draftFromReference, type EntryDraft } from '../../domain/entryDraft'
+import { draftFromReference, type EntryDraft } from '../../domain/entryDraft'
 import { scaleReference } from '../../domain/foodReference'
 import { portionWeight, type MeasurementSystem } from '../../domain/measurement'
 import { getServices, type FoodSearchResult } from '../../services'
 import { ValueText } from '../../ui/ValueText'
 import { withRememberedPortion } from '../../data/savedRepository'
+import { relogDraft } from '../../domain/saved'
 
 /**
  * Search-as-you-type under the name field: generic USDA foods, products saved
@@ -36,7 +37,7 @@ export function FoodSearch({ query, system, onPick }: { query: string; system: M
   const pick = async (r: FoodSearchResult) => {
     if ((r.origin === 'history' || r.origin === 'favorite') && r.entry) {
       const now = new Date().toISOString()
-      onPick({ ...draftFromEntry(r.entry), consumedAt: now })
+      onPick({ ...relogDraft(r.entry), consumedAt: now })
       return
     }
     const f = r.food

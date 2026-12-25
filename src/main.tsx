@@ -7,6 +7,7 @@ import { toLocalDate } from './lib/dates'
 import { browserBarcode, browserCamera, foodRecognition, registerServices } from './services'
 import { localNutritionDb } from './services/nutrition/localNutritionDb'
 import { tesseractOcr } from './services/ocr/tesseractOcr'
+import { ErrorBoundary } from './ui/ErrorBoundary'
 import './styles/global.css'
 
 // Capability implementations. Nothing here downloads or starts until the
@@ -25,6 +26,8 @@ installDbRecovery(() => toLocalDate())
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 )

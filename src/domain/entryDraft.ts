@@ -28,7 +28,13 @@ export interface EntryDraft {
   /** Typed values were copied from a label (verified). */
   fromLabel: boolean
   base?: { nutrients: NutrientProfile; quantity: number; unit: ServingUnit }
+  /**
+   * Drinks: fluid is the beverage volume. Absent = follows the portion;
+   * a string is what the user typed, and '' means record none.
+   */
   fluidMl?: string
+  /** Fluid the entry already had, for this portion, so it follows later portion changes. */
+  fluidPer?: { ml: number; quantity: number; portion: PortionChoice }
   activityTiming?: ActivityTiming
   identity?: ConfirmedIdentity
 }
@@ -61,6 +67,57 @@ export function draftGrams(d: EntryDraft): { grams: number; certainty: 'verified
     if (g !== null) return { grams: g, certainty: 'verified' }
   }
   return null
+}
+
+/** A volume stated in a portion label ("591 ml", "1 can (12 fl oz)", "1/2 cup"). */
+function labelMl(label: string): number | null {
+  for (const [unit, ml] of [['ml', 1], ['fl\\.? ?oz', 29.5735295625], ['(?:l|liters?|litres?)', 1000], ['cups?', 240]] as const) {
+    const m = label.match(new RegExp(`(\\d+/\\d+|\\d+(?:[.,]\\d+)?)\\s*${unit}(?![a-z])`, 'i'))
+    if (!m) continue
+    const [a, b] = m[1].replace(',', '.').split('/').map(Number)
+    const n = (b ? a / b : a) * ml
+    return n > 0 && Number.isFinite(n) ? n : null
+  }
+  return null
+}
+
+/**
+ * Beverage volume of the portion, when it states one. Weights are never turned
+ * into volumes (no density is assumed).
+ */
+export function draftVolume(d: Pick<EntryDraft, 'quantity' | 'portion' | 'reference'>): { ml: number; certainty: 'verified' | 'estimated' } | null {
+  if (d.portion.type === 'unit') {
+    const ml = volumeUnitToMl(d.quantity, d.portion.unit)
+    return ml === null ? null : { ml, certainty: 'verified' }
+  }
+  const opt = portionOption(d)
+  if (!opt) return null
+  const certainty = portionCertainty(opt)
+  if (d.reference?.basis === 'per-100ml') return { ml: portionGrams(d.quantity, opt), certainty }
+  const each = opt === 'g' ? null : labelMl(opt.label)
+  return each === null ? null : { ml: d.quantity * each, certainty }
+}
+
+const samePortion = (a: PortionChoice, b: PortionChoice) => JSON.stringify(a) === JSON.stringify(b)
+
+/** The fluid a draft will record, in mL; null when none. `typed` is the user's own figure. */
+export function draftFluid(d: EntryDraft): { ml: number; certainty: 'verified' | 'estimated'; source: 'typed' | 'portion' | 'scaled' } | null {
+  if (d.kind !== 'drink') return null
+  if (d.fluidMl !== undefined) {
+    const n = Number(d.fluidMl.trim().replace(',', '.'))
+    return d.fluidMl.trim() && Number.isFinite(n) && n >= 0 ? { ml: n, certainty: 'estimated', source: 'typed' } : null
+  }
+  const volume = draftVolume(d)
+  const per = d.fluidPer
+  if (!per) return volume ? { ...volume, ml: roundAmount(volume.ml), source: 'portion' } : null
+  let ratio: number | null = null
+  if (samePortion(d.portion, per.portion)) ratio = d.quantity / per.quantity
+  else {
+    const before = draftVolume({ ...d, portion: per.portion, quantity: per.quantity })
+    if (volume && before) ratio = volume.ml / before.ml
+  }
+  if (ratio !== null) return { ml: roundAmount(per.ml * ratio), certainty: 'estimated', source: 'scaled' }
+  return { ml: roundAmount(volume?.ml ?? per.ml), certainty: 'estimated', source: 'scaled' }
 }
 
 function scaleValue(v: QuantifiedValue, ratio: number): QuantifiedValue {
@@ -129,7 +186,6 @@ export function draftToEntry(d: EntryDraft, prior?: JournalEntry): NewJournalEnt
     unit: 'serving',
     consumedAt: d.consumedAt,
     nutrients: {},
-    fluidMl: d.kind === 'drink' ? d.fluidMl : undefined,
     fromLabel: d.fromLabel,
     activityTiming: d.activityTiming,
     identity: prior ? undefined : d.identity,
@@ -143,7 +199,21 @@ export function draftToEntry(d: EntryDraft, prior?: JournalEntry): NewJournalEnt
   }
   const reference = d.manual ? manualReference(d) : d.reference
   if (reference && !d.manual) add(reference.provenance)
-  if (d.manual || (d.kind === 'drink' && d.fluidMl?.trim()) || provenance.length === 0) {
+  const fluid = draftFluid(d)
+  const fluidSource = fluid?.source === 'portion' && reference && !d.manual ? reference.provenance.id : 'manual'
+  // Unchanged since it was recorded: keep the original value and certainty.
+  const unchanged = fluid?.source === 'scaled' && d.fluidPer && d.quantity === d.fluidPer.quantity && samePortion(d.portion, d.fluidPer.portion) ? prior?.hydration : undefined
+  const hydration =
+    unchanged ??
+    (fluid
+      ? {
+          fluidMl:
+            fluid.certainty === 'verified' || (fluid.source === 'typed' && d.fromLabel)
+              ? verified(fluid.ml, fluidSource)
+              : estimated(fluid.ml, { provenanceId: fluidSource }),
+        }
+      : undefined)
+  if (d.manual || (hydration?.fluidMl.status !== 'unknown' && hydration?.fluidMl.provenanceId === 'manual') || provenance.length === 0) {
     const m = manualProvenance()
     if (d.fromLabel) m.note = 'Copied from a nutrition label by the user'
     add(m)
@@ -159,7 +229,7 @@ export function draftToEntry(d: EntryDraft, prior?: JournalEntry): NewJournalEnt
     occasion: d.occasion,
     serving: draftServing(d),
     nutrients: draftNutrients(d),
-    hydration: seed.hydration ?? (d.kind === 'drink' && !d.fluidMl?.trim() ? prior?.hydration : undefined),
+    hydration,
     reference,
     provenance,
     activity: d.activityTiming ? { ...prior?.activity, timing: d.activityTiming } : undefined,
@@ -209,6 +279,7 @@ export function draftFromEntry(e: JournalEntry): EntryDraft {
     }
   }
   const fluid = e.hydration?.fluidMl
+  const recorded = fluid && fluid.status !== 'unknown' ? fluid.amount : undefined
   return {
     kind: e.kind === 'drink' ? 'drink' : 'food',
     name: e.food.name,
@@ -220,7 +291,8 @@ export function draftFromEntry(e: JournalEntry): EntryDraft {
     reference: e.reference,
     fromLabel: false,
     base: e.reference ? undefined : { nutrients: e.nutrients, quantity: e.serving.quantity, unit: e.serving.unit },
-    fluidMl: fluid && fluid.status !== 'unknown' ? String(fluid.amount) : undefined,
+    // A drink recorded without fluid stays without it: editing never backfills.
+    ...(recorded !== undefined && quantity > 0 ? { fluidPer: { ml: recorded, quantity, portion } } : e.kind === 'drink' ? { fluidMl: '' } : {}),
     activityTiming: e.activity?.timing,
   }
 }
@@ -236,7 +308,7 @@ export function draftFromReference(
   // Without a stated serving: 100 g / 250 mL, or 3 oz / 8 fl oz in US units (only with a known system).
   const measure = reference && !hasServing && reference.basis !== 'per-serving' && opts.system ? defaultMeasure(opts.system, reference.basis) : null
   return {
-    kind: opts.kind ?? (reference?.basis === 'per-100ml' ? 'drink' : 'food'),
+    kind: opts.kind ?? (reference?.drink || reference?.basis === 'per-100ml' ? 'drink' : 'food'),
     name,
     brand: opts.brand,
     quantity: hasServing ? 1 : measure ? measure.quantity : reference ? 100 : 1,

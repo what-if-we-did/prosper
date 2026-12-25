@@ -14,7 +14,7 @@ import { fromOffProduct, type OffProduct } from './openFoodFacts'
 
 const OFF_ENDPOINT = 'https://world.openfoodfacts.org/api/v2/product/'
 const OFF_FIELDS =
-  'code,product_name,generic_name,brands,serving_size,serving_quantity,nutrition_data_per,ingredients_text,ingredients_text_en,quantity,last_modified_t,nutriments'
+  'code,product_name,generic_name,brands,serving_size,serving_quantity,nutrition_data_per,ingredients_text,ingredients_text_en,quantity,last_modified_t,categories_tags,nutriments'
 
 /**
  * Client-side rate limit, well inside Open Food Facts' published limit for

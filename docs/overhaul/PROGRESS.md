@@ -503,3 +503,38 @@ Owner: after scanning several foods and logging the meal, existing foods, supple
 - Checks: `npm run lint`, `npm run typecheck` clean; `npm test` **564 passed (40 files)**; `npm run build` clean. Smoke load of the preview build (Today, Journal, Nutrition, Meal review, Data & Privacy): 0 console errors.
 - **Uncertain / not verified:** the device-level trigger. Recovery from a real WebKit connection loss is untested here, since fake-indexeddb only simulates it. The 6 s stall and 4 s probe timeouts are starting values. If storage stays unreachable, the meal is kept in memory with an error but can't survive reopening. A plain single-entry `addEntry` failing still surfaces through its existing form errors (not changed). The Floral/Alpine × light/dark × Visual/Data sweep was not repeated (messages reuse existing classes).
 - Next: owner device testing of multi-food scan → log; if it recurs, read Settings → Data & Privacy → Storage diagnostics.
+
+## Independent audit (2026-12-24)
+
+Report and roadmap: `docs/AUDIT.md`. Documentation only; no production code changed and nothing deployed. Checks at `48c0061`: lint, typecheck, 564 tests and build pass. Next step: owner decisions (section 10); recommended first assignment is the drink/fluid defects F-01 to F-03, which also corrects the DATA-01 note above about single-entry save errors (see F-05).
+
+## Drink fluid fix (AUDIT F-01 to F-03, owner-approved 2026-12-24)
+Fluid means **beverage volume**, matching the NASEM beverage reference in `dri.json`. It is prefilled from a per-100 mL portion, a volume unit or a volume stated in the serving label; weights are never converted. Food/Drink is now always offered. Open Food Facts `en:beverages` products default to Drink (`categories_tags` added to the consented request's field list; products cached earlier need the toggle). Fluid follows portion changes and can be cleared. Totals read as partial when a drink has no fluid. Existing entries are not backfilled: editing keeps them as they are; logging them again derives fluid from the portion.
+- Files: `domain/{entryDraft,summary,saved,foodReference}.ts`, `services/nutrition/{openFoodFacts,localNutritionDb}.ts`, `features/journal/{EntryForm,FoodSearch}.tsx`, `features/fueling/FuelingPage.tsx` (one line of copy), `domain/fluid.test.ts` (new, 5 tests).
+- Checks: lint, typecheck, 569 tests, build pass; Chromium run of USDA milk, custom drink and mocked barcode drink records all three. Not tested on a phone or across themes (no layout change beyond the toggle now showing for searched and scanned foods).
+- Not merged or deployed.
+
+## Error screen and save failures (AUDIT F-04, F-05, owner-approved 2026-12-24)
+An error boundary around each screen (navigation stays usable) and one around the app offer Reload and Save a backup, never deletion. Failed saves and deletes in the entry form (including planned "Log as eaten") and failed water buttons now show a message and keep what was typed. A failure to remember a portion after the commit no longer makes a saved entry look failed.
+- Files: `ui/{ErrorBoundary.tsx,useSaveError.ts,downloadBackup.ts}` (new), `main.tsx`, `app/AppShell.tsx`, `features/journal/EntryForm.tsx`, `features/today/TodayParts.tsx`, `features/fueling/QuickFuel.tsx`, `features/settings/DataPrivacy.tsx`, `data/{journalRepository,athleticRepository}.ts`, `data/mealRecovery.test.ts` (+1).
+- Checks: lint, typecheck, 570 tests, build pass. Chromium: forced write failure shows the message and a retry saves; a damaged record shows the error screen, backup downloads, other screens work. Not tested on a phone.
+- Open: a backup that contains a damaged record would be rejected on restore (F-08). Supplement forms already reported errors and were not changed.
+- Not merged or deployed.
+
+## Storage protection and backup reminder (AUDIT F-06, owner-approved 2026-12-24)
+After the first journal entry the app asks the browser once per device for persistent storage (some browsers show a prompt; the browser may refuse, and Data & Privacy shows the result). Today shows a reminder when nothing has been backed up and the earliest entry is 7 days old, or the last backup is 30 days old and entries changed since. "Not now" hides it for 30 days. The 7 and 30 day values are product choices. No network.
+- Files: `data/storageSafety.{ts,test.ts}` (new, 3 tests), `ui/BackupReminder.tsx` (new), `features/today/TodayPage.tsx`, `app/AppShell.tsx`, `data/settingsRepository.ts` (`backupReminderDismissedAt`, device-only), `data/backup.ts`.
+- Checks: lint, typecheck, 573 tests, build pass. Chromium (Floral light, Visual): one persistence request, reminder appears for an old entry, backup downloads and clears it. Not checked on a phone or in the other themes.
+- Next: F-08 (restore the valid records from a damaged backup) is recommended. Not merged or deployed.
+
+## Restoring a damaged backup (AUDIT F-08, owner-approved 2026-12-25)
+A backup with invalid records is still refused by default, but the valid records can now be restored. The preview lists what will be left out (first 20). Replace keeps this device's value for any preference or whole section the file couldn't supply, warns how many records won't be there, and is not offered if no journal entry is readable. Files that aren't readable backups are still rejected outright. A damaged record already on the device no longer blocks a merge.
+- Files: `data/backup.ts`, `data/backupSalvage.test.ts` (new, 4 tests), `features/settings/DataPrivacy.tsx`.
+- Checks: lint, typecheck, 577 tests, build pass. Chromium: a file with one damaged entry lists it and Replace restores the other. Not tested on a phone or across themes.
+- Next: F-07 and F-09 from `docs/AUDIT.md`. Not merged or deployed.
+
+## Faster logging (AUDIT F-09, owner-approved 2026-12-25)
+In the log sheet (Today and Journal): the food field has focus, favorites, saved meals and recent foods sit above the form until a food is typed or picked, and Escape, the backdrop or ✕ ask before discarding something typed (Cancel does not ask). In the entry form everywhere, only energy and macros show until "All nutrients" is opened; inside sheets the submit row stays visible.
+- Files: `ui/Sheet.tsx`, `features/journal/{EntryForm,JournalParts}.tsx`, `features/today/TodayParts.tsx`, `styles/global.css`.
+- Checks: lint, typecheck, 577 tests, build pass. Chromium at 390×844 (Floral light, Visual): focus, discard prompt, pinned submit, shortcuts and quick re-log behave as described.
+- Verify on a phone: the on-screen keyboard now opens with the sheet and may cover part of it. Other themes and Data view not checked. Not merged or deployed.

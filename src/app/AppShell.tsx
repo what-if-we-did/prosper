@@ -4,7 +4,10 @@ import { applyUpdate, subscribeUpdates, type UpdateState } from './appUpdate'
 import { dbStatus, retryDatabase, subscribeDb } from '../data/dbRecovery'
 import { useLiveQuery } from '../data/useLiveQuery'
 import { DEFAULT_SETTINGS, loadSettings } from '../data/settingsRepository'
+import { protectStorageOnce } from '../data/storageSafety'
+import { getDatabase } from '../data/db'
 import { useAppearance } from './useAppearance'
+import { ErrorBoundary } from '../ui/ErrorBoundary'
 import { UndoBar } from '../ui/UndoBar'
 import { ViewToggle } from '../ui/ViewToggle'
 import { ArtFoot, ArtTop } from '../ui/art'
@@ -49,6 +52,10 @@ export function AppShell() {
   // Never offered over the camera: a scan in progress is left alone. The camera is
   // task-focused, so the header (view switch, profile) is not shown there either.
   const path = useLocation().pathname
+  const hasRecords = useLiveQuery(async () => (await getDatabase().journalEntries.limit(1).count()) > 0, [])
+  useEffect(() => {
+    if (hasRecords) void protectStorageOnce()
+  }, [hasRecords])
   const onScan = path === '/scan' || path === '/scan/supplement'
   return (
     <div className="shell">
@@ -71,7 +78,9 @@ export function AppShell() {
           </p>
         )}
         <StorageStatus />
-        <Outlet />
+        <ErrorBoundary resetKey={path}>
+          <Outlet />
+        </ErrorBoundary>
         <ArtFoot art={art} />
       </main>
       <UndoBar />

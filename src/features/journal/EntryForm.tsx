@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { addEntry, updateEntry } from '../../data/journalRepository'
 import { deleteEntryUndoable } from '../../data/undo'
 import {
+  draftFluid,
   draftNutrients,
   draftToEntry,
   type EntryDraft,
@@ -21,6 +22,7 @@ import {
 import { NUTRIENTS, type NutrientKey } from '../../domain/nutrients'
 import { roundAmount } from '../../domain/units'
 import { useSettings } from '../../data/useSettings'
+import { useSaveError } from '../../ui/useSaveError'
 import { ValueText } from '../../ui/ValueText'
 import { FoodSearch } from './FoodSearch'
 
@@ -68,6 +70,8 @@ export function EntryForm({
   onSubmitDraft,
   submitLabel,
   inMeal = false,
+  focusName = false,
+  onNameChange,
 }: {
   initial: EntryDraft
   /** Entry being edited (mode 'edit') or re-logged (mode 'new'). */
@@ -80,19 +84,24 @@ export function EntryForm({
    * Meal building: hand the confirmed draft back instead of saving it.
    * `portionChanged` is true when the user set the amount or portion.
    */
-  onSubmitDraft?: (draft: EntryDraft, portionChanged: boolean) => void
+  onSubmitDraft?: (draft: EntryDraft, portionChanged: boolean) => void | Promise<void>
   submitLabel?: string
   /** Part of a meal: time and occasion are the meal's, so they are not shown. */
   inMeal?: boolean
+  /** In a sheet: start in the food field. */
+  focusName?: boolean
+  onNameChange?: (name: string) => void
 }) {
   const { measurement: system } = useSettings()
   const [d, setD] = useState<EntryDraft>(initial)
   const [qtyText, setQtyText] = useState(String(initial.quantity))
-  // Fluid is typed in fl oz or mL; the draft keeps millilitres.
-  const [fluidText, setFluidText] = useState(() => (initial.fluidMl ? mlToFluidInput(Number(initial.fluidMl), system) : ''))
+  // Fluid is typed in fl oz or mL; the draft keeps millilitres. null = follows the portion.
+  const typedFluid = (x: EntryDraft) => (x.fluidMl === undefined ? null : x.fluidMl ? mlToFluidInput(Number(x.fluidMl), system) : '')
+  const [fluidText, setFluidText] = useState(() => typedFluid(initial))
   const [searching, setSearching] = useState(mode === 'new' && !prior && !initial.reference && !initial.name)
   const [saving, setSaving] = useState(false)
   const [portionChanged, setPortionChanged] = useState(false)
+  const { error, attempt } = useSaveError()
   const set = (patch: Partial<EntryDraft>) => setD((x) => ({ ...x, ...patch }))
 
   const nutrients = useMemo(() => draftNutrients(d), [d])
@@ -116,9 +125,10 @@ export function EntryForm({
   function pick(next: EntryDraft) {
     setD({ ...next, consumedAt: d.consumedAt, occasion: d.occasion, activityTiming: d.activityTiming })
     setQtyText(String(next.quantity))
-    setFluidText(next.fluidMl ? mlToFluidInput(Number(next.fluidMl), system) : '')
+    setFluidText(typedFluid(next))
     setSearching(false)
     setPortionChanged(false)
+    onNameChange?.(next.name)
   }
 
   function setQuantity(text: string) {
@@ -141,45 +151,57 @@ export function EntryForm({
   async function submit(e: FormEvent) {
     e.preventDefault()
     if (!d.name.trim() || !(d.quantity > 0)) return
-    if (onSubmitDraft) {
-      onSubmitDraft({ ...d, name: d.name.trim() }, portionChanged)
-      return
-    }
     setSaving(true)
-    try {
+    await attempt('That couldn’t be saved. What you entered is still here — try again.', async () => {
+      if (onSubmitDraft) {
+        await onSubmitDraft({ ...d, name: d.name.trim() }, portionChanged)
+        return
+      }
       const entry = draftToEntry(d, prior)
       if (mode === 'edit' && prior) await updateEntry(prior.id, entry)
       else await addEntry(entry)
       onSaved?.(entry)
-    } finally {
-      setSaving(false)
-    }
+    })
+    setSaving(false)
   }
 
+  const nutrientList = (keys: NutrientKey[]) => (
+    <dl className="nutrients">
+      {keys.map((k) => (
+        <div key={k}>
+          <dt>{NUTRIENTS[k].label}</dt>
+          <dd><ValueText value={nutrients[k]} unit={NUTRIENTS[k].unit} /></dd>
+        </div>
+      ))}
+    </dl>
+  )
+  const fluid = draftFluid(d)
   const note = sourceNote(d)
   return (
     <form className="form" onSubmit={submit} aria-label={mode === 'edit' ? 'Edit entry' : 'Log food or drink'}>
-      {!ref && (
-        <div className="row" role="radiogroup" aria-label="Type">
-          {(['food', 'drink'] as const).map((k) => (
-            <button
-              key={k}
-              type="button"
-              role="radio"
-              aria-checked={d.kind === k}
-              className={d.kind === k ? 'btn' : 'btn btn--secondary'}
-              onClick={() => set({ kind: k, ...(d.base ? {} : { portion: { type: 'unit', unit: k === 'drink' ? (system === 'us' ? 'fl-oz' : 'ml') : 'serving' } }) })}
-            >
-              {k === 'food' ? 'Food' : 'Drink'}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="row" role="radiogroup" aria-label="Type">
+        {(['food', 'drink'] as const).map((k) => (
+          <button
+            key={k}
+            type="button"
+            role="radio"
+            aria-checked={d.kind === k}
+            className={d.kind === k ? 'btn' : 'btn btn--secondary'}
+            onClick={() => set({ kind: k, ...(d.base || d.reference ? {} : { portion: { type: 'unit', unit: k === 'drink' ? (system === 'us' ? 'fl-oz' : 'ml') : 'serving' } }) })}
+          >
+            {k === 'food' ? 'Food' : 'Drink'}
+          </button>
+        ))}
+      </div>
       <label className="field">
         What did you have?
         <input
           value={d.name}
-          onChange={(e) => set({ name: e.target.value })}
+          onChange={(e) => {
+            set({ name: e.target.value })
+            onNameChange?.(e.target.value)
+          }}
+          data-autofocus={focusName || undefined}
           onFocus={() => mode === 'new' && !prior && setSearching(true)}
           required
           placeholder="Search or type, e.g. banana"
@@ -251,14 +273,13 @@ export function EntryForm({
         </fieldset>
       ) : (
         <div>
-          <dl className="nutrients">
-            {shownKeys.map((k) => (
-              <div key={k}>
-                <dt>{NUTRIENTS[k].label}</dt>
-                <dd><ValueText value={nutrients[k]} unit={NUTRIENTS[k].unit} /></dd>
-              </div>
-            ))}
-          </dl>
+          {nutrientList(shownKeys.filter((k) => BASE_KEYS.includes(k)))}
+          {shownKeys.length > BASE_KEYS.length && (
+            <details className="disclose">
+              <summary>All nutrients ({shownKeys.length - BASE_KEYS.length} more)</summary>
+              {nutrientList(shownKeys.filter((k) => !BASE_KEYS.includes(k)))}
+            </details>
+          )}
           <button type="button" className="btn btn--ghost" onClick={adjustValues}>
             Adjust values
           </button>
@@ -274,7 +295,7 @@ export function EntryForm({
       {d.kind === 'drink' && (
         <label className="field">
           Fluid ({fluidUnitLabel(system)})
-          <input inputMode="decimal" value={fluidText} onChange={(e) => setFluid(e.target.value)} />
+          <input inputMode="decimal" value={fluidText ?? (fluid ? mlToFluidInput(fluid.ml, system) : '')} onChange={(e) => setFluid(e.target.value)} />
         </label>
       )}
       {showActivity && (
@@ -291,7 +312,8 @@ export function EntryForm({
           </select>
         </label>
       )}
-      <div className="row">
+      <div className="form__actions row">
+        {error && <p className="note model__error" role="alert">{error}</p>}
         <button className="btn" type="submit" disabled={saving || !d.name.trim()}>
           {saving ? 'Saving…' : submitLabel ?? (mode === 'edit' ? 'Save' : 'Add to journal')}
         </button>
@@ -304,10 +326,12 @@ export function EntryForm({
           <button
             className="btn btn--secondary"
             type="button"
-            onClick={async () => {
-              await deleteEntryUndoable(prior.id)
-              onSaved?.()
-            }}
+            onClick={() =>
+              void attempt('That couldn’t be deleted. The entry is still in your journal — try again.', async () => {
+                await deleteEntryUndoable(prior.id)
+                onSaved?.()
+              })
+            }
           >
             Delete
           </button>

@@ -14,6 +14,7 @@ import type { DaySummary } from '../../domain/summary'
 import { formatTime, shiftLocalDate } from '../../lib/dates'
 import { CameraIcon, ChartIcon, CheckIcon, DropIcon, PillIcon, PlusIcon, UtensilsIcon } from '../../ui/icons'
 import { Sheet } from '../../ui/Sheet'
+import { useSaveError } from '../../ui/useSaveError'
 import { TotalText } from '../../ui/ValueText'
 import { EntryForm } from '../journal/EntryForm'
 import { DailyChart, Meter, TallyAmount } from '../nutrition/shared'
@@ -47,7 +48,7 @@ export function QuickActions() {
           <span>Insights</span>
         </Link>
       </nav>
-      <Sheet open={sheet === 'log'} title="Log food, drink or supplement" onClose={close}>
+      <Sheet open={sheet === 'log'} title="Log food, drink or supplement" onClose={close} confirmDiscard>
         <LogSheet onDone={close} />
       </Sheet>
       <Sheet open={sheet === 'water'} title="Add water" onClose={close}>
@@ -67,6 +68,7 @@ export function LogSheet({ onDone, consumedAt }: { onDone: () => void; consumedA
   const settings = useSettings()
   const [form, setForm] = useState<{ key: number; entry?: JournalEntry }>({ key: 0 })
   const [type, setType] = useState<'food' | 'supplement'>('food')
+  const [named, setNamed] = useState(false)
   const at = consumedAt ? { consumedAt } : {}
   const switcher = (
     <div className="chips" role="radiogroup" aria-label="What to log">
@@ -88,6 +90,8 @@ export function LogSheet({ onDone, consumedAt }: { onDone: () => void; consumedA
   return (
     <div className="sheet__stack">
       {switcher}
+      {/* Shortcuts first; out of the way once a food is being typed or was picked. */}
+      {!named && !form.entry && <QuickLog onPick={(entry) => setForm({ key: Date.now(), entry })} />}
       <EntryForm
         key={form.key}
         mode="new"
@@ -96,8 +100,9 @@ export function LogSheet({ onDone, consumedAt }: { onDone: () => void; consumedA
         showActivity={settings.showActivityContext}
         onSaved={onDone}
         onCancel={onDone}
+        focusName={!form.entry}
+        onNameChange={(name) => setNamed(name.trim() !== '')}
       />
-      <QuickLog onPick={(entry) => setForm({ key: Date.now(), entry })} />
     </div>
   )
 }
@@ -108,10 +113,12 @@ function WaterSheet({ onDone }: { onDone: () => void }) {
   const system = settings.measurement
   const [text, setText] = useState('')
   const [error, setError] = useState(false)
-  const add = async (ml: number) => {
-    await addEntry(buildWaterEntry(ml))
-    onDone()
-  }
+  const { error: saveError, attempt } = useSaveError()
+  const add = (ml: number) =>
+    attempt('The water couldn’t be saved. Try again.', async () => {
+      await addEntry(buildWaterEntry(ml))
+      onDone()
+    })
   return (
     <div className="sheet__stack">
       <div className="row" role="group" aria-label="Water shortcuts">
@@ -136,6 +143,7 @@ function WaterSheet({ onDone }: { onDone: () => void }) {
         <button type="submit" className="btn btn--secondary">Add</button>
       </form>
       {error && <p className="note model__error" role="alert">Enter an amount between {mlToFluidInput(10, system)} and {mlToFluidInput(3000, system)} {fluidUnitLabel(system)}.</p>}
+      {saveError && <p className="note model__error" role="alert">{saveError}</p>}
       <p className="note">Shortcuts are shared with Settings → Logging.</p>
     </div>
   )

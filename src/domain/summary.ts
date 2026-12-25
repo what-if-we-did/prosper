@@ -27,8 +27,8 @@ export function summarize(entries: readonly JournalEntry[]): DaySummary {
     }
     nutrients[key] = sumValues(values)
   }
-  // Hydration only counts entries that declare a fluid contribution; a food
-  // without one is not "0 ml", it is simply not part of the hydration total.
-  const fluidMl = sumValues(entries.filter((e) => e.hydration).map((e) => e.hydration!.fluidMl))
+  // Fluid counts entries that declare it. A drink without it is missing data, so
+  // the total reads as partial; a food without it is simply not part of the total.
+  const fluidMl = sumValues(entries.filter((e) => e.hydration || e.kind === 'drink').map((e) => e.hydration?.fluidMl))
   return { entryCount: entries.length, nutrients, fluidMl }
 }

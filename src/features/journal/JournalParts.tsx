@@ -59,7 +59,7 @@ export function NewEntry({ date, today, className = 'btn' }: { date: string; tod
       <button type="button" className={`${className} journal__new`} onClick={() => setOpen(true)}>
         <PencilIcon /> New entry
       </button>
-      <Sheet open={open} title={date === today ? 'New entry' : `New entry · ${formatDay(date)}`} onClose={() => setOpen(false)}>
+      <Sheet open={open} title={date === today ? 'New entry' : `New entry · ${formatDay(date)}`} onClose={() => setOpen(false)} confirmDiscard>
         <LogSheet consumedAt={consumedAt} onDone={() => setOpen(false)} />
       </Sheet>
     </>

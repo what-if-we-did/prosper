@@ -1,15 +1,35 @@
 import { useLiveQuery } from '../../data/useLiveQuery'
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { deleteAthleticData } from '../../data/athleticRepository'
-import { createBackup, deleteAllData, isStoragePersisted, markBackedUp, parseBackup, requestPersistentStorage, restoreBackup, type BackupData } from '../../data/backup'
+import { deleteAllData, isStoragePersisted, parseBackup, requestPersistentStorage, restoreBackup, type BackupData, type Salvage } from '../../data/backup'
 import { clearDiagnostics, readDiagnostics } from '../../data/dbRecovery'
 import { countEntries } from '../../data/journalRepository'
 import { clearCorrections } from '../../data/savedRepository'
 import { saveSetting } from '../../data/settingsRepository'
 import { useSettings } from '../../data/useSettings'
 import { formatDay, toLocalDate } from '../../lib/dates'
+import { downloadBackup } from '../../ui/downloadBackup'
 import { useConfirm } from '../../ui/useConfirm'
 import { SettingsSubpage } from './SettingsPage'
+
+const SHOWN = 20
+const recordCount = (n: number) => `${n} ${n === 1 ? 'record' : 'records'}`
+const SECTION_NAMES: Record<keyof BackupData, string> = {
+  journalEntries: 'Journal entry',
+  settings: 'Preference',
+  products: 'Saved product',
+  favorites: 'Favorite',
+  mealTemplates: 'Saved meal',
+  portionMemory: 'Remembered portion',
+  corrections: 'Recognition correction',
+  activityPlans: 'Session',
+  activityOverrides: 'Session change',
+  competitions: 'Competition',
+  plannedFueling: 'Planned item',
+  entryLinks: 'Session link',
+  supplementRoutines: 'Supplement routine',
+  routineSkips: 'Skipped routine',
+}
 
 /** Settings → Data & Privacy: local storage, backup and restore, lookups and deletion (overhaul 09). */
 export function DataPrivacyPage() {
@@ -23,18 +43,11 @@ export function DataPrivacyPage() {
   }, [])
 
   const fileInput = useRef<HTMLInputElement>(null)
-  const [restore, setRestore] = useState<{ kind: 'ready'; data: BackupData; exportedAt?: string } | { kind: 'error' | 'done'; message: string } | null>(null)
+  const [restore, setRestore] = useState<{ kind: 'ready'; data: BackupData; salvage?: Salvage; exportedAt?: string } | { kind: 'error' | 'done'; message: string } | null>(null)
 
   async function backUp() {
     try {
-      const blob = await createBackup()
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `prosper-backup-${toLocalDate()}.json`
-      a.click()
-      setTimeout(() => URL.revokeObjectURL(url), 1000)
-      await markBackedUp()
+      await downloadBackup()
       setNotice('Backup file created. Keep it somewhere safe: it isn’t encrypted.')
     } catch {
       setNotice('The backup couldn’t be created. Nothing was changed; try again.')
@@ -47,7 +60,13 @@ export function DataPrivacyPage() {
     if (!file) return
     if (file.size > 50e6) return setRestore({ kind: 'error', message: 'That file is too large to be a Prosper backup.' })
     const parsed = parseBackup(await file.text())
-    setRestore(parsed.ok ? { kind: 'ready', data: parsed.data, exportedAt: parsed.exportedAt } : { kind: 'error', message: parsed.error })
+    setRestore(
+      parsed.ok
+        ? { kind: 'ready', data: parsed.data, exportedAt: parsed.exportedAt }
+        : parsed.salvage
+          ? { kind: 'ready', data: parsed.salvage.data, salvage: parsed.salvage, exportedAt: parsed.exportedAt }
+          : { kind: 'error', message: parsed.error },
+    )
   }
 
   async function apply(mode: 'merge' | 'replace') {
@@ -56,14 +75,19 @@ export function DataPrivacyPage() {
       mode === 'replace' &&
       !(await confirm({
         title: 'Replace data on this device?',
-        body: <p>Your journal, saved products, favorites, saved meals, schedule and preferences on this device are replaced by the backup. Consider backing up first.</p>,
+        body: (
+          <>
+            <p>Your journal, saved products, favorites, saved meals, schedule and preferences on this device are replaced by the backup. Consider backing up first.</p>
+            {restore.salvage && <p>{recordCount(restore.salvage.skipped.length)} in this file can’t be read and won’t be on this device afterwards.</p>}
+          </>
+        ),
         action: 'Replace with backup',
         danger: true,
       }))
     )
       return
     try {
-      const r = await restoreBackup(restore.data, mode)
+      const r = await restoreBackup(restore.data, mode, restore.salvage?.keep)
       setRestore({ kind: 'done', message: `Restored ${r.added} entries${r.skipped ? `, skipped ${r.skipped} already here` : ''}.` })
     } catch {
       setRestore({ kind: 'error', message: 'Restore failed. Nothing was changed.' })
@@ -71,6 +95,9 @@ export function DataPrivacyPage() {
   }
 
   const d = restore?.kind === 'ready' ? restore.data : null
+  const damaged = restore?.kind === 'ready' ? restore.salvage?.skipped : undefined
+  // Replacing with no readable entries would only empty the journal.
+  const canReplace = !damaged?.some((r) => r.section === 'journalEntries') || (d?.journalEntries.length ?? 0) > 0
 
   return (
     <SettingsSubpage title="Data & Privacy" subtitle="Everything you log stays on this device. No account, no server.">
@@ -142,6 +169,24 @@ export function DataPrivacyPage() {
             <p style={{ marginTop: 0 }}>
               <strong>Backup{restore.exportedAt ? ` from ${formatDay(toLocalDate(restore.exportedAt))}` : ''}</strong>
             </p>
+            {damaged && (
+              <div role="alert">
+                <p className="note model__error">
+                  Part of this file is damaged: {recordCount(damaged.length)} can’t be read. You can restore the rest, shown below. Keep the file — it isn’t changed.
+                </p>
+                <details className="disclose">
+                  <summary>What will be left out</summary>
+                  <ul className="note">
+                    {damaged.slice(0, SHOWN).map((r, i) => (
+                      <li key={i}>
+                        {SECTION_NAMES[r.section]}: {r.label} <span className="mono">({r.reason})</span>
+                      </li>
+                    ))}
+                    {damaged.length > SHOWN && <li>…and {damaged.length - SHOWN} more.</li>}
+                  </ul>
+                </details>
+              </div>
+            )}
             <ul className="capabilities">
               <li>
                 <span>Journal entries</span>
@@ -179,9 +224,11 @@ export function DataPrivacyPage() {
               <button type="button" className="btn" onClick={() => apply('merge')}>
                 Merge
               </button>
-              <button type="button" className="btn btn--danger" onClick={() => apply('replace')}>
-                Replace…
-              </button>
+              {canReplace && (
+                <button type="button" className="btn btn--danger" onClick={() => apply('replace')}>
+                  Replace…
+                </button>
+              )}
               <button type="button" className="btn btn--ghost" onClick={() => setRestore(null)}>
                 Cancel
               </button>

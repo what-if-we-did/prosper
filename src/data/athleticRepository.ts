@@ -156,7 +156,7 @@ export async function logPlannedEntry(plannedId: string, entry: NewJournalEntry)
   })
   if (result === 'logged') {
     const e = await db.journalEntries.get(plannedEntryId(plannedId))
-    if (e) await rememberPortions([e])
+    if (e) await rememberPortions([e]).catch(() => {})
   }
   return result
 }

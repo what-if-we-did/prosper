@@ -4051,3 +4051,32 @@ button.ins-food {
 .src-split__key--supp { background: var(--color-chart-2); }
 .ul-line { margin: var(--space-2) 0; font-size: 0.95rem; }
 .ul-line__above { font-weight: 600; }
+
+/* Log sheet (AUDIT F-09): submit stays in reach, shortcuts stay short. */
+.sheet .form__actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding-block: var(--space-2);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+}
+.sheet .form__actions > p { flex-basis: 100%; margin: 0; }
+.sheet .quick__list,
+.sheet .quick .chips[aria-label='Log again'] {
+  max-height: 9.5rem;
+  overflow-y: auto;
+}
+.sheet__discard {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 12px);
+}
