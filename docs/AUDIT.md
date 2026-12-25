@@ -37,7 +37,7 @@ I would not add significant features until F-01 to F-06 are fixed.
 
 ## 4. Findings register
 
-**Update:** F-01 to F-06 were fixed on the working branch after this audit (F-01 to F-03 as beverage volume). Their entries and the scorecard describe the audited build.
+**Update:** F-01 to F-06 and F-08 were fixed on the working branch after this audit (F-01 to F-03 as beverage volume). Their entries and the scorecard describe the audited build.
 
 Severity: Critical, High, Medium, Low. No Critical findings.
 

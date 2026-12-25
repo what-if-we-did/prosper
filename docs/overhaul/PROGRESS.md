@@ -526,3 +526,9 @@ After the first journal entry the app asks the browser once per device for persi
 - Files: `data/storageSafety.{ts,test.ts}` (new, 3 tests), `ui/BackupReminder.tsx` (new), `features/today/TodayPage.tsx`, `app/AppShell.tsx`, `data/settingsRepository.ts` (`backupReminderDismissedAt`, device-only), `data/backup.ts`.
 - Checks: lint, typecheck, 573 tests, build pass. Chromium (Floral light, Visual): one persistence request, reminder appears for an old entry, backup downloads and clears it. Not checked on a phone or in the other themes.
 - Next: F-08 (restore the valid records from a damaged backup) is recommended. Not merged or deployed.
+
+## Restoring a damaged backup (AUDIT F-08, owner-approved 2026-12-25)
+A backup with invalid records is still refused by default, but the valid records can now be restored. The preview lists what will be left out (first 20). Replace keeps this device's value for any preference or whole section the file couldn't supply, warns how many records won't be there, and is not offered if no journal entry is readable. Files that aren't readable backups are still rejected outright. A damaged record already on the device no longer blocks a merge.
+- Files: `data/backup.ts`, `data/backupSalvage.test.ts` (new, 4 tests), `features/settings/DataPrivacy.tsx`.
+- Checks: lint, typecheck, 577 tests, build pass. Chromium: a file with one damaged entry lists it and Replace restores the other. Not tested on a phone or across themes.
+- Next: F-07 and F-09 from `docs/AUDIT.md`. Not merged or deployed.

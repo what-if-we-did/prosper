@@ -57,7 +57,23 @@ const ATHLETIC = ['activityPlans', 'activityOverrides', 'competitions', 'planned
 const SUPPLEMENT_TABLES = ['supplementRoutines', 'routineSkips'] as const
 const ADDED = [...ATHLETIC, ...SUPPLEMENT_TABLES] as const
 
-export type ParsedBackup = { ok: true; data: BackupData; exportedAt?: string } | { ok: false; error: string }
+/** A record that failed validation and would be left out of a partial restore. */
+export interface SkippedRecord {
+  section: keyof BackupData
+  /** Name and date where the record has them, for the person to recognise it. */
+  label: string
+  reason: string
+}
+
+/** What can still be restored from a file that failed validation (AUDIT F-08). */
+export interface Salvage {
+  data: BackupData
+  skipped: SkippedRecord[]
+  /** Sections that couldn't be read at all, and settings left out: a replace keeps this device's. */
+  keep: { tables: (keyof BackupData)[]; settings: string[] }
+}
+
+export type ParsedBackup = { ok: true; data: BackupData; exportedAt?: string } | { ok: false; error: string; salvage?: Salvage; exportedAt?: string }
 
 /** Settings that describe this device's backup state, not preferences: never restored. */
 const DEVICE_ONLY_SETTINGS = new Set(['lastBackupAt', 'backupReminderDismissedAt', 'coachHistory'])
@@ -286,26 +302,26 @@ function checkSkip(v: unknown, path: string): RoutineSkip {
   return { key: v.key as string, routineId: v.routineId, date: v.date as string, at: isIso(v.at) ? (v.at as string) : new Date(0).toISOString() }
 }
 
-function checkSettings(list: unknown, path: string): SettingRecord[] {
-  if (list === undefined) return []
-  if (!Array.isArray(list)) return fail(path, 'expected a list')
-  const out: SettingRecord[] = []
-  list.forEach((s, i) => {
-    if (!isObj(s) || typeof s.key !== 'string') fail(`${path}[${i}]`, 'invalid setting')
-    const rec = s as { key: string; value: unknown }
-    const def = (DEFAULT_SETTINGS as unknown as Record<string, unknown>)[rec.key]
-    // Unknown or device-only keys are ignored; known keys must keep their type.
-    if (def === undefined || DEVICE_ONLY_SETTINGS.has(rec.key)) return
-    const check = SETTING_CHECKS[rec.key]
-    if (check) {
-      const value = check(rec.value, `${path}[${i}].value`)
-      if (value !== undefined) out.push({ key: rec.key, value })
-      return
-    }
-    if (def !== null && typeof rec.value !== typeof def) fail(`${path}[${i}].value`, `wrong type for ${rec.key}`)
-    out.push({ key: rec.key, value: rec.value })
-  })
-  return out
+function checkSetting(s: unknown, path: string): SettingRecord | undefined {
+  if (!isObj(s) || typeof s.key !== 'string') return fail(path, 'invalid setting')
+  const rec = s as { key: string; value: unknown }
+  const def = (DEFAULT_SETTINGS as unknown as Record<string, unknown>)[rec.key]
+  // Unknown or device-only keys are ignored; known keys must keep their type.
+  if (def === undefined || DEVICE_ONLY_SETTINGS.has(rec.key)) return undefined
+  const check = SETTING_CHECKS[rec.key]
+  if (check) {
+    const value = check(rec.value, `${path}.value`)
+    return value === undefined ? undefined : { key: rec.key, value }
+  }
+  if (def !== null && typeof rec.value !== typeof def) fail(`${path}.value`, `wrong type for ${rec.key}`)
+  return { key: rec.key, value: rec.value }
+}
+
+function describe(v: unknown): string {
+  const o = (isObj(v) ? v : {}) as Record<string, unknown>
+  const name = [isObj(o.food) ? (o.food as Record<string, unknown>).name : undefined, o.name, o.label, o.key, o.id].find((x): x is string => typeof x === 'string' && !!x.trim())
+  const at = [o.consumedAt, o.date, o.startDate].find(isIso) as string | undefined
+  return [name?.slice(0, 60) ?? 'Unnamed record', at?.slice(0, 10)].filter(Boolean).join(' · ')
 }
 
 /** Parse and fully validate a backup file. Nothing is written. */
@@ -329,33 +345,62 @@ export function parseBackup(text: string): ParsedBackup {
     } else return fail('file', 'not a Prosper backup')
 
     if (!Array.isArray(body.journalEntries)) fail('journalEntries', 'expected a list')
-    const journalEntries = (body.journalEntries as unknown[]).map((e, i) => checkEntry(e, `journalEntries[${i}]`))
+
+    // Every record is checked on its own, so one bad record can be named and left out.
+    const skipped: SkippedRecord[] = []
+    const keep: Salvage['keep'] = { tables: [], settings: [] }
+    let first: string | undefined
+    const reject = (section: keyof BackupData, label: string, e: unknown) => {
+      const reason = e instanceof Error ? e.message : 'invalid record'
+      first ??= reason
+      skipped.push({ section, label, reason })
+    }
+    const section = <T,>(name: keyof BackupData, each: (x: unknown, p: string) => T): NonNullable<T>[] => {
+      const v = body[name]
+      if (v === undefined) return []
+      if (!Array.isArray(v)) {
+        keep.tables.push(name)
+        reject(name, 'The whole section', new Invalid(`${name}: expected a list`))
+        return []
+      }
+      return v.flatMap((x, i) => {
+        try {
+          const out = each(x, `${name}[${i}]`)
+          return out === undefined || out === null ? [] : [out]
+        } catch (e) {
+          const key = name === 'settings' && isObj(x) && typeof x.key === 'string' ? x.key : undefined
+          if (key) keep.settings.push(key)
+          reject(name, describe(x), e)
+          return []
+        }
+      })
+    }
     const ids = new Set<string>()
-    for (const e of journalEntries) {
+    const journalEntries = section('journalEntries', (x, p) => {
+      const e = checkEntry(x, p)
       if (ids.has(e.id)) fail('journalEntries', `duplicate id ${e.id}`)
       ids.add(e.id)
+      return e
+    })
+    const data: BackupData = {
+      journalEntries,
+      settings: section('settings', checkSetting) as SettingRecord[],
+      products: section('products', checkProduct),
+      favorites: section('favorites', checkFavorite),
+      mealTemplates: section('mealTemplates', checkTemplate),
+      portionMemory: section('portionMemory', checkPortion),
+      corrections: section('corrections', checkCorrection),
+      activityPlans: section('activityPlans', checkPlan),
+      activityOverrides: section('activityOverrides', checkOverride),
+      competitions: section('competitions', checkCompetition),
+      plannedFueling: section('plannedFueling', checkPlanned),
+      entryLinks: section('entryLinks', checkLink),
+      supplementRoutines: section('supplementRoutines', checkRoutine),
+      routineSkips: section('routineSkips', checkSkip),
     }
-    const products = body.products === undefined ? [] : Array.isArray(body.products) ? body.products.map((p, i) => checkProduct(p, `products[${i}]`)) : fail('products', 'expected a list')
-    return {
-      ok: true,
-      data: {
-        journalEntries,
-        settings: checkSettings(body.settings, 'settings'),
-        products,
-        favorites: list(body.favorites, 'favorites', checkFavorite),
-        mealTemplates: list(body.mealTemplates, 'mealTemplates', checkTemplate),
-        portionMemory: list(body.portionMemory, 'portionMemory', checkPortion),
-        corrections: list(body.corrections, 'corrections', checkCorrection),
-        activityPlans: list(body.activityPlans, 'activityPlans', checkPlan),
-        activityOverrides: list(body.activityOverrides, 'activityOverrides', checkOverride),
-        competitions: list(body.competitions, 'competitions', checkCompetition),
-        plannedFueling: list(body.plannedFueling, 'plannedFueling', checkPlanned),
-        entryLinks: list(body.entryLinks, 'entryLinks', checkLink),
-        supplementRoutines: list(body.supplementRoutines, 'supplementRoutines', checkRoutine),
-        routineSkips: list(body.routineSkips, 'routineSkips', checkSkip),
-      },
-      exportedAt: typeof o.exportedAt === 'string' ? o.exportedAt : undefined,
-    }
+    const exportedAt = typeof o.exportedAt === 'string' && isIso(o.exportedAt) ? o.exportedAt : undefined
+    if (!skipped.length) return { ok: true, data, exportedAt }
+    return { ok: false, error: `This backup can’t be restored (${first}).`, salvage: { data, skipped, keep }, exportedAt }
   } catch (e) {
     if (e instanceof Invalid) return { ok: false, error: `This backup can’t be restored (${e.message}).` }
     throw e
@@ -363,7 +408,8 @@ export function parseBackup(text: string): ParsedBackup {
 }
 
 /** Same food at the same moment with the same amount: treat as one entry. */
-const signature = (e: JournalEntry) => `${e.consumedAt}|${e.food.name.trim().toLowerCase()}|${e.serving.quantity}|${e.serving.unit}`
+// Tolerant of a damaged record already on the device: that must not block a restore.
+const signature = (e: JournalEntry) => `${e.consumedAt}|${e.food?.name?.trim().toLowerCase() ?? e.id}|${e.serving?.quantity}|${e.serving?.unit}`
 
 export interface RestoreResult {
   added: number
@@ -375,7 +421,8 @@ export interface RestoreResult {
  * nothing is. `merge` keeps existing data and preferences, adding what is new;
  * `replace` clears journal, products and preferences first.
  */
-export async function restoreBackup(data: BackupData, mode: 'merge' | 'replace'): Promise<RestoreResult> {
+export async function restoreBackup(data: BackupData, mode: 'merge' | 'replace', keep?: Salvage['keep']): Promise<RestoreResult> {
+  const kept = new Set<string>(keep?.tables)
   const db = getDatabase()
   const saved = [db.favorites, db.mealTemplates, db.portionMemory, db.corrections]
   const athletic = ADDED.map((t) => db[t])
@@ -383,18 +430,20 @@ export async function restoreBackup(data: BackupData, mode: 'merge' | 'replace')
     let skipped = 0
     let entries = data.journalEntries
     if (mode === 'replace') {
+      // `kept`: sections a damaged file couldn't supply at all stay as they are here.
       await db.journalEntries.clear()
-      await db.products.clear()
-      const keep = await db.settings.where('key').anyOf([...DEVICE_ONLY_SETTINGS]).toArray()
-      await db.settings.clear()
-      await db.settings.bulkPut([...keep, ...data.settings])
-      await db.products.bulkPut(data.products)
-      for (const t of saved) await t.clear()
-      await db.favorites.bulkPut(data.favorites)
-      await db.mealTemplates.bulkPut(data.mealTemplates)
-      await db.portionMemory.bulkPut(data.portionMemory)
-      await db.corrections.bulkPut(data.corrections)
+      if (!kept.has('settings')) {
+        const local = await db.settings.where('key').anyOf([...DEVICE_ONLY_SETTINGS, ...(keep?.settings ?? [])]).toArray()
+        await db.settings.clear()
+        await db.settings.bulkPut([...local, ...data.settings])
+      }
+      for (const name of ['products', 'favorites', 'mealTemplates', 'portionMemory', 'corrections'] as const) {
+        if (kept.has(name)) continue
+        await db[name].clear()
+        await (db[name] as unknown as { bulkPut: (x: unknown[]) => Promise<unknown> }).bulkPut(data[name])
+      }
       for (const t of ADDED) {
+        if (kept.has(t)) continue
         await db[t].clear()
         await (db[t] as unknown as { bulkPut: (x: unknown[]) => Promise<unknown> }).bulkPut(data[t])
       }
