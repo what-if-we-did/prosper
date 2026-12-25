@@ -35,7 +35,7 @@ function Fallback() {
           className="btn btn--secondary"
           onClick={() => void downloadBackup().then(() => setNotice('Backup file created.'), () => setNotice('The backup couldn’t be created. Nothing was changed.'))}
         >
-          Save a backup
+          Save a backup (not encrypted)
         </button>
       </div>
       {notice && <p className="note" role="status">{notice}</p>}

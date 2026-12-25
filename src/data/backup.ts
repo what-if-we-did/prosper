@@ -1,7 +1,8 @@
 import { JOURNAL_SCHEMA_VERSION, type JournalEntry } from '../domain/journal'
+import { mealEntries, type MealDraft } from '../domain/meal'
 import { NUTRIENTS } from '../domain/nutrients'
 import { toLocalDate } from '../lib/dates'
-import { getDatabase, type SettingRecord, type StoredProduct, type StoredSupplementProduct } from './db'
+import { getDatabase, type RecoveryCopy, type SettingRecord, type StoredProduct, type StoredSupplementProduct } from './db'
 import { DEFAULT_SETTINGS, isViewMode, saveSetting } from './settingsRepository'
 import { parseProfile } from '../domain/profile'
 import { parseCoachPrefs } from '../domain/coach/preferences'
@@ -28,8 +29,9 @@ import { routineProblem, skipKey, type RoutineSkip, type SupplementRoutine } fro
  *  - v5 (11):   v4 + data.supplementRoutines, routineSkips; journal entries may be `kind: 'supplement'`
  *               with a validated `supplement` record; products may be `kind: 'supplement'`
  *               (records without a kind are food). v1–v4 files restore unchanged.
- * Hydration lives in journal entries. Model files, caches and the unfinished meal are never included.
- * Backups are not encrypted and may contain the personal profile.
+ * Hydration lives in journal entries. Model files and caches are never included. A JSON
+ * download is not encrypted and omits the unfinished meal; encrypted files (vault.ts)
+ * and recovery copies hold the same records plus `mealDrafts`.
  */
 export const BACKUP_FORMAT = 'prosper-backup'
 export const BACKUP_VERSION = 5
@@ -59,26 +61,35 @@ const ADDED = [...ATHLETIC, ...SUPPLEMENT_TABLES] as const
 
 /** A record that failed validation and would be left out of a partial restore. */
 export interface SkippedRecord {
-  section: keyof BackupData
+  section: Section
   /** Name and date where the record has them, for the person to recognise it. */
   label: string
   reason: string
+  /** The meal a lost journal entry belonged to. */
+  meal?: string
 }
+
+export type DraftRow = MealDraft & { slot: string }
+export type Section = keyof BackupData | 'mealDrafts'
 
 /** What can still be restored from a file that failed validation (AUDIT F-08). */
 export interface Salvage {
   data: BackupData
+  drafts: DraftRow[]
   skipped: SkippedRecord[]
+  /** Restorable records that refer to something left out. */
+  notes: string[]
   /** Sections that couldn't be read at all, and settings left out: a replace keeps this device's. */
   keep: { tables: (keyof BackupData)[]; settings: string[] }
 }
 
-export type ParsedBackup = { ok: true; data: BackupData; exportedAt?: string } | { ok: false; error: string; salvage?: Salvage; exportedAt?: string }
+export type ParsedBackup = { ok: true; data: BackupData; drafts: DraftRow[]; exportedAt?: string } | { ok: false; error: string; salvage?: Salvage; exportedAt?: string }
 
 /** Settings that describe this device's backup state, not preferences: never restored. */
-const DEVICE_ONLY_SETTINGS = new Set(['lastBackupAt', 'backupReminderDismissedAt', 'coachHistory'])
+const DEVICE_ONLY_SETTINGS = new Set(['lastBackupAt', 'lastExternalAt', 'backupDeviceId', 'backupReminderDismissedAt', 'backupReminders', 'coachHistory'])
 
-export async function createBackup(): Promise<Blob> {
+/** Every backed-up record. Call inside a transaction so the tables agree with each other. */
+async function readBackup() {
   const db = getDatabase()
   const [journalEntries, settings, products, favorites, mealTemplates, portionMemory, corrections, activityPlans, activityOverrides, competitions, plannedFueling, entryLinks, supplementRoutines, routineSkips] = await Promise.all([
     db.journalEntries.toArray(),
@@ -100,9 +111,84 @@ export async function createBackup(): Promise<Blob> {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
     exportedAt: new Date().toISOString(),
-    data: { journalEntries, settings: settings.filter((s) => !DEVICE_ONLY_SETTINGS.has(s.key)), products, favorites, mealTemplates, portionMemory, corrections, activityPlans, activityOverrides, competitions, plannedFueling, entryLinks, supplementRoutines, routineSkips },
+    data: { journalEntries, settings: settings.filter(isPortableSetting), products, favorites, mealTemplates, portionMemory, corrections, activityPlans, activityOverrides, competitions, plannedFueling, entryLinks, supplementRoutines, routineSkips },
   }
+  return payload
+}
+
+/** Keys this version doesn't use (or a retired theme) are left out rather than treated as damage. */
+function isPortableSetting(s: SettingRecord): boolean {
+  if (!(s.key in DEFAULT_SETTINGS) || DEVICE_ONLY_SETTINGS.has(s.key)) return false
+  if (s.key === 'theme') return isThemeId(s.value)
+  if (s.key === 'view') return isViewMode(s.value)
+  return true
+}
+
+export async function createBackup(): Promise<Blob> {
+  const db = getDatabase()
+  const payload = await db.transaction('r', db.tables, readBackup)
   return new Blob([JSON.stringify(payload)], { type: 'application/json' })
+}
+
+/** The full contents, including the unfinished meal, and whether all of it can be read back. */
+async function readPayload() {
+  const file = { ...(await readBackup()), mealDrafts: await getDatabase().mealDrafts.toArray() }
+  const payload = JSON.stringify(file)
+  const parsed = parseBackup(payload)
+  return {
+    payload,
+    empty: !file.mealDrafts.length && Object.values(file.data).every((rows) => !rows.length),
+    damaged: parsed.ok ? 0 : (parsed.salvage?.skipped.length ?? 1),
+  }
+}
+
+/** A consistent copy for an encrypted backup. Damaged records are included and counted. */
+export function capturePayload() {
+  const db = getDatabase()
+  return db.transaction('r', db.tables, readPayload)
+}
+
+// ---------- recovery copies on this device ----------
+
+const DAY = 86_400_000
+const DAILY_SLOTS = ['daily-0', 'daily-1', 'daily-2']
+/** Sizes are in characters of the stored text. */
+export const SNAPSHOT_LIMITS = { each: 15_000_000, total: 40_000_000 }
+
+export type SnapshotResult = 'saved' | 'current' | 'empty' | 'damaged' | 'too-large'
+
+/**
+ * Keep up to three daily copies. A copy is only written when everything in it
+ * can be read back, so a damaged state never replaces a good copy.
+ */
+export function snapshot(now = Date.now(), limits = SNAPSHOT_LIMITS): Promise<SnapshotResult> {
+  const db = getDatabase()
+  return db.transaction('rw', db.tables, async () => {
+    const daily = await db.recovery.where('slot').startsWith('daily-').sortBy('at')
+    if (daily.length && now - daily[daily.length - 1].at < DAY) return 'current'
+    const { payload, empty, damaged } = await readPayload()
+    if (empty) return 'empty'
+    if (damaged) return 'damaged'
+    if (payload.length > limits.each) return 'too-large'
+    const slot = DAILY_SLOTS.find((id) => !daily.some((c) => c.slot === id)) ?? daily[0].slot
+    await db.recovery.put({ slot, at: now, payload })
+    // Over the overall limit: drop the oldest daily copies, never the one just written.
+    const all: RecoveryCopy[] = await db.recovery.orderBy('at').toArray()
+    let total = all.reduce((n, c) => n + c.payload.length, 0)
+    for (const c of all) {
+      if (total <= limits.total) break
+      if (c.slot === slot || !c.slot.startsWith('daily-')) continue
+      await db.recovery.delete(c.slot)
+      total -= c.payload.length
+    }
+    return 'saved'
+  })
+}
+
+/** Taken inside every restore's transaction. A damaged state never replaces a good "before" copy. */
+async function snapshotBeforeRestore() {
+  const { payload, empty, damaged } = await readPayload()
+  if (!empty) await getDatabase().recovery.put({ slot: damaged ? 'before-damaged' : 'before', at: Date.now(), payload })
 }
 
 /** Remember when the user last saved a backup (shown in Settings). */
@@ -348,68 +434,127 @@ export function parseBackup(text: string): ParsedBackup {
 
     // Every record is checked on its own, so one bad record can be named and left out.
     const skipped: SkippedRecord[] = []
+    const notes: string[] = []
     const keep: Salvage['keep'] = { tables: [], settings: [] }
+    /** Primary keys of the records left out, to find what depended on them. */
+    const lost = new Map<Section, Set<string>>()
     let first: string | undefined
-    const reject = (section: keyof BackupData, label: string, e: unknown) => {
+    const reject = (section: Section, label: string, e: unknown) => {
       const reason = e instanceof Error ? e.message : 'invalid record'
       first ??= reason
       skipped.push({ section, label, reason })
     }
-    const section = <T,>(name: keyof BackupData, each: (x: unknown, p: string) => T): NonNullable<T>[] => {
-      const v = body[name]
+    const mealOf = (x: unknown) => (isObj(x) && isObj(x.meal) && typeof x.meal.id === 'string' ? x.meal.id : undefined)
+    const section = <T,>(name: Section, v: unknown, pk: string, each: (x: unknown, p: string) => T): NonNullable<T>[] => {
       if (v === undefined) return []
       if (!Array.isArray(v)) {
-        keep.tables.push(name)
+        if (name !== 'mealDrafts') keep.tables.push(name)
         reject(name, 'The whole section', new Invalid(`${name}: expected a list`))
         return []
       }
+      const seen = new Set<string>()
       return v.flatMap((x, i) => {
+        const id = isObj(x) && typeof x[pk] === 'string' ? (x[pk] as string) : undefined
         try {
           const out = each(x, `${name}[${i}]`)
-          return out === undefined || out === null ? [] : [out]
+          if (out === undefined || out === null) return []
+          if (id !== undefined) {
+            if (seen.has(id)) fail(name, `duplicate id ${id}`)
+            seen.add(id)
+          }
+          return [out]
         } catch (e) {
-          const key = name === 'settings' && isObj(x) && typeof x.key === 'string' ? x.key : undefined
-          if (key) keep.settings.push(key)
+          if (name === 'settings' && id) keep.settings.push(id)
+          if (id !== undefined && !seen.has(id)) lost.set(name, (lost.get(name) ?? new Set()).add(id))
           reject(name, describe(x), e)
+          if (mealOf(x)) skipped[skipped.length - 1].meal = mealOf(x)
           return []
         }
       })
     }
-    const ids = new Set<string>()
-    const journalEntries = section('journalEntries', (x, p) => {
-      const e = checkEntry(x, p)
-      if (ids.has(e.id)) fail('journalEntries', `duplicate id ${e.id}`)
-      ids.add(e.id)
-      return e
-    })
+    const read = <T,>(name: keyof BackupData, pk: string, each: (x: unknown, p: string) => T) => section(name, body[name], pk, each)
     const data: BackupData = {
-      journalEntries,
-      settings: section('settings', checkSetting) as SettingRecord[],
-      products: section('products', checkProduct),
-      favorites: section('favorites', checkFavorite),
-      mealTemplates: section('mealTemplates', checkTemplate),
-      portionMemory: section('portionMemory', checkPortion),
-      corrections: section('corrections', checkCorrection),
-      activityPlans: section('activityPlans', checkPlan),
-      activityOverrides: section('activityOverrides', checkOverride),
-      competitions: section('competitions', checkCompetition),
-      plannedFueling: section('plannedFueling', checkPlanned),
-      entryLinks: section('entryLinks', checkLink),
-      supplementRoutines: section('supplementRoutines', checkRoutine),
-      routineSkips: section('routineSkips', checkSkip),
+      journalEntries: read('journalEntries', 'id', checkEntry),
+      settings: read('settings', 'key', checkSetting) as SettingRecord[],
+      products: read('products', 'gtin', checkProduct),
+      favorites: read('favorites', 'id', checkFavorite),
+      mealTemplates: read('mealTemplates', 'id', checkTemplate),
+      portionMemory: read('portionMemory', 'key', checkPortion),
+      corrections: read('corrections', 'key', checkCorrection),
+      activityPlans: read('activityPlans', 'id', checkPlan),
+      activityOverrides: read('activityOverrides', 'key', checkOverride),
+      competitions: read('competitions', 'id', checkCompetition),
+      plannedFueling: read('plannedFueling', 'id', checkPlanned),
+      entryLinks: read('entryLinks', 'entryId', checkLink),
+      supplementRoutines: read('supplementRoutines', 'id', checkRoutine),
+      routineSkips: read('routineSkips', 'key', checkSkip),
     }
+    const drafts = section('mealDrafts', o.mealDrafts, 'slot', checkDraft)
+    checkDependencies(data, lost, skipped, notes)
     const exportedAt = typeof o.exportedAt === 'string' && isIso(o.exportedAt) ? o.exportedAt : undefined
-    if (!skipped.length) return { ok: true, data, exportedAt }
-    return { ok: false, error: `This backup can’t be restored (${first}).`, salvage: { data, skipped, keep }, exportedAt }
+    if (!skipped.length) return { ok: true, data, drafts, exportedAt }
+    return { ok: false, error: `This backup can’t be restored (${first}).`, salvage: { data, drafts, skipped, notes, keep }, exportedAt }
   } catch (e) {
     if (e instanceof Invalid) return { ok: false, error: `This backup can’t be restored (${e.message}).` }
     throw e
   }
 }
 
+function checkDraft(v: unknown, path: string): DraftRow {
+  if (!isObj(v) || v.slot !== 'current' || typeof v.id !== 'string' || !v.id || !isIso(v.consumedAt) || !isIso(v.updatedAt) || !Array.isArray(v.items)) return fail(path, 'invalid unfinished meal')
+  const meal = v as unknown as DraftRow
+  for (const item of meal.items) {
+    const d = item?.draft
+    if (!d || typeof item.key !== 'string' || !isIso(d.consumedAt) || typeof d.name !== 'string' || !(d.quantity > 0) || !['unit', 'option', 'g'].includes(d.portion?.type)) fail(path, 'invalid item in the unfinished meal')
+    if (item.prior) checkEntry(item.prior, `${path}.prior`)
+  }
+  if (new Set(meal.items.map((i) => i.key)).size !== meal.items.length) fail(path, 'repeated item in the unfinished meal')
+  for (const e of mealEntries(meal)) checkEntry({ ...e, schemaVersion: JOURNAL_SCHEMA_VERSION }, path)
+  return meal
+}
+
+/**
+ * Follow the links from records that were left out. A record that means nothing
+ * without its parent is left out too; one that stands alone is kept and noted.
+ * A link to something that was never in the file is left as it is.
+ */
+function checkDependencies(data: BackupData, lost: Map<Section, Set<string>>, skipped: SkippedRecord[], notes: string[]) {
+  if (!lost.size) return
+  const gone = (s: Section, id: string | undefined) => id !== undefined && !!lost.get(s)?.has(id)
+  const drop = <T,>(rows: T[], name: keyof BackupData, parent: Section, ref: (r: T) => string, what: string): T[] =>
+    rows.filter((r) => {
+      if (!gone(parent, ref(r))) return true
+      skipped.push({ section: name, label: describe(r), reason: `belongs to a ${what} that can’t be read` })
+      return false
+    })
+  data.activityOverrides = drop(data.activityOverrides, 'activityOverrides', 'activityPlans', (r) => r.planId, 'session')
+  data.routineSkips = drop(data.routineSkips, 'routineSkips', 'supplementRoutines', (r) => r.routineId, 'routine')
+  data.entryLinks = drop(data.entryLinks, 'entryLinks', 'journalEntries', (r) => r.entryId, 'journal entry')
+  const note = (rows: unknown[], parent: Section, ref: (r: never) => string | undefined, what: string) => {
+    for (const r of rows) if (gone(parent, ref(r as never))) notes.push(`${describe(r)} is restored, but its ${what} can’t be read.`)
+  }
+  note(data.activityPlans, 'competitions', (r: ActivityPlan) => r.competitionId, 'competition')
+  note(data.plannedFueling, 'competitions', (r: PlannedItem) => r.competitionId, 'competition')
+  note(data.plannedFueling, 'journalEntries', (r: PlannedItem) => r.logged?.entryId, 'logged journal entry')
+  note(data.supplementRoutines, 'products', (r: SupplementRoutine) => r.productKey, 'saved product')
+  for (const id of new Set(skipped.map((s) => s.meal).filter(Boolean))) {
+    const rest = data.journalEntries.filter((e) => e.meal?.id === id).length
+    if (rest) notes.push(`Part of a meal can’t be read; its other ${rest} ${rest === 1 ? 'item is' : 'items are'} restored.`)
+  }
+}
+
 /** Same food at the same moment with the same amount: treat as one entry. */
 // Tolerant of a damaged record already on the device: that must not block a restore.
 const signature = (e: JournalEntry) => `${e.consumedAt}|${e.food?.name?.trim().toLowerCase() ?? e.id}|${e.serving?.quantity}|${e.serving?.unit}`
+
+export interface RestoreOptions {
+  /** From a partial recovery: what this device keeps because the file couldn't supply it. */
+  keep?: Salvage['keep']
+  /** The file's unfinished meal. */
+  drafts?: DraftRow[]
+  /** Recovering part of a damaged file: a merge never overwrites anything here. */
+  partial?: boolean
+}
 
 export interface RestoreResult {
   added: number
@@ -421,19 +566,20 @@ export interface RestoreResult {
  * nothing is. `merge` keeps existing data and preferences, adding what is new;
  * `replace` clears journal, products and preferences first.
  */
-export async function restoreBackup(data: BackupData, mode: 'merge' | 'replace', keep?: Salvage['keep']): Promise<RestoreResult> {
-  const kept = new Set<string>(keep?.tables)
+export async function restoreBackup(data: BackupData, mode: 'merge' | 'replace', options: RestoreOptions = {}): Promise<RestoreResult> {
   const db = getDatabase()
-  const saved = [db.favorites, db.mealTemplates, db.portionMemory, db.corrections]
-  const athletic = ADDED.map((t) => db[t])
-  return db.transaction('rw', [db.journalEntries, db.settings, db.products, ...saved, ...athletic], async () => {
+  const kept = new Set<string>(options.keep?.tables)
+  return db.transaction('rw', db.tables, async () => {
+    await snapshotBeforeRestore()
+    // An unfinished meal on this device is never discarded or overwritten.
+    if (options.drafts?.length && !(await db.mealDrafts.count())) await db.mealDrafts.bulkAdd(options.drafts)
     let skipped = 0
     let entries = data.journalEntries
     if (mode === 'replace') {
       // `kept`: sections a damaged file couldn't supply at all stay as they are here.
       await db.journalEntries.clear()
       if (!kept.has('settings')) {
-        const local = await db.settings.where('key').anyOf([...DEVICE_ONLY_SETTINGS, ...(keep?.settings ?? [])]).toArray()
+        const local = await db.settings.where('key').anyOf([...DEVICE_ONLY_SETTINGS, ...(options.keep?.settings ?? [])]).toArray()
         await db.settings.clear()
         await db.settings.bulkPut([...local, ...data.settings])
       }
@@ -461,7 +607,7 @@ export async function restoreBackup(data: BackupData, mode: 'merge' | 'replace',
       await db.settings.bulkPut(data.settings.filter((s) => !haveSettings.has(s.key)))
       for (const p of data.products) {
         const cur = await db.products.get(p.gtin)
-        if (!cur || cur.savedAt < p.savedAt) await db.products.put(p)
+        if (!cur || (!options.partial && cur.savedAt < p.savedAt)) await db.products.put(p)
       }
       // Shortcuts: add what this device doesn't have; never overwrite local ones.
       const favKeys = new Set((await db.favorites.toArray()).map((f) => f.key))
@@ -485,16 +631,32 @@ export async function restoreBackup(data: BackupData, mode: 'merge' | 'replace',
   })
 }
 
+/** What a merge would do, for the preview. Reads only. */
+export async function previewMerge(data: BackupData, options: Pick<RestoreOptions, 'drafts' | 'partial'> = {}) {
+  const db = getDatabase()
+  const existing = await db.journalEntries.toArray()
+  const ids = new Set(existing.map((e) => e.id))
+  const sigs = new Set(existing.map(signature))
+  let newEntries = 0
+  for (const e of data.journalEntries) {
+    if (ids.has(e.id) || sigs.has(signature(e))) continue
+    sigs.add(signature(e))
+    newEntries++
+  }
+  let updatedProducts = 0
+  if (!options.partial)
+    for (const p of data.products) {
+      const cur = await db.products.get(p.gtin)
+      if (cur && cur.savedAt < p.savedAt) updatedProducts++
+    }
+  return { newEntries, alreadyHere: data.journalEntries.length - newEntries, updatedProducts, keepsDraft: !!options.drafts?.length && (await db.mealDrafts.count()) > 0 }
+}
+
 /** Permanently remove all locally stored Prosper data. */
 export async function deleteAllData(): Promise<void> {
   const db = getDatabase()
-  const athletic = ADDED.map((t) => db[t])
-  await db.transaction('rw', [db.journalEntries, db.settings, db.products, db.mealDrafts, db.favorites, db.mealTemplates, db.portionMemory, db.corrections, ...athletic], async () => {
-    for (const t of [db.favorites, db.mealTemplates, db.portionMemory, db.corrections, ...athletic]) await t.clear()
-    await db.mealDrafts.clear()
-    await db.journalEntries.clear()
-    await db.settings.clear()
-    await db.products.clear()
+  await db.transaction('rw', db.tables, async () => {
+    await Promise.all(db.tables.map((t) => t.clear()))
   })
 }
 
