@@ -1,6 +1,6 @@
+import { Link } from 'react-router'
 import { backupDue, BACKUP_EVERY_DAYS, dismissBackupReminder } from '../data/storageSafety'
 import { useLiveQuery } from '../data/useLiveQuery'
-import { downloadBackup } from './downloadBackup'
 import { useSaveError } from './useSaveError'
 
 /** Shown on Today when a backup is due. "Not now" hides it for a month. */
@@ -14,9 +14,9 @@ export function BackupReminder() {
         {due === 'never' ? 'Your journal hasn’t been backed up yet.' : `Your last backup is over ${BACKUP_EVERY_DAYS} days old.`} This device holds the only copy.
       </p>
       <div className="row">
-        <button type="button" className="btn" onClick={() => void attempt('The backup couldn’t be created. Nothing was changed; try again.', downloadBackup)}>
-          Back up now
-        </button>
+        <Link className="btn" to="/settings/data">
+          Back up…
+        </Link>
         <button type="button" className="btn btn--ghost" onClick={() => void attempt('That couldn’t be saved. Try again.', dismissBackupReminder)}>
           Not now
         </button>

@@ -4,7 +4,7 @@
  */
 import { requestPersistentStorage } from './backup'
 import { getDatabase } from './db'
-import { loadSettings, saveSetting } from './settingsRepository'
+import { loadSettings, saveSetting, type AppSettings } from './settingsRepository'
 
 const DAY = 86_400_000
 /** Product choices, not published thresholds. */
@@ -13,8 +13,17 @@ export const BACKUP_EVERY_DAYS = 30
 
 export type BackupDue = 'never' | 'old' | null
 
+/** The most recent copy outside this browser, and whether it was read back. */
+export function lastBackup(s: Pick<AppSettings, 'lastBackupAt' | 'lastExternalAt'>): { at: string; checked: boolean } | null {
+  if (s.lastExternalAt && (!s.lastBackupAt || s.lastExternalAt >= s.lastBackupAt)) return { at: s.lastExternalAt, checked: true }
+  return s.lastBackupAt ? { at: s.lastBackupAt, checked: false } : null
+}
+
 export async function backupDue(now = Date.now()): Promise<BackupDue> {
-  const { lastBackupAt, backupReminderDismissedAt } = await loadSettings()
+  const settings = await loadSettings()
+  const { backupReminderDismissedAt, backupReminders } = settings
+  if (!backupReminders) return null
+  const lastBackupAt = lastBackup(settings)?.at ?? null
   const older = (iso: string, days: number) => now - Date.parse(iso) >= days * DAY
   if (backupReminderDismissedAt && !older(backupReminderDismissedAt, BACKUP_EVERY_DAYS)) return null
   const entries = getDatabase().journalEntries

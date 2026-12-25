@@ -15,6 +15,12 @@ export interface AppSettings {
   productLookup: 'ask' | 'allowed' | 'off'
   /** ISO time of the last successful backup export. */
   lastBackupAt: string | null
+  /** ISO time of the last folder backup that was written and read back. Device-only. */
+  lastExternalAt: string | null
+  /** Keeps this device's folder backup file names apart in a shared folder. Device-only. */
+  backupDeviceId: string | null
+  /** Whether Today suggests a backup when one is due. Device-only. */
+  backupReminders: boolean
   /** When the backup reminder was last put off. Device-only, never in backups. */
   backupReminderDismissedAt: string | null
   /** Display and input units. Stored values are always metric. */
@@ -46,6 +52,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   productLookup: 'ask',
   lastBackupAt: null,
   backupReminderDismissedAt: null,
+  backupReminders: true,
+  lastExternalAt: null,
+  backupDeviceId: null,
   measurement: 'us',
   quickWaterMl: null,
   showActivityContext: true,

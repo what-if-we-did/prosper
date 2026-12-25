@@ -48,15 +48,15 @@ Severity: Critical, High, Medium, Low. No Critical findings.
 | F-03 | Accuracy / display | Confirmed | High | S | High | Fixed (#15) |
 | F-04 | Reliability | Confirmed gap | High | S | High | Fixed (#15) |
 | F-05 | Reliability | Confirmed | Medium | S | High | Fixed (#15) |
-| F-06 | Data safety | Risk | High | S–M | Medium | Fixed (#15) |
+| F-06 | Data safety | Risk | High | S–M | Medium | Fixed (#15); storage status and folder backups in review |
 | F-07 | Data correction | Confirmed | Medium | M | High | Open |
-| F-08 | Restore | Risk | Medium | M | Medium | Fixed (#15) |
+| F-08 | Restore | Risk | Medium | M | Medium | Fixed (#15); dependency checks and recovery copies in review |
 | F-09 | UX | Confirmed / opinion | Medium | M | High | Fixed (#15); mobile follow-up in review |
 | F-10 | UX first run | Opinion | Medium | M | Medium | Open |
 | F-11 | Accessibility | Confirmed | Low | S | High | Open |
 | F-12 | Offline | Confirmed | Low | S | High | Open |
 | F-13 | Security | Confirmed gap | Low | S | High | Open |
-| F-14 | Privacy | Confirmed gap | Low | S–M | High | Open |
+| F-14 | Privacy | Confirmed gap | Low | S–M | High | Fixed, in review |
 | F-15 | Shared device | Confirmed limit | Low | S (notice) | High | Open |
 | F-16 | Docs | Confirmed | Low | S | High | Open |
 | F-17 | Maintainability | Confirmed / opinion | Low | M | Medium | Open |
@@ -95,6 +95,8 @@ Severity: Critical, High, Medium, Low. No Critical findings.
 - **Impact:** Browser eviction, clearing site data or a lost phone loses everything. Actual eviction likelihood was not measured.
 - **Fix:** Request persistence after the first saved entry, and show a dismissible reminder when a backup is old. No cloud needed.
 
+**Follow-up (data protection, in review).** Persistence is requested once after the first entry; Data & Privacy shows protection status and the last backup held outside the browser, saying whether it was read back. Reminders can be dismissed or turned off. Optional hourly folder backups where the browser allows it. Residual: the browser decides whether to grant persistence; a plain download cannot be confirmed.
+
 ### F-07 Cached barcode data cannot be corrected
 - **Evidence:** A cached product is returned indefinitely; only supplement products can be deleted (`supplementRepository.ts`).
 - **Impact:** One wrong crowd-sourced record is reused on every later scan. Users can edit the entry, not the source.
@@ -104,6 +106,8 @@ Severity: Critical, High, Medium, Low. No Critical findings.
 - **Evidence:** `parseBackup` validates and rejects rather than repairs. I found no way for the current app to write an invalid record, so this is a risk only.
 - **Impact:** At the worst moment, one damaged row could block restoring everything.
 - **Fix:** Offer "restore the valid records, list the rest", keeping strict rejection as the default.
+
+**Follow-up (data protection, in review).** Strict rejection stays the default; recovery must be chosen. Dependent records are left out or noted, a preview precedes any write, a copy of the current data is taken in the same transaction, and a recovery merge overwrites nothing. Residual: a file that is not valid JSON, or an encrypted file that fails authentication, cannot be partly recovered.
 
 ### F-09 The log form is slow for routine entry
 - **Evidence:** Focus starts on Close, not the food field. After picking a food, "Add to journal" sits at or below the fold, after 30 or more nutrient rows. Favorites and recents are below the whole form. Tapping outside discards typed input.
@@ -127,6 +131,8 @@ Severity: Critical, High, Medium, Low. No Critical findings.
 ### F-14 Backups are plain text
 - **Evidence:** Backup v5 is unencrypted JSON holding age, height, weight and history. "Encrypted vault" does not exist; it is a backlog item.
 - **Fix:** Warn at export (S); optional passphrase encryption with WebCrypto (M). A forgotten passphrase would be unrecoverable.
+
+**Follow-up (data protection, in review).** Password-protected `.prosper` files (AES-256-GCM, PBKDF2-SHA-256, 600,000 iterations); the plain JSON export warns first. Residual: the live database and recovery copies are not encrypted, and a forgotten password cannot be recovered.
 
 ### F-15 One profile per device
 - **Evidence:** A single profile row and one journal. A parent logging for a child would mix records and apply the wrong age references.

@@ -28,7 +28,7 @@ describe('restoring a damaged backup', () => {
     expect(parsed.error).toMatch(/food: missing name/)
     expect(salvage.skipped).toHaveLength(1)
     expect(salvage.skipped[0].section).toBe('journalEntries')
-    await restoreBackup(salvage.data, 'replace', salvage.keep)
+    await restoreBackup(salvage.data, 'replace', { keep: salvage.keep, partial: true })
     expect(await getDatabase().journalEntries.count()).toBe(1)
   })
   it('keeps this device’s value for a preference or section it cannot read', async () => {
@@ -38,7 +38,7 @@ describe('restoring a damaged backup', () => {
     })
     await saveSetting('measurement', 'metric')
     await getDatabase().favorites.put({ id: 'f', key: 'k' } as never)
-    await restoreBackup(salvage.data, 'replace', salvage.keep)
+    await restoreBackup(salvage.data, 'replace', { keep: salvage.keep, partial: true })
     expect((await loadSettings()).measurement).toBe('metric')
     expect(await getDatabase().favorites.count()).toBe(1)
     expect(await getDatabase().journalEntries.count()).toBe(2)

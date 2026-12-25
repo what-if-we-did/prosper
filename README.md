@@ -44,6 +44,18 @@ npm run dev
 
 `BASE_PATH` overrides the public base path (default `/prosper/`), e.g. `BASE_PATH=./ npm run build` for a Capacitor bundle.
 
+## Backups and recovery
+
+Everything is in the browser on one device. Settings → **Data & Privacy**:
+
+- **Create encrypted backup** saves a `.prosper` file protected by your password (12 or more characters). **If you forget it, nobody can open the file.** Move a copy off the device.
+- **Restore backup** opens `.prosper` or `.json` files, shows what is inside, then merges or replaces. A damaged file is refused unless you choose to recover what can be read.
+- **Automatic backups to a folder** (desktop Chrome and Edge; other browsers may not offer it): hourly while the app is open and unlocked, one file per weekday. A folder synced by your own cloud app gives an off-device copy.
+- **Recovery copies** help undo mistakes. They are unencrypted, live on the same device and are lost with it.
+- **Unencrypted backup file** is plain JSON, readable by anyone who has it.
+
+**Browser limits.** The browser decides whether storage is protected from cleanup, and protection never covers clearing site data. Safari may delete data of sites not opened for a while unless installed to the Home Screen. Prosper cannot confirm a downloaded file was kept. Folder access must be granted again each session. Background tabs may run the hourly save late.
+
 ## Deployment
 
 `.github/workflows/deploy.yml` lints, tests, fetches the pinned models (cached), builds on every push and pull request, and deploys `main` to GitHub Pages. The models are served from the app's own origin. One-time setup: **Settings → Pages → Source: GitHub Actions**.
