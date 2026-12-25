@@ -5,6 +5,7 @@ import { referenceFor } from '../../domain/dri/references'
 import type { JournalEntry } from '../../domain/journal'
 import type { MeasurementSystem } from '../../domain/measurement'
 import { macroShare, topContributors, type PeriodNutrition, type TrackedKey } from '../../domain/nutritionAnalysis'
+import { FINDABLE } from '../../domain/shortfalls'
 import { nutrientLabel } from '../../domain/nutritionReport'
 import type { Profile } from '../../domain/profile'
 import { themeById } from '../../styles/themes'
@@ -141,7 +142,7 @@ function VisualOverview({ pp, period, entries, profile, system, art }: OverviewP
         <h2 className="card__title" id="find-title">Find other sources</h2>
         <p className="note">Not keen on the usual foods for something? See what else has it.</p>
         <div className="chips">
-          {(['fiber', 'vitaminA', 'vitaminC', 'calcium', 'iron', 'potassium', 'magnesium'] as const).map((k) => (
+          {FINDABLE.map((k) => (
             <Link key={k} className="chip" to={`/nutrition/n/${k}`} state={{ find: true }}>
               {nutrientLabel(k)}
             </Link>

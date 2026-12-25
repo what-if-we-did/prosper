@@ -1824,7 +1824,7 @@ legend {
   width: 118px;
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 7px solid color-mix(in srgb, var(--ring) 70%, transparent);
+  border: 2px solid color-mix(in srgb, var(--ring) 45%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ring) 25%, transparent);
   text-align: center;
 }
@@ -4130,3 +4130,7 @@ button.ins-food {
 .finder .note { margin: 0 0 var(--space-1); }
 .onetap__habits li { display: flex; gap: var(--space-1); }
 .onetap__habits .onetap__item { flex: 1; }
+
+/* Reached the reference: faded, so what is still low stands out. */
+.meter__fill.meter__fill--reached { opacity: 0.35; }
+.short__days { margin: 0 0 0 var(--space-1); }

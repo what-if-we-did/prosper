@@ -43,7 +43,7 @@ export interface NutrientPattern {
  * entry had a value. Adults only (the caller checks the audience). Returns
  * a pattern only when the heuristics in coaching.json are met.
  */
-export function nutrientPattern(key: NutrientKey, entries: readonly JournalEntry[], today: string, profile: Profile | null | undefined): { status: 'pattern'; pattern: NutrientPattern } | { status: 'none'; reason: string } {
+export function nutrientPattern(key: NutrientKey, entries: readonly JournalEntry[], today: string, profile: Profile | null | undefined): { status: 'pattern'; pattern: NutrientPattern } | { status: 'none'; reason: string; incomplete?: boolean } {
   const ref = referenceFor(key, profile)
   if (ref.status !== 'available') return { status: 'none', reason: ref.status === 'suppressed' ? ref.message : ref.reason }
   if (ref.reference.verification.status === 'pending' || ref.reference.approximate) return { status: 'none', reason: 'No verified reference comparison for this nutrient.' }
@@ -54,7 +54,7 @@ export function nutrientPattern(key: NutrientKey, entries: readonly JournalEntry
   if (period.loggedDays < heuristic('nutrient-min-logged-days')) return { status: 'none', reason: `Needs at least ${heuristic('nutrient-min-logged-days')} recorded days in the last ${days} (you have ${period.loggedDays}).` }
   const complete = period.days.filter((d) => d.entryCount > 0 && d.tallies[key].relevant > 0 && d.tallies[key].withData === d.tallies[key].relevant)
   if (complete.length < heuristic('nutrient-min-complete-days'))
-    return { status: 'none', reason: `Needs at least ${heuristic('nutrient-min-complete-days')} days where every entry has a ${key} value (you have ${complete.length}). Days with missing values are never treated as low.` }
+    return { status: 'none', incomplete: true, reason: `Needs at least ${heuristic('nutrient-min-complete-days')} days where every entry has a ${key} value (you have ${complete.length}). Days with missing values are never treated as low.` }
   const value = ref.reference.value
   const below = complete.filter((d) => (d.tallies[key].amount ?? 0) < value).length
   if (below / complete.length < heuristic('nutrient-below-share')) return { status: 'none', reason: 'No consistent pattern to describe.' }

@@ -1,5 +1,6 @@
 import { portionCertainty, portionGrams, scaleReference, type FoodReference, type PortionOption } from './foodReference'
 import type { ActivityTiming, FoodKind as EntryKind, JournalEntry, MealOccasion, NewJournalEntry, Serving, ServingUnit } from './journal'
+import { defaultPortionIndex } from './portion'
 import { buildManualEntry, parseAmount, type ConfirmedIdentity } from './manualEntry'
 import type { NutrientKey, NutrientProfile } from './nutrients'
 import { manualProvenance, type Provenance } from './provenance'
@@ -312,7 +313,7 @@ export function draftFromReference(
     name,
     brand: opts.brand,
     quantity: hasServing ? 1 : measure ? measure.quantity : reference ? 100 : 1,
-    portion: hasServing ? { type: 'option', index: 0 } : measure && measure.unit !== 'g' && measure.unit !== 'ml' ? { type: 'unit', unit: measure.unit } : reference ? { type: 'g' } : { type: 'unit', unit: 'serving' },
+    portion: hasServing ? { type: 'option', index: defaultPortionIndex(reference.servings) } : measure && measure.unit !== 'g' && measure.unit !== 'ml' ? { type: 'unit', unit: measure.unit } : reference ? { type: 'g' } : { type: 'unit', unit: 'serving' },
     consumedAt,
     occasion: occasionFor(consumedAt),
     reference,

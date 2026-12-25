@@ -574,3 +574,8 @@ Owner priority: cover a nutrient with foods they like, not more of ones they don
 - Data: canned pumpkin added (SR Legacy FDC 168450, plus a 1 tbsp = 1/16 cup portion); regenerating changed no other record.
 - Files: `domain/sources.ts`, `features/nutrition/{SourceFinder,NutrientDetail,NutritionPage}.tsx`, `features/today/OneTap.tsx`, `features/coach/useCoach.ts`, `data/{savedRepository,settingsRepository,sources.test,genericFoods.json}`, `tools/{build-generic-foods.mjs,data/generic-catalogue.mjs}`, `styles/global.css`.
 - Checks: lint, typecheck, tests, build; Chromium emulating iPhone 13. Not tried on a real phone.
+
+## Portion defaults and follow-ups (owner-requested 2026-12-25)
+New picks now start on a likely portion (`domain/portion.ts`; e.g. coffee 1 cup, not 1 fl oz). Label servings and already-saved favorites are unchanged. Today shows "Often below the reference" with a link to the finder, using the coach's existing comparison and thresholds (adults only, complete days only) and listing what can't be judged; the complete-day rule is unchanged. Finder "Other foods" is limited to plain foods up to 250 g. Backup reminder moved to the bottom of Today; reached meters are faded; Today's rings are thinner.
+- Files: `domain/{portion,shortfalls,sources,entryDraft,coach/observations}.ts` and tests, `features/today/{ShortOn,TodayPage,Welcome}.tsx`, `features/nutrition/{NutritionPage,shared}.tsx`, `styles/global.css`.
+- Checks: lint, typecheck, 624 tests, build; Chromium emulating iPhone 13 (Floral light Visual). Data view, Alpine and dark not checked.

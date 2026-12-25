@@ -7,6 +7,7 @@
 import { candidateFromGeneric, eligibleGeneric, type FoodCandidate, type GenericFoodData } from './coach/foods'
 import { isExcluded, screenFood, type RestrictionSet } from './coach/restrictions'
 import type { NutrientKey } from './nutrients'
+import { defaultPortionIndex } from './portion'
 
 /** Small things that go into food already eaten: [catalogue id, USDA portion label]. A product choice, not advice. */
 export const ADD_INS: [string, RegExp][] = [
@@ -26,6 +27,20 @@ export const ADD_INS: [string, RegExp][] = [
   ['yogurt-plain', /4 oz/],
   ['strawberries', /halves/],
 ]
+
+/** "Other foods" stays with plain foods: no bars, shakes or fortified cereal (product choice). */
+const WHOLE_FOODS = new Set(['Fruit', 'Vegetables', 'Dairy', 'Eggs', 'Legumes', 'Nuts & seeds', 'Grains', 'Meat & poultry', 'Fish & seafood'])
+const PACKAGED = /\b(bar|shake|protein|cereal|instant|mix|chocolate|flavou?red|coleslaw)\b/i
+/** Larger than this in one go isn't a realistic add (product heuristic). */
+const MAX_PORTION_G = 250
+
+/** A catalogue food at one of its portions; spoonfuls fall under the coach's limits, so they are scaled here. */
+function atPortion(id: string, g: GenericFoodData, index: number): FoodCandidate {
+  const { grams, label } = g.portions[index]
+  const base = candidateFromGeneric(id, { ...g, portions: [{ label, grams: 100 }] })!
+  const nutrients = Object.fromEntries(Object.entries(base.nutrients).map(([k, v]) => [k, (v * grams) / 100]))
+  return { ...base, nutrients, portionLabel: label, ref: { kind: 'generic', id, portionIndex: index } }
+}
 
 /** Below this share of the reference a portion isn't worth listing (product heuristic). */
 export const MIN_SHARE = 0.05
@@ -80,22 +95,18 @@ export function findSources(input: {
     return out
   }
   const addIns = ADD_INS.flatMap(([id, label]) => {
-    const g = generic[id]
-    const index = g?.portions.findIndex((p) => label.test(p.label)) ?? -1
-    if (index < 0) return []
-    const { grams, label: portionLabel } = g.portions[index]
-    // Spoonfuls fall under the catalogue's portion limits, so they are scaled here.
-    const base = candidateFromGeneric(id, { ...g, portions: [{ label: portionLabel, grams: 100 }] })!
-    const nutrients = Object.fromEntries(Object.entries(base.nutrients).map(([k, v]) => [k, (v * grams) / 100]))
-    return [{ ...base, nutrients, portionLabel, ref: { kind: 'generic' as const, id, portionIndex: index } }]
+    const index = generic[id]?.portions.findIndex((p) => label.test(p.label)) ?? -1
+    return index < 0 ? [] : [atPortion(id, generic[id], index)]
   })
 
   const yours = take(input.own, 5)
   const added = take(addIns, 6)
   const others = take(
-    Object.entries(generic)
-      .filter(([, g]) => g.common && eligibleGeneric(g) && g.category !== 'Dishes' && g.category !== 'Meals')
-      .map(([id, g]) => candidateFromGeneric(id, g)!),
+    Object.entries(generic).flatMap(([id, g]) => {
+      if (!g.common || !eligibleGeneric(g) || !WHOLE_FOODS.has(g.category ?? '') || PACKAGED.test(g.name)) return []
+      const index = defaultPortionIndex(g.portions.map((p) => ({ ...p, kind: 'typical' as const })))
+      return g.portions[index].grams <= MAX_PORTION_G ? [atPortion(id, g, index)] : []
+    }),
     8,
   )
   return { yours, addIns: added, others }

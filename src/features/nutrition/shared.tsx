@@ -30,7 +30,7 @@ export function Meter({ amount, partial, reference, label }: { amount: number | 
   const text = amount === null ? 'not recorded' : `${partial ? 'at least ' : ''}${pct}% of the ${reference.approximate ?? reference.type}`
   return (
     <div className="meter" role="img" aria-label={`${label}: ${text}`}>
-      <div className={partial ? 'meter__fill meter__fill--partial' : 'meter__fill'} style={{ width: `${Math.min(100, ratio * 100)}%` }} />
+      <div className={`meter__fill${partial ? ' meter__fill--partial' : ''}${ratio >= 1 ? ' meter__fill--reached' : ''}`} style={{ width: `${Math.min(100, ratio * 100)}%` }} />
     </div>
   )
 }
