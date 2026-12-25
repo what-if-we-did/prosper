@@ -37,6 +37,7 @@ export function Sheet({
   title,
   onClose,
   confirmDiscard = false,
+  focusNow = false,
   children,
 }: {
   open: boolean
@@ -44,6 +45,8 @@ export function Sheet({
   onClose: () => void
   /** Ask before Escape, the backdrop or ✕ throws away something typed. */
   confirmDiscard?: boolean
+  /** The tap that opened it asked to type (a search box), so focus even on touch screens. */
+  focusNow?: boolean
   children: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -56,10 +59,10 @@ export function Sheet({
       d.showModal()
       // showModal focuses the first control (✕); a form can name a better one.
       // Only with a mouse or trackpad: on touch screens that would open the keyboard unasked.
-      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) d.querySelector<HTMLElement>('[data-autofocus]')?.focus()
+      if (focusNow || window.matchMedia('(hover: hover) and (pointer: fine)').matches) d.querySelector<HTMLElement>('[data-autofocus]')?.focus()
     }
     if (!open && d.open) d.close()
-  }, [open])
+  }, [open, focusNow])
   useEffect(() => (open && ref.current ? aboveKeyboard(ref.current) : undefined), [open])
   const dismiss = () => (confirmDiscard && typed.current ? setAsking(true) : onClose())
   return (

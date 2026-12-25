@@ -556,3 +556,9 @@ Standard JSON (now including the unfinished meal) is the default for downloads a
 - Files: `data/{folderBackup,vault,vault.test,backup}.ts`, `features/settings/{BackupCard,MoreBackupOptions,FolderBackups,DataPrivacy,RestoreReview}.tsx`, `ui/{downloadBackup,BackupReminder,ErrorBoundary}`, `main.tsx`, README, ARCHITECTURE, AUDIT.
 - Checks: lint, typecheck, 606 tests (44 files), build. Chromium 390×844, synthetic data: upgrade from the v6 app (b91c134), JSON download and restore, folder save and resume after reload, protected mode locks after reload, rollback to the v6 app opens the data. Folder picker stubbed with the browser's private file system.
 - Not verified: real or synced folder, permission prompts after a browser restart, iOS Safari, Android, other themes, Data view. Not merged or deployed.
+
+## One-tap logging (owner-requested 2026-12-25)
+Owner priority: logging effortless first, food suggestions second. Today now opens with a "What did you have?" box, up to four foods usually had at this time of day, and "Same … as yesterday". **Owner decision:** these log in one tap with Undo; camera, search and saved-meal flows still confirm. Food comes only from the person's own journal (last 30 days); the portion is the latest one at that time of day. Notes, photos and training context are not copied.
+- Files: `domain/usuals.ts`, `features/today/{OneTap,TodayPage}.tsx`, `data/{journalRepository,undo,oneTap.test}.ts`, `ui/Sheet.tsx`, `styles/global.css`.
+- Checks: lint, typecheck, 610 tests, build. Chromium emulating iPhone 13: tap, undo, repeat yesterday, search focus; Floral light Visual and Alpine dark Data. Not tried on a real phone (whether iOS opens the keyboard is unverified).
+- Next: owner uses it for a few days, then the food suggestion card.

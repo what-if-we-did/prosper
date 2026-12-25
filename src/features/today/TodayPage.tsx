@@ -17,6 +17,7 @@ import { sessionTitle, timeText } from '../fueling/useFueling'
 import { CoachTodayCard } from '../coach/CoachTodayCard'
 import { MacroShare } from '../nutrition/shared'
 import { TodayRoutines } from '../supplements/Routines'
+import { OneTap } from './OneTap'
 import { GlanceCard, MealsSummary, NutrientHighlights, QuickActions, SevenDayTrend } from './TodayParts'
 
 function greeting(): string {
@@ -75,6 +76,7 @@ export function TodayPage() {
 
       <UnfinishedMeal />
       <BackupReminder />
+      <OneTap />
       <QuickActions />
       <TodayRoutines />
 
