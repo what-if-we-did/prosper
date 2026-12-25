@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent } from 'react'
-import { markBackedUp, parseBackup, type ParsedBackup } from '../../data/backup'
-import { createVault, isVault, openVault, sessionKey, VaultError } from '../../data/vault'
-import { saveFile } from '../../ui/downloadBackup'
+import { parseBackup, type ParsedBackup } from '../../data/backup'
+import { isVault, openVault, sessionKey, VaultError } from '../../data/vault'
+import { downloadBackup } from '../../ui/downloadBackup'
 import { PasswordForm } from './PasswordForm'
 import { RestoreReview } from './RestoreReview'
 
@@ -11,36 +11,27 @@ export type Review = { parsed: ParsedBackup; source: string }
 
 const why = (e: unknown, fallback: string) => (e instanceof VaultError ? e.message : fallback)
 
-/** Make a password-protected backup, or restore from any Prosper backup file or recovery copy. */
+/** Download a standard backup, or restore from any Prosper backup file or recovery copy. */
 export function BackupCard({ review, onReview }: { review: Review | null; onReview: (r: Review | null) => void }) {
   const input = useRef<HTMLInputElement>(null)
-  const [creating, setCreating] = useState(false)
   const [locked, setLocked] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null)
 
   function reset() {
-    setCreating(false)
     setLocked(null)
     setMessage(null)
     onReview(null)
   }
 
-  async function create(password: string) {
-    setBusy(true)
-    setMessage(null)
+  async function download() {
+    reset()
     try {
-      const { blob, damaged } = await createVault(await sessionKey(password))
-      saveFile(blob, 'prosper')
-      await markBackedUp()
-      setCreating(false)
-      setMessage({
-        text: `Encrypted backup sent to your downloads. Check the file was saved, and keep a copy off this device.${damaged ? ` ${damaged} damaged records on this device are in it but would need recovery to restore.` : ''}`,
-      })
-    } catch (e) {
-      setMessage({ text: why(e, 'The backup couldn’t be created. Nothing was changed.'), error: true })
+      const damaged = await downloadBackup()
+      setMessage({ text: `Backup sent to your downloads. Check the file was saved, and keep a copy off this device.${damaged ? ` ${damaged} damaged records on this device are in it but would need recovery to restore.` : ''}` })
+    } catch {
+      setMessage({ text: 'The backup couldn’t be created. Nothing was changed.', error: true })
     }
-    setBusy(false)
   }
 
   async function pick(e: ChangeEvent<HTMLInputElement>) {
@@ -77,26 +68,17 @@ export function BackupCard({ review, onReview }: { review: Review | null; onRevi
         Backup and restore
       </h2>
       <p className="note" style={{ marginTop: 0 }}>
-        A backup holds your journal, saved items, routines, schedule, preferences, profile and unfinished meal. An encrypted backup can only be opened with your password.
+        A backup holds your journal, saved items, routines, schedule, preferences, profile and unfinished meal. <strong>It contains your personal data in readable form. Store it somewhere private.</strong>
       </p>
-      {creating ? (
-        <PasswordForm create action="Save encrypted backup" busy={busy} onSubmit={(p) => void create(p)} onCancel={reset} />
-      ) : locked ? (
+      {locked ? (
         <>
-          <p className="note">“{locked.name}” is encrypted.</p>
+          <p className="note">“{locked.name}” is password-protected.</p>
           <PasswordForm action="Open backup" busy={busy} onSubmit={(p) => void unlock(p)} onCancel={reset} />
         </>
       ) : (
         <div className="row">
-          <button
-            type="button"
-            className="btn"
-            onClick={() => {
-              reset()
-              setCreating(true)
-            }}
-          >
-            Create encrypted backup
+          <button type="button" className="btn" onClick={() => void download()}>
+            Download backup
           </button>
           <button type="button" className="btn btn--secondary" onClick={() => input.current?.click()}>
             Restore backup

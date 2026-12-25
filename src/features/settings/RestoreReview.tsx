@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { previewMerge, restoreBackup, type BackupData, type DraftRow, type ParsedBackup, type Salvage, type Section } from '../../data/backup'
 import { useLiveQuery } from '../../data/useLiveQuery'
-import { lockVault } from '../../data/vault'
 import { formatDay, toLocalDate } from '../../lib/dates'
 import { useConfirm } from '../../ui/useConfirm'
 
@@ -103,7 +102,6 @@ function Preview({ data, drafts, salvage, exportedAt, source, onClose, onDone, o
     setBusy(true)
     onError('')
     try {
-      lockVault()
       const r = await restoreBackup(data, mode, options)
       onDone(`Restored ${count(r.added, 'entry', 'entries')}${r.skipped ? `, skipped ${r.skipped} already here` : ''}. What was here before is under Recovery copies.`)
     } catch {
