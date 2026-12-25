@@ -1,3 +1,4 @@
+import { HowItWorks } from '../../ui/HowItWorks'
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useSettings } from '../../data/useSettings'
@@ -111,7 +112,9 @@ export function NutritionNutrients() {
                 Show {keys.length - shown.length} with nothing recorded
               </button>
             )}
-            <p className="note">Percentages compare recorded amounts with population reference values for your profile; they are not a personal requirement or an assessment of adequacy. “≥” means some entries lack the value.</p>
+            <HowItWorks>
+              <p>Percentages compare recorded amounts with population reference values for your profile; they are not a personal requirement or an assessment of adequacy. “≥” means some entries lack the value.</p>
+            </HowItWorks>
             <ReferenceContext profile={profile} />
           </>
           )
@@ -233,10 +236,12 @@ function TrendSummary({ k, cur, prev, logged, prevLogged, len, system }: { k: Tr
         <div className="stat"><div className="stat__label">Previous {len} days</div><div className="stat__value">{c.previous === null ? '—' : `${prev.partialDays ? '≥ ' : ''}${fmt(k, c.previous, system)}`}</div></div>
         <div className="stat"><div className="stat__label">Change</div><div className="stat__value">{c.change === null ? '—' : `${c.change > 0 ? '▲ +' : c.change < 0 ? '▼ ' : ''}${Math.round(c.change * 100)}%`}</div>{c.change !== null && (cur.partialDays || prev.partialDays) ? <div className="stat__label">Partial data · approximate</div> : null}</div>
       </div>
-      <p className="note">
+      <HowItWorks>
+      <p>
         Logged on {logged} of {len} days; {nutrientLabel(k).toLowerCase()} recorded on {cur.daysWithData}{cur.partialDays ? `, partly on ${cur.partialDays}` : ''}. Previous period: logged on {prevLogged} days, data on {prev.daysWithData}{prev.partialDays ? `, partly on ${prev.partialDays}` : ''}.
         {' '}Averages leave out days without data; a change can reflect what was logged rather than what was eaten.
       </p>
+      </HowItWorks>
     </div>
   )
 }

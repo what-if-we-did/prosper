@@ -115,7 +115,7 @@ export function NutritionReport() {
 
           <section className="card" aria-labelledby="r-sum">
             <h2 className="card__title" id="r-sum">Summary</h2>
-            <div className="table-wrap" role="region" aria-label="Summary table" tabIndex={0}>
+            <div className="table-wrap" role="region" aria-label="Summary table" data-stack="" tabIndex={0}>
               <table className="rtable">
                 <thead>
                   <tr>
@@ -136,16 +136,16 @@ export function NutritionReport() {
                     return (
                       <tr key={k}>
                         <th scope="row">{nutrientLabel(k)}</th>
-                        <td>
+                        <td data-label="Average per logged day">
                           <TallyAmount t={{ key: k, amount: s.average, withData: s.withData, relevant: s.relevant, estimated: s.estimated }} system={system} average={s.average} />
                         </td>
-                        <td>{r.status === 'available' ? <abbr title={INTAKE_TYPE_LABELS[r.reference.type]}>{`${r.reference.approximate ? '≈ AI' : r.reference.type} ${fmt(k, r.reference.value, system)}`}</abbr> : '—'}</td>
-                        <td>
+                        <td data-label="Reference">{r.status === 'available' ? <abbr title={INTAKE_TYPE_LABELS[r.reference.type]}>{`${r.reference.approximate ? '≈ AI' : r.reference.type} ${fmt(k, r.reference.value, system)}`}</abbr> : '—'}</td>
+                        <td data-label="Days with data">
                           {s.daysWithData}
                           {s.partialDays ? ` (${s.partialDays} incomplete)` : ''}
                         </td>
-                        <td>{pctOf(cov)}</td>
-                        <td>{known > 0 ? `${Math.round((s.reported / known) * 100)}% / ${Math.round((s.estimated / known) * 100)}%` : '—'}</td>
+                        <td data-label="Entry coverage">{pctOf(cov)}</td>
+                        <td data-label="Label / estimated">{known > 0 ? `${Math.round((s.reported / known) * 100)}% / ${Math.round((s.estimated / known) * 100)}%` : '—'}</td>
                       </tr>
                     )
                   })}
@@ -156,7 +156,7 @@ export function NutritionReport() {
 
           <section className="card" aria-labelledby="r-daily">
             <h2 className="card__title" id="r-daily">Daily totals</h2>
-            <div className="table-wrap" role="region" aria-label="Daily totals table" tabIndex={0}>
+            <div className="table-wrap" role="region" aria-label="Daily totals table" data-stack="" tabIndex={0}>
               <table className="rtable">
                 <thead>
                   <tr>
@@ -173,12 +173,12 @@ export function NutritionReport() {
                     <tr key={d.date}>
                       <th scope="row">{d.date.slice(5)}</th>
                       {d.entryCount === 0 ? (
-                        <td colSpan={DAILY.length} className="muted">
+                        <td colSpan={DAILY.length} className="muted" data-label="">
                           Not logged
                         </td>
                       ) : (
                         DAILY.map((k) => (
-                          <td key={k}>
+                          <td key={k} data-label={nutrientLabel(k)}>
                             <TallyAmount t={d.tallies[k]} system={system} />
                           </td>
                         ))

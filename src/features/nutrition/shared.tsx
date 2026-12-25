@@ -1,3 +1,4 @@
+import { HowItWorks } from '../../ui/HowItWorks'
 import { Link } from 'react-router'
 import type { MeasurementSystem } from '../../domain/measurement'
 import { amdrFor, INTAKE_TYPE_LABELS, referenceProfile, type NutrientReference, type ReferenceResult } from '../../domain/dri/references'
@@ -177,9 +178,13 @@ export function DailyChart({ k, points, reference, system, onPick }: { k: Tracke
           ) : null,
         )}
       </svg>
-      <figcaption className="note">
-        Daily recorded totals. Hatched: some entries lack this value. Dot: not logged. Flat line: logged, value unknown.
-        {reference ? ` Dashed line: ${reference.type}.` : ''}
+      <figcaption>
+        <HowItWorks>
+          <p>
+            Daily recorded totals. Hatched: some entries lack this value. Dot: not logged. Flat line: logged, value unknown.
+            {reference ? ` Dashed line: ${reference.type}.` : ''}
+          </p>
+        </HowItWorks>
       </figcaption>
       <table className="visually-hidden">
         <caption>{label} by day</caption>

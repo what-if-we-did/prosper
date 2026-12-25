@@ -4159,3 +4159,30 @@ details.card.disclose > summary { min-height: 44px; }
 .short__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 48px; padding: var(--space-2) 0; color: inherit; text-decoration: none; }
 .short__text { display: grid; gap: 2px; }
 .short__text .note { margin: 0; }
+
+.onetap__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.onetap__item--pinned { border-color: var(--color-primary); border-width: 2px; }
+.undo { flex-wrap: wrap; justify-content: flex-end; }
+.undo > span:first-child { flex: 1 0 100%; }
+
+.recipe { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.recipe__row { display: flex; align-items: center; gap: var(--space-2); }
+.recipe__row input { width: 5rem; }
+.recipe__row select { flex: 1; min-width: 0; }
+.recipe__row .muted { flex: 1; }
+
+.how p { margin: var(--space-1) 0 0; }
+a.chip { display: inline-flex; align-items: center; text-decoration: none; }
+
+/* The report's six columns don't fit a phone: each nutrient becomes a small block. Print keeps the table. */
+@media screen and (max-width: 600px) {
+  [data-stack] thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [data-stack] tbody, [data-stack] th[scope='row'] { display: block; }
+  [data-stack] .mr__table tr, [data-stack] tr { display: block; padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border); }
+  [data-stack] th, [data-stack] td { border: 0; }
+  [data-stack] td { display: flex; justify-content: space-between; gap: var(--space-3); padding: 2px 4px; text-align: right; }
+  [data-stack] td::before { content: attr(data-label); color: var(--color-text-muted); text-align: left; }
+  [data-stack] table { display: block; width: 100%; }
+}
+
+.shell__main > .art--foot { max-width: none; }
