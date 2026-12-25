@@ -48,7 +48,7 @@ export function ShortOn({ today }: { today: string }) {
               .find((h) => h.adds > 0)
             return (
               <li key={p.key}>
-                <Link className="short__row" to={`/nutrition/n/${p.key}?view=week`} state={{ find: true }} aria-label={`Find sources of ${nutrientLabel(p.key)}: about ${pct(p)}% of the daily amount`}>
+                <Link className="short__row" to={`/nutrition/n/${p.key}?view=week`} state={{ find: true }}>
                   <span className="short__text">
                     <strong>{nutrientLabel(p.key)}</strong>
                     <span className="note">
@@ -62,6 +62,7 @@ export function ShortOn({ today }: { today: string }) {
                     )}
                   </span>
                   <span aria-hidden="true">›</span>
+                  <span className="visually-hidden">Find sources</span>
                 </Link>
               </li>
             )
