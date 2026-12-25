@@ -19,6 +19,10 @@ export interface AppSettings {
   lastExternalAt: string | null
   /** Keeps this device's folder backup file names apart in a shared folder. Device-only. */
   backupDeviceId: string | null
+  /** Food names never to suggest again. */
+  notForMe: string[]
+  /** Saved-meal ids that Today logs in one tap. */
+  habits: string[]
   /** The first-run welcome has been finished or skipped. */
   welcomeDone: boolean
   /** Whether Today suggests a backup when one is due. Device-only. */
@@ -56,6 +60,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   backupReminderDismissedAt: null,
   backupReminders: true,
   welcomeDone: false,
+  notForMe: [],
+  habits: [],
   lastExternalAt: null,
   backupDeviceId: null,
   measurement: 'us',

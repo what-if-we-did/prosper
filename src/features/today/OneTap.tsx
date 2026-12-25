@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { addEntries, listEntriesBetween } from '../../data/journalRepository'
-import { listFavorites, rememberPortions } from '../../data/savedRepository'
+import { listFavorites, listTemplates, rememberPortions, removeHabit } from '../../data/savedRepository'
 import { offerUndoLog } from '../../data/undo'
 import { useLiveQuery } from '../../data/useLiveQuery'
 import { useSettings } from '../../data/useSettings'
@@ -23,7 +23,8 @@ const currentOccasion = () => occasionFor(new Date().toISOString())
  * day, logged with one tap and undoable.
  */
 export function OneTap() {
-  const { measurement } = useSettings()
+  const { measurement, habits } = useSettings()
+  const templates = useLiveQuery(listTemplates, [])
   const today = toLocalDate()
   const occasion = currentOccasion()
   const entries = useLiveQuery(() => listEntriesBetween(shiftLocalDate(today, -30), today), [today])
@@ -48,6 +49,7 @@ export function OneTap() {
   // Favorites have no id of their own as entries: their row's id keys the list.
   const list = entries && favorites ? withFavorites(usuals(entries, occasion), favorites.map((f) => ({ ...entryFromItem(f.item), id: f.id }))) : []
   const yesterday = entries ? sameAsYesterday(entries, today, occasion) : []
+  const mine = (templates ?? []).filter((t) => habits.includes(t.id))
   return (
     <section className="card onetap" aria-label="Log food">
       <button type="button" className="onetap__search" onClick={() => setSearching(true)} aria-haspopup="dialog">
@@ -64,6 +66,25 @@ export function OneTap() {
                 <button type="button" className="onetap__item" disabled={busy} onClick={() => void log([e], `Logged ${e.food.name}`)}>
                   <span>{e.food.name}</span>
                   <span className="muted">{e.serving.quantity === 1 && e.serving.description ? e.serving.description : formatServing(e.serving, measurement)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {mine.length > 0 && (
+        <>
+          <h2 className="onetap__title" id="onetap-habits">
+            Your habits
+          </h2>
+          <ul className="onetap__habits" aria-labelledby="onetap-habits">
+            {mine.map((t) => (
+              <li key={t.id}>
+                <button type="button" className="onetap__item" disabled={busy} onClick={() => void log(t.items.map((i) => entryFromItem(i)), `Logged ${t.name}`)}>
+                  {t.name}
+                </button>
+                <button type="button" className="btn btn--ghost" aria-label={`Remove habit ${t.name}`} onClick={() => void attempt('That couldn’t be removed. Try again.', () => removeHabit(t.id))}>
+                  ✕
                 </button>
               </li>
             ))}

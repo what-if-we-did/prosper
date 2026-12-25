@@ -9,6 +9,7 @@ import { NUTRIENT_FORMS } from '../../domain/nutrients'
 import { isPartial, TRACKED, topContributors, type TrackedKey } from '../../domain/nutritionAnalysis'
 import { nutrientLabel } from '../../domain/nutritionReport'
 import { DailyChart, Meter, PeriodNav, TallyAmount } from './shared'
+import { SourceFinder } from './SourceFinder'
 import { SourceSplit, UpperLimitCard } from './SupplementParts'
 import { chartPoints, fmt, noReferenceReason, percentText, useEntries, usePeriod, usePeriodParams } from './period'
 
@@ -108,6 +109,8 @@ export function NutrientDetail() {
           </section>
         </>
       )}
+
+      {k !== 'fluids' && <SourceFinder k={k} label={label} {...(r.status === 'available' ? { reference: r.reference.value } : {})} />}
 
       <section className="card" aria-labelledby="ref">
         <h2 className="card__title" id="ref">Reference value</h2>

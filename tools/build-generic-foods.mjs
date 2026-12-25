@@ -191,6 +191,9 @@ function buildFood(rec, name, category, ds, fdcId, aliases, opts = {}) {
     if (!kept.some((p) => /tbsp|tablespoon/i.test(p.label))) kept.push({ label: '1 tbsp', grams: round(ML_PER_TBSP) })
     if (!kept.some((p) => /fl oz/i.test(p.label))) kept.push({ label: '1 fl oz', grams: round(ML_PER_FL_OZ) })
   }
+  const cup = opts.tbsp && kept.find((p) => /^1 cup$/i.test(p.label))
+  if (opts.tbsp && !cup) throw new Error(`no cup portion for ${name}`)
+  if (cup) kept.unshift({ label: '1 tbsp', grams: round(cup.grams / 16) })
   return {
     name,
     ...(aliases?.length ? { aliases } : {}),

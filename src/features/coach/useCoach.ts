@@ -1,3 +1,4 @@
+import { sourceKey } from '../../domain/sources'
 import { useLiveQuery } from '../../data/useLiveQuery'
 import { useEffect, useMemo, useState } from 'react'
 import { listEntriesBetween } from '../../data/journalRepository'
@@ -100,13 +101,13 @@ export function useCoach(): CoachData | undefined {
     const ingredients = new Map(data.products.map((p) => [p.gtin, p.ingredients]))
     const favKeys = new Set(data.favorites.map((f) => f.key))
     const recent = recentDistinct([...data.entries].sort((a, b) => b.consumedAt.localeCompare(a.consumedAt)), 40).filter((e) => !favKeys.has(foodKey(e)))
-    const candidates: FoodCandidate[] = [
+    const candidates = ([
       ...data.favorites.map((f) => candidateFromFavorite(f, fam)),
       ...data.templates.map(candidateFromTemplate),
       ...recent.map((e) => candidateFromEntry(e, fam, e.food.gtin ? ingredients.get(e.food.gtin) : undefined)),
       ...data.products.map((p) => candidateFromProduct(p, fam)).filter((c): c is FoodCandidate => c !== null),
       ...(generic?.candidates ?? []),
-    ]
+    ] as FoodCandidate[]).filter((c) => !settings.notForMe.includes(sourceKey(c.name)))
     const categoryOf = (e: JournalEntry) => (e.reference?.source === 'usda-fdc' ? generic?.foods[e.reference.id]?.category : undefined) ?? e.food.category
     const result = buildCoaching({
       now,
@@ -139,5 +140,5 @@ export function useCoach(): CoachData | undefined {
     }
     // prefs/history are derived from settings on each render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, generic, now, today, settings.profile, settings.coach, settings.coachHistory])
+  }, [data, generic, now, today, settings.profile, settings.coach, settings.coachHistory, settings.notForMe])
 }

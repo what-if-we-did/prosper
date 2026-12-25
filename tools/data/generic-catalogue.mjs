@@ -10,6 +10,7 @@
  * options: { per: 'ml' }  drinks: values and portions per 100 mL
  *          { f101: 'x' }  serves Food-101 class x for recognition
  *          { form: 'raw' | 'cooked' | 'dry' }  shown in the name where both exist
+ *          { tbsp: true }  add a 1 tbsp portion (1/16 of the USDA cup), for add-ins
  *
  * Raw and cooked forms are separate records where USDA composition differs
  * (meat, fish, grains, pasta, legumes, some vegetables).
@@ -76,6 +77,7 @@ export const CATALOGUE = [
   ['baked-potato', 'Potato, baked', 'Vegetables', 'sr', 170093, ['jacket potato', 'potatoes'], { form: 'cooked' }],
   ['mashed-potatoes', 'Mashed potatoes', 'Vegetables', 'sr', 168555, ['mash', 'mashed potato']],
   ['sweet-potato', 'Sweet potato, baked', 'Vegetables', 'sr', 168483, ['yam', 'sweet potatoes'], { form: 'cooked' }],
+  ['pumpkin-canned', 'Pumpkin, canned', 'Vegetables', 'sr', 168450, ['pumpkin puree', 'pumpkin purée', 'canned pumpkin'], { tbsp: true }],
   ['sweet-potato-raw', 'Sweet potato, raw', 'Vegetables', 'sr', 168482, ['yam'], { form: 'raw' }],
   ['roasted-vegetables', 'Mixed vegetables, cooked', 'Vegetables', 'fndds', 2710015, ['roasted vegetables', 'veggies', 'mixed veg']],
   ['salsa', 'Salsa', 'Vegetables', 'sr', 174524, ['pico de gallo']],
