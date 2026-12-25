@@ -4,7 +4,7 @@ import type { NewJournalEntry } from '../domain/journal'
 import { buildManualEntry } from '../domain/manualEntry'
 import { weekRecap } from '../domain/recap'
 import { entryFromItem, itemFromEntry } from '../domain/saved'
-import { withFavorites } from '../domain/usuals'
+import { copyDay, pinnedFirst } from '../domain/usuals'
 import { toLocalDate } from '../lib/dates'
 import { localNutritionDb } from '../services/nutrition/localNutritionDb'
 import { forgetProduct, rememberProduct, savedFoodProduct } from './barcodeProducts'
@@ -87,7 +87,12 @@ describe('welcome picks and the weekly look back', () => {
   it('tops up a thin journal with favorites, without repeats', async () => {
     const [a, b] = await addEntries([food('Oats'), food('Eggs')])
     const favorite = entryFromItem(itemFromEntry(a))
-    expect(withFavorites([a], [favorite, b]).map((e) => e.food.name)).toEqual(['Oats', 'Eggs'])
+    // Pins come first and stay put; a usual food that is already pinned isn't repeated.
+    expect(pinnedFirst([favorite, b], [a]).map((e) => e.food.name)).toEqual([favorite, b].map((e) => e.food.name))
+    const now = new Date(2026, 4, 2, 9, 0)
+    const yesterday = (h: number) => ({ ...a, consumedAt: new Date(2026, 4, 1, h, 0).toISOString(), meal: { id: 'old' } })
+    const copied = copyDay([yesterday(19), yesterday(8)], now, () => 'new')
+    expect(copied.map((e) => [new Date(e.consumedAt).getHours(), e.meal?.id])).toEqual([[8, 'new'], [9, 'new']])
   })
 
   it('counts this week and compares it with the one before', async () => {

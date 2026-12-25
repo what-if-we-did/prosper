@@ -36,10 +36,14 @@ export function usuals(entries: JournalEntry[], occasion: MealOccasion, limit = 
     .map((f) => f.entry)
 }
 
-/** `list`, topped up with favorites not already in it, so a new journal has something to tap. */
-export function withFavorites(list: JournalEntry[], favorites: JournalEntry[], limit = 4): JournalEntry[] {
-  const have = new Set(list.map(usualKey))
-  return [...list, ...favorites.filter((f) => !have.has(usualKey(f)))].slice(0, limit)
+/**
+ * Pinned foods (favorites) first, in the order they were pinned so tiles don't
+ * move about; the usual foods fill any space left.
+ */
+export function pinnedFirst(pins: JournalEntry[], usual: JournalEntry[], limit = 4, maxPins = 6): JournalEntry[] {
+  const fixed = pins.slice(0, maxPins)
+  const have = new Set(fixed.map(usualKey))
+  return [...fixed, ...usual.filter((u) => !have.has(usualKey(u))).slice(0, Math.max(0, limit - fixed.length))]
 }
 
 /** Yesterday's food for this time of day, unless something is already logged for it today. */
@@ -53,4 +57,27 @@ export function logAgain(e: JournalEntry, now = new Date().toISOString(), meal?:
   const draft = { ...relogDraft(e), consumedAt: now, occasion: occasionFor(now), activityTiming: undefined }
   const { notes: _notes, photoId: _photo, activity: _activity, ...entry } = draftToEntry(draft, e)
   return meal ? { ...entry, meal } : entry
+}
+
+/**
+ * Another day's food and drink, logged again today at the same clock times
+ * (never later than now). Meals stay grouped; supplements have routines.
+ */
+export function copyDay(entries: JournalEntry[], now: Date, newMealId: () => string): NewJournalEntry[] {
+  const meals = new Map<string, { id: string }>()
+  return entries
+    .filter((e) => e.kind !== 'supplement')
+    .sort((a, b) => a.consumedAt.localeCompare(b.consumedAt))
+    .map((e) => {
+      const then = new Date(e.consumedAt)
+      const at = new Date(now)
+      at.setHours(then.getHours(), then.getMinutes(), 0, 0)
+      let meal: { id: string } | undefined
+      if (e.meal) {
+        meal = meals.get(e.meal.id) ?? { id: newMealId() }
+        meals.set(e.meal.id, meal)
+      }
+      const when = (at > now ? now : at).toISOString()
+      return { ...logAgain(e, when, meal), occasion: occasionOf(e) }
+    })
 }

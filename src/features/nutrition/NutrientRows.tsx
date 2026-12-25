@@ -1,3 +1,4 @@
+import { HowItWorks } from '../../ui/HowItWorks'
 import { amountAgainstLimit, upperLimitContext } from '../../domain/supplementUL'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -45,7 +46,11 @@ export function Completeness({ period, view, today }: { period: PeriodNutrition;
           </div>
         </div>
       )}
-      {entries > 0 && <p className="note">Share of logged entries that include each nutrient. It describes your records, not what you actually ate or absorbed.{view !== 'day' && ' Averages use logged days only.'}</p>}
+      {entries > 0 && (
+        <HowItWorks>
+          <p>Share of logged entries that include each nutrient. It describes your records, not what you actually ate or absorbed.{view !== 'day' && ' Averages use logged days only.'}</p>
+        </HowItWorks>
+      )}
     </section>
   )
 }

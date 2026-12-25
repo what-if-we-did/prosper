@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { addEntries, listEntriesBetween } from '../../data/journalRepository'
-import { listFavorites, listTemplates, rememberPortions, removeHabit } from '../../data/savedRepository'
+import { listFavorites, listTemplates, rememberPortions, removeFavorite, removeHabit, toggleFavorite } from '../../data/savedRepository'
 import { offerUndoLog } from '../../data/undo'
 import { useLiveQuery } from '../../data/useLiveQuery'
 import { useSettings } from '../../data/useSettings'
@@ -8,7 +8,7 @@ import { occasionFor } from '../../domain/entryDraft'
 import type { JournalEntry } from '../../domain/journal'
 import { formatServing } from '../../domain/measurement'
 import { entryFromItem } from '../../domain/saved'
-import { logAgain, sameAsYesterday, usuals, withFavorites } from '../../domain/usuals'
+import { copyDay, logAgain, offerable, pinnedFirst, sameAsYesterday, usualKey, usuals } from '../../domain/usuals'
 import { shiftLocalDate, toLocalDate } from '../../lib/dates'
 import { newId } from '../../lib/id'
 import { Sheet } from '../../ui/Sheet'
@@ -31,6 +31,7 @@ export function OneTap() {
   const favorites = useLiveQuery(listFavorites, [])
   const [searching, setSearching] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [editing, setEditing] = useState(false)
   const { error, attempt } = useSaveError()
 
   async function log(from: JournalEntry[], label: string) {
@@ -46,9 +47,31 @@ export function OneTap() {
     setBusy(false)
   }
 
+  async function copyYesterday() {
+    if (busy) return
+    setBusy(true)
+    await attempt('That couldn’t be saved. Nothing was logged; try again.', async () => {
+      const rows = await addEntries(copyDay(wholeDay, new Date(), newId))
+      offerUndoLog(rows, `Logged yesterday (${rows.length})`)
+    })
+    setBusy(false)
+  }
+
+  async function togglePin(e: JournalEntry) {
+    await attempt('That couldn’t be changed. Try again.', async () => {
+      const have = favorites?.find((f) => usualKey(entryFromItem(f.item)) === usualKey(e))
+      if (have) await removeFavorite(have.id)
+      else await toggleFavorite(e)
+    })
+  }
+
   // Favorites have no id of their own as entries: their row's id keys the list.
-  const list = entries && favorites ? withFavorites(usuals(entries, occasion), favorites.map((f) => ({ ...entryFromItem(f.item), id: f.id }))) : []
+  const pins = [...(favorites ?? [])].sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map((f) => ({ ...entryFromItem(f.item), id: f.id }))
+  const list = entries && favorites ? pinnedFirst(pins, usuals(entries, occasion)) : []
+  const pinned = new Set(pins.map(usualKey))
   const yesterday = entries ? sameAsYesterday(entries, today, occasion) : []
+  const wholeDay = entries?.filter((e) => e.localDate === shiftLocalDate(today, -1) && e.kind !== 'supplement') ?? []
+  const nothingToday = !entries?.some((e) => e.localDate === today && offerable(e))
   const mine = (templates ?? []).filter((t) => habits.includes(t.id))
   return (
     <section className="card onetap" aria-label="Log food">
@@ -57,18 +80,35 @@ export function OneTap() {
       </button>
       {list.length > 0 && (
         <>
-          <h2 className="onetap__title" id="onetap-usuals">
-            Tap to log {NAME[occasion]}
-          </h2>
+          <div className="onetap__head">
+            <h2 className="onetap__title" id="onetap-usuals">
+              {editing ? 'Tap to pin or unpin' : `Tap to log ${NAME[occasion]}`}
+            </h2>
+            <button type="button" className="btn btn--ghost" aria-pressed={editing} onClick={() => setEditing(!editing)}>
+              {editing ? 'Done' : 'Pin'}
+            </button>
+          </div>
           <ul className="onetap__list" aria-labelledby="onetap-usuals">
-            {list.map((e) => (
-              <li key={e.id}>
-                <button type="button" className="onetap__item" disabled={busy} onClick={() => void log([e], `Logged ${e.food.name}`)}>
-                  <span>{e.food.name}</span>
-                  <span className="muted">{e.serving.quantity === 1 && e.serving.description ? e.serving.description : formatServing(e.serving, measurement)}</span>
-                </button>
-              </li>
-            ))}
+            {list.map((e) => {
+              const isPinned = pinned.has(usualKey(e))
+              return (
+                <li key={e.id}>
+                  <button
+                    type="button"
+                    className={editing && isPinned ? 'onetap__item onetap__item--pinned' : 'onetap__item'}
+                    disabled={busy}
+                    aria-pressed={editing ? isPinned : undefined}
+                    onClick={() => void (editing ? togglePin(e) : log([e], `Logged ${e.food.name}`))}
+                  >
+                    <span>
+                      {isPinned && <span aria-hidden="true">★ </span>}
+                      {e.food.name}
+                    </span>
+                    <span className="muted">{e.serving.quantity === 1 && e.serving.description ? e.serving.description : formatServing(e.serving, measurement)}</span>
+                  </button>
+                </li>
+              )
+            })}
           </ul>
         </>
       )}
@@ -95,6 +135,11 @@ export function OneTap() {
         <button type="button" className="btn btn--secondary onetap__again" disabled={busy} onClick={() => void log(yesterday, `Logged yesterday’s ${NAME[occasion]}`)}>
           Same {NAME[occasion]} as yesterday
           <span className="onetap__what">{yesterday.map((e) => e.food.name).join(', ')}</span>
+        </button>
+      )}
+      {nothingToday && wholeDay.length > yesterday.length && wholeDay.length > 1 && (
+        <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => void copyYesterday()}>
+          Copy all of yesterday ({wholeDay.length})
         </button>
       )}
       {error && (

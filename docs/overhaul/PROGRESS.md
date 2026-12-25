@@ -612,3 +612,9 @@ Folded or hid what isn't needed right now. Phone screens before → after (synth
 - Nutrition tabs: Overview, Nutrients (opens on macros), Trends. Insights tabs: Today, Patterns, Plan; goals by link. Old routes still work.
 - **Differs from DESIGN_SYSTEM:** without exercise features the fifth tab is "Ideas", not Activity; Activity is reached from Settings.
 - Checks: lint, typecheck, 628 tests, build; walked through in Chromium (iPhone 13 and short Scan viewports); axe sweep in Floral light and Alpine dark. Not tried on a real phone.
+
+## Faster repeat logging, recipes and visual fixes (owner-requested 2026-12-25)
+- Today tiles: "Pin" mode (pins are favorites; they stay first). "Copy all of yesterday", and "Log this day again today" on past journal days. "Edit" on the undo bar.
+- Recipes (Journal → Saved → New recipe): saved as a favorite, logged by the serving; a nutrient is given only when every ingredient has it. Ingredients can't be edited afterwards (`src/domain/recipe.ts`). No schema or backup format change.
+- Footnotes under charts and records fold behind "How this is worked out". Footer art spans the width; link chips aren't underlined; report tables stack on phones.
+- Checks: lint, typecheck, tests (incl. `recipe.test.ts`), build; walked through in Chromium emulating iPhone 13. Not tried on a real phone.

@@ -189,3 +189,15 @@ export function frequency(entries: JournalEntry[]): Map<string, number> {
   for (const e of entries) m.set(foodKey(e), (m.get(foodKey(e)) ?? 0) + 1)
   return m
 }
+
+/** A recipe is kept as a favorite: pinned on Today, found by search, and in backups. */
+export async function saveRecipe(item: SavedItem): Promise<boolean> {
+  const db = getDatabase()
+  const now = new Date().toISOString()
+  const key = foodKey(item)
+  return db.transaction('rw', db.favorites, async () => {
+    if (await db.favorites.where('key').equals(key).first()) return false
+    await db.favorites.add({ id: newId(), key, item, createdAt: now, updatedAt: now })
+    return true
+  })
+}
