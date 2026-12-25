@@ -550,3 +550,9 @@ Encrypted `.prosper` backups, opt-in partial recovery with dependency checks, ro
 - Files: `data/{vault,vault.test,backup,db,storageSafety,settingsRepository}.ts`, `features/settings/{DataPrivacy,BackupCard,RestoreReview,PasswordForm,MoreBackupOptions}.tsx`, `ui/{downloadBackup,BackupReminder,ErrorBoundary}`, `main.tsx`, README, ARCHITECTURE, AUDIT.
 - Checks: lint, typecheck, 596 tests (44 files), build. Chromium 390×844 walkthrough: encrypted export, wrong password, restore, pre-restore copy, damaged-file preview, folder save to the browser's private file system (the folder picker was stubbed), lock; no console errors.
 - Not verified: a real folder picker or synced folder, permission revocation on a device, iOS Safari, Android, other themes and Data view. Not merged or deployed.
+
+## Backup simplification and hardening (2026-12-25, after #17 merged)
+Standard JSON (now including the unfinished meal) is the default for downloads and folder backups, with no password; encryption is an opt-in under Advanced privacy or per folder. Folder backups keep 30 days, verify each new file before removing any, and resume after a reload. `.prosper` format unchanged. Branch `work` kept.
+- Files: `data/{folderBackup,vault,vault.test,backup}.ts`, `features/settings/{BackupCard,MoreBackupOptions,FolderBackups,DataPrivacy,RestoreReview}.tsx`, `ui/{downloadBackup,BackupReminder,ErrorBoundary}`, `main.tsx`, README, ARCHITECTURE, AUDIT.
+- Checks: lint, typecheck, 606 tests (44 files), build. Chromium 390×844, synthetic data: upgrade from the v6 app (b91c134), JSON download and restore, folder save and resume after reload, protected mode locks after reload, rollback to the v6 app opens the data. Folder picker stubbed with the browser's private file system.
+- Not verified: real or synced folder, permission prompts after a browser restart, iOS Safari, Android, other themes, Data view. Not merged or deployed.

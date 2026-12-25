@@ -48,13 +48,13 @@ npm run dev
 
 Everything is in the browser on one device. Settings → **Data & Privacy**:
 
-- **Create encrypted backup** saves a `.prosper` file protected by your password (12 or more characters). **If you forget it, nobody can open the file.** Move a copy off the device.
-- **Restore backup** opens `.prosper` or `.json` files, shows what is inside, then merges or replaces. A damaged file is refused unless you choose to recover what can be read.
-- **Automatic backups to a folder** (desktop Chrome and Edge; other browsers may not offer it): hourly while the app is open and unlocked, one file per weekday. A folder synced by your own cloud app gives an off-device copy.
-- **Recovery copies** help undo mistakes. They are unencrypted, live on the same device and are lost with it.
-- **Unencrypted backup file** is plain JSON, readable by anyone who has it.
+- **Download backup** saves a standard `.json` file of everything, including an unfinished meal. No password. **It holds your personal data in readable form, so store it somewhere private**, ideally off the device.
+- **Restore backup** opens `.json` or `.prosper` files, shows what is inside, then merges or replaces. A damaged file is refused unless you choose to recover what can be read.
+- **Automatic backups to a folder** (desktop Chrome and Edge; other browsers may not offer it): hourly while the app is open, when something changed. The last 30 days that have a backup are kept, one file a day, within about 300 MB (never fewer than three files). A folder synced by your own cloud app gives an off-device copy.
+- **Recovery copies** help undo mistakes. They live on the same device and are lost with it.
+- **Advanced privacy** (optional): a password-protected `.prosper` backup, or password protection for folder backups (12 or more characters; asked again each time Prosper is reopened). **A forgotten password cannot be recovered.**
 
-**Browser limits.** The browser decides whether storage is protected from cleanup, and protection never covers clearing site data. Safari may delete data of sites not opened for a while unless installed to the Home Screen. Prosper cannot confirm a downloaded file was kept. Folder access must be granted again each session. Background tabs may run the hourly save late.
+**Browser limits.** The browser decides whether storage is protected from cleanup, and protection never covers clearing site data. Safari may delete data of sites not opened for a while unless installed to the Home Screen. Prosper cannot confirm a downloaded file was kept. After a restart the browser may ask you to allow the folder again. Background tabs may run the hourly save late.
 
 ## Deployment
 

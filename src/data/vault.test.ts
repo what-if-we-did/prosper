@@ -9,13 +9,16 @@ import { getDatabase, ProsperDatabase, setDatabase } from './db'
 import { addEntry } from './journalRepository'
 import { loadSettings, saveSetting } from './settingsRepository'
 import { backupDue, lastBackup } from './storageSafety'
-import { createVault, encryptPayload, folderPicker, isVault, lockVault, openVault, sessionKey, unlocked, vaultStatus, writeExternal, type Folder } from './vault'
+import { connectFolder, disconnectFolder, folderPicker, folderSetup, folderState, lockVault, prune, resumeFolder, runFolderBackup, unlocked, type Folder } from './folderBackup'
+import { createVault, encryptPayload, isVault, openVault, sessionKey } from './vault'
 
 const time = '2026-01-01T12:00:00.000Z'
 const DAY = 86_400_000
 const draft = { ...newMeal('meal', time), slot: 'current', items: [{ key: 'apple', addedAt: time, draft: { name: 'Private apple', kind: 'food' as const, consumedAt: time, quantity: 1, fromLabel: false, portion: { type: 'unit' as const, unit: 'cup' as const } } }] }
 const profile = { name: 'Sam Synthetic', ageYears: 30, sex: 'female', heightCm: 170, weightKg: 65, athleteMode: true, sports: ['Track'], goals: [], dietaryPreferences: ['vegetarian'], restrictions: ['peanuts'], nutrientsOfInterest: [], updatedAt: time }
 const password = 'long test password'
+const OLD_VAULT =
+  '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'
 
 /** Compare file contents without the moment of export. */
 const contents = (payload: string) => ({ ...JSON.parse(payload), exportedAt: undefined })
@@ -33,7 +36,7 @@ beforeEach(async () => {
 afterEach(async () => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
-  lockVault()
+  await disconnectFolder()
   await getDatabase().delete()
 })
 
@@ -83,14 +86,34 @@ describe('encrypted backups', () => {
     await expect(openVault(reheader('"schema":5', '"schema":4'), key)).rejects.toThrow(/damaged/)
   })
 
-  it('keeps the plain JSON export readable, without the unfinished meal', async () => {
+  it('makes a readable standard backup of everything, restorable without a password', async () => {
+    const original = await current()
     const text = await (await createBackup()).text()
     expect(await isVault(new Blob([text]))).toBe(false)
-    expect(text).not.toContain('Private apple')
+    expect(contents(text)).toEqual(original)
+    await Promise.all(getDatabase().tables.map((t) => t.clear()))
     const parsed = parseBackup(text)
-    expect(parsed).toMatchObject({ ok: true, drafts: [] })
-    await restoreBackup((parsed as Extract<typeof parsed, { ok: true }>).data, 'replace')
+    if (!parsed.ok) throw new Error(parsed.error)
+    await restoreBackup(parsed.data, 'replace', { drafts: parsed.drafts })
+    expect(await current()).toEqual(original)
+  })
+
+  it('still restores a JSON file saved before drafts were included', async () => {
+    const file = JSON.parse(await (await createBackup()).text())
+    delete file.mealDrafts
+    const parsed = parseBackup(JSON.stringify(file))
+    if (!parsed.ok) throw new Error(parsed.error)
+    await restoreBackup(parsed.data, 'replace', { drafts: parsed.drafts })
     expect(await getDatabase().mealDrafts.get('current')).toEqual(draft)
+  })
+
+  it('opens a .prosper file written by the first vault code (commit 362c120)', async () => {
+    const file = new Blob([Uint8Array.from(atob(OLD_VAULT), (c) => c.charCodeAt(0))])
+    expect(await isVault(file)).toBe(true)
+    const parsed = parseBackup(await openVault(file, await sessionKey('synthetic fixture password')))
+    if (!parsed.ok) throw new Error(parsed.error)
+    expect(parsed.data.journalEntries).toHaveLength(1)
+    expect(parsed.data.settings).toEqual([{ key: 'theme', value: 'alpine' }])
   })
 })
 
@@ -197,83 +220,166 @@ describe('recovery copies', () => {
 })
 
 describe('folder backups', () => {
-  /** An in-memory folder whose writes replace a file only on close, like the browser's. */
+  /** An in-memory folder whose writes land only on close, like the browser's. */
   function fakeFolder() {
     const files = new Map<string, Blob>()
-    const state = { permission: 'granted' as PermissionState, failClose: false, corrupt: false }
-    const folder = {
+    const state = { permission: 'granted' as PermissionState, fail: '' as '' | 'write' | 'close' | 'corrupt' | 'remove' }
+    const folder: Folder = {
       queryPermission: async () => state.permission,
+      requestPermission: async () => state.permission,
+      keys: async function* () {
+        yield* [...files.keys()]
+      },
+      removeEntry: async (name: string) => {
+        if (state.fail === 'remove') throw new Error('busy')
+        files.delete(name)
+      },
       getFileHandle: async (name: string, options?: { create?: boolean }) => {
-        if (!files.has(name) && !options?.create) throw new DOMException('missing', 'NotFoundError')
+        if (!files.has(name)) {
+          if (!options?.create) throw new DOMException('missing', 'NotFoundError')
+          files.set(name, new Blob([]))
+        }
         let pending: Blob
         return {
-          getFile: async () => (state.corrupt ? new Blob(['x']) : files.get(name)!),
+          getFile: async () => files.get(name)!,
           createWritable: async () => ({
-            write: async (b: Blob) => void (pending = b),
+            write: async (b: Blob) => {
+              if (state.fail === 'write') throw new Error('disk full')
+              pending = b
+            },
             close: async () => {
-              if (state.failClose) throw new Error('disk full')
-              files.set(name, pending)
+              if (state.fail === 'close') throw new Error('disk full')
+              files.set(name, state.fail === 'corrupt' ? new Blob(['half']) : pending)
             },
             abort: async () => {},
           }),
-        }
+        } as unknown as FileSystemFileHandle
       },
-    } as unknown as Folder
+    }
     return { folder, files, state }
   }
   const last = async () => (await loadSettings()).lastExternalAt
+  const at = (day: number, hour = 9) => new Date(2026, 0, day, hour)
+  const more = () => addEntry(buildWaterEntry(100, time))
+  const names = (files: Map<string, Blob>) => [...files.keys()].sort()
 
-  it('writes one verified file per weekday and skips unchanged data', async () => {
+  it('writes readable JSON with no password, and only when something changed', async () => {
     const { folder, files } = fakeFolder()
-    const session = { folder, key: await sessionKey(password) }
-    await writeExternal(session, new Date(2026, 0, 5, 9))
-    expect(await last()).not.toBeNull()
-    expect([...files.keys()]).toEqual([expect.stringMatching(/^prosper-auto-\w{8}-mon\.prosper$/)])
-    await writeExternal(session, new Date(2026, 0, 6, 9))
+    await connectFolder(folder)
+    expect(folderState().attention).toBe('none')
+    expect(names(files)).toEqual([expect.stringMatching(/^prosper-auto-\w{8}-\d{4}-\d{2}-\d{2}-\d{9}\.json$/)])
+    expect(await [...files.values()][0].text()).toContain('Sam Synthetic')
+    await runFolderBackup(new Date(Date.now() + 1000))
     expect(files.size).toBe(1)
-    expect(vaultStatus()).toMatch(/up to date/)
-    await addEntry(buildWaterEntry(100, time))
-    await writeExternal(session, new Date(2026, 0, 6, 10))
-    expect(files.size).toBe(2)
-    expect(JSON.parse(await openVault([...files.values()][1], session.key)).data.journalEntries).toHaveLength(2)
+    expect(folderState().message).toMatch(/up to date/)
+    expect(await last()).not.toBeNull()
   })
 
-  it('keeps the previous file and status when a write fails or access is revoked', async () => {
+  it('keeps one verified file per day for 30 days and leaves other files alone', async () => {
+    const { folder, files } = fakeFolder()
+    for (const name of ['notes.txt', 'prosper-auto-other000-2020-01-01-090000000.json', 'prosper-backup-2020-01-01.json']) files.set(name, new Blob(['x']))
+    await connectFolder(folder)
+    files.forEach((_, name) => /auto-(?!other)/.test(name) && files.delete(name))
+    for (let day = 1; day <= 33; day++) {
+      await more()
+      await runFolderBackup(at(day))
+      await more()
+      await runFolderBackup(at(day, 10))
+    }
+    const mine = names(files).filter((n) => !n.includes('other') && n.startsWith('prosper-auto-'))
+    expect(mine).toHaveLength(30)
+    expect(mine[0]).toContain('2026-01-04-10')
+    expect(files.size).toBe(33)
+  })
+
+  it('stays within the size cap but keeps the newest three', async () => {
+    const { folder, files } = fakeFolder()
+    const file = (d: number) => `prosper-auto-abc-2026-01-0${d}-090000000.json`
+    for (let d = 1; d <= 6; d++) files.set(file(d), new Blob(['x'.repeat(10)]))
+    await prune(folder, 'abc', file(6), { days: 30, bytes: 45, minimum: 3 })
+    expect(names(files)).toEqual([3, 4, 5, 6].map(file))
+    await prune(folder, 'abc', file(6), { days: 30, bytes: 1, minimum: 3 })
+    expect(names(files)).toEqual([4, 5, 6].map(file))
+  })
+
+  it.each(['write', 'close', 'corrupt'] as const)('keeps every earlier backup when the new one fails at %s, then recovers', async (fail) => {
     const { folder, files, state } = fakeFolder()
-    const key = await sessionKey(password)
-    await writeExternal({ folder, key }, new Date(2026, 0, 5, 9))
-    const [name, good] = [...files][0]
+    await connectFolder(folder)
+    const before = new Map(files)
     const saved = await last()
-    await addEntry(buildWaterEntry(100, time))
-
-    state.failClose = true
-    await writeExternal({ folder, key }, new Date(2026, 0, 5, 10))
-    expect(files.get(name)).toBe(good)
-    expect(unlocked()).toBe(false)
-    expect(vaultStatus()).toMatch(/could not be completed/)
-
-    state.failClose = false
-    state.permission = 'denied'
-    await writeExternal({ folder, key }, new Date(2026, 0, 5, 11))
-    expect(files.get(name)).toBe(good)
-    expect(vaultStatus()).toMatch(/no longer has access/)
+    await more()
+    state.fail = fail
+    await runFolderBackup(new Date(Date.now() + 1000))
+    expect(files).toEqual(before)
     expect(await last()).toBe(saved)
+    expect(folderState().attention).toBe('failed')
 
+    state.fail = ''
+    await runFolderBackup(new Date(Date.now() + 2000))
+    expect(folderState().attention).toBe('none')
+    expect(JSON.parse(await [...files.values()].at(-1)!.text()).data.journalEntries).toHaveLength(2)
+  })
+
+  it('still reports success if old files can’t be removed', async () => {
+    const { folder, files, state } = fakeFolder()
+    await connectFolder(folder)
+    await more()
+    state.fail = 'remove'
+    await runFolderBackup(new Date(Date.now() + 1000))
+    expect(files.size).toBe(2)
+    expect(folderState().attention).toBe('none')
+  })
+
+  it('pauses when access is revoked and resumes when it is given back', async () => {
+    const { folder, files, state } = fakeFolder()
+    await connectFolder(folder)
+    await more()
+    state.permission = 'prompt'
+    await runFolderBackup()
+    expect(folderState().attention).toBe('permission')
+    expect(files.size).toBe(1)
     state.permission = 'granted'
-    state.corrupt = true
-    await writeExternal({ folder, key }, new Date(2026, 0, 6, 9))
-    expect(await last()).toBe(saved)
+    await resumeFolder(folder)
+    expect(folderState().attention).toBe('none')
+  })
+
+  it('never writes a readable file once password protection was chosen', async () => {
+    const { folder, files } = fakeFolder()
+    const key = await sessionKey(password)
+    await connectFolder(folder, key)
+    const [name] = names(files)
+    expect(name).toMatch(/\.prosper$/)
+    expect(JSON.parse(await openVault(files.get(name)!, key)).data.journalEntries).toHaveLength(1)
+    lockVault()
     expect(unlocked()).toBe(false)
+    await more()
+    await runFolderBackup()
+    expect(names(files)).toEqual([name])
+    expect(folderState().attention).toBe('password')
+    expect(await folderSetup()).toMatchObject({ encrypt: true })
+  })
+
+  it('keeps the setup out of backups and through a replace restore, and forgets it on stop', async () => {
+    const { folder } = fakeFolder()
+    await connectFolder(folder)
+    const text = await (await createBackup()).text()
+    expect(text).not.toContain('backupFolder')
+    const parsed = parseBackup(text)
+    if (!parsed.ok) throw new Error(parsed.error)
+    await restoreBackup(parsed.data, 'replace')
+    expect(await folderSetup()).toMatchObject({ encrypt: false })
+    await disconnectFolder()
+    expect(await folderSetup()).toBeNull()
   })
 
   it('does not replace files with an empty or unreadable journal', async () => {
     const { folder, files } = fakeFolder()
-    const key = await sessionKey(password)
     await getDatabase().mealDrafts.update('current', { updatedAt: 'broken' })
-    await writeExternal({ folder, key })
-    expect(vaultStatus()).toMatch(/can’t be read/)
-    await Promise.all(getDatabase().tables.map((t) => t.clear()))
-    await writeExternal({ folder, key })
+    await connectFolder(folder)
+    expect(folderState().message).toMatch(/can’t be read/)
+    await Promise.all(getDatabase().tables.filter((t) => t.name !== 'settings').map((t) => t.clear()))
+    await getDatabase().settings.where('key').anyOf(['theme', 'profile']).delete()
+    await runFolderBackup()
     expect(files.size).toBe(0)
     expect(await last()).toBeNull()
   })
@@ -304,16 +410,34 @@ describe('status and unsupported browsers', () => {
 })
 
 describe('database upgrade', () => {
-  it('adds recovery copies to a version 6 database without touching its records', async () => {
+  const v6 = {
+    journalEntries: 'id, localDate, consumedAt, [localDate+consumedAt], kind, food.gtin, meal.id',
+    settings: 'key',
+    products: 'gtin, savedAt, name, kind',
+    mealDrafts: 'slot',
+    favorites: 'id, &key, updatedAt',
+    mealTemplates: 'id, name, updatedAt',
+    portionMemory: 'key',
+    corrections: 'key, from',
+    activityPlans: 'id, competitionId, date, updatedAt',
+    activityOverrides: 'key, planId',
+    competitions: 'id, startDate',
+    plannedFueling: 'id, date, competitionId',
+    entryLinks: 'entryId, occurrenceKey',
+    supplementRoutines: 'id, productKey, updatedAt',
+    routineSkips: 'key, routineId, date',
+  }
+
+  it('adds recovery copies to a version 6 database without touching any table', async () => {
     const name = crypto.randomUUID()
     const old = new Dexie(name)
-    old.version(6).stores({ journalEntries: 'id, localDate, consumedAt, [localDate+consumedAt], kind, food.gtin, meal.id', settings: 'key', mealDrafts: 'slot' })
-    await old.table('journalEntries').add({ ...buildWaterEntry(200, time), id: 'old' })
-    await old.table('mealDrafts').add(draft)
+    old.version(6).stores(v6)
+    const row = (spec: string) => ({ [spec.split(',')[0]]: 'one', note: 'synthetic' })
+    for (const [table, spec] of Object.entries(v6)) await old.table(table).add(row(spec))
     old.close()
     const upgraded = new ProsperDatabase(name)
-    expect(await upgraded.journalEntries.get('old')).toBeDefined()
-    expect(await upgraded.mealDrafts.get('current')).toEqual(draft)
+    for (const [table, spec] of Object.entries(v6)) expect(await upgraded.table(table).toArray()).toEqual([row(spec)])
+    expect(upgraded.verno).toBe(7)
     expect(await upgraded.recovery.count()).toBe(0)
     await upgraded.delete()
   })

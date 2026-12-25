@@ -8,7 +8,7 @@ import { saveSetting } from '../../data/settingsRepository'
 import { lastBackup } from '../../data/storageSafety'
 import { useLiveQuery } from '../../data/useLiveQuery'
 import { useSettings } from '../../data/useSettings'
-import { lockVault } from '../../data/vault'
+import { disconnectFolder } from '../../data/folderBackup'
 import { formatDay, toLocalDate } from '../../lib/dates'
 import { useConfirm } from '../../ui/useConfirm'
 import { BackupCard, type Review } from './BackupCard'
@@ -135,7 +135,7 @@ export function DataPrivacyPage() {
                 })
               )
               {
-                lockVault()
+                await disconnectFolder()
                 await deleteAllData()
               }
             }}

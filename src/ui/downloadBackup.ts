@@ -1,4 +1,4 @@
-import { createBackup, markBackedUp } from '../data/backup'
+import { capturePayload, markBackedUp } from '../data/backup'
 import { toLocalDate } from '../lib/dates'
 
 /** Hand a file to the browser's downloads. Whether it was kept can't be known. */
@@ -11,8 +11,10 @@ export function saveFile(blob: Blob, kind: 'prosper' | 'json'): void {
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }
 
-/** Download the unencrypted JSON backup and remember when. */
-export async function downloadBackup(): Promise<void> {
-  saveFile(await createBackup(), 'json')
+/** Download the standard (JSON) backup. Returns how many records a restore would have to leave out. */
+export async function downloadBackup(): Promise<number> {
+  const { payload, damaged } = await capturePayload()
+  saveFile(new Blob([payload], { type: 'application/json' }), 'json')
   await markBackedUp()
+  return damaged
 }

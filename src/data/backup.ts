@@ -29,9 +29,9 @@ import { routineProblem, skipKey, type RoutineSkip, type SupplementRoutine } fro
  *  - v5 (11):   v4 + data.supplementRoutines, routineSkips; journal entries may be `kind: 'supplement'`
  *               with a validated `supplement` record; products may be `kind: 'supplement'`
  *               (records without a kind are food). v1–v4 files restore unchanged.
- * Hydration lives in journal entries. Model files and caches are never included. A JSON
- * download is not encrypted and omits the unfinished meal; encrypted files (vault.ts)
- * and recovery copies hold the same records plus `mealDrafts`.
+ * Hydration lives in journal entries. Model files and caches are never included. JSON
+ * files (the default), encrypted files (vault.ts) and recovery copies hold the same
+ * records, including the unfinished meal (`mealDrafts`).
  */
 export const BACKUP_FORMAT = 'prosper-backup'
 export const BACKUP_VERSION = 5
@@ -86,7 +86,7 @@ export interface Salvage {
 export type ParsedBackup = { ok: true; data: BackupData; drafts: DraftRow[]; exportedAt?: string } | { ok: false; error: string; salvage?: Salvage; exportedAt?: string }
 
 /** Settings that describe this device's backup state, not preferences: never restored. */
-const DEVICE_ONLY_SETTINGS = new Set(['lastBackupAt', 'lastExternalAt', 'backupDeviceId', 'backupReminderDismissedAt', 'backupReminders', 'coachHistory'])
+const DEVICE_ONLY_SETTINGS = new Set(['lastBackupAt', 'lastExternalAt', 'backupDeviceId', 'backupReminderDismissedAt', 'backupReminders', 'backupFolder', 'backupFolderHandle', 'coachHistory'])
 
 /** Every backed-up record. Call inside a transaction so the tables agree with each other. */
 async function readBackup() {
@@ -124,10 +124,9 @@ function isPortableSetting(s: SettingRecord): boolean {
   return true
 }
 
+/** The standard backup: a readable JSON file of everything, the unfinished meal included. */
 export async function createBackup(): Promise<Blob> {
-  const db = getDatabase()
-  const payload = await db.transaction('r', db.tables, readBackup)
-  return new Blob([JSON.stringify(payload)], { type: 'application/json' })
+  return new Blob([(await capturePayload()).payload], { type: 'application/json' })
 }
 
 /** The full contents, including the unfinished meal, and whether all of it can be read back. */
@@ -142,7 +141,7 @@ async function readPayload() {
   }
 }
 
-/** A consistent copy for an encrypted backup. Damaged records are included and counted. */
+/** A consistent copy for a backup file. Damaged records are included and counted. */
 export function capturePayload() {
   const db = getDatabase()
   return db.transaction('r', db.tables, readPayload)
