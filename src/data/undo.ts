@@ -2,9 +2,10 @@ import type { JournalEntry } from '../domain/journal'
 import { getDatabase } from './db'
 
 /**
- * Undo for accidental deletes (1E): deleted entries are kept in memory for a
- * short time and can be put back unchanged (same ids, times and values).
- * Nothing is kept once the app closes; the delete itself is immediate.
+ * Undo for accidental deletes (1E) and one-tap logs: the entries are kept in
+ * memory for a short time. A delete puts them back unchanged (same ids, times
+ * and values); a log removes them again. Both are immediate, and nothing is
+ * kept once the app closes.
  */
 export const UNDO_MS = 10_000
 
@@ -12,6 +13,8 @@ export interface Deleted {
   label: string
   entries: JournalEntry[]
   at: number
+  /** These entries were just logged: Undo takes them out again. */
+  added?: boolean
 }
 
 let last: Deleted | null = null
@@ -28,11 +31,19 @@ export function subscribeUndo(fn: (d: Deleted | null) => void): () => void {
 async function remove(entries: JournalEntry[], label: string): Promise<number> {
   if (!entries.length) return 0
   await getDatabase().journalEntries.bulkDelete(entries.map((e) => e.id))
-  last = { label, entries, at: Date.now() }
+  offer({ label, entries, at: Date.now() })
+  return entries.length
+}
+
+function offer(d: Deleted) {
+  last = d
   clearTimeout(timer)
   timer = setTimeout(dismissUndo, UNDO_MS)
   emit()
-  return entries.length
+}
+
+export function offerUndoLog(entries: JournalEntry[], label: string): void {
+  offer({ label, entries, at: Date.now(), added: true })
 }
 
 export async function deleteEntryUndoable(id: string): Promise<number> {
@@ -45,7 +56,10 @@ export async function deleteMealUndoable(mealId: string): Promise<number> {
   return remove(entries, `Deleted meal (${entries.length} items)`)
 }
 
-/** Put the last deleted entries back. Entries re-added meanwhile (same id) are not duplicated. */
+/**
+ * Reverse the last delete or one-tap log. Entries re-added meanwhile (same id)
+ * are not duplicated; a logged entry edited meanwhile is kept.
+ */
 export async function undoDelete(): Promise<number> {
   const d = last
   dismissUndo()
@@ -55,6 +69,11 @@ export async function undoDelete(): Promise<number> {
     // Never overwrite a record written since the delete (same id): only missing entries come back.
     return await db.transaction('rw', db.journalEntries, async () => {
       const existing = await db.journalEntries.bulkGet(d.entries.map((e) => e.id))
+      if (d.added) {
+        const untouched = d.entries.filter((e, i) => existing[i]?.updatedAt === e.updatedAt).map((e) => e.id)
+        await db.journalEntries.bulkDelete(untouched)
+        return untouched.length
+      }
       const missing = d.entries.filter((_, i) => !existing[i])
       await db.journalEntries.bulkAdd(missing)
       return missing.length
@@ -62,12 +81,7 @@ export async function undoDelete(): Promise<number> {
   } catch (err) {
     // Keep the deleted entries so Undo can be tried again, unless a newer
     // delete has become the pending undo meanwhile: that one is never replaced.
-    if (!last) {
-      last = d
-      clearTimeout(timer)
-      timer = setTimeout(dismissUndo, UNDO_MS)
-      emit()
-    }
+    if (!last) offer(d)
     throw err
   }
 }

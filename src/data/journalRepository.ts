@@ -4,6 +4,14 @@ import { newId } from '../lib/id'
 import { getDatabase } from './db'
 import { rememberPortions } from './savedRepository'
 
+/** Several entries in one write: all are saved or none. */
+export async function addEntries(inputs: NewJournalEntry[]): Promise<JournalEntry[]> {
+  const now = new Date().toISOString()
+  const rows: JournalEntry[] = inputs.map((input) => ({ ...input, id: newId(), schemaVersion: JOURNAL_SCHEMA_VERSION, localDate: input.localDate ?? toLocalDate(input.consumedAt), createdAt: now, updatedAt: now }))
+  await getDatabase().journalEntries.bulkAdd(rows)
+  return rows
+}
+
 export async function addEntry(input: NewJournalEntry): Promise<JournalEntry> {
   const now = new Date().toISOString()
   const entry: JournalEntry = {

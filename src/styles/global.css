@@ -4082,3 +4082,39 @@ button.ins-food {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md, 12px);
 }
+
+/* One-tap logging on Today */
+.onetap { display: grid; gap: var(--space-3); }
+.onetap__search {
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  text-align: left;
+  font: inherit;
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: text;
+}
+.onetap__title { margin: 0; font-size: 0.9rem; font-weight: 600; }
+.onetap__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--space-2); }
+.onetap__list li { display: grid; }
+.onetap__item {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.onetap__item .muted { font-size: 0.8rem; }
+.onetap__item:active { transform: scale(0.98); }
+.onetap__again { display: grid; justify-items: center; text-align: center; }
+.onetap__what { font-weight: 400; font-size: 0.8rem; }
