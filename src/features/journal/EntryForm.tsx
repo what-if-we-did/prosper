@@ -70,6 +70,8 @@ export function EntryForm({
   onSubmitDraft,
   submitLabel,
   inMeal = false,
+  focusName = false,
+  onNameChange,
 }: {
   initial: EntryDraft
   /** Entry being edited (mode 'edit') or re-logged (mode 'new'). */
@@ -86,6 +88,9 @@ export function EntryForm({
   submitLabel?: string
   /** Part of a meal: time and occasion are the meal's, so they are not shown. */
   inMeal?: boolean
+  /** In a sheet: start in the food field. */
+  focusName?: boolean
+  onNameChange?: (name: string) => void
 }) {
   const { measurement: system } = useSettings()
   const [d, setD] = useState<EntryDraft>(initial)
@@ -123,6 +128,7 @@ export function EntryForm({
     setFluidText(typedFluid(next))
     setSearching(false)
     setPortionChanged(false)
+    onNameChange?.(next.name)
   }
 
   function setQuantity(text: string) {
@@ -159,6 +165,16 @@ export function EntryForm({
     setSaving(false)
   }
 
+  const nutrientList = (keys: NutrientKey[]) => (
+    <dl className="nutrients">
+      {keys.map((k) => (
+        <div key={k}>
+          <dt>{NUTRIENTS[k].label}</dt>
+          <dd><ValueText value={nutrients[k]} unit={NUTRIENTS[k].unit} /></dd>
+        </div>
+      ))}
+    </dl>
+  )
   const fluid = draftFluid(d)
   const note = sourceNote(d)
   return (
@@ -181,7 +197,11 @@ export function EntryForm({
         What did you have?
         <input
           value={d.name}
-          onChange={(e) => set({ name: e.target.value })}
+          onChange={(e) => {
+            set({ name: e.target.value })
+            onNameChange?.(e.target.value)
+          }}
+          data-autofocus={focusName || undefined}
           onFocus={() => mode === 'new' && !prior && setSearching(true)}
           required
           placeholder="Search or type, e.g. banana"
@@ -253,14 +273,13 @@ export function EntryForm({
         </fieldset>
       ) : (
         <div>
-          <dl className="nutrients">
-            {shownKeys.map((k) => (
-              <div key={k}>
-                <dt>{NUTRIENTS[k].label}</dt>
-                <dd><ValueText value={nutrients[k]} unit={NUTRIENTS[k].unit} /></dd>
-              </div>
-            ))}
-          </dl>
+          {nutrientList(shownKeys.filter((k) => BASE_KEYS.includes(k)))}
+          {shownKeys.length > BASE_KEYS.length && (
+            <details className="disclose">
+              <summary>All nutrients ({shownKeys.length - BASE_KEYS.length} more)</summary>
+              {nutrientList(shownKeys.filter((k) => !BASE_KEYS.includes(k)))}
+            </details>
+          )}
           <button type="button" className="btn btn--ghost" onClick={adjustValues}>
             Adjust values
           </button>
@@ -293,8 +312,8 @@ export function EntryForm({
           </select>
         </label>
       )}
-      {error && <p className="note model__error" role="alert">{error}</p>}
-      <div className="row">
+      <div className="form__actions row">
+        {error && <p className="note model__error" role="alert">{error}</p>}
         <button className="btn" type="submit" disabled={saving || !d.name.trim()}>
           {saving ? 'Saving…' : submitLabel ?? (mode === 'edit' ? 'Save' : 'Add to journal')}
         </button>

@@ -48,7 +48,7 @@ export function QuickActions() {
           <span>Insights</span>
         </Link>
       </nav>
-      <Sheet open={sheet === 'log'} title="Log food, drink or supplement" onClose={close}>
+      <Sheet open={sheet === 'log'} title="Log food, drink or supplement" onClose={close} confirmDiscard>
         <LogSheet onDone={close} />
       </Sheet>
       <Sheet open={sheet === 'water'} title="Add water" onClose={close}>
@@ -68,6 +68,7 @@ export function LogSheet({ onDone, consumedAt }: { onDone: () => void; consumedA
   const settings = useSettings()
   const [form, setForm] = useState<{ key: number; entry?: JournalEntry }>({ key: 0 })
   const [type, setType] = useState<'food' | 'supplement'>('food')
+  const [named, setNamed] = useState(false)
   const at = consumedAt ? { consumedAt } : {}
   const switcher = (
     <div className="chips" role="radiogroup" aria-label="What to log">
@@ -89,6 +90,8 @@ export function LogSheet({ onDone, consumedAt }: { onDone: () => void; consumedA
   return (
     <div className="sheet__stack">
       {switcher}
+      {/* Shortcuts first; out of the way once a food is being typed or was picked. */}
+      {!named && !form.entry && <QuickLog onPick={(entry) => setForm({ key: Date.now(), entry })} />}
       <EntryForm
         key={form.key}
         mode="new"
@@ -97,8 +100,9 @@ export function LogSheet({ onDone, consumedAt }: { onDone: () => void; consumedA
         showActivity={settings.showActivityContext}
         onSaved={onDone}
         onCancel={onDone}
+        focusName={!form.entry}
+        onNameChange={(name) => setNamed(name.trim() !== '')}
       />
-      <QuickLog onPick={(entry) => setForm({ key: Date.now(), entry })} />
     </div>
   )
 }

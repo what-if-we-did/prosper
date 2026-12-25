@@ -532,3 +532,9 @@ A backup with invalid records is still refused by default, but the valid records
 - Files: `data/backup.ts`, `data/backupSalvage.test.ts` (new, 4 tests), `features/settings/DataPrivacy.tsx`.
 - Checks: lint, typecheck, 577 tests, build pass. Chromium: a file with one damaged entry lists it and Replace restores the other. Not tested on a phone or across themes.
 - Next: F-07 and F-09 from `docs/AUDIT.md`. Not merged or deployed.
+
+## Faster logging (AUDIT F-09, owner-approved 2026-12-25)
+In the log sheet (Today and Journal): the food field has focus, favorites, saved meals and recent foods sit above the form until a food is typed or picked, and Escape, the backdrop or ✕ ask before discarding something typed (Cancel does not ask). In the entry form everywhere, only energy and macros show until "All nutrients" is opened; inside sheets the submit row stays visible.
+- Files: `ui/Sheet.tsx`, `features/journal/{EntryForm,JournalParts}.tsx`, `features/today/TodayParts.tsx`, `styles/global.css`.
+- Checks: lint, typecheck, 577 tests, build pass. Chromium at 390×844 (Floral light, Visual): focus, discard prompt, pinned submit, shortcuts and quick re-log behave as described.
+- Verify on a phone: the on-screen keyboard now opens with the sheet and may cover part of it. Other themes and Data view not checked. Not merged or deployed.
