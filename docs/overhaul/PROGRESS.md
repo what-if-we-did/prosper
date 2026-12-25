@@ -538,3 +538,9 @@ In the log sheet (Today and Journal): the food field has focus, favorites, saved
 - Files: `ui/Sheet.tsx`, `features/journal/{EntryForm,JournalParts}.tsx`, `features/today/TodayParts.tsx`, `styles/global.css`.
 - Checks: lint, typecheck, 577 tests, build pass. Chromium at 390×844 (Floral light, Visual): focus, discard prompt, pinned submit, shortcuts and quick re-log behave as described.
 - Verify on a phone: the on-screen keyboard now opens with the sheet and may cover part of it. Other themes and Data view not checked. Not merged or deployed.
+
+## Mobile follow-up to F-09 (owner-requested 2026-12-25)
+Pull request #15 was merged and deployed. Follow-up: the food field is focused automatically only with a mouse or trackpad; a bottom sheet now stays above the on-screen keyboard (`visualViewport`), so the submit row remains reachable; the entry form is hidden while a saved meal is reviewed or edited (it showed a second submit button); a saved meal logged from a past day now takes that day; shortcut lists are shorter on small screens.
+- Files: `ui/Sheet.tsx`, `features/today/{QuickLog,TodayParts}.tsx`, `styles/global.css`, `docs/AUDIT.md` (status column).
+- Checks: lint, typecheck, 577 tests, build pass. Chromium emulating desktop, iPhone 13, iPhone SE and Pixel 7; the keyboard was **simulated** by shrinking `visualViewport`, not a real one.
+- Verify on real iOS Safari and Android Chrome. Not merged or deployed.

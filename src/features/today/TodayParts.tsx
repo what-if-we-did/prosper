@@ -69,6 +69,7 @@ export function LogSheet({ onDone, consumedAt }: { onDone: () => void; consumedA
   const [form, setForm] = useState<{ key: number; entry?: JournalEntry }>({ key: 0 })
   const [type, setType] = useState<'food' | 'supplement'>('food')
   const [named, setNamed] = useState(false)
+  const [mealOpen, setMealOpen] = useState(false)
   const at = consumedAt ? { consumedAt } : {}
   const switcher = (
     <div className="chips" role="radiogroup" aria-label="What to log">
@@ -91,18 +92,21 @@ export function LogSheet({ onDone, consumedAt }: { onDone: () => void; consumedA
     <div className="sheet__stack">
       {switcher}
       {/* Shortcuts first; out of the way once a food is being typed or was picked. */}
-      {!named && !form.entry && <QuickLog onPick={(entry) => setForm({ key: Date.now(), entry })} />}
-      <EntryForm
-        key={form.key}
-        mode="new"
-        prior={form.entry}
-        initial={form.entry ? { ...relogDraft(form.entry), ...at } : draftFromReference('', undefined, { system: settings.measurement, ...at })}
-        showActivity={settings.showActivityContext}
-        onSaved={onDone}
-        onCancel={onDone}
-        focusName={!form.entry}
-        onNameChange={(name) => setNamed(name.trim() !== '')}
-      />
+      {!named && !form.entry && <QuickLog consumedAt={consumedAt} onMealOpen={setMealOpen} onPick={(entry) => setForm({ key: Date.now(), entry })} />}
+      {/* One thing to submit at a time: the form steps aside during a saved-meal review. */}
+      <div hidden={mealOpen}>
+        <EntryForm
+          key={form.key}
+          mode="new"
+          prior={form.entry}
+          initial={form.entry ? { ...relogDraft(form.entry), ...at } : draftFromReference('', undefined, { system: settings.measurement, ...at })}
+          showActivity={settings.showActivityContext}
+          onSaved={onDone}
+          onCancel={onDone}
+          focusName={!form.entry}
+          onNameChange={(name) => setNamed(name.trim() !== '')}
+        />
+      </div>
     </div>
   )
 }
