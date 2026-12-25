@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { draftFromReference, type EntryDraft } from '../../domain/entryDraft'
 import { scaleReference } from '../../domain/foodReference'
+import { defaultPortionIndex } from '../../domain/portion'
 import { portionWeight, type MeasurementSystem } from '../../domain/measurement'
 import { getServices, type FoodSearchResult } from '../../services'
 import { ValueText } from '../../ui/ValueText'
@@ -74,19 +75,19 @@ function detail(r: FoodSearchResult, system: MeasurementSystem): string {
   if (r.origin === 'favorite') return '★ Favorite'
   if (r.origin === 'history') return 'Logged before'
   if (r.origin === 'product') return r.food.brand ?? 'Saved product'
-  const s = r.food.reference.servings[0]
-  const per = s ? `${s.label}${/\d\s*(g|ml)\b/i.test(s.label) ? '' : ` (${portionWeight(s.grams, r.food.reference.basis === 'per-100ml' ? 'per-100ml' : 'per-100g', system)})`}` : null
+  const s = r.food.reference.servings[defaultPortionIndex(r.food.reference.servings)]
+  const per = s ? `${s.label}${/\d\s*(g|ml|fl oz)\b/i.test(s.label) ? '' : ` (${portionWeight(s.grams, r.food.reference.basis === 'per-100ml' ? 'per-100ml' : 'per-100g', system)})`}` : null
   return [r.food.category, per].filter(Boolean).join(' · ')
 }
 
-/** Energy for the first serving (or per 100 g), when known. */
+/** Energy for the starting portion (or per 100 g), when known. */
 function energy(r: FoodSearchResult) {
   if ((r.origin === 'history' || r.origin === 'favorite') && r.entry) {
     const v = r.entry.nutrients.energy
     return v ? <> · <ValueText value={v} unit="kcal" /></> : null
   }
   const ref = r.food.reference
-  const s = ref.servings[0]
+  const s = ref.servings[defaultPortionIndex(ref.servings)]
   const v = scaleReference(ref, s ? s.grams : ref.basis === 'per-serving' ? 1 : 100, 'estimated').energy
   return v ? <> · <ValueText value={v} unit="kcal" /></> : null
 }
