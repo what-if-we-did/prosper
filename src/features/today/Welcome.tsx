@@ -94,9 +94,9 @@ function CameraStep({ onDone }: { onDone: () => void }) {
   return (
     <>
       <h2 className="card__title" id="welcome-title">
-        Recognise food with the camera?
+        Recognize food with the camera?
       </h2>
-      <p className="note">A one-time download of about {size} MB. Wi-Fi recommended. Pictures are analysed on this device and never uploaded. Barcodes and typing work without it.</p>
+      <p className="note">A one-time download of about {size} MB. Wi-Fi recommended. Pictures are analyzed on this device and never uploaded. Barcodes and typing work without it.</p>
       {s?.state === 'downloading' && <progress max={100} value={Math.round(s.fraction * 100)} aria-label="Download" />}
       {s?.state === 'installed' && <p className="note" role="status">Ready to use.</p>}
       {s?.state === 'error' && (

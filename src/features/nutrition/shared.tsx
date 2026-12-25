@@ -40,7 +40,7 @@ export function ReferenceText({ r, system, k }: { r: ReferenceResult; system: Me
   if (r.status === 'available')
     return (
       <span>
-        <abbr title={r.reference.approximate ? `Approximate: beverage portion of the ${INTAKE_TYPE_LABELS.AI} for total water` : INTAKE_TYPE_LABELS[r.reference.type]}>{r.reference.approximate ? '≈ AI' : r.reference.type}</abbr> {fmt(k, r.reference.value, system)}
+        <abbr title={r.reference.approximate ? `Approximate: beverage portion of the ${INTAKE_TYPE_LABELS.AI} for total water` : INTAKE_TYPE_LABELS[r.reference.type]}>{r.reference.approximate ? 'About' : r.reference.type === 'RDA' || r.reference.type === 'AI' ? 'Daily' : r.reference.type}</abbr> {fmt(k, r.reference.value, system)}
       </span>
     )
   if (r.status === 'none') return <span>No reference value</span>

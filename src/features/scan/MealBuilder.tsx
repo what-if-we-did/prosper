@@ -114,7 +114,7 @@ export function PlateReview({
         }}
         onPointerUp={() => drag && void finishSelection(drag.box)}
       >
-        <canvas ref={canvas} aria-label="Photo being analysed (not saved)" />
+        <canvas ref={canvas} aria-label="Photo being analyzed (not saved)" />
         {items.map((it, i) =>
           off[i] ? null : <div key={i} className="plate__box" style={boxStyle(it.box)}><span>{i + 1}</span></div>,
         )}

@@ -9,7 +9,7 @@ import { TodayPage } from '../features/today/TodayPage'
 import { AppShell } from './AppShell'
 import { SourcesPage } from '../features/settings/SourcesPage'
 import { NutritionPage } from '../features/nutrition/NutritionPage'
-import { NutritionMacros, NutritionMicros, NutritionSources, NutritionTrends } from '../features/nutrition/NutritionTabs'
+import { NutritionNutrients, NutritionSources, NutritionTrends } from '../features/nutrition/NutritionTabs'
 import { NutrientDetail } from '../features/nutrition/NutrientDetail'
 import { NutritionReport } from '../features/nutrition/NutritionReport'
 import { FuelingPage } from '../features/fueling/FuelingPage'
@@ -41,8 +41,8 @@ export function App() {
           <Route path="/journal/calendar" element={<JournalCalendar />} />
           <Route path="/journal/saved" element={<JournalSaved />} />
           <Route path="/nutrition" element={<NutritionPage />} />
-          <Route path="/nutrition/macros" element={<NutritionMacros />} />
-          <Route path="/nutrition/micros" element={<NutritionMicros />} />
+          <Route path="/nutrition/macros" element={<NutritionNutrients />} />
+          <Route path="/nutrition/micros" element={<NutritionNutrients />} />
           <Route path="/nutrition/trends" element={<NutritionTrends />} />
           <Route path="/nutrition/sources" element={<NutritionSources />} />
           <Route path="/nutrition/n/:key" element={<NutrientDetail />} />

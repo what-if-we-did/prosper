@@ -370,7 +370,8 @@ textarea {
 .viewfinder {
   position: relative;
   aspect-ratio: 3 / 4;
-  max-height: 50dvh;
+  /* Leaves room for the capture buttons above the nav bar on short screens. */
+  max-height: clamp(170px, calc(100dvh - 490px), 50dvh);
   width: 100%;
   margin: 0 auto;
   border-radius: var(--radius-lg);
@@ -1318,12 +1319,17 @@ details.note > summary::before,
 .disclose > summary::before {
   content: '';
   flex: none;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 1.5px solid currentColor;
-  background: radial-gradient(circle, currentColor 0 1.4px, transparent 1.6px) 50% 32% / 100% 100% no-repeat,
-    linear-gradient(currentColor, currentColor) 50% 68% / 1.6px 6px no-repeat;
+  width: 8px;
+  height: 8px;
+  margin: 0 5px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+details[open].about > summary::before,
+details[open].note > summary::before,
+details[open].disclose > summary::before {
+  transform: rotate(45deg);
 }
 details[open].about > summary,
 details[open].note > summary,
@@ -4142,3 +4148,14 @@ button.ins-food {
 .finder details[open] summary .finder__head::after { content: '−'; }
 .finder .finder__head strong { flex: 1; }
 .finder .finder__head { align-items: baseline; }
+
+/* A folded card is a slim row, not an empty box. */
+:root .page details.card.disclose { padding-block: var(--space-2); }
+details.card.disclose > summary { min-height: 44px; }
+:root .page details.card.disclose[open] { padding-bottom: var(--space-4); }
+
+.short { list-style: none; margin: 0; padding: 0; }
+.short li + li { border-top: 1px solid var(--color-border); }
+.short__row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 48px; padding: var(--space-2) 0; color: inherit; text-decoration: none; }
+.short__text { display: grid; gap: 2px; }
+.short__text .note { margin: 0; }

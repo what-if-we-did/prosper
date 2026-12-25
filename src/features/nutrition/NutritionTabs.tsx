@@ -10,70 +10,27 @@ import { Completeness, NutrientSection } from './NutrientRows'
 import { chartPoints, fmt, focusKeys, isDate, useEntries, usePeriod, usePeriodParams, valueFor } from './period'
 import { DailyChart, MacroShare, PeriodNav, ReferenceContext } from './shared'
 
-const ALL: TrackedKey[] = [...MACRO_VIEW, 'fluids', ...VITAMIN_VIEW, ...MINERAL_VIEW]
-const MICROS: TrackedKey[] = [...VITAMIN_VIEW, ...MINERAL_VIEW]
+const MACROS: TrackedKey[] = [...MACRO_VIEW, 'fluids']
+const ALL: TrackedKey[] = [...MACROS, ...VITAMIN_VIEW, ...MINERAL_VIEW]
 
 function Page({ children, cls = '' }: { children: ReactNode; cls?: string }) {
   const { view } = useSettings()
   return <div className={`page nutri ${view === 'data' ? 'nutri--data' : ''} ${cls}`}>{children}</div>
 }
 
-/** Macros: totals or averages with applicable references, distribution and contributors. */
-export function NutritionMacros() {
-  const settings = useSettings()
-  const profile = settings.profile ?? null
-  const pp = usePeriodParams()
-  const period = usePeriod(pp.range.from, pp.range.to)
-  const entries = useEntries(pp.range.from, pp.range.to)
-  const system = settings.measurement
-  return (
-    <Page>
-      <NutritionShell pp={pp}>
-        <PeriodNav p={pp} />
-        {period && entries && (
-          <>
-            <section className="card" aria-labelledby="split">
-              <h2 className="card__title" id="split">Macro distribution</h2>
-              <MacroShare share={entries.length ? macroShare(entries) : null} profile={profile} />
-            </section>
-            <NutrientSection title={pp.view === 'day' ? 'Energy, macronutrients and fluids' : 'Daily averages (logged days with data)'} keys={[...MACRO_VIEW, 'fluids']} period={period} entries={entries} profile={profile} system={system} view={pp.view} query={pp.query} today={pp.today} />
-            <section className="card" aria-labelledby="mcontrib">
-              <h2 className="card__title" id="mcontrib">Top contributors</h2>
-              <div className="contrib-grid">
-                {(['energy', 'protein', 'carbohydrate', 'fat'] as TrackedKey[]).map((k) => {
-                  const top = topContributors(entries, k, 3)
-                  return (
-                    <div key={k}>
-                      <h3 className="nrow__h">{nutrientLabel(k)}</h3>
-                      {top.length ? (
-                        <ol className="contrib">{top.map((c) => <li key={c.name}><span>{c.name}{c.count > 1 ? ` ×${c.count}` : ''}</span><span>{fmt(k, c.amount, system)}</span></li>)}</ol>
-                      ) : <p className="note">No recorded values.</p>}
-                    </div>
-                  )
-                })}
-              </div>
-              <Link className="note" to={`/nutrition/sources${pp.query ? `?${pp.query}` : ''}`}>Ranked food sources →</Link>
-            </section>
-            <ReferenceContext profile={profile} />
-          </>
-        )}
-      </NutritionShell>
-    </Page>
-  )
-}
-
 type Sort = 'default' | 'name' | 'percent' | 'coverage'
-type Filter = 'all' | 'vitamins' | 'minerals' | 'focus'
+type Filter = 'all' | 'macros' | 'vitamins' | 'minerals' | 'focus'
 
-/** Micros: searchable, filterable, sortable rows; each expands to coverage, contributors and the reference. */
-export function NutritionMicros() {
+/** Every nutrient: searchable, filterable, sortable rows; each expands to coverage, contributors and the reference. */
+export function NutritionNutrients() {
+  const [params] = useSearchParams()
   const settings = useSettings()
   const profile = settings.profile ?? null
   const pp = usePeriodParams()
   const period = usePeriod(pp.range.from, pp.range.to)
   const entries = useEntries(pp.range.from, pp.range.to)
   const [q, setQ] = useState('')
-  const [filter, setFilter] = useState<Filter>('all')
+  const [filter, setFilter] = useState<Filter>(params.get('show') === 'all' ? 'all' : 'macros')
   const [sort, setSort] = useState<Sort>('default')
   const [refOnly, setRefOnly] = useState(false)
   const [dataOnly, setDataOnly] = useState(false)
@@ -83,7 +40,7 @@ export function NutritionMicros() {
 
   const keys = useMemo(() => {
     if (!period) return []
-    const base = filter === 'vitamins' ? VITAMIN_VIEW : filter === 'minerals' ? MINERAL_VIEW : filter === 'focus' ? focus.filter((k) => MICROS.includes(k)) : MICROS
+    const base = q.trim() ? ALL : filter === 'macros' ? MACROS : filter === 'vitamins' ? VITAMIN_VIEW : filter === 'minerals' ? MINERAL_VIEW : filter === 'focus' ? focus.filter((k) => ALL.includes(k)) : ALL
     const pct = (k: TrackedKey) => {
       const r = referenceFor(k, profile)
       const a = valueFor(period, k, isDay).amount
@@ -104,19 +61,19 @@ export function NutritionMicros() {
     <Page>
       <NutritionShell pp={pp}>
         <PeriodNav p={pp} />
+        <div className="chips" role="radiogroup" aria-label="Show">
+          {(['macros', 'vitamins', 'minerals', 'focus', 'all'] as Filter[]).map((f) => (
+            <button key={f} type="button" role="radio" aria-checked={filter === f} className={filter === f ? 'chip chip--on' : 'chip'} onClick={() => setFilter(f)}>
+              {f === 'all' ? 'All' : f === 'focus' ? 'Your focus' : f[0].toUpperCase() + f.slice(1)}
+            </button>
+          ))}
+        </div>
         <details className="card disclose micro-tools">
-          <summary>Search, filter and sort</summary>
+          <summary>Search and sort</summary>
           <label className="field">
             <span className="visually-hidden">Search nutrients</span>
-            <input type="search" placeholder="Search vitamins and minerals" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input type="search" placeholder="Search nutrients" value={q} onChange={(e) => setQ(e.target.value)} />
           </label>
-          <div className="chips" role="radiogroup" aria-label="Show">
-            {(['all', 'vitamins', 'minerals', 'focus'] as Filter[]).map((f) => (
-              <button key={f} type="button" role="radio" aria-checked={filter === f} className={filter === f ? 'chip chip--on' : 'chip'} onClick={() => setFilter(f)}>
-                {f === 'all' ? 'All' : f === 'focus' ? 'Your focus' : f[0].toUpperCase() + f.slice(1)}
-              </button>
-            ))}
-          </div>
           <div className="micro-tools__row">
             <label className="check"><input type="checkbox" checked={refOnly} onChange={(e) => setRefOnly(e.target.checked)} /> With a reference</label>
             <label className="check"><input type="checkbox" checked={dataOnly} onChange={(e) => setDataOnly(e.target.checked)} /> With recorded data</label>
@@ -138,6 +95,12 @@ export function NutritionMicros() {
           return (
           <>
             <Completeness period={period} view={pp.view} today={pp.today} />
+            {filter === 'macros' && entries.length > 0 && (
+              <section className="card" aria-labelledby="split">
+                <h2 className="card__title" id="split">Macro distribution</h2>
+                <MacroShare share={macroShare(entries)} profile={profile} />
+              </section>
+            )}
             {shown.length ? (
               <NutrientSection title={`${shown.length} ${shown.length === 1 ? 'nutrient' : 'nutrients'}${isDay ? '' : ' · daily averages'}`} keys={shown} period={period} entries={entries} profile={profile} system={settings.measurement} view={pp.view} query={pp.query} today={pp.today} />
             ) : (
@@ -149,6 +112,7 @@ export function NutritionMicros() {
               </button>
             )}
             <p className="note">Percentages compare recorded amounts with population reference values for your profile; they are not a personal requirement or an assessment of adequacy. “≥” means some entries lack the value.</p>
+            <ReferenceContext profile={profile} />
           </>
           )
         })()}
@@ -265,7 +229,7 @@ function TrendSummary({ k, cur, prev, logged, prevLogged, len, system }: { k: Tr
     <div className="trend-sum">
       <div className="stats">
         <div className="stat"><div className="stat__label">Average · days with data</div><div className="stat__value">{c.current === null ? '—' : `${cur.partialDays ? '≥ ' : ''}${fmt(k, c.current, system)}`}</div></div>
-        <div className="stat"><div className="stat__label">Range</div><div className="stat__value">{cur.min === null || cur.max === null ? '—' : `${fmt(k, cur.min, system)} – ${fmt(k, cur.max, system)}`}</div></div>
+        <div className="stat"><div className="stat__label">Range</div><div className="stat__value">{cur.min === null || cur.max === null ? '—' : cur.min === cur.max ? fmt(k, cur.min, system) : `${fmt(k, cur.min, system)} – ${fmt(k, cur.max, system)}`}</div></div>
         <div className="stat"><div className="stat__label">Previous {len} days</div><div className="stat__value">{c.previous === null ? '—' : `${prev.partialDays ? '≥ ' : ''}${fmt(k, c.previous, system)}`}</div></div>
         <div className="stat"><div className="stat__label">Change</div><div className="stat__value">{c.change === null ? '—' : `${c.change > 0 ? '▲ +' : c.change < 0 ? '▼ ' : ''}${Math.round(c.change * 100)}%`}</div>{c.change !== null && (cur.partialDays || prev.partialDays) ? <div className="stat__label">Partial data · approximate</div> : null}</div>
       </div>

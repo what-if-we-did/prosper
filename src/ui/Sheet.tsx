@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react'
 
 /**
  * Phone keyboards cover the bottom of the page without resizing it, which would
@@ -24,6 +24,36 @@ function aboveKeyboard(sheet: HTMLElement): (() => void) | undefined {
     sheet.style.marginBottom = ''
     sheet.style.maxHeight = ''
   }
+}
+
+/**
+ * While open, the sheet owns one history entry, so the back gesture closes it
+ * (asking first if something was typed) and leaves the page where it was.
+ */
+function useBackCloses(open: boolean, dismiss: RefObject<() => void>) {
+  const id = useId()
+  const live = useRef(false)
+  useEffect(() => {
+    if (!open) return
+    live.current = true
+    const mark = () => window.history.pushState({ ...window.history.state, sheet: id }, '')
+    if (window.history.state?.sheet !== id) mark()
+    const onPop = (e: PopStateEvent) => {
+      // Still on (or above) our entry, such as after a sheet opened from this one closes.
+      if (e.state?.sheet === id) return
+      mark()
+      dismiss.current?.()
+    }
+    window.addEventListener('popstate', onPop)
+    return () => {
+      window.removeEventListener('popstate', onPop)
+      live.current = false
+      // Closed some other way: drop our entry, unless the page has already moved on.
+      setTimeout(() => {
+        if (!live.current && window.history.state?.sheet === id) window.history.back()
+      })
+    }
+  }, [open, id, dismiss])
 }
 
 /**
@@ -65,6 +95,9 @@ export function Sheet({
   }, [open, focusNow])
   useEffect(() => (open && ref.current ? aboveKeyboard(ref.current) : undefined), [open])
   const dismiss = () => (confirmDiscard && typed.current ? setAsking(true) : onClose())
+  const latest = useRef(dismiss)
+  useEffect(() => void (latest.current = dismiss))
+  useBackCloses(open, latest)
   return (
     <dialog
       ref={ref}

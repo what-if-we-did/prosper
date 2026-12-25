@@ -14,7 +14,6 @@ import type { CoachData } from './useCoach'
 const TABS = [
   { to: '/nutrition/insights', label: 'Today', end: true },
   { to: '/nutrition/insights/patterns', label: 'Patterns' },
-  { to: '/nutrition/insights/goals', label: 'Goals' },
   { to: '/nutrition/insights/plan', label: 'Plan' },
 ]
 
@@ -49,6 +48,13 @@ export function InsightsShell({ coach, children, always = false }: { coach: Coac
         <>
           {r.state === 'paused' && <PausedNote />}
           {children}
+          {!always && (
+            <p className="row">
+              <Link className="btn btn--ghost" to="/nutrition/insights/goals">
+                Goals and preferences
+              </Link>
+            </p>
+          )}
         </>
       )}
     </div>
@@ -140,7 +146,7 @@ export function HowItWorks({ r, open = false }: { r: CoachResult; open?: boolean
         <p>Prosper has not been reviewed by a qualified professional.</p>
       </details>
       <details className="note">
-        <summary>Heuristics and their values</summary>
+        <summary>Rules of thumb used</summary>
         <dl className="facts">
           {Object.entries(HEURISTICS).map(([id, h]) => (
             <div key={id}>

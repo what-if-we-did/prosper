@@ -604,3 +604,11 @@ Folded or hid what isn't needed right now. Phone screens before → after (synth
 - Insights shows the same "Often below" card as Today and drops "no particular focus" when it lists something. Its links, and the Nutrition source chips, open on the week.
 - Owner decided against asking age at first run.
 - Checks: lint, typecheck, tests (incl. `closestFoods.test.ts`), build; walked through in Chromium emulating iPhone 13.
+
+## Bug fixes, plain wording and fewer views (owner-requested 2026-12-25, from a UI/UX critique)
+- Back gesture closes an open sheet (asks first if typed in). Scan buttons stay above the nav bar on short screens. Folded sections show a caret and are slim rows.
+- Rows say "daily amount" instead of RDA/AI (formal types stay in tooltips, reference details and the report). American spelling.
+- "Often below" says about how much of the daily amount, any rise on the week before, and what a habit adds; the whole row opens the finder.
+- Nutrition tabs: Overview, Nutrients (opens on macros), Trends. Insights tabs: Today, Patterns, Plan; goals by link. Old routes still work.
+- **Differs from DESIGN_SYSTEM:** without exercise features the fifth tab is "Ideas", not Activity; Activity is reached from Settings.
+- Checks: lint, typecheck, 628 tests, build; walked through in Chromium (iPhone 13 and short Scan viewports); axe sweep in Floral light and Alpine dark. Not tried on a real phone.

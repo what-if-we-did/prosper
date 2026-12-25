@@ -75,6 +75,7 @@ function VisualToday({ coach, system, art }: TodayProps & { art: ReturnType<type
         </section>
       )}
 
+      {(foods.length > 0 || coach.loadingCatalogue) && (
       <section className="card" aria-labelledby="ins-foods">
         <h2 className="card__title card__title--icon" id="ins-foods">
           <UtensilsIcon /> Food ideas for today
@@ -86,10 +87,11 @@ function VisualToday({ coach, system, art }: TodayProps & { art: ReturnType<type
             ))}
           </div>
         ) : (
-          <p className="note">{coach.loadingCatalogue ? 'Loading the food library…' : 'No food ideas right now. They come from your favorites, saved meals, recent foods and the USDA library, screened for your restrictions.'}</p>
+          <p className="note">Loading the food library…</p>
         )}
         {foods.length > 0 && <p className="note">Ideas, not a meal plan. Tap one to see why it’s suggested, its portion and sources; nothing is logged until you add it.</p>}
       </section>
+      )}
 
       <div className="ins-pair">
         <ActivityCard system={system} />

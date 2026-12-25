@@ -71,8 +71,9 @@ export function SettingsPage() {
 
       <AppearanceSettings />
 
-      <details className="card disclose form">
+      <details className="card disclose">
         <summary>Food logging</summary>
+        <div className="form">
         <Choice
           label="Default entry method"
           value={settings.loggingMode}
@@ -105,6 +106,7 @@ export function SettingsPage() {
         <p className="note" style={{ marginTop: 0 }}>
           Your own choice. Turning competitive athlete mode on or off in your profile sets it once; other profile edits never change it.
         </p>
+        </div>
       </details>
 
       <section className="card" aria-labelledby="guide-title">
@@ -119,6 +121,7 @@ export function SettingsPage() {
             title="Exercise and athletic fueling"
             detail={!p ? 'Set up in your profile' : `${exercise ? 'Exercise context on' : 'Exercise context off'} · athlete mode ${p.athleteMode ? 'on' : 'off'}`}
           />
+          <SetRow to="/activity" icon={<ActivityIcon />} title="Activity" detail="Sessions, plans and fueling" />
           <SetRow to="/activity/competition" icon={<ActivityIcon />} title="Competitions" detail="Events, estimated times and plans" />
         </ul>
       </section>

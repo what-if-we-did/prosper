@@ -752,10 +752,10 @@ function ModelPanel({ scanner }: { scanner: Scanner }) {
   }
   return (
     <section className="card model" aria-label="Food recognition">
-      <p className="model__title">Recognise food on this device</p>
+      <p className="model__title">Recognize food on this device</p>
       <p className="note" style={{ marginTop: 0 }}>
         Everyday foods — fruit, vegetables, staples, drinks, snacks and common dishes. A one-time download of about {mb} MB,
-        stored on this device. Wi-Fi recommended. Camera images are analysed on your device and never uploaded or saved. More
+        stored on this device. Wi-Fi recommended. Camera images are analyzed on your device and never uploaded or saved. More
         options in Settings → Recognition.
       </p>
       {rec.state === 'error' && <p className="note model__error">{rec.message}</p>}
