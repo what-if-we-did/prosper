@@ -8,7 +8,7 @@ import { nutrientLabel } from '../../domain/nutritionReport'
 import { shortfalls } from '../../domain/shortfalls'
 import type { QuantifiedValue } from '../../domain/values'
 import { shiftLocalDate } from '../../lib/dates'
-import { useRecent } from './useShortfalls'
+import { useRecent } from './recentEntries'
 
 const amountOf = (v: QuantifiedValue | undefined) => (v && v.status !== 'unknown' ? v.amount : 0)
 

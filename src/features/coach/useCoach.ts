@@ -1,7 +1,6 @@
 import { sourceKey } from '../../domain/sources'
 import { useLiveQuery } from '../../data/useLiveQuery'
 import { useEffect, useMemo, useState } from 'react'
-import { listEntriesBetween } from '../../data/journalRepository'
 import { listLinks, listOverrides, listPlanned, listPlans } from '../../data/athleticRepository'
 import { listFavorites, listTemplates } from '../../data/savedRepository'
 import { getDatabase, isFoodProduct } from '../../data/db'
@@ -27,6 +26,7 @@ import { foodKey, type Favorite, type MealTemplate } from '../../domain/saved'
 import { toLocalDate } from '../../lib/dates'
 import { loadGenericFoods } from '../../services/nutrition/localNutritionDb'
 import { useNow } from '../fueling/useFueling'
+import { useRecent } from '../today/recentEntries'
 
 type GenericMap = Record<string, GenericFoodData>
 
@@ -80,9 +80,9 @@ export function useCoach(): CoachData | undefined {
   const prefs = parseCoachPrefs(settings.coach) ?? DEFAULT_COACH_PREFS
   const history = settings.coachHistory ? parseCoachHistory(settings.coachHistory) : EMPTY_HISTORY
   const generic = useGeneric(prefs.enabled)
-  const data = useLiveQuery(async () => {
-    const [entries, favorites, templates, products, plans, overrides, links, planned] = await Promise.all([
-      listEntriesBetween(addDays(today, -30), today),
+  const recentEntries = useRecent(today)
+  const stored = useLiveQuery(async () => {
+    const [favorites, templates, products, plans, overrides, links, planned] = await Promise.all([
       listFavorites(),
       listTemplates(),
       getDatabase().products.toArray().then((all) => all.filter(isFoodProduct)),
@@ -92,8 +92,12 @@ export function useCoach(): CoachData | undefined {
       listPlanned(),
     ])
     const occurrences = expandOccurrences(plans, overrides, addDays(today, -14), addDays(today, 1))
-    return { entries, favorites, templates, products, occurrences, planned, associations: associationMap(entries, occurrences, links) }
+    return { favorites, templates, products, occurrences, planned, links }
   }, [today])
+  const data = useMemo(
+    () => stored && recentEntries && { ...stored, entries: recentEntries, associations: associationMap(recentEntries, stored.occurrences, stored.links) },
+    [stored, recentEntries],
+  )
 
   return useMemo(() => {
     if (!data) return undefined

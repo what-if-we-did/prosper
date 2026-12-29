@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { addEntries, listEntriesBetween } from '../../data/journalRepository'
+import { addEntries } from '../../data/journalRepository'
 import { listFavorites, listTemplates, rememberPortions, removeFavorite, removeHabit, toggleFavorite } from '../../data/savedRepository'
 import { offerUndoLog } from '../../data/undo'
 import { useLiveQuery } from '../../data/useLiveQuery'
@@ -13,6 +13,7 @@ import { shiftLocalDate, toLocalDate } from '../../lib/dates'
 import { newId } from '../../lib/id'
 import { Sheet } from '../../ui/Sheet'
 import { useSaveError } from '../../ui/useSaveError'
+import { useRecent } from './recentEntries'
 import { LogSheet } from './TodayParts'
 
 const NAME = { breakfast: 'breakfast', lunch: 'lunch', dinner: 'dinner', snack: 'snack', other: 'snack' } as const
@@ -27,7 +28,7 @@ export function OneTap() {
   const templates = useLiveQuery(listTemplates, [])
   const today = toLocalDate()
   const occasion = currentOccasion()
-  const entries = useLiveQuery(() => listEntriesBetween(shiftLocalDate(today, -30), today), [today])
+  const entries = useRecent(today)
   const favorites = useLiveQuery(listFavorites, [])
   const [searching, setSearching] = useState(false)
   const [busy, setBusy] = useState(false)
