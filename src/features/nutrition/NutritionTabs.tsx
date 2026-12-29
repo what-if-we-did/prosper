@@ -153,8 +153,8 @@ export function NutritionTrends() {
     }
     setParams(p, { replace: true })
   }
-  const cur = entries ? analyzePeriod(range.from, range.to, entries) : undefined
-  const before = entries ? analyzePeriod(prev.from, prev.to, entries) : undefined
+  const cur = entries ? analyzePeriod(range.from, range.to, entries, today) : undefined
+  const before = entries ? analyzePeriod(prev.from, prev.to, entries, today) : undefined
   const r = referenceFor(k, profile)
   const len = cur?.days.length ?? 0
 
@@ -196,7 +196,7 @@ export function NutritionTrends() {
             <section className="card" aria-labelledby="trend-h">
               <h2 className="card__title" id="trend-h">{nutrientLabel(k)} · {formatDay(range.from)} – {formatDay(range.to)}</h2>
               <DailyChart k={k} points={chartPoints(cur, k, today)} reference={r.status === 'available' ? r.reference : undefined} system={system} onPick={(d) => navigate(`/journal?date=${d}`)} />
-              <TrendSummary k={k} cur={cur.stats[k]} prev={before.stats[k]} logged={cur.loggedDays} prevLogged={before.loggedDays} len={len} system={system} />
+              <TrendSummary k={k} cur={cur.stats[k]} prev={before.stats[k]} todayLeftOut={cur.todayLeftOut} todayOnly={cur.todayOnly} logged={cur.loggedDays} prevLogged={before.loggedDays} len={len} system={system} />
             </section>
             <section className="card" aria-label="Days">
               <details className="disclose">
@@ -209,7 +209,7 @@ export function NutritionTrends() {
                       return (
                         <tr key={d.date}>
                           <th scope="row">{d.entryCount ? <Link to={`/journal?date=${d.date}`}>{formatDay(d.date)}</Link> : formatDay(d.date)}</th>
-                          <td>{!d.entryCount ? 'not logged' : t.amount === null ? 'not recorded' : `${t.withData < t.relevant ? '≥ ' : ''}${fmt(k, t.amount, system)}`}</td>
+                          <td>{!d.entryCount ? 'not logged' : t.amount === null ? 'not recorded' : `${t.withData < t.relevant ? '≥ ' : ''}${fmt(k, t.amount, system)}`}{d.date === today && d.entryCount ? ' so far' : ''}</td>
                           <td>{d.entryCount || '—'}</td>
                         </tr>
                       )
@@ -226,19 +226,22 @@ export function NutritionTrends() {
   )
 }
 
-function TrendSummary({ k, cur, prev, logged, prevLogged, len, system }: { k: TrackedKey; cur: ReturnType<typeof analyzePeriod>['stats'][TrackedKey]; prev: ReturnType<typeof analyzePeriod>['stats'][TrackedKey]; logged: number; prevLogged: number; len: number; system: ReturnType<typeof useSettings>['measurement'] }) {
-  const c = compareStat(cur, prev)
+function TrendSummary({ k, cur, prev, todayLeftOut, todayOnly, logged, prevLogged, len, system }: { k: TrackedKey; cur: ReturnType<typeof analyzePeriod>['stats'][TrackedKey]; prev: ReturnType<typeof analyzePeriod>['stats'][TrackedKey]; logged: number; prevLogged: number; todayLeftOut: boolean; todayOnly: boolean; len: number; system: ReturnType<typeof useSettings>['measurement'] }) {
+  const compared = compareStat(cur, prev)
+  // A day still in progress is never compared with a finished period.
+  const c = todayOnly ? { ...compared, change: null } : compared
   return (
     <div className="trend-sum">
       <div className="stats">
-        <div className="stat"><div className="stat__label">Average · days with data</div><div className="stat__value">{c.current === null ? '—' : `${cur.partialDays ? '≥ ' : ''}${fmt(k, c.current, system)}`}</div></div>
-        <div className="stat"><div className="stat__label">Range</div><div className="stat__value">{cur.min === null || cur.max === null ? '—' : cur.min === cur.max ? fmt(k, cur.min, system) : `${fmt(k, cur.min, system)} – ${fmt(k, cur.max, system)}`}</div></div>
+        <div className="stat"><div className="stat__label">{todayOnly ? 'Today, so far' : 'Average · days with data'}</div><div className="stat__value">{c.current === null ? '—' : `${cur.partialDays ? '≥ ' : ''}${fmt(k, c.current, system)}`}</div></div>
+        <div className="stat"><div className="stat__label">Range</div><div className="stat__value">{todayOnly || cur.min === null || cur.max === null ? '—' : cur.min === cur.max ? fmt(k, cur.min, system) : `${fmt(k, cur.min, system)} – ${fmt(k, cur.max, system)}`}</div></div>
         <div className="stat"><div className="stat__label">Previous {len} days</div><div className="stat__value">{c.previous === null ? '—' : `${prev.partialDays ? '≥ ' : ''}${fmt(k, c.previous, system)}`}</div></div>
         <div className="stat"><div className="stat__label">Change</div><div className="stat__value">{c.change === null ? '—' : `${c.change > 0 ? '▲ +' : c.change < 0 ? '▼ ' : ''}${Math.round(c.change * 100)}%`}</div>{c.change !== null && (cur.partialDays || prev.partialDays) ? <div className="stat__label">Partial data · approximate</div> : null}</div>
       </div>
       <HowItWorks>
       <p>
         Logged on {logged} of {len} days; {nutrientLabel(k).toLowerCase()} recorded on {cur.daysWithData}{cur.partialDays ? `, partly on ${cur.partialDays}` : ''}. Previous period: logged on {prevLogged} days, data on {prev.daysWithData}{prev.partialDays ? `, partly on ${prev.partialDays}` : ''}.
+        {todayLeftOut ? ' Today is still in progress, so it isn’t in the average, range or change.' : ''}
         {' '}Averages leave out days without data; a change can reflect what was logged rather than what was eaten.
       </p>
       </HowItWorks>

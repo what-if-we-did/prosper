@@ -61,6 +61,8 @@ export function reportCsv(period: PeriodNutrition, entries: readonly JournalEntr
   lines.push(row(['Period', period.from, period.to]))
   lines.push(row(['Days in period', totalDays]))
   lines.push(row(['Days logged', period.loggedDays]))
+  if (period.todayLeftOut) lines.push(row(['Today', 'Still in progress: not in averages, lowest or highest days']))
+  if (period.todayOnly) lines.push(row(['Today', 'The only logged day: figures are so far, not averages']))
   lines.push(row(['Reference population', populationLabel(profile)]))
   if (opts.includeProfile && profile) {
     lines.push(row(['Age (years)', profile.ageYears ?? '']))
@@ -73,7 +75,7 @@ export function reportCsv(period: PeriodNutrition, entries: readonly JournalEntr
   lines.push(row(['Notes', 'Recorded intake only. Blank = not known (never zero). Averages are over logged days with data; unlogged days are excluded. Reference values are population planning references, not individual requirements or a diagnosis. Supplement amounts are as printed on labels (not verified by Prosper); %DV is a labelling reference, not a personal target. Upper-limit columns count days whose recorded amount within the limit’s scope was above the UL; a day above a UL is not a medical finding.']))
   lines.push('')
   lines.push(row(['Summary']))
-  lines.push(row(['Nutrient', 'Unit', 'Average per logged day', 'Days with data', 'Days with incomplete data', 'Lowest day', 'Highest day', 'Total recorded', 'Label/product share', 'Estimated share', 'Entries with data', 'Entries without data (incl. partial)', 'Entries in another form', 'Reference type', 'Reference value', 'Upper limit (food-comparable)', 'From food and drinks (total)', 'From supplements (total)', 'Days with a supplement amount', 'Upper limit (UL)', 'UL applies to', 'Days compared with UL', 'Days above UL']))
+  lines.push(row(['Nutrient', 'Unit', period.todayOnly ? 'Today so far' : 'Average per logged day', 'Days with data', 'Days with incomplete data', 'Lowest day', 'Highest day', 'Total recorded', 'Label/product share', 'Estimated share', 'Entries with data', 'Entries without data (incl. partial)', 'Entries in another form', 'Reference type', 'Reference value', 'Upper limit (food-comparable)', 'From food and drinks (total)', 'From supplements (total)', 'Days with a supplement amount', 'Upper limit (UL)', 'UL applies to', 'Days compared with UL', 'Days above UL']))
   const own = entries.filter((e) => e.localDate >= period.from && e.localDate <= period.to).sort((a, b) => a.consumedAt.localeCompare(b.consumedAt))
   for (const k of TRACKED) {
     const s = period.stats[k]

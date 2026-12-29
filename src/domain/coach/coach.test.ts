@@ -52,8 +52,9 @@ function entry(name: string, date: string, hour: number, nutrients: NutrientProf
 const water = (date: string, hour: number) =>
   entry('Water', date, hour, { energy: verified(0) }, { kind: 'drink', hydration: { fluidMl: verified(250) } })
 
-/** Seven past days with complete calcium values, each `mg` in total. */
-const calciumWeek = (mg: number) => Array.from({ length: 7 }, (_, i) => entry('Rice bowl', dateOf(-1 - i), 12, { calcium: verified(mg), protein: verified(20) }))
+/** Seven past days of lunch and dinner with complete calcium values, `mg` a day in total. */
+const calciumWeek = (mg: number) =>
+  Array.from({ length: 7 }, (_, i) => (['lunch', 'dinner'] as const).map((occasion, j) => entry('Rice bowl', dateOf(-1 - i), 12 + j * 6, { calcium: verified(mg / 2), protein: verified(10) }, { occasion }))).flat()
 
 const g = (name: string, category: string, per100g: Record<string, number>, portion = { label: '1 cup', grams: 150 }, common = true): GenericFoodData => ({
   name,
@@ -228,7 +229,7 @@ describe('nutrient observations', () => {
     const r = coach({ profile: { ...adult, nutrientsOfInterest: ['calcium'] }, entries: calciumWeek(400) })
     const s = byRule(r, 'nutrient-pattern')!
     expect(s.id).toBe('nutrient-pattern:calcium')
-    expect(s.observation).toMatch(/On 7 of 7 days with complete calcium data, recorded calcium was below the RDA of 1,000 mg/)
+    expect(s.observation).toMatch(/On 7 of 7 days with 2 or more meals logged and complete calcium data, recorded calcium was below the RDA of 1,000 mg/)
     expect(s.why).toMatch(/not a deficiency/)
     expect(s.calculations.join(' ')).toMatch(/today left out/)
     expect(s.foods.length).toBeGreaterThan(0)
@@ -247,7 +248,7 @@ describe('nutrient observations', () => {
   })
 
   it('does not describe a pattern from incomplete data (missing is never low)', () => {
-    const entries = calciumWeek(400).map((e, i) => (i < 5 ? { ...e, nutrients: { protein: verified(20) } } : e))
+    const entries = calciumWeek(400).map((e, i) => (i < 10 ? { ...e, nutrients: { protein: verified(20) } } : e))
     const res = nutrientPattern('calcium', entries, TODAY, adult)
     expect(res.status).toBe('none')
     if (res.status === 'none') expect(res.reason).toMatch(/never treated as low/)
@@ -257,14 +258,14 @@ describe('nutrient observations', () => {
   })
 
   it('requires enough history and ignores today', () => {
-    const two = calciumWeek(400).slice(0, 2)
+    const two = calciumWeek(400).slice(0, 4)
     expect(nutrientPattern('calcium', two, TODAY, adult)).toMatchObject({ status: 'none' })
     const onlyToday = Array.from({ length: 7 }, () => entry('Rice', TODAY, 8, { calcium: verified(100) }))
     expect(nutrientPattern('calcium', onlyToday, TODAY, adult)).toMatchObject({ status: 'none' })
   })
 
   it('does not describe a pattern when most days meet the reference', () => {
-    const entries = calciumWeek(1200).map((e, i) => (i < 2 ? { ...e, nutrients: { calcium: verified(500) } } : e))
+    const entries = calciumWeek(1200).map((e, i) => (i < 4 ? { ...e, nutrients: { calcium: verified(250) } } : e))
     expect(nutrientPattern('calcium', entries, TODAY, adult)).toMatchObject({ status: 'none', reason: 'No consistent pattern to describe.' })
   })
 

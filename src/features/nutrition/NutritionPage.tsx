@@ -121,7 +121,7 @@ function VisualOverview({ pp, period, entries, profile, system, art }: OverviewP
           <div className="fuel__energy">
             <span className="fuel__energy-label">Energy</span>
             <span className="fuel__energy-value"><TallyAmount t={valueFor(period, 'energy', isDay).shown} system={system} average={valueFor(period, 'energy', isDay).amount} /></span>
-            <span className="muted">{isDay ? 'recorded' : `per logged day · ${period.stats.energy.daysWithData} of ${period.loggedDays} days with data`}</span>
+            <span className="muted">{isDay ? 'recorded' : period.todayOnly ? 'today, so far' : `per logged day · ${period.stats.energy.daysWithData} of ${period.averagedDays} days with data${period.todayLeftOut ? ', today not included' : ''}`}</span>
           </div>
           <div className="fuel__macros">
             {(['protein', 'carbohydrate', 'fat'] as TrackedKey[]).map((k) => <Metric key={k} k={k} {...m} />)}

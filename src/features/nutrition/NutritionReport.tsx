@@ -25,7 +25,7 @@ export function NutritionReport() {
   const from = fromRaw <= to ? (fromRaw < shiftLocalDate(to, -365) ? shiftLocalDate(to, -365) : fromRaw) : to
   const [includeProfile, setIncludeProfile] = useState(false)
   const entries = useEntries(from, to)
-  const period = entries ? analyzePeriod(from, to, entries) : null
+  const period = entries ? analyzePeriod(from, to, entries, today) : null
   const set = (f: string, t: string) => setParams({ from: f, to: t }, { replace: true })
 
   const download = () => {
@@ -85,6 +85,12 @@ export function NutritionReport() {
               <dd>
                 {period.loggedDays} of {period.days.length}
               </dd>
+              {(period.todayLeftOut || period.todayOnly) && (
+                <>
+                  <dt>Today</dt>
+                  <dd>{period.todayOnly ? 'The only logged day: figures are so far, not averages' : 'Still in progress: not in averages'}</dd>
+                </>
+              )}
               <dt>Entries</dt>
               <dd>{entries.length}</dd>
               <dt>Data coverage</dt>
@@ -120,7 +126,7 @@ export function NutritionReport() {
                 <thead>
                   <tr>
                     <th scope="col">Nutrient</th>
-                    <th scope="col">Average per logged day</th>
+                    <th scope="col">{period.todayOnly ? 'Today so far' : 'Average per logged day'}</th>
                     <th scope="col">Reference</th>
                     <th scope="col">Days with data</th>
                     <th scope="col">Entry coverage</th>
@@ -136,7 +142,7 @@ export function NutritionReport() {
                     return (
                       <tr key={k}>
                         <th scope="row">{nutrientLabel(k)}</th>
-                        <td data-label="Average per logged day">
+                        <td data-label={period.todayOnly ? 'Today so far' : 'Average per logged day'}>
                           <TallyAmount t={{ key: k, amount: s.average, withData: s.withData, relevant: s.relevant, estimated: s.estimated }} system={system} average={s.average} />
                         </td>
                         <td data-label="Reference">{r.status === 'available' ? <abbr title={INTAKE_TYPE_LABELS[r.reference.type]}>{`${r.reference.approximate ? '≈ AI' : r.reference.type} ${fmt(k, r.reference.value, system)}`}</abbr> : '—'}</td>
@@ -171,7 +177,7 @@ export function NutritionReport() {
                 <tbody>
                   {period.days.map((d) => (
                     <tr key={d.date}>
-                      <th scope="row">{d.date.slice(5)}</th>
+                      <th scope="row">{d.date.slice(5)}{d.date === today && d.entryCount ? ' (so far)' : ''}</th>
                       {d.entryCount === 0 ? (
                         <td colSpan={DAILY.length} className="muted" data-label="">
                           Not logged
@@ -220,7 +226,7 @@ export function NutritionReport() {
             <h2 className="card__title" id="r-notes">Interpretation notes</h2>
             <ul className="note">
               <li>Recorded intake only: "—" = not recorded, "≥" = some entries lack the value, "~" = includes estimates from typical (generic USDA) foods. Unknown values are never counted as zero.</li>
-              <li>Averages are over logged days that have data; days without entries are excluded.</li>
+              <li>Averages are over logged days that have data; days without entries are excluded. Today, still in progress, is left out of a multi-day average unless it is the only logged day.</li>
               <li>
                 References are US Dietary Reference Intakes (National Academies; Prosper dataset {DRI_DATASET.version}): population planning values for healthy people, not individual requirements. Intake below an RDA or AI does not show a deficiency, and short-term
                 patterns are not medical findings. Not applicable during pregnancy or breastfeeding or with conditions that change nutritional needs.

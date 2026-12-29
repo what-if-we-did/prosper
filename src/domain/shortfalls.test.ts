@@ -6,11 +6,11 @@ import type { Profile } from './profile'
 import { shortfalls } from './shortfalls'
 
 const today = toLocalDate()
-const days = [1, 2, 3, 4, 5, 6].map((ago): JournalEntry => {
+const days = [1, 2, 3, 4, 5, 6].flatMap((ago) => (['breakfast', 'dinner'] as const).map((occasion): JournalEntry => {
   const at = new Date(`${shiftLocalDate(today, -ago)}T12:00:00`).toISOString()
   const e = buildManualEntry({ name: 'Bagel', kind: 'food', quantity: 1, unit: 'serving', consumedAt: at, nutrients: { fiber: '3' }, fromLabel: false })
-  return { ...e, id: String(ago), schemaVersion: 4, localDate: shiftLocalDate(today, -ago), createdAt: at, updatedAt: at } as JournalEntry
-})
+  return { ...e, occasion, id: `${ago}-${occasion}`, schemaVersion: 4, localDate: shiftLocalDate(today, -ago), createdAt: at, updatedAt: at } as JournalEntry
+}))
 const adult = { ageYears: 35, sex: 'female', restrictions: [], dietaryPreferences: [] } as unknown as Profile
 
 describe('what you are short on', () => {
@@ -18,6 +18,13 @@ describe('what you are short on', () => {
     const r = shortfalls(days, today, adult)
     expect(r.low.map((p) => p.key)).toEqual(['fiber'])
     expect(r.unjudged).toContain('vitaminA')
+  })
+
+  it('never calls lightly logged days low', () => {
+    const one = days.filter((e) => e.occasion === 'breakfast')
+    expect(shortfalls(one, today, adult)).toEqual({ low: [], unjudged: [], fewMeals: true })
+    const drinks = days.map((e) => (e.occasion === 'dinner' ? { ...e, kind: 'drink' as const } : e))
+    expect(shortfalls(drinks, today, adult).low).toEqual([])
   })
 
   it('compares nothing for a minor or without an age', () => {

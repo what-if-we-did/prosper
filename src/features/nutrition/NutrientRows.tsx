@@ -98,7 +98,7 @@ function NutrientRow({ k, period, entries, profile, system, view, query, today }
         <summary>
           <span className="nrow__name">{label}</span>
           <span className="nrow__amount">
-            {!isDay && amount !== null && <span className="muted">avg </span>}
+            {!isDay && amount !== null && <span className="muted">{period.todayOnly ? 'so far ' : 'avg '}</span>}
             <TallyAmount t={shown} system={system} average={amount} />
           </span>
           <span className="nrow__ref">
@@ -112,7 +112,8 @@ function NutrientRow({ k, period, entries, profile, system, view, query, today }
           {!isDay && (
             <>
               <p className="note">
-                {stat.daysWithData} of {period.loggedDays} logged days have data
+                {stat.daysWithData} of {period.averagedDays} {period.todayLeftOut ? 'finished ' : ''}logged days have data
+                {period.todayLeftOut ? ' · today not in the average' : ''}
                 {stat.min !== null && stat.max !== null && stat.daysWithData > 1 ? ` · range ${fmt(k, stat.min, system)} – ${fmt(k, stat.max, system)}` : ''}
                 {stat.partialDays > 0 ? ` · ${stat.partialDays} with incomplete data` : ''}.
               </p>

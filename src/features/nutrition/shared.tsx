@@ -152,7 +152,7 @@ export function DailyChart({ k, points, reference, system, onPick }: { k: Tracke
           const w = bw * 0.7
           if (!p.logged) return <circle key={p.date} cx={x + w / 2} cy={H - 3} r={1.6} fill="var(--color-text-faint)" />
           if (p.amount === null) return <rect key={p.date} x={x} y={H - 2} width={w} height={2} fill="var(--color-text-faint)" />
-          return <rect key={p.date} x={x} y={y(p.amount)} width={w} height={H - y(p.amount)} rx={1.5} fill={p.partial ? 'url(#hatch)' : 'var(--color-chart-1)'} />
+          return <rect key={p.date} x={x} y={y(p.amount)} width={w} height={H - y(p.amount)} rx={1.5} fill={p.partial ? 'url(#hatch)' : 'var(--color-chart-1)'} opacity={p.today ? 0.5 : undefined} />
         })}
         {onPick &&
           points.map((p, i) =>
@@ -179,6 +179,7 @@ export function DailyChart({ k, points, reference, system, onPick }: { k: Tracke
         )}
       </svg>
       <figcaption>
+        {points.some((p) => p.today && p.logged) && <p className="note">Faded bar: today, so far.</p>}
         <HowItWorks>
           <p>
             Daily recorded totals. Hatched: some entries lack this value. Dot: not logged. Flat line: logged, value unknown.
@@ -192,7 +193,7 @@ export function DailyChart({ k, points, reference, system, onPick }: { k: Tracke
           {points.map((p) => (
             <tr key={p.date}>
               <th scope="row">{p.date}</th>
-              <td>{!p.logged ? 'not logged' : p.amount === null ? 'not recorded' : `${p.partial ? 'at least ' : ''}${fmt(k, p.amount, system)}`}</td>
+              <td>{!p.logged ? 'not logged' : p.amount === null ? 'not recorded' : `${p.partial ? 'at least ' : ''}${fmt(k, p.amount, system)}`}{p.today && p.logged ? ' (today, so far)' : ''}</td>
             </tr>
           ))}
         </tbody>

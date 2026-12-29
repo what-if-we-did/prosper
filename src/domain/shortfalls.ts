@@ -16,6 +16,8 @@ export interface Shortfalls {
   low: NutrientPattern[]
   /** Too many entries lack a value to say either way. */
   unjudged: NutrientKey[]
+  /** Recorded days exist, but too few have enough meals logged to compare. */
+  fewMeals?: true
 }
 
 export function shortfalls(entries: readonly JournalEntry[], today: string, profile: Profile | null | undefined): Shortfalls {
@@ -25,6 +27,7 @@ export function shortfalls(entries: readonly JournalEntry[], today: string, prof
     const r = nutrientPattern(key, entries, today, profile)
     if (r.status === 'pattern') out.low.push(r.pattern)
     else if (r.incomplete) out.unjudged.push(key)
+    else if (r.fewMeals) out.fewMeals = true
   }
   out.low.sort((a, b) => a.averageComplete / a.reference.value - b.averageComplete / b.reference.value)
   return out

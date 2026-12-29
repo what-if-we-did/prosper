@@ -6,6 +6,7 @@ import { useSettings } from '../../data/useSettings'
 import { DEFAULT_COACH_PREFS, parseCoachPrefs } from '../../domain/coach/preferences'
 import { nutrientPattern } from '../../domain/coach/observations'
 import { nutrientLabel } from '../../domain/nutritionReport'
+import { heuristic } from '../../domain/coach/rules'
 import { shortfalls } from '../../domain/shortfalls'
 import type { QuantifiedValue } from '../../domain/values'
 import { shiftLocalDate } from '../../lib/dates'
@@ -31,8 +32,8 @@ export function ShortOn({ today }: { today: string }) {
       </section>
     )
   }
-  const { low, unjudged } = found
-  if (!low.length && !unjudged.length) return null
+  const { low, unjudged, fewMeals } = found
+  if (!low.length && !unjudged.length && !fewMeals) return null
   const mine = (templates ?? []).filter((t) => habits.includes(t.id))
   return (
     <section className="card" aria-labelledby="short-title">
@@ -55,7 +56,7 @@ export function ShortOn({ today }: { today: string }) {
                     <strong>{nutrientLabel(p.key)}</strong>
                     <span className="note">
                       About {pct(p)}% of the daily amount
-                      {was !== null && pct(p) > was ? `, up from ${was}% the week before` : ''} · below on {p.belowDays} of {p.completeDays} days
+                      {was !== null && pct(p) > was ? `, up from ${was}% the week before` : ''} · below on {p.belowDays} of {p.completeDays} days with 2+ meals logged
                     </span>
                     {habit && (
                       <span className="note">
@@ -71,6 +72,7 @@ export function ShortOn({ today }: { today: string }) {
           })}
         </ul>
       )}
+      {fewMeals && <p className="note">Needs {heuristic('nutrient-min-logged-days')} days with {heuristic('nutrient-min-meals')} or more meals logged in the last {heuristic('nutrient-window')}. Lighter days aren’t compared.</p>}
       {unjudged.length > 0 && (
         <p className="note">
           Can’t tell for {unjudged.map(nutrientLabel).join(', ')}: too many entries have no value for {unjudged.length === 1 ? 'it' : 'them'}. Packaged foods often leave these out.

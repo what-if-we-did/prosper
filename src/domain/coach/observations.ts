@@ -30,7 +30,8 @@ export interface NutrientPattern {
   key: NutrientKey
   from: string
   to: string
-  loggedDays: number
+  /** Days with enough meals logged to count. */
+  mealDays: number
   completeDays: number
   belowDays: number
   /** Mean recorded total over complete days only. */
@@ -53,12 +54,24 @@ function windowOf(from: string, to: string, entries: readonly JournalEntry[]) {
   return found
 }
 
+const MEALS = new Set(['breakfast', 'lunch', 'dinner', 'snack'])
+
+/** Dates with food logged in enough different meals to say anything about the day. */
+function mealDates(entries: readonly JournalEntry[]): Set<string> {
+  const meals = new Map<string, Set<string>>()
+  for (const e of entries) {
+    if (e.kind !== 'food' || !e.occasion || !MEALS.has(e.occasion)) continue
+    meals.set(e.localDate, (meals.get(e.localDate) ?? new Set()).add(e.occasion))
+  }
+  return new Set([...meals].filter(([, m]) => m.size >= heuristic('nutrient-min-meals')).map(([date]) => date))
+}
+
 /**
- * Multi-day comparison with a verified reference, over days where every
- * entry had a value. Adults only (the caller checks the audience). Returns
+ * Multi-day comparison with a verified reference, over days with
+ * enough meals logged where every entry had a value. Adults only (the caller checks the audience). Returns
  * a pattern only when the heuristics in coaching.json are met.
  */
-export function nutrientPattern(key: NutrientKey, entries: readonly JournalEntry[], today: string, profile: Profile | null | undefined): { status: 'pattern'; pattern: NutrientPattern } | { status: 'none'; reason: string; incomplete?: boolean } {
+export function nutrientPattern(key: NutrientKey, entries: readonly JournalEntry[], today: string, profile: Profile | null | undefined): { status: 'pattern'; pattern: NutrientPattern } | { status: 'none'; reason: string; incomplete?: boolean; fewMeals?: boolean } {
   const ref = referenceFor(key, profile)
   if (ref.status !== 'available') return { status: 'none', reason: ref.status === 'suppressed' ? ref.message : ref.reason }
   if (ref.reference.verification.status === 'pending' || ref.reference.approximate) return { status: 'none', reason: 'No verified reference comparison for this nutrient.' }
@@ -66,15 +79,20 @@ export function nutrientPattern(key: NutrientKey, entries: readonly JournalEntry
   const to = shiftLocalDate(today, -1)
   const from = shiftLocalDate(today, -days)
   const period = windowOf(from, to, entries)
-  if (period.loggedDays < heuristic('nutrient-min-logged-days')) return { status: 'none', reason: `Needs at least ${heuristic('nutrient-min-logged-days')} recorded days in the last ${days} (you have ${period.loggedDays}).` }
-  const complete = period.days.filter((d) => d.entryCount > 0 && d.tallies[key].relevant > 0 && d.tallies[key].withData === d.tallies[key].relevant)
+  const need = heuristic('nutrient-min-logged-days')
+  if (period.loggedDays < need) return { status: 'none', reason: `Needs at least ${need} recorded days in the last ${days} (you have ${period.loggedDays}).` }
+  const full = mealDates(entries)
+  const counted = period.days.filter((d) => full.has(d.date))
+  if (counted.length < need)
+    return { status: 'none', fewMeals: true, reason: `Needs at least ${need} days with ${heuristic('nutrient-min-meals')} or more meals logged in the last ${days} (you have ${counted.length}).` }
+  const complete = counted.filter((d) => d.tallies[key].relevant > 0 && d.tallies[key].withData === d.tallies[key].relevant)
   if (complete.length < heuristic('nutrient-min-complete-days'))
-    return { status: 'none', incomplete: true, reason: `Needs at least ${heuristic('nutrient-min-complete-days')} days where every entry has a ${key} value (you have ${complete.length}). Days with missing values are never treated as low.` }
+    return { status: 'none', incomplete: true, reason: `Needs at least ${heuristic('nutrient-min-complete-days')} days with ${heuristic('nutrient-min-meals')} or more meals where every entry has a ${key} value (you have ${complete.length}). Days with missing values are never treated as low.` }
   const value = ref.reference.value
   const below = complete.filter((d) => (d.tallies[key].amount ?? 0) < value).length
   if (below / complete.length < heuristic('nutrient-below-share')) return { status: 'none', reason: 'No consistent pattern to describe.' }
   const avg = complete.reduce((a, d) => a + (d.tallies[key].amount ?? 0), 0) / complete.length
-  return { status: 'pattern', pattern: { key, from, to, loggedDays: period.loggedDays, completeDays: complete.length, belowDays: below, averageComplete: avg, reference: ref.reference } }
+  return { status: 'pattern', pattern: { key, from, to, mealDays: counted.length, completeDays: complete.length, belowDays: below, averageComplete: avg, reference: ref.reference } }
 }
 
 export interface VarietyObservation {

@@ -53,7 +53,7 @@ None newly relied on. Attempts made on 2026-12-17, none circumvented:
 
 ### Nutrient observations (`observations.ts`)
 - Adults only, verified non-approximate reference, nutrients in `SUGGESTIBLE` (never sodium or total sugars — Prosper gives no "eat more" ideas for nutrients with a limit-type reference).
-- 7 days ending yesterday; a day counts only if **every** entry on it has a value (missing is never low); ≥ 3 recorded days and ≥ 3 complete days; described only if recorded intake was below the reference on ≥ 67 % of complete days.
+- 7 days ending yesterday; a day counts only if food was logged in at least 2 different meals and **every** entry on it has a value (missing is never low); ≥ 3 such days with 2+ meals and ≥ 3 complete ones; described only if recorded intake was below the reference on ≥ 67 % of complete days.
 - Copy: "On X of Y days with complete … data, recorded … was below the RDA/AI of …. This describes your records, not a deficiency."
 - Adolescents, children, unknown age and unsupported profiles get food ideas instead (`nutrient-foods`); teen athletes also see the verified 1G `teen-day-nutrients` and `young-supplements` items for calcium, iron and vitamin D.
 
@@ -78,6 +78,7 @@ All are product heuristics, **not** scientific thresholds; they are shown in Ins
 |---|---|---|
 | `nutrient-window` | 7 days | Look-back for nutrient observations. Product heuristic. The 7 complete days before today. Today is left out because it is still in progress, so a partly recorded day can't look low. |
 | `nutrient-min-logged-days` | 3 days | Recorded days needed for a nutrient observation. Conservative application heuristic, not a medical threshold: one or two days say too little about a pattern. |
+| `nutrient-min-meals` | 2 meals | Meals a day needs before it counts. Product heuristic, not a published standard. Food in at least two of breakfast, lunch, dinner or snack; drinks, water and supplements add to totals but are not meals. A day when someone really ate once is left out too. |
 | `nutrient-min-complete-days` | 3 days | Days with complete data needed. Product heuristic. A day counts only when every entry on it has a value for the nutrient. Days with missing values are never treated as low. |
 | `nutrient-below-share` | 0.67 share of complete days | How consistent a pattern must be. Conservative application heuristic: an observation is shown only when recorded intake was below the reference on at least two thirds of the complete days, so a single low day never produces one. |
 | `variety-window` | 14 days | Look-back for variety and frequent foods. Product heuristic. Two weeks covers a typical weekly routine twice. |

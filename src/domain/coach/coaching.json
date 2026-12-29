@@ -1,9 +1,10 @@
 {
-  "version": "coach-2026-12-17",
+  "version": "coach-2026-12-29",
   "note": "1H Silent Nutrition Coach. Each rule says what kind of suggestion it produces, who it applies to and what supports it. Evidence is either an existing verified 1G guidance rule, the verified 1F DRI reference engine, USDA food composition, or a Prosper heuristic. Heuristics organise and rank information; they are never scientific recommendations, medical thresholds or assessments, and no rule adds a new nutritional value.",
   "heuristics": {
     "nutrient-window": { "value": 7, "unit": "days", "label": "Look-back for nutrient observations", "basis": "Product heuristic. The 7 complete days before today. Today is left out because it is still in progress, so a partly recorded day can't look low." },
     "nutrient-min-logged-days": { "value": 3, "unit": "days", "label": "Recorded days needed for a nutrient observation", "basis": "Conservative application heuristic, not a medical threshold: one or two days say too little about a pattern." },
+    "nutrient-min-meals": { "value": 2, "unit": "meals", "label": "Meals a day needs before it counts", "basis": "Product heuristic, not a published standard. A day counts only with food logged in at least two different meals (breakfast, lunch, dinner or snack), so a lightly logged day can't look low. Drinks, water and supplements add to totals but are not meals. A day when someone really ate once is left out too." },
     "nutrient-min-complete-days": { "value": 3, "unit": "days", "label": "Days with complete data needed", "basis": "Product heuristic. A day counts only when every entry on it has a value for the nutrient. Days with missing values are never treated as low." },
     "nutrient-below-share": { "value": 0.67, "unit": "share of complete days", "label": "How consistent a pattern must be", "basis": "Conservative application heuristic: an observation is shown only when recorded intake was below the reference on at least two thirds of the complete days, so a single low day never produces one." },
     "variety-window": { "value": 14, "unit": "days", "label": "Look-back for variety and frequent foods", "basis": "Product heuristic. Two weeks covers a typical weekly routine twice." },
@@ -85,8 +86,8 @@
       "populations": ["adult"],
       "numeric": true,
       "title": "Recorded {nutrient} this week",
-      "summary": "A descriptive comparison of recorded intake with your verified reference value, only over days with complete data.",
-      "evidence": [{ "type": "dri" }, { "type": "heuristic", "id": "nutrient-window" }, { "type": "heuristic", "id": "nutrient-min-complete-days" }, { "type": "heuristic", "id": "nutrient-below-share" }],
+      "summary": "A descriptive comparison of recorded intake with your verified reference value, only over days with two or more meals logged and complete data.",
+      "evidence": [{ "type": "dri" }, { "type": "heuristic", "id": "nutrient-window" }, { "type": "heuristic", "id": "nutrient-min-meals" }, { "type": "heuristic", "id": "nutrient-min-complete-days" }, { "type": "heuristic", "id": "nutrient-below-share" }],
       "limitations": ["Recorded intake may not include everything you ate, even when every entry has a value.", "Intake below an RDA or AI is not evidence of a deficiency; reference values describe usual intake for healthy populations.", "Not shown under 19: younger people get food ideas instead of numerical comparisons."]
     },
     {
