@@ -142,7 +142,7 @@ export function VisualDay({ date, today, entries }: { date: string; today: strin
                   </span>
                   <span className="timeline__value">{g === 'supplements' ? <span className="entry__meta">{list.length === 1 ? '1 taken' : `${list.length} taken`}</span> : <TotalText total={summarize(list).nutrients.energy} unit="kcal" />}</span>
                 </summary>
-                <DayEntries date={date} empty="" openMeals filter={(e) => groupOf(e) === g} />
+                <DayEntries key={date} date={date} empty="" openMeals filter={(e) => groupOf(e) === g} />
               </details>
             </li>
           ))}
@@ -210,7 +210,7 @@ export function DataDay({ date, today, entries }: { date: string; today: string;
       </section>
       <section className="card" aria-label="Entries">
         <h2 className="card__title">Entries ({entries.length})</h2>
-        <DayEntries date={date} empty={date === today ? 'Nothing logged yet today.' : 'Nothing logged on this day.'} />
+        <DayEntries key={date} date={date} empty={date === today ? 'Nothing logged yet today.' : 'Nothing logged on this day.'} />
       </section>
       {entries.length > 0 && (
         <section className="card" aria-label="Nutrient coverage">
