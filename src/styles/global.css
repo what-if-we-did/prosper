@@ -4186,3 +4186,33 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; }
 }
 
 .shell__main > .art--foot { max-width: none; }
+
+/* Greeting: a block, so the name takes its own line in Visual and keeps its space in Data. */
+.page > header:first-child > h1.today__greeting {
+  display: block;
+}
+
+/* Very narrow phones: titles can't share the row with the view switch, so they sit below it. */
+@media (max-width: 359px) {
+  .page > header:first-child {
+    padding-top: var(--control-h);
+  }
+  .page > header:first-child > :first-child {
+    padding-right: 0;
+  }
+  .subtabs__tab {
+    padding: 0 var(--space-2);
+  }
+  .form__grid:has(input[type='date']) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Easier taps: a full-size target for icon buttons, and a taller one for small links (no layout change). */
+.btn--ghost {
+  min-width: 44px;
+}
+.note a,
+a.note {
+  padding-block: 0.5rem;
+}

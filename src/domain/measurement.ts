@@ -144,7 +144,8 @@ export function defaultWaterMl(system: MeasurementSystem): number {
  * shows cups and spoons as mL. Weights and volumes convert either way.
  */
 export function formatServing(s: Pick<Serving, 'quantity' | 'unit' | 'description'>, system: MeasurementSystem): string {
-  if (s.description) return `${displayNumber(s.quantity)} × ${s.description}`
+  // One of "1 cup" or "1 medium" needs no "1 ×" in front of it.
+  if (s.description) return s.quantity === 1 && /^[\d½¼¾⅓⅔]/.test(s.description) ? s.description : `${displayNumber(s.quantity)} × ${s.description}`
   const g = massUnitToGrams(s.quantity, s.unit)
   if (g !== null) return formatMass(g, system).text
   const keepHousehold = system === 'us' && (s.unit === 'cup' || s.unit === 'tbsp' || s.unit === 'tsp')

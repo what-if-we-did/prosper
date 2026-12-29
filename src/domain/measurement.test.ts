@@ -39,6 +39,8 @@ describe('measurement preferences', () => {
     expect(formatServing({ quantity: 1, unit: 'cup' }, 'us')).toBe('1 cup')
     expect(formatServing({ quantity: 1, unit: 'cup' }, 'metric')).toBe('240 mL')
     expect(formatServing({ quantity: 2, unit: 'serving', description: '1 medium' }, 'us')).toBe('2 × 1 medium')
+    expect(formatServing({ quantity: 1, unit: 'serving', description: '1 medium' }, 'us')).toBe('1 medium')
+    expect(formatServing({ quantity: 1, unit: 'serving', description: 'bowl' }, 'us')).toBe('1 × bowl')
   })
 
   it('stores canonical grams/millilitres for US inputs', () => {
