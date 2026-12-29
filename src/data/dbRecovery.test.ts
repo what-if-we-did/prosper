@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getDatabase, ProsperDatabase, setDatabase } from './db'
-import { dbGeneration, dbStatus, probe, recoverQuery, resetDbRecovery, retryDatabase } from './dbRecovery'
+import { checkHealth, dbGeneration, dbStatus, probe, readDiagnostics, recoverQuery, resetDbRecovery, retryDatabase } from './dbRecovery'
 
 let n = 0
 beforeEach(() => {
@@ -25,6 +25,17 @@ describe('live query recovery', () => {
     expect(await retryDatabase()).toBe(true) // the Retry button
     expect(dbStatus()).toBe('ok')
   })
+
+  it('waits for a slow database instead of reconnecting', async () => {
+    await getDatabase().open()
+    const g = dbGeneration()
+    const slow = new Promise((r) => setTimeout(r, 4100))
+    vi.spyOn(getDatabase().settings, 'get').mockReturnValueOnce(new Promise(() => {}) as never).mockReturnValueOnce(slow as never)
+    await checkHealth('stalled query')
+    expect(dbStatus()).toBe('ok')
+    expect(dbGeneration()).toBe(g)
+    expect(readDiagnostics().map((d) => d.event)).not.toContain('reconnected')
+  }, 15_000)
 
   it('detects a stuck connection with a timed probe', async () => {
     expect(await probe(50)).toBe(true)

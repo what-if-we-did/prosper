@@ -157,6 +157,8 @@ export async function retryDatabase(): Promise<boolean> {
 // ---------- health check on resume ----------
 
 const PROBE_TIMEOUT_MS = 4000
+/** A busy phone can take far longer than a healthy check: wait this much before calling it stuck. */
+const SLOW_PROBE_TIMEOUT_MS = 20_000
 
 /** A tiny read straight from IndexedDB (outside live-query caches), with a timeout for a wedged connection. */
 export async function probe(timeoutMs = PROBE_TIMEOUT_MS): Promise<boolean> {
@@ -178,12 +180,18 @@ export async function probe(timeoutMs = PROBE_TIMEOUT_MS): Promise<boolean> {
 }
 
 let checking: Promise<void> | null = null
-/** Probe; reconnect if the connection is broken or stuck. */
-export function checkHealth(reason: string): Promise<void> {
+/** Probe; reconnect if the connection is broken or stuck. Slow alone is not broken. */
+export function checkHealth(reason: string, slowMs = SLOW_PROBE_TIMEOUT_MS): Promise<void> {
   checking ??= (async () => {
-    if (!(await probe())) {
+    const t0 = Date.now()
+    let answered = await probe()
+    if (!answered) {
+      answered = await probe(slowMs)
+      if (answered) logDiag('database-slow', { error: reason, ms: Date.now() - t0 })
+    }
+    if (!answered) {
       if (await reconnect(reason)) {
-        if (!(await probe())) setStatus('failed')
+        if (!(await probe(slowMs))) setStatus('failed')
       }
     } else if (status === 'failed') {
       setStatus('ok')
@@ -195,6 +203,20 @@ export function checkHealth(reason: string): Promise<void> {
   return checking
 }
 
+/** Waits longer than this are recorded, to tell a slow database from a busy screen. */
+export const SLOW_MS = 1000
+
+/** Record when the page itself was too busy to respond (where the browser reports it). */
+function watchBusyScreen(): void {
+  try {
+    new PerformanceObserver((list) => {
+      for (const t of list.getEntries()) if (t.duration >= SLOW_MS) logDiag('screen-busy', { ms: Math.round(t.duration) })
+    }).observe({ type: 'longtask' })
+  } catch {
+    // Not supported: database timings are still recorded.
+  }
+}
+
 let installed = false
 /**
  * Watch app resume and unhandled database errors. On return to the
@@ -204,6 +226,7 @@ let installed = false
 export function installDbRecovery(today: () => string): void {
   if (installed || typeof document === 'undefined') return
   installed = true
+  watchBusyScreen()
   let lastDate = today()
   let hiddenAt = 0
   const resume = (why: string) => {

@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { useSettings } from '../../data/useSettings'
 import { shortfalls } from '../../domain/shortfalls'
 import { useRecent } from './recentEntries'
@@ -6,5 +7,5 @@ import { useRecent } from './recentEntries'
 export function useHasShortfalls(today: string): boolean {
   const { profile } = useSettings()
   const entries = useRecent(today)
-  return Boolean(entries && shortfalls(entries, today, profile).low.length)
+  return useMemo(() => Boolean(entries && shortfalls(entries, today, profile).low.length), [entries, today, profile])
 }

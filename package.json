@@ -17,6 +17,7 @@
     "lint": "oxlint",
     "typecheck": "tsc -b",
     "test": "vitest run",
+    "test:browser": "node e2e/smoke.mjs",
     "fetch-model": "node tools/fetch-model.mjs"
   },
   "dependencies": {
@@ -36,6 +37,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "fake-indexeddb": "^6.2.9",
     "oxlint": "^1.98.0",
+    "playwright": "1.63.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.4",
     "vite-plugin-pwa": "^2.0.0",
