@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { Link } from 'react-router'
 import { listTemplates } from '../../data/savedRepository'
 import { useLiveQuery } from '../../data/useLiveQuery'
@@ -17,7 +18,8 @@ export function ShortOn({ today }: { today: string }) {
   const { profile, coach, habits } = useSettings()
   const entries = useRecent(today)
   const templates = useLiveQuery(listTemplates, [])
-  if (!entries || !(parseCoachPrefs(coach) ?? DEFAULT_COACH_PREFS).enabled) return null
+  const found = useMemo(() => (entries ? shortfalls(entries, today, profile) : null), [entries, today, profile])
+  if (!entries || !found || !(parseCoachPrefs(coach) ?? DEFAULT_COACH_PREFS).enabled) return null
   // Without an age there is no reference to compare with; say so once there is something to compare.
   if (profile?.ageYears === undefined) {
     if (new Set(entries.map((e) => e.localDate)).size < 3) return null
@@ -29,7 +31,7 @@ export function ShortOn({ today }: { today: string }) {
       </section>
     )
   }
-  const { low, unjudged } = shortfalls(entries, today, profile)
+  const { low, unjudged } = found
   if (!low.length && !unjudged.length) return null
   const mine = (templates ?? []).filter((t) => habits.includes(t.id))
   return (

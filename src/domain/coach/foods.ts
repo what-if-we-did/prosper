@@ -292,10 +292,18 @@ export interface FoodPool {
   distribution: Map<NutrientKey, number[]>
 }
 
-export function buildPool(candidates: FoodCandidate[]): FoodPool {
+let lastDistribution: { generic: FoodCandidate[]; distribution: FoodPool['distribution'] } | null = null
+
+/**
+ * The catalogue's nutrient distribution. It only depends on the generic foods,
+ * which rarely change, so the last one is reused: sorting about 2,000 foods
+ * after every logged entry was the slowest part of the Today screen.
+ */
+function distributionOf(generic: FoodCandidate[]): FoodPool['distribution'] {
+  const last = lastDistribution
+  if (last && last.generic.length === generic.length && generic.every((c, i) => c === last.generic[i])) return last.distribution
   const distribution = new Map<NutrientKey, number[]>()
-  for (const c of candidates) {
-    if (c.origin !== 'generic') continue
+  for (const c of generic) {
     for (const [k, v] of Object.entries(c.nutrients) as [NutrientKey, number][]) {
       if (!(v > 0)) continue
       const list = distribution.get(k) ?? []
@@ -304,7 +312,12 @@ export function buildPool(candidates: FoodCandidate[]): FoodPool {
     }
   }
   for (const l of distribution.values()) l.sort((a, b) => a - b)
-  return { candidates, distribution }
+  lastDistribution = { generic, distribution }
+  return distribution
+}
+
+export function buildPool(candidates: FoodCandidate[]): FoodPool {
+  return { candidates, distribution: distributionOf(candidates.filter((c) => c.origin === 'generic')) }
 }
 
 /** Nearest-rank percentile of the pool; undefined when the pool has no values. */

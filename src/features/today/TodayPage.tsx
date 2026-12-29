@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useLiveQuery } from '../../data/useLiveQuery'
 import { listEntriesForDate } from '../../data/journalRepository'
 import { useSettings } from '../../data/useSettings'
@@ -45,6 +46,8 @@ export function TodayPage() {
 
 function Today() {
   const today = toLocalDate()
+  // Not drawn until opened, then kept (an edit in progress must survive closing).
+  const [editOpened, setEditOpened] = useState(false)
   const settings = useSettings()
   const entries = useLiveQuery(() => listEntriesForDate(today), [today])
   const activity = useTodayActivity()
@@ -122,9 +125,9 @@ function Today() {
               <h2 id="today-meals" className="card__title">Today's meals</h2>
               {loaded ? <MealsSummary entries={list} /> : <p className="note" role="status">Loading…</p>}
               {list.length > 0 && (
-                <details className="disclose">
+                <details className="disclose" onToggle={(e) => e.currentTarget.open && setEditOpened(true)}>
                   <summary>Edit entries</summary>
-                  <DayEntries date={today} empty={EMPTY} />
+                  {editOpened && <DayEntries date={today} empty={EMPTY} />}
                 </details>
               )}
             </section>

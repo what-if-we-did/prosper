@@ -13,8 +13,13 @@ export function shiftLocalDate(localDate: string, days: number): string {
   return toLocalDate(new Date(y, m - 1, d + days))
 }
 
+let timeFormat: { offset: number; format: Intl.DateTimeFormat } | null = null
+
+/** Building a formatter for every row is slow; one is kept until the time zone offset changes. */
 export function formatTime(instant: string): string {
-  return new Date(instant).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+  const offset = new Date().getTimezoneOffset()
+  if (timeFormat?.offset !== offset) timeFormat = { offset, format: new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }) }
+  return timeFormat.format.format(new Date(instant))
 }
 
 export function formatDay(localDate: string): string {

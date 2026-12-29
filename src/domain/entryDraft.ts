@@ -1,6 +1,6 @@
 import { portionCertainty, portionGrams, scaleReference, type FoodReference, type PortionOption } from './foodReference'
 import type { ActivityTiming, FoodKind as EntryKind, JournalEntry, MealOccasion, NewJournalEntry, Serving, ServingUnit } from './journal'
-import { defaultPortionIndex } from './portion'
+import { defaultPortionIndex, defaultPortionQuantity } from './portion'
 import { buildManualEntry, parseAmount, type ConfirmedIdentity } from './manualEntry'
 import type { NutrientKey, NutrientProfile } from './nutrients'
 import { manualProvenance, type Provenance } from './provenance'
@@ -47,6 +47,14 @@ export function occasionFor(iso: string): MealOccasion {
   if (h >= 11 && h < 14.5) return 'lunch'
   if (h >= 17 && h < 21.5) return 'dinner'
   return 'snack'
+}
+
+/**
+ * The meal after the time is changed: it follows the new time while it still
+ * matches what the old time implied. A meal the person chose is left alone.
+ */
+export function retimedOccasion(occasion: MealOccasion | undefined, from: string, to: string): MealOccasion | undefined {
+  return occasion === occasionFor(from) ? occasionFor(to) : occasion
 }
 
 export function portionOption(d: Pick<EntryDraft, 'portion' | 'reference'>): PortionOption | 'g' | null {
@@ -312,7 +320,7 @@ export function draftFromReference(
     kind: opts.kind ?? (reference?.drink || reference?.basis === 'per-100ml' ? 'drink' : 'food'),
     name,
     brand: opts.brand,
-    quantity: hasServing ? 1 : measure ? measure.quantity : reference ? 100 : 1,
+    quantity: hasServing ? defaultPortionQuantity(reference.servings[defaultPortionIndex(reference.servings)].label) : measure ? measure.quantity : reference ? 100 : 1,
     portion: hasServing ? { type: 'option', index: defaultPortionIndex(reference.servings) } : measure && measure.unit !== 'g' && measure.unit !== 'ml' ? { type: 'unit', unit: measure.unit } : reference ? { type: 'g' } : { type: 'unit', unit: 'serving' },
     consumedAt,
     occasion: occasionFor(consumedAt),

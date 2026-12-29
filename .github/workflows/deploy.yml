@@ -35,6 +35,11 @@ jobs:
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
+      # Log, edit and delete in a real browser before anything is published.
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'
         with:

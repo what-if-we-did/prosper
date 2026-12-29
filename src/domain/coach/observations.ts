@@ -38,6 +38,21 @@ export interface NutrientPattern {
   reference: NutrientReference
 }
 
+const windows = new WeakMap<readonly JournalEntry[], Map<string, ReturnType<typeof analyzePeriod>>>()
+
+/**
+ * One analysis per list and date range: every nutrient asks about the same
+ * week. Relies on entry lists being replaced, never changed in place.
+ */
+function windowOf(from: string, to: string, entries: readonly JournalEntry[]) {
+  const byRange = windows.get(entries) ?? new Map<string, ReturnType<typeof analyzePeriod>>()
+  windows.set(entries, byRange)
+  const range = `${from}|${to}`
+  const found = byRange.get(range) ?? analyzePeriod(from, to, entries)
+  byRange.set(range, found)
+  return found
+}
+
 /**
  * Multi-day comparison with a verified reference, over days where every
  * entry had a value. Adults only (the caller checks the audience). Returns
@@ -50,7 +65,7 @@ export function nutrientPattern(key: NutrientKey, entries: readonly JournalEntry
   const days = heuristic('nutrient-window')
   const to = shiftLocalDate(today, -1)
   const from = shiftLocalDate(today, -days)
-  const period = analyzePeriod(from, to, entries)
+  const period = windowOf(from, to, entries)
   if (period.loggedDays < heuristic('nutrient-min-logged-days')) return { status: 'none', reason: `Needs at least ${heuristic('nutrient-min-logged-days')} recorded days in the last ${days} (you have ${period.loggedDays}).` }
   const complete = period.days.filter((d) => d.entryCount > 0 && d.tallies[key].relevant > 0 && d.tallies[key].withData === d.tallies[key].relevant)
   if (complete.length < heuristic('nutrient-min-complete-days'))

@@ -2,6 +2,7 @@ import { JOURNAL_SCHEMA_VERSION, type JournalEntry, type NewJournalEntry } from 
 import { toLocalDate } from '../lib/dates'
 import { newId } from '../lib/id'
 import { getDatabase } from './db'
+import { logDiag, SLOW_MS } from './dbRecovery'
 import { rememberPortions } from './savedRepository'
 
 /** Several entries in one write: all are saved or none. */
@@ -64,10 +65,14 @@ export async function listEntriesForDate(localDate: string): Promise<JournalEntr
 
 /** Entries between two local dates inclusive, newest first. */
 export async function listEntriesBetween(fromDate: string, toDate: string): Promise<JournalEntry[]> {
+  const t0 = Date.now()
   const rows = await getDatabase()
     .journalEntries.where('[localDate+consumedAt]')
     .between([fromDate, ''], [toDate, '\uffff'])
     .toArray()
+  const ms = Date.now() - t0
+  // Only how many and how long: nothing about what was eaten.
+  if (ms >= SLOW_MS) logDiag('slow-read', { error: `${rows.length} entries`, ms })
   return rows.reverse()
 }
 
