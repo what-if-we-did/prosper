@@ -90,9 +90,7 @@ export class ProsperDatabase extends Dexie {
   recovery!: EntityTable<RecoveryCopy, 'slot'>
 
   constructor(name = 'prosper') {
-    // Dexie's live-query cache deep-clones every result in JavaScript; with a few
-    // weeks of history that froze the screen for seconds after each one-tap log.
-    super(name, { cache: 'disabled' })
+    super(name)
     this.version(1).stores({
       // Primary key first, then indexed fields. Non-indexed fields are not listed.
       journalEntries: 'id, localDate, consumedAt, [localDate+consumedAt], kind, food.gtin',
