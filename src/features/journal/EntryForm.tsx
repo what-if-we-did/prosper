@@ -7,6 +7,7 @@ import {
   draftFluid,
   draftNutrients,
   draftToEntry,
+  retimedOccasion,
   type EntryDraft,
   type PortionChoice,
 } from '../../domain/entryDraft'
@@ -21,8 +22,9 @@ import {
   unitChoices,
   type MeasurementSystem,
 } from '../../domain/measurement'
+import { parseAmount } from '../../domain/manualEntry'
 import { NUTRIENTS, type NutrientKey } from '../../domain/nutrients'
-import { roundAmount } from '../../domain/units'
+import { roundAmount, parseQuantity } from '../../domain/units'
 import { useSettings } from '../../data/useSettings'
 import { useSaveError } from '../../ui/useSaveError'
 import { ValueText } from '../../ui/ValueText'
@@ -141,8 +143,8 @@ export function EntryForm({
   function setQuantity(text: string) {
     setQtyText(text)
     setPortionChanged(true)
-    const n = Number(text.replace(',', '.'))
-    if (Number.isFinite(n) && n > 0) set({ quantity: n })
+    const n = parseQuantity(text)
+    if (n > 0) set({ quantity: n })
   }
 
   function adjustValues() {
@@ -157,7 +159,7 @@ export function EntryForm({
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    if (!d.name.trim() || !(d.quantity > 0)) return
+    if (!d.name.trim() || !(d.quantity > 0) || problem) return
     // Offer the closest food once before saving an entry with no nutrition values.
     if (empty && warned !== d.name) return setWarned(d.name)
     setSaving(true)
@@ -187,6 +189,16 @@ export function EntryForm({
     </dl>
   )
   const fluid = draftFluid(d)
+  // What can't be read blocks saving: it is never replaced by an earlier value or dropped.
+  const unreadable = (text: string) => text.trim() !== '' && parseAmount(text, false, 'manual').status === 'unknown'
+  const badNutrient = Object.entries(d.manual ?? {}).find(([, v]) => unreadable(v))?.[0] as NutrientKey | undefined
+  const problem = !(parseQuantity(qtyText) > 0)
+    ? 'Enter the amount as a number, such as 2, 1.5 or 1/2.'
+    : badNutrient
+      ? `${NUTRIENTS[badNutrient].label} needs a number, or leave it blank.`
+      : d.kind === 'drink' && unreadable(fluidText ?? '')
+        ? 'Fluid needs a number, or leave it blank.'
+        : ''
   const note = sourceNote(d)
   const empty = searching && offered && !d.reference && !Object.values(nutrients).some((v) => v.status !== 'unknown')
   return (
@@ -254,7 +266,11 @@ export function EntryForm({
           <input
             type="datetime-local"
             value={toInputTime(d.consumedAt)}
-            onChange={(e) => e.target.value && set({ consumedAt: new Date(e.target.value).toISOString() })}
+            onChange={(e) => {
+              if (!e.target.value) return
+              const consumedAt = new Date(e.target.value).toISOString()
+              setD((x) => ({ ...x, consumedAt, occasion: retimedOccasion(x.occasion, x.consumedAt, consumedAt) }))
+            }}
             required
           />
         </label>
@@ -338,8 +354,9 @@ export function EntryForm({
       )}
       <div className="form__actions row">
         {error && <p className="note model__error" role="alert">{error}</p>}
+        {problem && qtyText !== '' && <p className="note model__error" role="alert">{problem}</p>}
         {empty && warned === d.name && <p className="note" role="status">Pick a close food above to get its nutrition values, or save it without any.</p>}
-        <button className="btn" type="submit" disabled={saving || !d.name.trim()}>
+        <button className="btn" type="submit" disabled={saving || !d.name.trim() || !!problem}>
           {saving ? 'Saving…' : empty && warned === d.name ? 'Save without values' : submitLabel ?? (mode === 'edit' ? 'Save' : 'Add to journal')}
         </button>
         {onCancel && (

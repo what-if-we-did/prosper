@@ -63,3 +63,15 @@ export function roundAmount(v: number): number {
   const f = 10 ** digits
   return Math.round(v * f) / f
 }
+
+/**
+ * An amount typed by the person: "2", "1.5", "1,5", "1/2" or "1 1/2".
+ * Anything else, or zero, is NaN: it is never guessed at or swapped for an
+ * earlier value.
+ */
+export function parseQuantity(text: string): number {
+  const t = text.trim().replace(',', '.')
+  const fraction = /^(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/.exec(t)
+  const n = fraction ? Number(fraction[1] ?? 0) + Number(fraction[2]) / Number(fraction[3]) : /^(\d+(\.\d*)?|\.\d+)$/.test(t) ? Number(t) : NaN
+  return Number.isFinite(n) && n > 0 ? n : NaN
+}

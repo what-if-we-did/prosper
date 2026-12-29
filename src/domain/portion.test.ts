@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import generic from '../data/genericFoods.json'
-import { defaultPortionIndex } from './portion'
+import { defaultPortionIndex, defaultPortionQuantity } from './portion'
 
 const pick = (id: string) => {
   const { portions } = (generic.foods as unknown as Record<string, { portions: { label: string; grams: number }[] }>)[id]
@@ -19,6 +19,18 @@ describe('default portion', () => {
       '1 slice',
       expect.stringMatching(/^1 (medium )?bagel/),
       '1 cup, diced',
+    ])
+  })
+
+  it('never starts a drink on a single fluid ounce', () => {
+    const start = (id: string) => `${defaultPortionQuantity(pick(id))} × ${pick(id)}`
+    const all = generic.foods as unknown as Record<string, { name: string }>
+    const id = (name: string) => Object.keys(all).find((k) => all[k].name === name)!
+    expect(['Water', 'Cola', 'Orange juice, 100%', 'Coffee, espresso'].map((n) => start(id(n)))).toEqual([
+      '1 × 1 serving 8 fl oz',
+      '1 × 1 can or bottle (12 fl oz)',
+      '8 × 1 fl oz (no ice)',
+      '1 × 1 espresso cup (2 fl oz)',
     ])
   })
 

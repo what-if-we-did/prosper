@@ -3,10 +3,9 @@ import { saveRecipe } from '../../data/savedRepository'
 import { useSettings } from '../../data/useSettings'
 import type { EntryDraft, PortionChoice } from '../../domain/entryDraft'
 import { recipeItem } from '../../domain/recipe'
+import { parseQuantity } from '../../domain/units'
 import { useSaveError } from '../../ui/useSaveError'
 import { FoodSearch } from './FoodSearch'
-
-const number = (text: string) => Number(text.replace(',', '.'))
 
 /** Ingredients and how many servings they make; saved as one food to log by the serving. */
 export function RecipeForm({ onDone }: { onDone: () => void }) {
@@ -17,7 +16,7 @@ export function RecipeForm({ onDone }: { onDone: () => void }) {
   const [parts, setParts] = useState<{ id: number; amount: string; draft: EntryDraft }[]>([])
   const [taken, setTaken] = useState(false)
   const { error, attempt } = useSaveError()
-  const ready = name.trim() && parts.length > 0 && number(servings) > 0 && parts.every((p) => number(p.amount) > 0)
+  const ready = name.trim() && parts.length > 0 && parseQuantity(servings) > 0 && parts.every((p) => parseQuantity(p.amount) > 0)
 
   const change = (id: number, patch: (p: (typeof parts)[number]) => (typeof parts)[number]) => setParts((all) => all.map((p) => (p.id === id ? patch(p) : p)))
 
@@ -25,7 +24,7 @@ export function RecipeForm({ onDone }: { onDone: () => void }) {
     e.preventDefault()
     if (!ready) return
     await attempt('That couldn’t be saved. What you entered is still here; try again.', async () => {
-      const saved = await saveRecipe(recipeItem(name, parts.map((p) => ({ ...p.draft, quantity: number(p.amount) })), number(servings)))
+      const saved = await saveRecipe(recipeItem(name, parts.map((p) => ({ ...p.draft, quantity: parseQuantity(p.amount) })), parseQuantity(servings)))
       if (saved) onDone()
       else setTaken(true)
     })

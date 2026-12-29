@@ -1,3 +1,4 @@
+import { retimedOccasion } from '../../domain/entryDraft'
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useConfirm } from '../../ui/useConfirm'
 import { Link } from 'react-router'
@@ -157,7 +158,11 @@ export function MealReview({
         <label className="field">
           When
           <input type="datetime-local" value={toInputTime(meal.consumedAt)}
-            onChange={(e) => e.target.value && onChange({ ...meal, consumedAt: new Date(e.target.value).toISOString() })} />
+            onChange={(e) => {
+              if (!e.target.value) return
+              const consumedAt = new Date(e.target.value).toISOString()
+              onChange({ ...meal, consumedAt, occasion: retimedOccasion(meal.occasion, meal.consumedAt, consumedAt) })
+            }} />
         </label>
       )}
     </div>
