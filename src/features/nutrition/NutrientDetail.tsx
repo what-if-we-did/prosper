@@ -71,7 +71,7 @@ export function NutrientDetail() {
                       ? 'No logged entries are expected to contain this.'
                       : `Data for ${shown.withData} of ${shown.relevant} entries.`}
                     {known > 0 && ` ${Math.round((reported / known) * 100)}% as reported on labels or by product data, ${Math.round(((known - reported) / known) * 100)}% estimated from typical foods or converted between units.`}
-                    {!isDay && ` ${s.daysWithData} of ${period.loggedDays} logged days have data; unlogged days are not counted.`}
+                    {!isDay && (period.todayOnly ? ' Today so far: the only logged day in this period.' : ` ${s.daysWithData} of ${period.averagedDays} ${period.todayLeftOut ? 'finished ' : ''}logged days have data; unlogged days are not counted.${period.todayLeftOut ? ' Today is not in the average.' : ''}`)}
                     {(isDay ? t.otherForm : s.otherForm) > 0 && ' Some values were left out because their source may use another chemical form.'}
                   </p>
                   {isDay && t.missingFoods.length > 0 && <p className="note">Logged without this value: {t.missingFoods.join(', ')}.</p>}

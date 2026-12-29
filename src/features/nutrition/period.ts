@@ -42,7 +42,7 @@ export function usePeriodParams() {
 /** Aggregated nutrition for a range, live from the journal (nothing stored). */
 export function usePeriod(from: string, to: string): PeriodNutrition | undefined {
   const entries = useLiveQuery(() => listEntriesBetween(from, to), [from, to])
-  return entries ? analyzePeriod(from, to, entries) : undefined
+  return entries ? analyzePeriod(from, to, entries, toLocalDate()) : undefined
 }
 
 export function useEntries(from: string, to: string) {
@@ -105,6 +105,8 @@ export interface ChartPoint {
   amount: number | null
   logged: boolean
   partial: boolean
+  /** The unfinished day. */
+  today?: true
 }
 
 export function chartPoints(period: PeriodNutrition, k: TrackedKey, today: string): ChartPoint[] {
@@ -112,7 +114,7 @@ export function chartPoints(period: PeriodNutrition, k: TrackedKey, today: strin
     .filter((d) => d.date <= today)
     .map((d) => {
       const t = d.tallies[k]
-      return { date: d.date, amount: t.amount, logged: d.entryCount > 0, partial: t.amount !== null && t.withData < t.relevant }
+      return { date: d.date, amount: t.amount, logged: d.entryCount > 0, partial: t.amount !== null && t.withData < t.relevant, ...(d.date === today ? { today: true as const } : {}) }
     })
 }
 

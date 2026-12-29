@@ -245,12 +245,12 @@ function nutrientSuggestion(key: NutrientKey, input: CoachInput, a: CoachAudienc
       topic: 'nutrients',
       nutrient: key,
       title: `Recorded ${lower} this week`,
-      observation: `On ${p.belowDays} of ${p.completeDays} days with complete ${lower} data, recorded ${lower} was below the ${ref.type} of ${fmt(ref.value)} ${ref.unit}.`,
+      observation: `On ${p.belowDays} of ${p.completeDays} days with 2 or more meals logged and complete ${lower} data, recorded ${lower} was below the ${ref.type} of ${fmt(ref.value)} ${ref.unit}.`,
       why: `You chose ${lower} as a nutrient of interest. This describes your records, not a deficiency.`,
       action: `If you'd like more ${lower}, here are foods with it.`,
     }
     s.calculations.push(
-      `Daily recorded totals for ${p.from} to ${p.to} (today left out). Only days where every entry had a ${lower} value count; ${p.loggedDays - p.completeDays} recorded day(s) with missing values were left out. Average over complete days: ${fmt(p.averageComplete)} ${ref.unit}.`,
+      `Daily recorded totals for ${p.from} to ${p.to} (today left out). Only days with food logged in 2 or more meals, where every entry had a ${lower} value, count; ${p.mealDays - p.completeDays} such day(s) with missing values were left out. Average over counted days: ${fmt(p.averageComplete)} ${ref.unit}.`,
       `Reference: ${INTAKE_TYPE_LABELS[ref.type]} for ages ${ref.band}${ref.basis === 'per-kg' && ref.equation ? ` (${ref.equation})` : ''}; verification: ${ref.verification.status}.`,
     )
   } else {

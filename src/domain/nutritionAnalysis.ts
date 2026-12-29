@@ -251,25 +251,40 @@ export interface PeriodNutrition {
   days: DayNutrition[]
   /** Days with at least one entry. */
   loggedDays: number
+  /** Logged days behind the averages, lows and highs. */
+  averagedDays: number
+  /** Today has entries that the averages leave out. */
+  todayLeftOut: boolean
+  /** Today is the only logged day of a longer period: its figures are "so far", not averages. */
+  todayOnly: boolean
   stats: Record<TrackedKey, PeriodStat>
 }
 
-/** Aggregate a date range. `entries` may contain other dates; they are ignored. */
-export function analyzePeriod(from: string, to: string, entries: readonly JournalEntry[]): PeriodNutrition {
+/**
+ * Aggregate a date range. `entries` may contain other dates; they are ignored.
+ * With `today`, a longer period leaves that unfinished day out of averages,
+ * lows and highs (totals and coverage still include it).
+ */
+export function analyzePeriod(from: string, to: string, entries: readonly JournalEntry[], today?: string): PeriodNutrition {
   const byDate = new Map<string, JournalEntry[]>()
   for (const e of entries) if (e.localDate >= from && e.localDate <= to) (byDate.get(e.localDate) ?? byDate.set(e.localDate, []).get(e.localDate)!).push(e)
   const days = datesBetween(from, to).map((d) => analyzeDay(d, byDate.get(d) ?? []))
   const logged = days.filter((d) => d.entryCount > 0)
+  const finished = from === to ? logged : logged.filter((d) => d.date !== today)
+  const averaged = finished.length ? finished : logged
+  const todayOnly = from !== to && !finished.length && logged.some((d) => d.date === today)
   const stats = {} as Record<TrackedKey, PeriodStat>
   for (const k of TRACKED) {
     const ts = logged.map((d) => d.tallies[k])
-    const amounts = ts.filter((t) => t.amount !== null).map((t) => t.amount!)
-    const total = amounts.length ? amounts.reduce((a, b) => a + b, 0) : null
+    const all = ts.filter((t) => t.amount !== null).map((t) => t.amount!)
+    const total = all.length ? all.reduce((a, b) => a + b, 0) : null
+    const av = averaged.map((d) => d.tallies[k])
+    const amounts = av.filter((t) => t.amount !== null).map((t) => t.amount!)
     stats[k] = {
       key: k,
       daysWithData: amounts.length,
-      partialDays: ts.filter(isPartial).length,
-      average: total === null ? null : total / amounts.length,
+      partialDays: av.filter(isPartial).length,
+      average: amounts.length ? amounts.reduce((a, b) => a + b, 0) / amounts.length : null,
       min: amounts.length ? Math.min(...amounts) : null,
       max: amounts.length ? Math.max(...amounts) : null,
       total,
@@ -285,7 +300,7 @@ export function analyzePeriod(from: string, to: string, entries: readonly Journa
       incomplete: ts.reduce((a, t) => a + t.incomplete, 0),
     }
   }
-  return { from, to, days, loggedDays: logged.length, stats }
+  return { from, to, days, loggedDays: logged.length, averagedDays: averaged.length, todayLeftOut: averaged.length < logged.length, todayOnly, stats }
 }
 
 /** Overall entry coverage across the given nutrients (0–1), or null. */

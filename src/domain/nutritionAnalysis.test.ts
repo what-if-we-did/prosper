@@ -1,3 +1,4 @@
+import { buildManualEntry } from './manualEntry'
 import { describe, expect, it } from 'vitest'
 import { draftNutrients, type EntryDraft } from './entryDraft'
 import type { FoodReference } from './foodReference'
@@ -236,3 +237,20 @@ describe('trend periods and comparisons', () => {
   })
 })
 
+
+describe('a day still in progress', () => {
+  const at = (localDate: string, kcal: string) => ({ ...buildManualEntry({ name: 'Rice', kind: 'food', quantity: 1, unit: 'serving', consumedAt: `${localDate}T12:00:00.000Z`, nutrients: { energy: kcal }, fromLabel: false }), id: localDate, localDate }) as JournalEntry
+
+  it('is left out of averages, lows and highs but not totals', () => {
+    const p = analyzePeriod('2026-12-20', '2026-12-22', [at('2026-12-20', '2000'), at('2026-12-21', '1800'), at('2026-12-22', '200')], '2026-12-22')
+    expect(p.stats.energy).toMatchObject({ average: 1900, min: 1800, max: 2000, total: 4000, daysWithData: 2 })
+    expect(p).toMatchObject({ loggedDays: 3, averagedDays: 2, todayLeftOut: true, todayOnly: false })
+  })
+
+  it('is shown so far when it is the only logged day, and on its own day view', () => {
+    const week = analyzePeriod('2026-12-20', '2026-12-26', [at('2026-12-22', '200')], '2026-12-22')
+    expect(week).toMatchObject({ todayOnly: true, todayLeftOut: false })
+    expect(week.stats.energy.average).toBe(200)
+    expect(analyzePeriod('2026-12-22', '2026-12-22', [at('2026-12-22', '200')], '2026-12-22')).toMatchObject({ todayOnly: false, todayLeftOut: false })
+  })
+})
