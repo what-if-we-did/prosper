@@ -15,6 +15,7 @@ import { CoachTodayCard } from '../coach/CoachTodayCard'
 import { MacroShare } from '../nutrition/shared'
 import { TodayRoutines } from '../supplements/Routines'
 import { OneTap } from './OneTap'
+import { RecentEntriesProvider } from './RecentEntriesProvider'
 import { ShortOn } from './ShortOn'
 import { Welcome } from './Welcome'
 import { WeekRecap } from './WeekRecap'
@@ -35,6 +36,14 @@ const EMPTY = 'Nothing logged yet today. Every entry helps you understand what f
  * scheduled; no targets, budgets or invented meals.
  */
 export function TodayPage() {
+  return (
+    <RecentEntriesProvider>
+      <Today />
+    </RecentEntriesProvider>
+  )
+}
+
+function Today() {
   const today = toLocalDate()
   const settings = useSettings()
   const entries = useLiveQuery(() => listEntriesForDate(today), [today])

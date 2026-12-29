@@ -1,11 +1,12 @@
-import { listEntriesBetween } from '../../data/journalRepository'
-import { useLiveQuery } from '../../data/useLiveQuery'
 import { weekRecap } from '../../domain/recap'
 import { shiftLocalDate } from '../../lib/dates'
+import { useRecent } from './recentEntries'
 
 /** A quiet look back, shown once there are three days to look at. */
 export function WeekRecap({ today }: { today: string }) {
-  const recap = useLiveQuery(async () => weekRecap(await listEntriesBetween(shiftLocalDate(today, -13), today), today), [today])
+  const entries = useRecent(today)
+  const from = shiftLocalDate(today, -13)
+  const recap = entries && weekRecap(entries.filter((e) => e.localDate >= from), today)
   if (!recap || recap.days < 3) return null
   return (
     <section className="card" aria-labelledby="week-title">
