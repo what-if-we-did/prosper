@@ -59,6 +59,7 @@ export interface Profile {
   sex: Sex
   heightCm?: number
   weightKg?: number
+  startingWeightKg?: number
   activity?: ActivityLevel
   /** Shows training-specific options (training context when logging). */
   athleteMode: boolean
@@ -89,7 +90,7 @@ export const LIMITS = {
   weightKg: [15, 350],
 } as const
 
-export type ProfileErrors = Partial<Record<'ageYears' | 'heightCm' | 'weightKg' | 'name', string>>
+export type ProfileErrors = Partial<Record<'ageYears' | 'heightCm' | 'weightKg' | 'startingWeightKg' | 'name', string>>
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const strings = (v: unknown, max = 20): string[] =>
@@ -104,6 +105,7 @@ export function validateProfile(p: Profile): ProfileErrors {
   const e: ProfileErrors = {}
   if (p.ageYears !== undefined && (!Number.isInteger(p.ageYears) || inRange(p.ageYears, LIMITS.ageYears) === undefined)) e.ageYears = `Enter whole years between ${LIMITS.ageYears[0]} and ${LIMITS.ageYears[1]}, or leave blank.`
   if (p.heightCm !== undefined && inRange(p.heightCm, LIMITS.heightCm) === undefined) e.heightCm = 'That height looks out of range.'
+  if (p.startingWeightKg !== undefined && inRange(p.startingWeightKg, LIMITS.weightKg) === undefined) e.startingWeightKg = 'That starting weight looks out of range.'
   if (p.weightKg !== undefined && inRange(p.weightKg, LIMITS.weightKg) === undefined) e.weightKg = 'That weight looks out of range.'
   if (p.name && p.name.length > 40) e.name = 'Keep the name under 40 characters.'
   return e
@@ -123,6 +125,7 @@ export function parseProfile(v: unknown): Profile | null {
     ...(age !== undefined && Number.isInteger(age) ? { ageYears: age } : {}),
     sex: v.sex === 'female' || v.sex === 'male' ? v.sex : 'unspecified',
     ...(inRange(v.heightCm, LIMITS.heightCm) !== undefined ? { heightCm: v.heightCm as number } : {}),
+    ...(age !== undefined && Number.isInteger(age) && age >= 18 && inRange(v.startingWeightKg, LIMITS.weightKg) !== undefined ? { startingWeightKg: v.startingWeightKg as number } : {}),
     ...(inRange(v.weightKg, LIMITS.weightKg) !== undefined ? { weightKg: v.weightKg as number } : {}),
     ...(typeof v.activity === 'string' && v.activity in ACTIVITY_LABELS ? { activity: v.activity as ActivityLevel } : {}),
     athleteMode: v.athleteMode === true,

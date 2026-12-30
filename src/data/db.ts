@@ -134,8 +134,13 @@ export class ProsperDatabase extends Dexie {
 
 let instance: ProsperDatabase | null = null
 
+// Each tab stays on its own journal until explicitly switched and reloaded.
+export function secondJournal() {
+  return typeof sessionStorage !== 'undefined' && sessionStorage.getItem('prosper.journal') === '2'
+}
+
 export function getDatabase(): ProsperDatabase {
-  instance ??= new ProsperDatabase()
+  instance ??= new ProsperDatabase(secondJournal() ? 'prosper-secondary' : 'prosper')
   return instance
 }
 

@@ -46,7 +46,7 @@ const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x
 export function ProfilePage() {
   const settings = useLoadedSettings()
   return (
-    <SettingsSubpage title="Personal profile" subtitle="Optional, and only on this device. One person per device: entries and references aren’t separated for anyone else. Prosper does not set calorie or weight targets.">
+    <SettingsSubpage title="Personal profile" subtitle="Optional, and only on this device. This profile applies only to the current journal. Switch journals on Today. Prosper does not set calorie or weight targets.">
       {settings ? <ProfileEditor stored={settings.profile} us={settings.measurement === 'us'} /> : <p className="note">Loading your profile…</p>}
     </SettingsSubpage>
   )
@@ -108,6 +108,8 @@ function ProfileForm({ initial, base, us, onSaved, onCancel, onEdit }: { initial
   const [feet, setFeet] = useState(initial.heightCm && us ? String(Math.floor(initial.heightCm / CM_PER_IN / 12)) : '')
   const [inches, setInches] = useState(initial.heightCm && us ? String(round1((initial.heightCm / CM_PER_IN) % 12)) : '')
   const [cm, setCm] = useState(initial.heightCm && !us ? String(round1(initial.heightCm)) : '')
+  const [start, setStart] = useState(initial.startingWeightKg ? String(round1(us ? initial.startingWeightKg / KG_PER_LB : initial.startingWeightKg)) : '')
+  const adult = Number.isInteger(num(age)) && Number(age) >= 18
   const [weight, setWeight] = useState(initial.weightKg ? String(round1(us ? initial.weightKg / KG_PER_LB : initial.weightKg)) : '')
   const [restrictions, setRestrictions] = useState(initial.restrictions.join(', '))
   const [otherPrefs, setOtherPrefs] = useState(initial.dietaryPreferences.filter((d) => !(DIETARY_PREFERENCES as readonly string[]).includes(d)).join(', '))
@@ -121,13 +123,15 @@ function ProfileForm({ initial, base, us, onSaved, onCancel, onEdit }: { initial
     const ft = num(feet)
     const inch = num(inches)
     const heightCm = us ? (ft === undefined && inch === undefined ? undefined : round1(((ft ?? 0) * 12 + (inch ?? 0)) * CM_PER_IN)) : num(cm)
+    const baseline = adult ? num(start) : undefined
     const w = num(weight)
     const next: Profile = {
       ...p,
       name: p.name?.trim() || undefined,
       ageYears: num(age),
       heightCm,
-      weightKg: w === undefined ? undefined : round1(us ? w * KG_PER_LB : w),
+      startingWeightKg: baseline === undefined ? undefined : us ? baseline * KG_PER_LB : baseline,
+      weightKg: w === undefined ? undefined : us ? w * KG_PER_LB : w,
       restrictions: splitList(restrictions),
       dietaryPreferences: [...p.dietaryPreferences.filter((d) => (DIETARY_PREFERENCES as readonly string[]).includes(d)), ...splitList(otherPrefs)],
       sports: splitList(sports).slice(0, 12),
@@ -192,6 +196,14 @@ function ProfileForm({ initial, base, us, onSaved, onCancel, onEdit }: { initial
           <input inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} aria-invalid={!!errors.weightKg} />
         </label>
       </div>
+      {adult && (
+        <label className="field">
+          Starting weight, {us ? 'lb' : 'kg'} (optional)
+          <input inputMode="decimal" value={start} onChange={e => setStart(e.target.value)} aria-invalid={!!errors.startingWeightKg} />
+          <span className="note">Update your current weight above to see the change in Nutrition.</span>
+          {errors.startingWeightKg && <span role="alert">{errors.startingWeightKg}</span>}
+        </label>
+      )}
       {(errors.heightCm || errors.weightKg) && <p className="note model__error" role="alert">{errors.heightCm ?? errors.weightKg}</p>}
       <label className="field">
         General activity

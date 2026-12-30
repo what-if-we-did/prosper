@@ -26,6 +26,7 @@ const openJournal = async () => {
 
 try {
   await open('today')
+  await page.getByText('Set up favorites and food recognition').click()
   await page.getByRole('button', { name: 'Skip this' }).click()
   await page.getByRole('button', { name: 'Not now' }).click()
 
@@ -43,6 +44,13 @@ try {
   await amount.fill('1/2')
   await add.click()
   await sheet.waitFor({ state: 'hidden' })
+
+  await logged().first().click()
+  const homeEditor = page.getByRole('form', { name: 'Edit entry' })
+  await homeEditor.getByRole('textbox', { name: 'Amount' }).fill('1')
+  await homeEditor.getByRole('button', { name: 'Save', exact: true }).click()
+  await homeEditor.waitFor({ state: 'hidden' })
+  assert.equal(new URL(page.url()).hash, '#/today')
 
   // Quick add the same food again, then edit and delete.
   await page.locator('.onetap__item').first().click()
@@ -76,6 +84,48 @@ try {
     assert.equal(await page.getByText('Something went wrong on this screen').count(), 0, `${path} crashed`)
     assert.equal(await page.getByText('Your records couldn’t be loaded').count(), 0, `${path} lost the database`)
   }
+  // Two independent local journals, including adult-only weight change.
+  await open('settings/profile')
+  await page.getByLabel('Age (years)').fill('35')
+  await page.getByLabel(/^Weight,/).fill('170')
+  await page.getByLabel(/^Starting weight/).fill('175')
+  const saveProfile = async () => {
+    await page.getByRole('button', { name: 'Save profile' }).click()
+    await page.getByText('Profile saved.').waitFor()
+  }
+  await saveProfile()
+  await open('nutrition')
+  await page.getByText('5.0 lb down since starting').waitFor()
+  const switchJournal = async (from, to) => {
+    await open('today')
+    page.once('dialog', dialog => dialog.accept())
+    await page.getByText('Journal ' + from + ' · Switch').click()
+    await page.getByText('Journal ' + to + ' · Switch').waitFor()
+  }
+  await switchJournal(1, 2)
+  await page.getByText('Log or scan your first item above.').waitFor()
+  await open('settings/profile')
+  await page.getByLabel('Age (years)').fill('15')
+  await page.getByLabel('Sex for nutrition').selectOption('female')
+  assert.equal(await page.getByLabel(/^Starting weight/).count(), 0)
+  await saveProfile()
+  await open('today')
+  await page.getByRole('button', { name: 'Bulk add' }).click()
+  for (const food of ['banana', 'apple']) {
+    if (food === 'apple') await page.getByText('Add food or drink', { exact: true }).click()
+    const item = page.getByRole('region', { name: 'Meal item' })
+    await item.getByRole('textbox', { name: 'What did you have?' }).fill(food)
+    await item.locator('ul.search li button').first().click()
+    await item.getByRole('button', { name: 'Add to meal' }).click()
+  }
+  await page.getByRole('button', { name: 'Log meal', exact: true }).click()
+  await page.locator('.hl__row').first().getByText(/% of/).waitFor()
+  await open('nutrition')
+  await page.getByText(/ages 14.18, females/).first().waitFor()
+  assert.equal(await page.getByText('Weight change').count(), 0)
+  await switchJournal(2, 1)
+  await logged().nth(1).waitFor()
+  assert.equal(await page.getByRole('button', { name: 'Edit Apple' }).count(), 0)
   assert.deepEqual(errors, [])
   process.stdout.write(`Browser smoke test passed: log, quick add, edit, delete, undo and ${pages.length} pages.\n`)
 } finally {

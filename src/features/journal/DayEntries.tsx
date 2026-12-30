@@ -1,5 +1,5 @@
 import { useLiveQuery } from '../../data/useLiveQuery'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { listEntriesForDate } from '../../data/journalRepository'
 import { isFavorite, templateFromEntries, toggleFavorite } from '../../data/savedRepository'
 import { deleteEntryUndoable, deleteMealUndoable } from '../../data/undo'
@@ -28,6 +28,10 @@ export function DayEntries({ date, empty, filter, openMeals }: { date: string; e
   const [editingMeal, setEditingMeal] = useState<string | null>(null)
   const [relog, setRelog] = useState<JournalEntry[] | null>(null)
   const [note, setNote] = useState<string | null>(null)
+  const editor = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (openMeals && selected) editor.current?.scrollIntoView({ block: 'start' })
+  }, [openMeals, selected])
   const closeMeal = useCallback(() => setEditingMeal(null), [])
   const favorite = useLiveQuery(() => (selected ? isFavorite(selected.entry) : Promise.resolve(false)), [selected?.entry])
 
@@ -49,7 +53,7 @@ export function DayEntries({ date, empty, filter, openMeals }: { date: string; e
         </p>
       )}
       {selected && (
-        <section className="card" aria-label={selected.mode === 'edit' ? 'Edit entry' : 'Log again'}>
+        <section ref={editor} className="card" aria-label={selected.mode === 'edit' ? 'Edit entry' : 'Log again'}>
           {selected.mode === 'edit' && (
             <div className="row" style={{ marginBottom: 'var(--space-3)' }}>
               {selected.entry.kind === 'supplement' ? (

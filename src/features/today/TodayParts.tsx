@@ -1,3 +1,6 @@
+import { newMeal, type MealDraft } from '../../domain/meal'
+import { newId } from '../../lib/id'
+import { RelogMeal } from '../journal/RelogMeal'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { addEntry } from '../../data/journalRepository'
@@ -24,12 +27,14 @@ import { SupplementLog } from '../supplements/SupplementLog'
 
 /** Scan and Water. Food is logged from the card above (OneTap). */
 export function QuickActions() {
+  const [meal, setMeal] = useState<MealDraft | null>(null)
   const [sheet, setSheet] = useState<'water' | null>(null)
   const close = () => setSheet(null)
+  if (meal) return <RelogMeal initial={meal} onDone={() => setMeal(null)} />
   return (
     <>
       <nav className="quick-actions" aria-label="Quick actions">
-        <Link className="qa qa--scan" to="/scan">
+        <Link className="qa qa--scan" to="/scan?from=/today">
           <CameraIcon />
           <span>Scan</span>
         </Link>
@@ -37,6 +42,17 @@ export function QuickActions() {
           <DropIcon />
           <span>Water</span>
         </button>
+        <button type="button" className="qa" onClick={() => {
+          const now = new Date().toISOString()
+          setMeal(newMeal(newId(), now, occasionFor(now)))
+        }}>
+          <PlusIcon />
+          <span>Bulk add</span>
+        </button>
+        <Link className="qa" to="/nutrition">
+          <UtensilsIcon />
+          <span>Nutrients</span>
+        </Link>
       </nav>
       <Sheet open={sheet === 'water'} title="Add water" onClose={close}>
         <WaterSheet onDone={close} />
@@ -197,7 +213,7 @@ export function MealsSummary({ entries, onAdd }: { entries: JournalEntry[]; onAd
     <ul className="meals">
       {groups.map(({ o, list }) => {
         const names = list.map((e) => e.food.name)
-        const energy = analyzeDay('', list).tallies.energy
+        const energy = analyzeDay(list[0].localDate, list).tallies.energy
         return (
           <li key={o} className="meals__row">
             <span className="meals__check" aria-hidden="true"><CheckIcon /></span>
@@ -236,37 +252,34 @@ export function MealsSummary({ entries, onAdd }: { entries: JournalEntry[]; onAd
 /** Data view: recorded amounts for the profile's nutrients of interest, with reference meters where one applies. */
 export function NutrientHighlights({ entries }: { entries: JournalEntry[] }) {
   const { profile, measurement } = useSettings()
-  const keys = focusKeys(profile).slice(0, 4)
-  const day = analyzeDay('', entries)
+  const keys: TrackedKey[] = ['protein', ...focusKeys(profile).filter(k => k !== 'protein').slice(0, 3)]
+  const day = analyzeDay(entries[0].localDate, entries)
   return (
     <section className="card" aria-labelledby="hl-title">
       <h2 className="card__title" id="hl-title">Nutrient highlights</h2>
-      {keys.length === 0 ? (
-        <p className="note">
-          Choose nutrients of interest in <Link to="/settings">Settings → Personal Profile</Link> to see them here. <Link to="/nutrition">All nutrients →</Link>
-        </p>
-      ) : (
-        <ul className="hl">
-          {keys.map((k) => {
-            const t = day.tallies[k]
-            const partial = t.amount !== null && t.withData < t.relevant
-            const r = referenceFor(k, profile)
-            const label = nutrientLabel(k)
-            return (
-              <li key={k} className="hl__row">
-                <Link to={`/nutrition/n/${k}`} className="hl__name">{label}</Link>
-                <span className="hl__amount"><TallyAmount t={{ ...t, key: k }} system={measurement} /></span>
-                {r.status === 'available' && (
-                  <>
-                    <Meter amount={t.amount} partial={partial} reference={r.reference} label={label} />
-                    <span className="hl__pct muted">{percentText(t.amount, partial, r.reference)}</span>
-                  </>
-                )}
-              </li>
-            )
-          })}
-        </ul>
-      )}
+      <ul className="hl">
+        {keys.map((k) => {
+          const t = day.tallies[k]
+          const partial = t.amount !== null && t.withData < t.relevant
+          const r = referenceFor(k, profile)
+          const label = nutrientLabel(k)
+          return (
+            <li key={k} className="hl__row">
+              <Link to={`/nutrition/n/${k}`} className="hl__name">{label}</Link>
+              <span className="hl__amount"><TallyAmount t={{ ...t, key: k }} system={measurement} /></span>
+              {r.status === 'available' && (
+                <>
+                  <Meter amount={t.amount} partial={partial} reference={r.reference} label={label} />
+                  <span className="hl__pct muted">{percentText(t.amount, partial, r.reference)}</span>
+                </>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+      <p className="note"><Link to="/nutrition">All nutrients →</Link>
+        {referenceFor('protein', profile).status !== 'available' && <> · <Link to="/settings/profile">Set up personal references</Link></>}
+      </p>
     </section>
   )
 }

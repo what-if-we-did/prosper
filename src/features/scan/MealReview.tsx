@@ -71,7 +71,7 @@ export function MealReview({
   const settings = useSettings()
   const system = settings.measurement
   const data = settings.view === 'data'
-  const [editing, setEditing] = useState<string | 'new' | null>(null)
+  const [editing, setEditing] = useState<string | 'new' | null>(meal.items.length ? null : 'new')
   const [saving, setSaving] = useState(false)
   const [factor, setFactor] = useState(1)
   const [status, setStatus] = useState<string | null>(null)

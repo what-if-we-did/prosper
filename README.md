@@ -4,14 +4,14 @@
 
 Prosper makes food journaling nearly effortless, starting with a busy teenage competitive athlete and designed to serve people of any age, lifestyle and nutritional need. It is about nourishment, growth, strength, performance and recovery — never restriction.
 
-> Status: a working app for one person per device. It logs by search, one tap, barcode, nutrition label or photo; compares recorded intake with published references; finds other sources of a nutrient; and keeps everything on the device, with backups. US customary or metric units, a ~2,500-food offline USDA library, two themes (Floral and Alpine) with light, dark, Visual and Data views, and optional on-device food recognition.
+> Status: a working app with two local journals. Switch on Today and back up each journal separately. The choice lasts for the tab session. Anyone with browser access can switch journals. It logs by search, one tap, barcode, nutrition label or photo; compares recorded intake with published references; finds other sources of a nutrient; and keeps everything on the device, with backups. US customary or metric units, a ~2,500-food offline USDA library, two themes (Floral and Alpine) with light, dark, Visual and Data views, and optional on-device food recognition.
 
 ## Principles
 
 - **Private by default.** Everything is stored on the device in IndexedDB. Camera frames and label images are analysed on the device and never uploaded or saved. The only network lookup (Open Food Facts) is off until you allow it and sends just the barcode number. No account, no server, no analytics.
 - **Local-first, free to run.** No paid AI, no subscriptions, no API keys.
 - **Honest data.** Every value is *verified*, *estimated* or *unknown*. Missing information is never shown or summed as zero.
-- **No guilt.** No calorie targets, weight-loss features, scores or streak pressure. No chatbot.
+- **No guilt.** Adults can compare current and starting weight. No calorie targets, scores or streak pressure. No chatbot.
 
 ## Getting started
 

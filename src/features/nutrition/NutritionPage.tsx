@@ -7,7 +7,7 @@ import type { MeasurementSystem } from '../../domain/measurement'
 import { macroShare, topContributors, type PeriodNutrition, type TrackedKey } from '../../domain/nutritionAnalysis'
 import { FINDABLE } from '../../domain/shortfalls'
 import { nutrientLabel } from '../../domain/nutritionReport'
-import type { Profile } from '../../domain/profile'
+import { KG_PER_LB, lifeStage, type Profile } from '../../domain/profile'
 import { themeById } from '../../styles/themes'
 import { ArtBanner } from '../../ui/art'
 import { DropIcon, LeafIcon, UtensilsIcon } from '../../ui/icons'
@@ -66,10 +66,25 @@ export function NutritionPage() {
   return (
     <div className={data ? 'page nutri nutri--data' : 'page nutri'}>
       <NutritionShell pp={pp}>
+        {profile && lifeStage(profile) === 'adult' && <WeightChange profile={profile} us={settings.measurement === 'us'} />}
         <PeriodNav p={pp} />
         {period && entries && (data ? <DataOverview pp={pp} period={period} entries={entries} profile={profile} system={settings.measurement} /> : <VisualOverview pp={pp} period={period} entries={entries} profile={profile} system={settings.measurement} art={themeById(settings.theme).style.art} />)}
       </NutritionShell>
     </div>
+  )
+}
+
+function WeightChange({ profile, us }: { profile: Profile; us: boolean }) {
+  const { startingWeightKg, weightKg } = profile
+  if (!startingWeightKg || !weightKg) return <Link to="/settings/profile">Track weight change in your profile</Link>
+  const format = (kg: number) => (us ? kg / KG_PER_LB : kg).toFixed(1) + (us ? ' lb' : ' kg')
+  const change = weightKg - startingWeightKg
+  return (
+    <section className="card">
+      <h2 className="card__title">Weight change</h2>
+      <strong>{change === 0 ? 'No change' : format(Math.abs(change)) + (change < 0 ? ' down' : ' up')} since starting</strong>
+      <p className="note">{format(startingWeightKg)} to {format(weightKg)} · <Link to="/settings/profile">Update weight</Link></p>
+    </section>
   )
 }
 
