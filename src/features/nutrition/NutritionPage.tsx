@@ -1,3 +1,4 @@
+import { Fold } from '../../ui/Fold'
 import { FoodBreakdown, NutritionTable } from './NutritionTable'
 import { WeekRecap } from '../today/WeekRecap'
 import { ShortOn } from '../today/ShortOn'
@@ -193,6 +194,7 @@ function VisualOverview({ pp, period, entries, profile, system, art }: OverviewP
         <section className="card" aria-labelledby="foods-title">
           <h2 className="card__title card__title--icon" id="foods-title"><UtensilsIcon /> Top foods by energy</h2>
           {foods.length ? (
+            <Fold label={`Show foods (${foods.length})`}>
             <ol className="contrib">
               {foods.map((c) => (
                 <li key={c.name}>
@@ -201,6 +203,7 @@ function VisualOverview({ pp, period, entries, profile, system, art }: OverviewP
                 </li>
               ))}
             </ol>
+            </Fold>
           ) : (
             <p className="note">No recorded energy values yet.</p>
           )}

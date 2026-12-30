@@ -4203,3 +4203,9 @@ a.note {
 .nutrition-table th:first-child { text-align: left; width: 33%; }
 .nutrition-table thead { background: var(--color-surface-alt); }
 .nutrition-table th { font-weight: 600; }
+
+@media print {
+  .report-foods > summary {
+    display: none;
+  }
+}

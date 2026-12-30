@@ -1,3 +1,4 @@
+import { Fold } from '../../ui/Fold'
 import { Link, Navigate, useParams } from 'react-router'
 import type { JournalEntry } from '../../domain/journal'
 import type { ReferenceResult, Verification } from '../../domain/dri/references'
@@ -94,6 +95,7 @@ export function NutrientDetail() {
               return c.length === 0 ? (
                 <p className="note">No logged food, drink or supplement has a recorded amount in this period.</p>
               ) : (
+                <Fold label={`Show foods (${c.length})`}>
                 <ol className="contrib">
                   {c.map((x) => (
                     <li key={x.name}>
@@ -105,6 +107,7 @@ export function NutrientDetail() {
                     </li>
                   ))}
                 </ol>
+                </Fold>
               )
             })()}
           </section>

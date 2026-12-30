@@ -1,3 +1,4 @@
+import { Fold } from '../../ui/Fold'
 import { CopyDay } from '../journal/CopyDay'
 import { DayNav, EntrySearch } from '../journal/JournalParts'
 import { isDate } from '../nutrition/period'
@@ -62,7 +63,7 @@ function Today() {
     <div className="page today">
       <header>
         <div className="row">
-          <h1 className="page__title today__greeting">{greeting()}{name && <span className="today__name">, {name}</span>}</h1>
+          <h1 className="page__title today__greeting">{greeting()}{name && <span className="today__name"> {name}</span>}</h1>
           <button className="chip" type="button" onClick={switchJournal}>Journal {second ? 2 : 1} · Switch</button>
         </div>
         <p className="page__subtitle"><Link to="/journal/calendar">Calendar</Link> · <Link to="/journal/saved">Saved foods</Link> · <Link to="/settings/profile">My profile</Link></p>
@@ -77,8 +78,14 @@ function Today() {
         <h2 id="today-entries" className="card__title">{current ? 'Today’s log' : formatDay(date)}</h2>
         {entries === undefined ? <p role="status">Loading…</p> : (
           <>
-            {entries.length > 0 && <p className="note">Tap an item to edit it.</p>}
-            <DayEntries key={date} date={date} openMeals empty={current ? "Log or scan your first item above." : "Nothing logged on this day."} />
+            {entries.length === 0 ? (
+              <p className="empty">{current ? 'Log or scan your first item above.' : 'Nothing logged on this day.'}</p>
+            ) : (
+              <Fold key={date} label={`Show foods (${entries.length})`}>
+                <p className="note">Tap an item to edit it.</p>
+                <DayEntries date={date} openMeals empty="Nothing logged on this day." />
+              </Fold>
+            )}
           </>
         )}
       </section>
