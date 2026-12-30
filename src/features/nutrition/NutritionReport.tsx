@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useSettings } from '../../data/useSettings'
 import { DRI_DATASET, INTAKE_TYPE_LABELS, populationLabel, referenceFor } from '../../domain/dri/references'
@@ -26,6 +26,21 @@ export function NutritionReport() {
   const [includeProfile, setIncludeProfile] = useState(false)
   const entries = useEntries(from, to)
   const period = entries ? analyzePeriod(from, to, entries, today) : null
+  // A printed or saved report always holds the food list, folded on screen or not.
+  useEffect(() => {
+    let closed: HTMLDetailsElement[] = []
+    const openAll = () => {
+      closed = [...document.querySelectorAll<HTMLDetailsElement>('details.report-foods:not([open])')]
+      for (const d of closed) d.open = true
+    }
+    const restore = () => closed.forEach((d) => (d.open = false))
+    window.addEventListener('beforeprint', openAll)
+    window.addEventListener('afterprint', restore)
+    return () => {
+      window.removeEventListener('beforeprint', openAll)
+      window.removeEventListener('afterprint', restore)
+    }
+  }, [])
   const set = (f: string, t: string) => setParams({ from: f, to: t }, { replace: true })
 
   const download = () => {
@@ -198,6 +213,8 @@ export function NutritionReport() {
 
           <section className="card" aria-labelledby="r-entries">
             <h2 className="card__title" id="r-entries">Food and beverage entries</h2>
+            <details className="disclose report-foods">
+              <summary>Show foods ({entries.length})</summary>
             {period.days
               .filter((d) => d.entryCount > 0)
               .map((d) => (
@@ -220,6 +237,7 @@ export function NutritionReport() {
                   </ul>
                 </div>
               ))}
+            </details>
           </section>
 
           <section className="card" aria-labelledby="r-notes">

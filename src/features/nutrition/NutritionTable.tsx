@@ -1,3 +1,4 @@
+import { Fold } from '../../ui/Fold'
 import { Link } from 'react-router'
 import { useSettings } from '../../data/useSettings'
 import { referenceFor } from '../../domain/dri/references'
@@ -43,6 +44,7 @@ export function FoodBreakdown({ entries }: { entries: JournalEntry[] }) {
   const { measurement } = useSettings()
   const keys: TrackedKey[] = ['protein', 'carbohydrate', 'fat']
   return (
+    <Fold label={`Show macros by item (${entries.length})`}>
     <table className="nutrition-table">
       <caption>Macros by item</caption>
       <thead><tr><th scope="col">Item</th><th scope="col">Protein</th><th scope="col">Carbs</th><th scope="col">Fat</th></tr></thead>
@@ -60,5 +62,6 @@ export function FoodBreakdown({ entries }: { entries: JournalEntry[] }) {
         ))}
       </tbody>
     </table>
+    </Fold>
   )
 }

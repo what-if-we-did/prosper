@@ -1,3 +1,4 @@
+import { Fold } from '../../ui/Fold'
 import { useLiveQuery } from '../../data/useLiveQuery'
 import { useConfirm } from '../../ui/useConfirm'
 import { useState, type ReactNode } from 'react'
@@ -50,7 +51,9 @@ export function TimelineCard({ data, range, title = 'Fueling timeline', action }
   const [sheet, setSheet] = useState<{ mode: 'edit' | 'log'; p: PlannedItem } | { mode: 'entry'; e: JournalEntry } | null>(null)
   const sessionsFor = (p: PlannedItem) => choices.filter((o) => o.date === p.date || o.key === p.anchor?.occurrenceKey)
   // Visual shows each session once, as a time range; Data keeps start and end rows.
-  const shown = visual ? items.filter((it) => it.kind !== 'session-end') : items
+  const [showLogged, setShowLogged] = useState(false)
+  const loggedCount = items.filter((it) => it.kind === 'entry').length
+  const shown = items.filter((it) => (showLogged || it.kind !== 'entry') && (!visual || it.kind !== 'session-end'))
 
   const planRow = ({ p, at }: PlanRow) => {
     const isLogged = logged.has(p.id)
@@ -97,7 +100,12 @@ export function TimelineCard({ data, range, title = 'Fueling timeline', action }
         </h2>
         {action}
       </div>
-      {shown.length === 0 && untimed.length === 0 ? (
+      {loggedCount > 0 && (
+        <button type="button" className="btn btn--ghost" aria-expanded={showLogged} onClick={() => setShowLogged(!showLogged)}>
+          {showLogged ? 'Hide' : 'Show'} logged foods ({loggedCount})
+        </button>
+      )}
+      {items.length === 0 && untimed.length === 0 ? (
         <p className="note">Nothing scheduled, planned or recorded for this period. {NOTHING_RECORDED}</p>
       ) : (
         <ol className={visual ? 'ftl' : 'ftl ftl--data'}>
@@ -277,8 +285,13 @@ export function SessionContextCard({ o, data }: { o: Occurrence; data: FuelingDa
               <TallyAmount t={w.fluids} system={system} />
             </dd>
           </dl>
+          {w.entries.length > 0 && (
+            <Fold key={phase} label={`Show foods (${w.entries.length})`}>
+              <p className="note">{w.entries.map((e) => e.food.name).join(', ')}</p>
+            </Fold>
+          )}
           <p className="note">
-            {w.entries.map((e) => e.food.name).join(', ')}. Recorded intake only — anything not logged isn't included. "—" means not recorded, "≥" means some items lack the value.
+            Recorded intake only — anything not logged isn't included. "—" means not recorded, "≥" means some items lack the value.
           </p>
         </>
       )}

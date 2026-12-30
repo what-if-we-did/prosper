@@ -17,10 +17,17 @@ const open = async (path) => {
   await page.locator('main h1').first().waitFor()
 }
 const logged = () => page.getByRole('button', { name: 'Edit Banana' })
+// The day's foods are folded until asked for.
+const showFoods = async () => {
+  const fold = page.locator('#today-entries ~ details').first()
+  await fold.waitFor()
+  if ((await fold.getAttribute('open')) === null) await fold.locator('summary').first().click()
+}
 const openJournal = async () => {
   await open('journal')
   // Entries sit inside folded meal groups.
   await page.waitForURL('**/#/today')
+  await showFoods()
   await logged().first().waitFor()
 }
 
@@ -46,6 +53,8 @@ try {
   await add.click()
   await sheet.waitFor({ state: 'hidden' })
 
+  assert.equal(await logged().count(), 0, 'logged foods start folded')
+  await showFoods()
   await logged().first().click()
   const homeEditor = page.getByRole('form', { name: 'Edit entry' })
   await homeEditor.getByRole('textbox', { name: 'Amount' }).fill('1')
@@ -57,6 +66,7 @@ try {
   const toggleView = name => page.getByRole('radio', { name, exact: true }).click()
   await page.locator('.macro-plot svg').waitFor()
   await toggleView('Data')
+  await page.getByText(/^Show macros by item/).click()
   await page.getByRole('table', { name: 'Macros by item' }).getByText(/Banana/).first().waitFor()
   assert.equal(await page.locator('.macro-plot').count(), 0)
   await open('nutrition')
@@ -83,6 +93,7 @@ try {
   await page.getByRole('button', { name: 'Previous day' }).click()
   await page.getByText('Nothing logged on this day.').waitFor()
   await page.getByRole('button', { name: 'Next day' }).click()
+  await showFoods()
   await logged().first().waitFor()
   assert.equal(await form.count(), 0, 'the editor must not survive a day change')
   await openJournal()
@@ -144,6 +155,7 @@ try {
   await page.getByText(/ages 14.18, females/).first().waitFor()
   assert.equal(await page.getByText('Weight change').count(), 0)
   await switchJournal(2, 1)
+  await showFoods()
   await logged().nth(1).waitFor()
   assert.equal(await page.getByRole('button', { name: 'Edit Apple' }).count(), 0)
   // Check past-day actions against an independent date and return to today.
@@ -153,6 +165,7 @@ try {
   assert.equal(new URL(page.url()).hash, '#/today?date=' + pastDate)
   await page.getByRole('button', { name: 'Water', exact: true }).click()
   await page.getByRole('group', { name: 'Water shortcuts' }).getByRole('button').first().click()
+  await showFoods()
   await page.getByRole('button', { name: 'Edit Water' }).first().waitFor()
   await page.getByRole('button', { name: 'Bulk add' }).click()
   const pastItem = page.getByRole('region', { name: 'Meal item' })
@@ -160,6 +173,7 @@ try {
   await pastItem.locator('ul.search li button').first().click()
   await pastItem.getByRole('button', { name: 'Add to meal' }).click()
   await page.getByRole('button', { name: 'Log meal', exact: true }).click()
+  await showFoods()
   await page.getByRole('button', { name: 'Edit Apple' }).first().waitFor()
   await page.getByRole('link', { name: 'Nutrients', exact: true }).click()
   await page.getByRole('heading', { name: 'Progress', exact: true }).waitFor()
@@ -167,6 +181,7 @@ try {
   await page.getByRole('navigation', { name: 'Progress sections' }).getByText('Ideas').click()
   await page.getByRole('heading', { name: 'Ideas', exact: true }).first().waitFor()
   await page.getByRole('navigation', { name: 'Main' }).getByText('Today').click()
+  await showFoods()
   await logged().nth(1).waitFor()
   assert.equal(await page.getByRole('button', { name: /Edit (Apple|Water)/ }).count(), 0)
   // Supplements are reachable without opening the food form.
@@ -177,6 +192,7 @@ try {
   await sheet.getByLabel('Supplement', { exact: true }).fill('Daily multivitamin')
   await sheet.getByRole('button', { name: 'Add to journal' }).click()
   await sheet.waitFor({ state: 'hidden' })
+  await showFoods()
   await page.getByRole('button', { name: 'Edit Daily multivitamin' }).first().waitFor()
   await page.getByRole('button', { name: 'Previous day' }).click()
   await page.getByRole('button', { name: 'Log food', exact: true }).waitFor()
