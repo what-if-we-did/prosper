@@ -53,6 +53,25 @@ try {
   await homeEditor.waitFor({ state: 'hidden' })
   assert.equal(new URL(page.url()).hash, '#/today')
 
+  // Both views must reflect the same saved item and stay on the same day.
+  const toggleView = name => page.getByRole('radio', { name, exact: true }).click()
+  await page.locator('.macro-plot svg').waitFor()
+  await toggleView('Data')
+  await page.getByRole('table', { name: 'Macros by item' }).getByText(/Banana/).first().waitFor()
+  assert.equal(await page.locator('.macro-plot').count(), 0)
+  await open('nutrition')
+  await page.getByRole('table', { name: 'Energy by day' }).waitFor()
+  await toggleView('Visual')
+  await page.locator('.macro-plot svg').waitFor()
+  await page.locator('.chart svg').first().waitFor()
+  await open('nutrition/trends')
+  await page.locator('.chart svg').first().waitFor()
+  await toggleView('Data')
+  await page.locator('details[open] table.mr__table').waitFor()
+  assert.equal(await page.locator('.chart svg').count(), 0)
+  await toggleView('Visual')
+  await open('today')
+
   // Quick add the same food again, then edit and delete.
   await page.locator('.onetap__item').first().click()
   await openJournal()

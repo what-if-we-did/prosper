@@ -1,3 +1,4 @@
+import { FoodBreakdown, NutritionTable } from './NutritionTable'
 import { WeekRecap } from '../today/WeekRecap'
 import { ShortOn } from '../today/ShortOn'
 import { FuelingTodayCard } from '../fueling/FuelingTodayCard'
@@ -18,7 +19,7 @@ import { SubTabs } from '../../ui/SubTabs'
 import { CoachTodayCard } from '../coach/CoachTodayCard'
 import { SevenDayTrend } from '../today/TodayParts'
 import { Completeness, NutrientSection } from './NutrientRows'
-import { fmt, focusKeys, percentText, useEntries, usePeriod, usePeriodParams, valueFor } from './period'
+import { basics, fmt, focusKeys, percentText, useEntries, usePeriod, usePeriodParams, valueFor } from './period'
 import { MacroShare, Meter, PeriodNav, ReferenceContext, TallyAmount } from './shared'
 
 type PP = ReturnType<typeof usePeriodParams>
@@ -152,6 +153,10 @@ function VisualOverview({ pp, period, entries, profile, system, art }: OverviewP
           </div>
         </div>
       </section>
+      <section className="card" aria-label="Macro distribution">
+        <MacroShare share={macroShare(entries)} profile={profile} />
+      </section>
+      <SevenDayTrend today={pp.range.to <= pp.today ? pp.range.to : pp.today} />
       <div className="nutri__pair">
         <section className="card nutri__tile nutri__tile--fluids" aria-label="Hydration">
           <h2 className="card__title card__title--icon"><DropIcon /> Hydration</h2>
@@ -216,17 +221,15 @@ function VisualOverview({ pp, period, entries, profile, system, art }: OverviewP
 
 function DataOverview({ pp, period, entries, profile, system }: OverviewProps) {
   const isDay = pp.view === 'day'
-  const focus = focusKeys(profile)
-  const m = { period, isDay, profile, system }
+  const focus = focusKeys(profile).filter(k => !basics.includes(k))
   return (
     <>
       <Completeness period={period} view={pp.view} today={pp.today} />
       {entries.length > 0 && (<>
       <section className="card" aria-label="Recorded totals">
         <h2 className="card__title">{isDay ? 'Recorded totals' : 'Daily averages (logged days with data)'}</h2>
-        <div className="metrics">
-          {(['energy', 'protein', 'carbohydrate', 'fat', 'fiber', 'fluids'] as TrackedKey[]).map((k) => <Metric key={k} k={k} {...m} />)}
-        </div>
+        <NutritionTable keys={basics} period={period} isDay={isDay} query={pp.query} />
+        {isDay && <FoodBreakdown entries={entries} />}
       </section>
       <section className="card" aria-labelledby="split">
         <h2 className="card__title" id="split">Macro distribution</h2>

@@ -1,3 +1,5 @@
+import { NutritionTable } from './NutritionTable'
+import { useSettings } from '../../data/useSettings'
 import { HowItWorks } from '../../ui/HowItWorks'
 import { amountAgainstLimit, upperLimitContext } from '../../domain/supplementUL'
 import { useState } from 'react'
@@ -68,17 +70,20 @@ export interface SectionProps {
 }
 
 export function NutrientSection({ title, keys, ...rest }: SectionProps) {
+  const { view } = useSettings()
   const id = `sec-${title.replace(/\W+/g, '-').toLowerCase()}`
   return (
     <section className="card" aria-labelledby={id}>
       <h2 className="card__title" id={id}>
         {title}
       </h2>
-      <ul className="nlist">
+      {view === 'data' ? (
+        <NutritionTable keys={keys} period={rest.period} isDay={rest.view === 'day'} query={rest.query} />
+      ) : <ul className="nlist">
         {keys.map((k) => (
           <NutrientRow key={k} k={k} {...rest} />
         ))}
-      </ul>
+      </ul>}
     </section>
   )
 }

@@ -195,11 +195,11 @@ export function NutritionTrends() {
           <>
             <section className="card" aria-labelledby="trend-h">
               <h2 className="card__title" id="trend-h">{nutrientLabel(k)} · {formatDay(range.from)} – {formatDay(range.to)}</h2>
-              <DailyChart k={k} points={chartPoints(cur, k, today)} reference={r.status === 'available' ? r.reference : undefined} system={system} onPick={(d) => navigate(`/journal?date=${d}`)} />
+              {settings.view === 'visual' && <DailyChart k={k} points={chartPoints(cur, k, today)} reference={r.status === 'available' ? r.reference : undefined} system={system} onPick={(d) => navigate(`/journal?date=${d}`)} />}
               <TrendSummary k={k} cur={cur.stats[k]} prev={before.stats[k]} todayLeftOut={cur.todayLeftOut} todayOnly={cur.todayOnly} logged={cur.loggedDays} prevLogged={before.loggedDays} len={len} system={system} />
             </section>
             <section className="card" aria-label="Days">
-              <details className="disclose">
+              <details className="disclose" open={settings.view === 'data'}>
                 <summary>Day by day ({cur.days.filter((d) => d.date <= today).length})</summary>
                 <table className="mr__table">
                   <thead><tr><th scope="col">Day</th><th scope="col">{nutrientLabel(k)}</th><th scope="col">Entries</th></tr></thead>
@@ -217,7 +217,7 @@ export function NutritionTrends() {
                   </tbody>
                 </table>
               </details>
-              <p className="note">Tap a bar or a day to open it in the Journal.</p>
+              <p className="note">Select a logged day to see its entries.</p>
             </section>
           </>
         )}

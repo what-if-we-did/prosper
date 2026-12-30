@@ -1,3 +1,4 @@
+import { useSettings } from '../../data/useSettings'
 import { HowItWorks } from '../../ui/HowItWorks'
 import { Link } from 'react-router'
 import type { MeasurementSystem } from '../../domain/measurement'
@@ -93,6 +94,7 @@ export function ReferenceContext({ profile }: { profile: Profile | null | undefi
 
 /** Energy share of protein, carbohydrate and fat with the AMDR ranges as text. */
 export function MacroShare({ share, profile }: { share: { protein: number; carbohydrate: number; fat: number; entries: number; of: number } | null; profile: Profile | null | undefined }) {
+  const { view } = useSettings()
   if (!share) return <p className="note">Not shown: an energy split is only meaningful when every entry has protein, carbohydrate and fat recorded.</p>
   const amdr = amdrFor(profile)
   const parts = [
@@ -100,13 +102,26 @@ export function MacroShare({ share, profile }: { share: { protein: number; carbo
     ['carbohydrate', 'Carbohydrate', share.carbohydrate],
     ['fat', 'Fat', share.fat],
   ] as const
+  if (view === 'data') return (
+    <table className="nutrition-table">
+      <thead><tr><th scope="col">Macro</th><th scope="col">Energy share</th>{amdr && <th scope="col">AMDR</th>}</tr></thead>
+      <tbody>{parts.map(([k, label, v]) => (
+        <tr key={k}><th scope="row">{k === 'carbohydrate' ? 'Carbs' : label}</th><td>{v.toFixed(1)}%</td>{amdr && <td>{amdr[k][0]}–{amdr[k][1]}%</td>}</tr>
+      ))}</tbody>
+    </table>
+  )
   return (
     <div className="macro">
-      <div className="macro__bar" role="img" aria-label={parts.map(([, l, v]) => `${l} ${Math.round(v)}%`).join(', ')}>
-        {parts.map(([k, , v]) => (
-          <span key={k} className={`macro__seg macro__seg--${k}`} style={{ width: `${v}%` }} />
-        ))}
-      </div>
+      <div className="macro-plot">
+        <svg viewBox="0 0 120 120" role="img" aria-label={parts.map(([, l, v]) => `${l} ${Math.round(v)}%`).join(', ')}>
+          {parts.map(([k, , v], i) => (
+            <circle key={k} cx="60" cy="60" r="48" fill="none" stroke={`var(--color-chart-${i + 1})`} strokeWidth="19"
+              pathLength="100" strokeDasharray={`${v} 100`} strokeDashoffset={-parts.slice(0, i).reduce((sum, part) => sum + part[2], 0)}
+              transform="rotate(-90 60 60)" />
+          ))}
+          <text x="60" y="57" textAnchor="middle" fill="currentColor" fontSize="14" fontWeight="600">Energy</text>
+          <text x="60" y="73" textAnchor="middle" fill="currentColor" fontSize="13">split</text>
+        </svg>
       <ul className="macro__legend">
         {parts.map(([k, l, v]) => (
           <li key={k}>
@@ -120,8 +135,9 @@ export function MacroShare({ share, profile }: { share: { protein: number; carbo
           </li>
         ))}
       </ul>
+      </div>
       <p className="note">
-        Share of energy from protein, carbohydrate and fat across {share.entries} logged entries (alcohol not included).
+        Based on {share.entries} {share.entries === 1 ? 'item' : 'items'}. Excludes alcohol.
       </p>
     </div>
   )
@@ -129,6 +145,7 @@ export function MacroShare({ share, profile }: { share: { protein: number; carbo
 
 /** Lightweight SVG bar chart of daily recorded totals with an optional reference line and a data table for screen readers. */
 export function DailyChart({ k, points, reference, system, onPick }: { k: TrackedKey; points: ChartPoint[]; reference?: NutrientReference; system: MeasurementSystem; /** Date drill-through: tapping a logged day. */ onPick?: (date: string) => void }) {
+  const { view } = useSettings()
   const W = 320
   const H = 120
   const top = 8
@@ -139,6 +156,7 @@ export function DailyChart({ k, points, reference, system, onPick }: { k: Tracke
   const label = nutrientLabel(k)
   return (
     <figure className="chart">
+      {view === 'visual' && <>
       <svg viewBox={`0 0 ${W} ${H + 16}`} role="img" aria-label={`${label}, recorded daily totals${reference ? `, ${reference.type} ${fmt(k, reference.value, system)}` : ''}`}>
         <defs>
           <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -187,7 +205,8 @@ export function DailyChart({ k, points, reference, system, onPick }: { k: Tracke
           </p>
         </HowItWorks>
       </figcaption>
-      <table className="visually-hidden">
+      </>}
+      <table className={view === 'data' ? 'nutrition-table' : 'visually-hidden'}>
         <caption>{label} by day</caption>
         <tbody>
           {points.map((p) => (

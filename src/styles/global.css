@@ -4171,3 +4171,33 @@ a.chip { display: inline-flex; align-items: center; text-decoration: none; }
 a.note {
   padding-block: 0.5rem;
 }
+
+.macro-plot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block: var(--space-3);
+}
+.macro-plot svg { width: clamp(94px, 30%, 148px); margin-inline: auto; }
+.macro-plot .macro__legend { flex: 1 1 136px; margin: 0; }
+.macro-plot li + li { margin-top: var(--space-2); }
+.macro-plot .muted, .nutrition-table small { display: block; color: var(--color-text-muted); }
+.nutrition-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: .86rem;
+  font-variant-numeric: tabular-nums;
+  margin-block: var(--space-3);
+}
+.nutrition-table caption { text-align: left; font-weight: 600; padding-block: var(--space-2); }
+.nutrition-table :is(th, td) {
+  text-align: right;
+  overflow-wrap: anywhere;
+  padding: .65rem .25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.nutrition-table th:first-child { text-align: left; width: 33%; }
+.nutrition-table thead { background: var(--color-surface-alt); }
+.nutrition-table th { font-weight: 600; }

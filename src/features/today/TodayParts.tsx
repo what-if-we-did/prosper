@@ -1,3 +1,6 @@
+import { analyzePeriod, macroShare } from '../../domain/nutritionAnalysis'
+import { FoodBreakdown, NutritionTable } from '../nutrition/NutritionTable'
+import { MacroShare } from '../nutrition/shared'
 import { newMeal, type MealDraft } from '../../domain/meal'
 import { newId } from '../../lib/id'
 import { RelogMeal } from '../journal/RelogMeal'
@@ -14,14 +17,14 @@ import { nutrientLabel } from '../../domain/nutritionReport'
 import { analyzeDay, type TrackedKey } from '../../domain/nutritionAnalysis'
 import { relogDraft } from '../../domain/saved'
 import type { DaySummary } from '../../domain/summary'
-import { formatDay, formatTime, shiftLocalDate } from '../../lib/dates'
+import { formatDay, formatTime, shiftLocalDate, toLocalDate } from '../../lib/dates'
 import { CameraIcon, CheckIcon, DropIcon, PillIcon, PlusIcon, UtensilsIcon } from '../../ui/icons'
 import { Sheet } from '../../ui/Sheet'
 import { useSaveError } from '../../ui/useSaveError'
 import { TotalText } from '../../ui/ValueText'
 import { EntryForm } from '../journal/EntryForm'
 import { DailyChart, Meter, TallyAmount } from '../nutrition/shared'
-import { chartPoints, focusKeys, percentText, usePeriod } from '../nutrition/period'
+import { basics, chartPoints, focusKeys, percentText, usePeriod } from '../nutrition/period'
 import { QuickLog } from './QuickLog'
 import { SupplementLog } from '../supplements/SupplementLog'
 
@@ -260,14 +263,21 @@ export function MealsSummary({ entries, onAdd }: { entries: JournalEntry[]; onAd
 
 /** Data view: recorded amounts for the profile's nutrients of interest, with reference meters where one applies. */
 export function NutrientHighlights({ entries }: { entries: JournalEntry[] }) {
-  const { profile, measurement } = useSettings()
+  const { profile, measurement, view } = useSettings()
   const keys: TrackedKey[] = ['protein', ...focusKeys(profile).filter(k => k !== 'protein').slice(0, 3)]
   const date = entries[0].localDate
   const day = analyzeDay(date, entries)
+  const split = macroShare(entries)
   const query = `?date=${date}`
   return (
     <section className="card" aria-labelledby="hl-title">
       <h2 className="card__title" id="hl-title">Nutrient highlights</h2>
+      {view === 'data' ? <>
+        <NutritionTable keys={[...new Set([...basics, ...keys])]} period={analyzePeriod(date, date, entries)} isDay query={query.slice(1)} />
+        <FoodBreakdown entries={entries} />
+        <p className="note">~ estimated · ≥ partial · — unavailable</p>
+      </> : <>
+      {split ? <MacroShare share={split} profile={profile} /> : <p className="note">An energy split needs complete protein, carb and fat amounts and some recorded energy.</p>}
       <ul className="hl">
         {keys.map((k) => {
           const t = day.tallies[k]
@@ -288,6 +298,7 @@ export function NutrientHighlights({ entries }: { entries: JournalEntry[] }) {
           )
         })}
       </ul>
+      </>}
       <p className="note"><Link to={`/nutrition${query}`}>All nutrients →</Link>
         {referenceFor('protein', profile).status !== 'available' && <> · <Link to="/settings/profile">Set up personal references</Link></>}
       </p>
@@ -316,10 +327,10 @@ export function SevenDayTrend({ today }: { today: string }) {
           ))}
         </div>
       </div>
-      <DailyChart k={k} points={chartPoints(period, k, today)} system={measurement} />
+      <DailyChart k={k} points={chartPoints(period, k, toLocalDate())} system={measurement} />
       <p className="note">
         Logged on {period.loggedDays} of 7 days; {nutrientLabel(k).toLowerCase()} recorded on {period.days.filter((d) => d.tallies[k].amount !== null).length}
-        {st.partialDays ? `, partly on ${st.partialDays}` : ''}. <Link to="/nutrition/trends">Trends in Nutrition →</Link>
+        {st.partialDays ? `, partly on ${st.partialDays}` : ''}. <Link to="/nutrition/trends">Trends in Progress →</Link>
       </p>
     </section>
   )

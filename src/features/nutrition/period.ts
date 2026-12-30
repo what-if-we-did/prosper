@@ -9,6 +9,8 @@ import { NUTRIENTS } from '../../domain/nutrients'
 import type { Profile, WellnessGoal } from '../../domain/profile'
 import { formatDay, shiftLocalDate, toLocalDate } from '../../lib/dates'
 
+export const basics: TrackedKey[] = ['energy', 'protein', 'carbohydrate', 'fat', 'fiber', 'fluids']
+
 export type View = 'day' | 'week' | 'month'
 export const isDate = (v: string | null): v is string => !!v && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v))
 
