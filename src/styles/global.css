@@ -1700,6 +1700,8 @@ legend {
 }
 
 /* Quick actions: four illustrated tiles in Visual, solid compact buttons in Data. */
+.quick-supplement { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: var(--space-2); }
+.quick-supplement svg { width: 20px; height: 20px; }
 .quick-actions {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

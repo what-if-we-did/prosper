@@ -32,7 +32,7 @@ import { SupplementLog } from '../supplements/SupplementLog'
 export function QuickActions({ pastDate }: { pastDate?: string }) {
   const consumedAt = pastDate ? new Date(`${pastDate}T12:00`).toISOString() : undefined
   const [meal, setMeal] = useState<MealDraft | null>(null)
-  const [sheet, setSheet] = useState<'water' | 'food' | null>(null)
+  const [sheet, setSheet] = useState<'water' | 'food' | 'supplement' | null>(null)
   const close = () => setSheet(null)
   if (meal) return <RelogMeal initial={meal} onDone={() => setMeal(null)} />
   return (
@@ -62,7 +62,13 @@ export function QuickActions({ pastDate }: { pastDate?: string }) {
           <UtensilsIcon />
           <span>Nutrients</span>
         </Link>
+        <button type="button" className="btn btn--secondary quick-supplement" onClick={() => setSheet('supplement')} aria-haspopup="dialog">
+          <PillIcon /> Add supplement
+        </button>
       </nav>
+      <Sheet open={sheet === 'supplement'} title={pastDate ? `Add supplement · ${formatDay(pastDate)}` : 'Add supplement'} onClose={close} confirmDiscard>
+        <SupplementLog onDone={close} consumedAt={consumedAt} scanLink={!pastDate} />
+      </Sheet>
       {pastDate && <Sheet open={sheet === 'food'} title={`Log food · ${formatDay(pastDate)}`} onClose={close} confirmDiscard>
         <LogSheet consumedAt={consumedAt} onDone={close} />
       </Sheet>}
@@ -99,7 +105,7 @@ export function LogSheet({ onDone, consumedAt }: { onDone: () => void; consumedA
     return (
       <div className="sheet__stack">
         {switcher}
-        <SupplementLog onDone={onDone} consumedAt={consumedAt} />
+        <SupplementLog onDone={onDone} consumedAt={consumedAt} scanLink={!consumedAt} />
       </div>
     )
   }
