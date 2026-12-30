@@ -129,7 +129,9 @@ try {
   assert.equal(await page.getByRole('button', { name: 'Edit Apple' }).count(), 0)
   // Check past-day actions against an independent date and return to today.
   await page.getByRole('button', { name: 'Previous day' }).click()
+  await page.getByText('Nothing logged on this day.').waitFor()
   const pastDate = await page.locator('input[type=date]').first().inputValue()
+  assert.equal(new URL(page.url()).hash, '#/today?date=' + pastDate)
   await page.getByRole('button', { name: 'Water', exact: true }).click()
   await page.getByRole('group', { name: 'Water shortcuts' }).getByRole('button').first().click()
   await page.getByRole('button', { name: 'Edit Water' }).first().waitFor()
@@ -150,6 +152,12 @@ try {
   assert.equal(await page.getByRole('button', { name: /Edit (Apple|Water)/ }).count(), 0)
   assert.deepEqual(errors, [])
   process.stdout.write(`Browser smoke test passed: log, quick add, edit, delete, undo and ${pages.length} pages.\n`)
+} catch (error) {
+  if (process.env.GITHUB_ACTIONS) {
+    const message = String(error.stack).replaceAll('%', '%25').replaceAll('\n', '%0A').replaceAll('\r', '%0D')
+    console.error('::error file=e2e/smoke.mjs::' + message)
+  }
+  throw error
 } finally {
   await browser.close()
   await server.close()
