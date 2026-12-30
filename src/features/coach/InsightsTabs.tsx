@@ -534,7 +534,7 @@ function Plan({ coach, data, system }: { coach: CoachData; data: boolean; system
             <p className="note">No saved meals or favorites yet. Save one from a meal review or the Journal.</p>
           )}
           <Link className="note" to="/journal/saved">
-            Log or edit in Journal → Saved →
+            Log or edit saved foods →
           </Link>
         </section>
         <section className="card" aria-labelledby="plan-fam">

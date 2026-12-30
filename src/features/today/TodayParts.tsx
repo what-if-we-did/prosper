@@ -14,7 +14,7 @@ import { nutrientLabel } from '../../domain/nutritionReport'
 import { analyzeDay, type TrackedKey } from '../../domain/nutritionAnalysis'
 import { relogDraft } from '../../domain/saved'
 import type { DaySummary } from '../../domain/summary'
-import { formatTime, shiftLocalDate } from '../../lib/dates'
+import { formatDay, formatTime, shiftLocalDate } from '../../lib/dates'
 import { CameraIcon, CheckIcon, DropIcon, PillIcon, PlusIcon, UtensilsIcon } from '../../ui/icons'
 import { Sheet } from '../../ui/Sheet'
 import { useSaveError } from '../../ui/useSaveError'
@@ -25,37 +25,46 @@ import { chartPoints, focusKeys, percentText, usePeriod } from '../nutrition/per
 import { QuickLog } from './QuickLog'
 import { SupplementLog } from '../supplements/SupplementLog'
 
-/** Scan and Water. Food is logged from the card above (OneTap). */
-export function QuickActions() {
+/** Historical entries start at local noon. Camera captures always use the current time. */
+export function QuickActions({ pastDate }: { pastDate?: string }) {
+  const consumedAt = pastDate ? new Date(`${pastDate}T12:00`).toISOString() : undefined
   const [meal, setMeal] = useState<MealDraft | null>(null)
-  const [sheet, setSheet] = useState<'water' | null>(null)
+  const [sheet, setSheet] = useState<'water' | 'food' | null>(null)
   const close = () => setSheet(null)
   if (meal) return <RelogMeal initial={meal} onDone={() => setMeal(null)} />
   return (
     <>
       <nav className="quick-actions" aria-label="Quick actions">
-        <Link className="qa qa--scan" to="/scan?from=/today">
+        {pastDate ? (
+          <button type="button" className="qa qa--scan" onClick={() => setSheet('food')} aria-haspopup="dialog">
+            <UtensilsIcon />
+            <span>Log food</span>
+          </button>
+        ) : <Link className="qa qa--scan" to="/scan?from=/today">
           <CameraIcon />
           <span>Scan</span>
-        </Link>
+        </Link>}
         <button type="button" className="qa qa--water" onClick={() => setSheet('water')} aria-haspopup="dialog">
           <DropIcon />
           <span>Water</span>
         </button>
         <button type="button" className="qa" onClick={() => {
-          const now = new Date().toISOString()
+          const now = consumedAt ?? new Date().toISOString()
           setMeal(newMeal(newId(), now, occasionFor(now)))
         }}>
           <PlusIcon />
           <span>Bulk add</span>
         </button>
-        <Link className="qa" to="/nutrition">
+        <Link className="qa" to={pastDate ? `/nutrition?date=${pastDate}` : "/nutrition"}>
           <UtensilsIcon />
           <span>Nutrients</span>
         </Link>
       </nav>
+      {pastDate && <Sheet open={sheet === 'food'} title={`Log food · ${formatDay(pastDate)}`} onClose={close} confirmDiscard>
+        <LogSheet consumedAt={consumedAt} onDone={close} />
+      </Sheet>}
       <Sheet open={sheet === 'water'} title="Add water" onClose={close}>
-        <WaterSheet onDone={close} />
+        <WaterSheet consumedAt={consumedAt} onDone={close} />
       </Sheet>
     </>
   )
@@ -115,7 +124,7 @@ export function LogSheet({ onDone, consumedAt }: { onDone: () => void; consumedA
 }
 
 /** Shared hydration shortcuts plus a custom amount, in the user's units, stored in mL. */
-function WaterSheet({ onDone }: { onDone: () => void }) {
+function WaterSheet({ onDone, consumedAt }: { onDone: () => void; consumedAt?: string }) {
   const settings = useSettings()
   const system = settings.measurement
   const [text, setText] = useState('')
@@ -123,7 +132,7 @@ function WaterSheet({ onDone }: { onDone: () => void }) {
   const { error: saveError, attempt } = useSaveError()
   const add = (ml: number) =>
     attempt('The water couldn’t be saved. Try again.', async () => {
-      await addEntry(buildWaterEntry(ml))
+      await addEntry(buildWaterEntry(ml, consumedAt))
       onDone()
     })
   return (
@@ -253,7 +262,9 @@ export function MealsSummary({ entries, onAdd }: { entries: JournalEntry[]; onAd
 export function NutrientHighlights({ entries }: { entries: JournalEntry[] }) {
   const { profile, measurement } = useSettings()
   const keys: TrackedKey[] = ['protein', ...focusKeys(profile).filter(k => k !== 'protein').slice(0, 3)]
-  const day = analyzeDay(entries[0].localDate, entries)
+  const date = entries[0].localDate
+  const day = analyzeDay(date, entries)
+  const query = `?date=${date}`
   return (
     <section className="card" aria-labelledby="hl-title">
       <h2 className="card__title" id="hl-title">Nutrient highlights</h2>
@@ -265,7 +276,7 @@ export function NutrientHighlights({ entries }: { entries: JournalEntry[] }) {
           const label = nutrientLabel(k)
           return (
             <li key={k} className="hl__row">
-              <Link to={`/nutrition/n/${k}`} className="hl__name">{label}</Link>
+              <Link to={`/nutrition/n/${k}${query}`} className="hl__name">{label}</Link>
               <span className="hl__amount"><TallyAmount t={{ ...t, key: k }} system={measurement} /></span>
               {r.status === 'available' && (
                 <>
@@ -277,7 +288,7 @@ export function NutrientHighlights({ entries }: { entries: JournalEntry[] }) {
           )
         })}
       </ul>
-      <p className="note"><Link to="/nutrition">All nutrients →</Link>
+      <p className="note"><Link to={`/nutrition${query}`}>All nutrients →</Link>
         {referenceFor('protein', profile).status !== 'available' && <> · <Link to="/settings/profile">Set up personal references</Link></>}
       </p>
     </section>

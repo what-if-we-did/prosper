@@ -103,7 +103,7 @@ export function MealReview({
     const t = await saveTemplate({ id: templateId.current, name: defaultTemplateName(entries), occasion: meal.occasion, items: entries.map(itemFromEntry) })
     const again = templateId.current !== undefined
     templateId.current = t.id
-    setStatus(again ? `Saved meal “${t.name}” updated. It is not logged until you tap Log.` : `Saved as “${t.name}” in Journal → Saved. Not logged yet.`)
+    setStatus(again ? `Saved meal “${t.name}” updated. It is not logged until you tap Log.` : `Saved as “${t.name}” in Today → Saved foods. Not logged yet.`)
   }
   const favorite = async () => {
     let added = 0

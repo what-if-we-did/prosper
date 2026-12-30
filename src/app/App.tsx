@@ -1,5 +1,4 @@
 import { HashRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router'
-import { JournalPage } from '../features/journal/JournalPage'
 import { JournalCalendar } from '../features/journal/JournalCalendar'
 import { JournalSaved } from '../features/journal/JournalSaved'
 import { ScanPage } from '../features/scan/ScanPage'
@@ -37,7 +36,7 @@ export function App() {
           <Route path="/scan" element={<ScanPage />} />
           <Route path="/scan/review" element={<MealReviewPage />} />
           <Route path="/scan/supplement" element={<SupplementScanPage />} />
-          <Route path="/journal" element={<JournalPage />} />
+          <Route path="/journal" element={<Moved to="/today" />} />
           <Route path="/journal/calendar" element={<JournalCalendar />} />
           <Route path="/journal/saved" element={<JournalSaved />} />
           <Route path="/nutrition" element={<NutritionPage />} />

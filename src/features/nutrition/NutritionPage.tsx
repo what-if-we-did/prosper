@@ -1,3 +1,6 @@
+import { WeekRecap } from '../today/WeekRecap'
+import { ShortOn } from '../today/ShortOn'
+import { FuelingTodayCard } from '../fueling/FuelingTodayCard'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useSettings } from '../../data/useSettings'
@@ -26,15 +29,16 @@ export function NutritionShell({ pp, children }: { pp: Pick<PP, 'query'>; childr
   return (
     <>
       <header>
-        <h1 className="page__title">Nutrition</h1>
+        <h1 className="page__title">Progress</h1>
         <p className="page__subtitle">What you’ve recorded, next to applicable reference values.</p>
       </header>
       <SubTabs
-        label="Nutrition sections"
+        label="Progress sections"
         tabs={[
           { to: `/nutrition${q}`, label: 'Overview', end: true },
           { to: `/nutrition/micros${q}`, label: 'Nutrients' },
           { to: `/nutrition/trends${q}`, label: 'Trends' },
+          { to: '/nutrition/insights', label: 'Ideas' },
         ]}
       />
       {children}
@@ -69,6 +73,11 @@ export function NutritionPage() {
         {profile && lifeStage(profile) === 'adult' && <WeightChange profile={profile} us={settings.measurement === 'us'} />}
         <PeriodNav p={pp} />
         {period && entries && (data ? <DataOverview pp={pp} period={period} entries={entries} profile={profile} system={settings.measurement} /> : <VisualOverview pp={pp} period={period} entries={entries} profile={profile} system={settings.measurement} art={themeById(settings.theme).style.art} />)}
+        {pp.date === pp.today && pp.view === 'day' && <>
+          <ShortOn today={pp.today} />
+          <FuelingTodayCard />
+          <WeekRecap today={pp.today} />
+        </>}
       </NutritionShell>
     </div>
   )

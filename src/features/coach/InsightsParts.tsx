@@ -25,7 +25,8 @@ export function InsightsShell({ coach, children, always = false }: { coach: Coac
   return (
     <div className={view === 'data' ? 'page ins ins--data' : 'page ins'}>
       <header>
-        <h1 className="page__title">Insights</h1>
+        <h1 className="page__title">Ideas</h1>
+        <Link to="/nutrition">← Progress</Link>
         <p className="page__subtitle">{date ? `Today, ${date} · ` : ''}Ideas and patterns from your own records, worked out on this device.</p>
       </header>
       <SubTabs label="Insights sections" tabs={TABS} />
